@@ -1,0 +1,45 @@
+/* Otter.ops · o porto de Luma, guindastes, filas e quadros de planejamento
+   Azul-porto #0d2140, amarelo de segurança #ffd23f, azul-água #5cc8ff, tinta #eef4ff (GDD: azul e amarelo). */
+:root {
+  --fundo: #0d2140;
+  --painel: #132b50;
+  --painel-2: #1a355f;
+  --destaque: #ffd23f;
+  --destaque-txt: #ffdb66;
+  --sobre-destaque: #0d2140;
+  --segunda: #5cc8ff;
+  --segunda-txt: #86d6ff;
+  --tinta: #eef4ff;
+  --suave: #bfcbe0;
+  --linha: rgba(238, 244, 255, .13);
+  --alerta: #ffa38a;
+  --titulo: "Rubik", system-ui, sans-serif;
+  --fonte: "Karla", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+h1 { font-weight: 800; letter-spacing: -.025em; }
+
+/* Otter boia, pisca e confere o quadro; o guindaste balança a carga e as barras do cronograma andam */
+.ot-corpo { animation: ot-boia 3.6s ease-in-out infinite; }
+@keyframes ot-boia { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.ot-olho { transform-box: fill-box; transform-origin: center; animation: ot-pisca 4.8s infinite; }
+@keyframes ot-pisca { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.ot-carga { transform-box: view-box; transform-origin: 300px 92px; animation: ot-balanca 4s ease-in-out infinite; }
+@keyframes ot-balanca { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.ot-barra { transform-box: fill-box; transform-origin: left center; animation: ot-barra 6s ease-in-out infinite; }
+.ot-barra:nth-of-type(2) { animation-delay: .5s; } .ot-barra:nth-of-type(3) { animation-delay: 1s; }
+@keyframes ot-barra { 0% { transform: scaleX(.2); } 40%, 100% { transform: scaleX(1); } }
+.ot-onda { animation: ot-onda 5s linear infinite; }
+@keyframes ot-onda { from { transform: translateX(0); } to { transform: translateX(-80px); } }
+.ot-gira { transform-box: fill-box; transform-origin: center; animation: ot-gira 110s linear infinite; }
+@keyframes ot-gira { to { transform: rotate(360deg); } }
+
+/* missão de exemplo: o atraso empurra a montagem e o turno extra recupera */
+.demo .ot-atraso { transform-box: fill-box; transform-origin: left center; animation: ot-atraso 6s ease-in-out infinite; }
+@keyframes ot-atraso { 0%, 15% { transform: translateX(0); } 35%, 60% { transform: translateX(60px); } 80%, 100% { transform: translateX(24px); } }
+.demo .ot-extra { animation: ot-extra 6s ease-in-out infinite; }
+@keyframes ot-extra { 0%, 60% { opacity: 0; } 75%, 100% { opacity: 1; } }
+
+.mundo details { border-radius: 8px; }
+.atos .num { border-radius: 8px; background-image: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(13, 33, 64, .18) 6px 12px); }

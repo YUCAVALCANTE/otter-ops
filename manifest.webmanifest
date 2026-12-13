@@ -1,0 +1,16 @@
+{
+  "name": "Otter.ops · Code Fauna",
+  "short_name": "Otter.ops",
+  "start_url": "/otter-ops/",
+  "scope": "/otter-ops/",
+  "display": "standalone",
+  "background_color": "#0d2140",
+  "theme_color": "#0d2140",
+  "icons": [
+    {
+      "src": "img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
