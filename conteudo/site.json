@@ -1,0 +1,608 @@
+{
+ "slug": "otter-ops",
+ "nome": "Otter.ops",
+ "base": "Otter",
+ "sufixo": ".ops",
+ "slogan": "Plan. Improve. Deliver.",
+ "num": 32,
+ "linha": "Code Fauna Studio",
+ "versao_css": 1,
+ "esquema": "dark",
+ "cores": {
+  "fundo": "#0d2140"
+ },
+ "fontes": {
+  "google": "family=Rubik:wght@600;800&family=Karla:wght@400;500;600;700&family=Martian+Mono:wght@400;600"
+ },
+ "seo": {
+  "titulo": {
+   "pt": "Curso de gestão de projetos e processos grátis · Otter.ops",
+   "en": "Free project and process management course · Otter.ops"
+  },
+  "desc": {
+   "pt": "Curso grátis de gestão de projetos e operações, jogando: 12 mundos de escopo, EAP, cronograma, caminho crítico, riscos, Scrum, Kanban, BPMN, Lean, teoria das restrições e gestão de mudanças. Em breve, em português e inglês.",
+   "en": "Free project and operations management course, played as a game: 12 worlds of scope, WBS, scheduling, critical path, risk, Scrum, Kanban, BPMN, Lean, theory of constraints and change management. Coming soon, in Portuguese and English."
+  },
+  "ensina": [
+   "gestão de projetos",
+   "cronograma e caminho crítico",
+   "gestão de riscos",
+   "Scrum e Kanban",
+   "BPMN",
+   "Lean",
+   "teoria das restrições",
+   "melhoria de processos"
+  ]
+ },
+ "hero": {
+  "kicker": {
+   "pt": "Gestão de projetos e operações",
+   "en": "Project and operations management"
+  },
+  "lead": {
+   "pt": "O porto de Luma precisa entregar obras e atender melhor, mas fornecedor atrasa, a fila cresce e ninguém sabe onde está o gargalo. Com a lontra Otter, você planeja recursos, enfrenta atrasos sem esconder nada e melhora o fluxo de verdade.",
+   "en": "The port of Luma needs to deliver projects and serve people better, but suppliers run late, queues grow and nobody knows where the bottleneck is. With Otter the otter, you plan resources, face delays without hiding anything and genuinely improve the flow."
+  }
+ },
+ "widget": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "Quadro do porto · simulado",
+   "en": "Port board · simulated"
+  },
+  "linhas": [
+   {
+    "t": "sem 3",
+    "rotulo": "ATRASO",
+    "nivel": "alerta",
+    "pt": "guindaste chega 10 dias depois",
+    "en": "crane arrives 10 days late"
+   },
+   {
+    "t": "sem 3",
+    "rotulo": "CRÍTICO",
+    "nivel": "info",
+    "pt": "montagem está no caminho crítico",
+    "en": "assembly is on the critical path"
+   },
+   {
+    "t": "sem 3",
+    "rotulo": "OPÇÃO",
+    "nivel": "info",
+    "pt": "turno extra: −6 dias, +R$ 18 mil",
+    "en": "extra shift: −6 days, +R$ 18k"
+   },
+   {
+    "t": "sem 3",
+    "rotulo": "OPÇÃO",
+    "nivel": "info",
+    "pt": "adiar o pátio 2: escopo menor",
+    "en": "postpone yard 2: smaller scope"
+   },
+   {
+    "t": "sem 4",
+    "rotulo": "OK",
+    "nivel": "ok",
+    "pt": "novo plano comunicado, com a mudança à vista",
+    "en": "new plan shared, change made visible"
+   }
+  ]
+ },
+ "sobre": {
+  "texto": {
+   "pt": "Chameleon.product decide o que construir. Otter.ops cuida de fazer acontecer: planejar, lidar com restrições e atrasos e melhorar a operação sem tratar nenhum método como receita mágica.",
+   "en": "Chameleon.product decides what to build. Otter.ops makes it happen: plan, deal with constraints and delays and improve operations without treating any method as a magic recipe."
+  },
+  "publico": {
+   "pt": "Ninguém precisa de pré-requisito. Serve para quem coordena qualquer tipo de trabalho.",
+   "en": "No prerequisites needed. It suits anyone coordinating any kind of work."
+  },
+  "lugar": {
+   "pt": "Code Fauna Studio: experiência profissional especial, fora das trilhas obrigatórias.",
+   "en": "Code Fauna Studio: a special professional experience, outside the required tracks."
+  }
+ },
+ "jornada": {
+  "titulo": {
+   "pt": "Quatro atos, do escopo à entrega com retrospectiva",
+   "en": "Four acts, from scope to delivery and retrospective"
+  },
+  "texto": {
+   "pt": "A ordem é sugerida e um diagnóstico pode indicar por onde começar. Cada ato termina com um desafio em que você explica o seu raciocínio.",
+   "en": "The order is a suggestion and a diagnostic can point you to a starting place. Each act ends with a challenge where you explain your reasoning."
+  }
+ },
+ "atos": [
+  {
+   "nome": {
+    "pt": "Descobrir",
+    "en": "Discover"
+   },
+   "desc": {
+    "pt": "Definir escopo e entregáveis, quebrar o trabalho e montar o cronograma com dependências.",
+    "en": "Define scope and deliverables, break down the work and build the schedule with dependencies."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Fundamentar",
+    "en": "Lay foundations"
+   },
+   "desc": {
+    "pt": "Distribuir capacidade, tratar riscos e escolher entre Scrum, Kanban e adaptação.",
+    "en": "Allocate capacity, handle risks and choose between Scrum, Kanban and adaptation."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Investigar",
+    "en": "Investigate"
+   },
+   "desc": {
+    "pt": "Desenhar o processo, cortar desperdício, entender a variação e achar o gargalo.",
+    "en": "Draw the process, cut waste, understand variation and find the bottleneck."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Entregar",
+    "en": "Deliver"
+   },
+   "desc": {
+    "pt": "Conduzir mudanças com as pessoas e entregar com indicadores e retrospectiva.",
+    "en": "Lead change with people and deliver with indicators and a retrospective."
+   }
+  }
+ ],
+ "mundos": [
+  {
+   "n": 1,
+   "nome": "Scope",
+   "ato": 1,
+   "icone": "alvo",
+   "comp": {
+    "pt": "Escopo e entregáveis",
+    "en": "Scope and deliverables"
+   },
+   "missao": {
+    "pt": "Definir o que a reforma do cais entrega e o que fica de fora.",
+    "en": "Define what the pier renovation delivers and what's left out."
+   },
+   "sabe": {
+    "pt": "Escrever um escopo claro, com entregáveis e exclusões.",
+    "en": "Write a clear scope, with deliverables and exclusions."
+   }
+  },
+  {
+   "n": 2,
+   "nome": "Plan",
+   "ato": 1,
+   "icone": "arvore",
+   "comp": {
+    "pt": "EAP e estimativas",
+    "en": "WBS and estimates"
+   },
+   "missao": {
+    "pt": "Quebrar a obra em pacotes e estimar cada um.",
+    "en": "Break the project into work packages and estimate each one."
+   },
+   "sabe": {
+    "pt": "Montar uma EAP e estimar com faixas, não com chutes únicos.",
+    "en": "Build a WBS and estimate with ranges, not single guesses."
+   }
+  },
+  {
+   "n": 3,
+   "nome": "Schedule",
+   "ato": 1,
+   "icone": "calendario",
+   "comp": {
+    "pt": "Dependências e caminho crítico",
+    "en": "Dependencies and critical path"
+   },
+   "missao": {
+    "pt": "Achar quais tarefas não podem atrasar nem um dia.",
+    "en": "Find which tasks can't slip a single day."
+   },
+   "sabe": {
+    "pt": "Montar um cronograma e encontrar o caminho crítico.",
+    "en": "Build a schedule and find the critical path."
+   }
+  },
+  {
+   "n": 4,
+   "nome": "Resources",
+   "ato": 2,
+   "icone": "pessoas",
+   "comp": {
+    "pt": "Capacidade e alocação",
+    "en": "Capacity and allocation"
+   },
+   "missao": {
+    "pt": "Distribuir as equipes sem ninguém em dois lugares ao mesmo tempo.",
+    "en": "Assign crews without anyone in two places at once."
+   },
+   "sabe": {
+    "pt": "Alocar pessoas e equipamentos respeitando a capacidade real.",
+    "en": "Allocate people and equipment respecting real capacity."
+   }
+  },
+  {
+   "n": 5,
+   "nome": "Risk",
+   "ato": 2,
+   "icone": "escudo-ok",
+   "comp": {
+    "pt": "Riscos e respostas",
+    "en": "Risks and responses"
+   },
+   "missao": {
+    "pt": "Montar a matriz de riscos da temporada de chuvas.",
+    "en": "Build the rainy-season risk matrix."
+   },
+   "sabe": {
+    "pt": "Identificar riscos e escolher respostas proporcionais.",
+    "en": "Identify risks and choose proportionate responses."
+   }
+  },
+  {
+   "n": 6,
+   "nome": "Agile",
+   "ato": 2,
+   "icone": "ida-volta",
+   "comp": {
+    "pt": "Scrum, Kanban e adaptação",
+    "en": "Scrum, Kanban and adaptation"
+   },
+   "missao": {
+    "pt": "Escolher como o time de atendimento vai organizar o trabalho.",
+    "en": "Choose how the service team will organise its work."
+   },
+   "sabe": {
+    "pt": "Comparar Scrum e Kanban e adaptar ao contexto, sem dogma.",
+    "en": "Compare Scrum and Kanban and adapt to the context, without dogma."
+   }
+  },
+  {
+   "n": 7,
+   "nome": "Process",
+   "ato": 3,
+   "icone": "cascata",
+   "comp": {
+    "pt": "BPMN e fluxo de valor",
+    "en": "BPMN and value stream"
+   },
+   "missao": {
+    "pt": "Desenhar o processo de liberação de cargas.",
+    "en": "Draw the cargo release process."
+   },
+   "sabe": {
+    "pt": "Modelar processos em BPMN e mapear o fluxo de valor.",
+    "en": "Model processes in BPMN and map the value stream."
+   }
+  },
+  {
+   "n": 8,
+   "nome": "Lean",
+   "ato": 3,
+   "icone": "fila",
+   "comp": {
+    "pt": "Desperdícios e fluxo",
+    "en": "Waste and flow"
+   },
+   "missao": {
+    "pt": "Encontrar onde as cargas ficam paradas esperando.",
+    "en": "Find where cargo sits waiting."
+   },
+   "sabe": {
+    "pt": "Reconhecer desperdícios e melhorar o fluxo de trabalho.",
+    "en": "Recognise waste and improve the flow of work."
+   }
+  },
+  {
+   "n": 9,
+   "nome": "Quality",
+   "ato": 3,
+   "icone": "tendencia",
+   "comp": {
+    "pt": "Variação e melhoria",
+    "en": "Variation and improvement"
+   },
+   "missao": {
+    "pt": "Descobrir se o atraso de ontem foi exceção ou padrão.",
+    "en": "Find out whether yesterday's delay was an exception or a pattern."
+   },
+   "sabe": {
+    "pt": "Ler variação num processo e escolher onde vale melhorar.",
+    "en": "Read variation in a process and choose where improvement pays off."
+   }
+  },
+  {
+   "n": 10,
+   "nome": "Constraints",
+   "ato": 4,
+   "icone": "raio",
+   "comp": {
+    "pt": "Gargalos e teoria das restrições",
+    "en": "Bottlenecks and theory of constraints"
+   },
+   "missao": {
+    "pt": "Achar o gargalo do porto e aliviar a fila.",
+    "en": "Find the port's bottleneck and ease the queue."
+   },
+   "sabe": {
+    "pt": "Encontrar o gargalo e melhorar o sistema a partir dele.",
+    "en": "Find the bottleneck and improve the system around it."
+   }
+  },
+  {
+   "n": 11,
+   "nome": "Change",
+   "ato": 4,
+   "icone": "megafone",
+   "comp": {
+    "pt": "Stakeholders e mudanças",
+    "en": "Stakeholders and change"
+   },
+   "missao": {
+    "pt": "Apresentar o novo processo para quem trabalha no cais.",
+    "en": "Present the new process to the people working on the pier."
+   },
+   "sabe": {
+    "pt": "Mapear stakeholders e conduzir mudanças com transparência.",
+    "en": "Map stakeholders and lead change transparently."
+   }
+  },
+  {
+   "n": 12,
+   "nome": "Deliver",
+   "ato": 4,
+   "icone": "pacote",
+   "comp": {
+    "pt": "Indicadores e retrospectiva",
+    "en": "Indicators and retrospective"
+   },
+   "missao": {
+    "pt": "Fechar a obra com indicadores e uma retrospectiva honesta.",
+    "en": "Close the project with indicators and an honest retrospective."
+   },
+   "sabe": {
+    "pt": "Medir antes e depois e conduzir uma retrospectiva útil.",
+    "en": "Measure before and after and run a useful retrospective."
+   }
+  }
+ ],
+ "ciclo": [
+  {
+   "nome": {
+    "pt": "Observar",
+    "en": "Observe"
+   },
+   "desc": {
+    "pt": "Ler o caso e achar o problema.",
+    "en": "Read the case and spot the problem."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Prever",
+    "en": "Predict"
+   },
+   "desc": {
+    "pt": "Dizer o que deve acontecer.",
+    "en": "Say what should happen."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Experimentar",
+    "en": "Experiment"
+   },
+   "desc": {
+    "pt": "Simular o cronograma e a fila.",
+    "en": "Simulate the schedule and the queue."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Interpretar",
+    "en": "Interpret"
+   },
+   "desc": {
+    "pt": "Explicar o resultado e o limite.",
+    "en": "Explain the result and the limit."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Transferir",
+    "en": "Transfer"
+   },
+   "desc": {
+    "pt": "Resolver um caso novo com menos ajuda.",
+    "en": "Solve a new case with less help."
+   }
+  }
+ ],
+ "missao_demo": {
+  "titulo": {
+   "pt": "O guindaste atrasado",
+   "en": "The late crane"
+  },
+  "cena": {
+   "pt": "O fornecedor avisou: o guindaste chega dez dias depois do combinado. A montagem depende dele, e a inauguração já está marcada.",
+   "en": "The supplier called: the crane arrives ten days later than agreed. Assembly depends on it, and the opening date is already set."
+  },
+  "acao": {
+   "pt": "Você replaneja a entrega avaliando caminho crítico, capacidade, custo e risco, sem esconder a mudança de escopo.",
+   "en": "You replan the delivery weighing critical path, capacity, cost and risk, without hiding the scope change."
+  },
+  "criterio": {
+   "pt": "O novo plano mostra o impacto no caminho crítico, compara pelo menos duas opções com custo e risco e deixa explícito o que mudou no escopo.",
+   "en": "The new plan shows the impact on the critical path, compares at least two options with cost and risk and makes explicit what changed in scope."
+  },
+  "transferencia": {
+   "pt": "Agora a equipe de montagem também perde duas pessoas. A melhor opção continua a mesma?",
+   "en": "Now the assembly crew also loses two people. Is the best option still the same?"
+  }
+ },
+ "personagens_titulo": {
+  "pt": "Quem está com você no porto",
+  "en": "Who is with you at the port"
+ },
+ "personagens": [
+  {
+   "nome": "Otter",
+   "arte": "p-otter",
+   "cor": "#f5c542",
+   "papel": {
+    "pt": "Guia · coordenadora do porto",
+    "en": "Guide · port coordinator"
+   },
+   "desc": {
+    "pt": "Organiza tudo boiando de costas, com o mapa na barriga. Pergunta “o que acontece se isso atrasar?”, mas o plano é seu.",
+    "en": "Organises everything floating on her back, map on her belly. She asks “what happens if this slips?”, but the plan is yours."
+   }
+  },
+  {
+   "nome": "Davi",
+   "arte": "p-aprendiz",
+   "cor": "#6fb3ff",
+   "papel": {
+    "pt": "Aprendiz · assistente de projetos",
+    "en": "Apprentice · project assistant"
+   },
+   "desc": {
+    "pt": "Faz cronogramas lindos que ignoram as férias de todo mundo. Os planos otimistas dele são o ponto de partida das missões.",
+    "en": "Makes beautiful schedules that ignore everyone's holidays. His optimistic plans are where missions start."
+   }
+  },
+  {
+   "nome": "Mestre Iara",
+   "arte": "p-mentora",
+   "cor": "#ff9f7a",
+   "papel": {
+    "pt": "Mentora de campo · capitã do porto",
+    "en": "Field mentor · harbour master"
+   },
+   "desc": {
+    "pt": "Conhece cada maré de Luma. Questiona cada resultado: e se chover? Quem foi avisado da mudança? Isso é gargalo ou só barulho?",
+    "en": "Knows every tide in Luma. She questions every result: what if it rains? Who was told about the change? Is that a bottleneck or just noise?"
+   }
+  }
+ ],
+ "projeto": {
+  "titulo": {
+   "pt": "O atendimento do porto, antes e depois",
+   "en": "Port service, before and after"
+  },
+  "texto": {
+   "pt": "Planejar e melhorar uma operação de atendimento, com cronograma, mapa de processo, matriz de riscos e indicadores de antes e depois.",
+   "en": "Plan and improve a service operation, with a schedule, process map, risk matrix and before-and-after indicators."
+  }
+ },
+ "rubrica": [
+  {
+   "nome": {
+    "pt": "Reconhecer",
+    "en": "Recognise"
+   },
+   "ev": {
+    "pt": "Identifica o conceito certo e separa exemplos de contraexemplos.",
+    "en": "Identifies the right concept and tells examples from counterexamples."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Aplicar",
+    "en": "Apply"
+   },
+   "ev": {
+    "pt": "Resolve um problema guiado e confere o resultado.",
+    "en": "Solves a guided problem and checks the result."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Transferir",
+    "en": "Transfer"
+   },
+   "ev": {
+    "pt": "Resolve uma situação inédita com critérios explícitos.",
+    "en": "Solves a new situation with explicit criteria."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Avaliar",
+    "en": "Evaluate"
+   },
+   "ev": {
+    "pt": "Justifica escolhas, limites, evidências e alternativas.",
+    "en": "Justifies choices, limits, evidence and alternatives."
+   }
+  }
+ ],
+ "rubrica_nota": {
+  "pt": "O certificado depende das competências essenciais, e XP não substitui domínio. Não equivale a uma qualificação profissional regulamentada.",
+  "en": "The certificate depends on the essential competencies, and XP never replaces mastery. It is not a regulated professional qualification."
+ },
+ "mvp": {
+  "texto": {
+   "pt": "O primeiro recorte traz quatro mundos com simulações de eventos, com diagnóstico inicial, revisão espaçada e feedback em português e inglês.",
+   "en": "The first slice brings four worlds with event simulations, with an initial diagnostic, spaced review and feedback in Portuguese and English."
+  },
+  "mundos": [
+   "Scope",
+   "Schedule",
+   "Process",
+   "Constraints"
+  ]
+ },
+ "principios_titulo": {
+  "pt": "Método não é receita",
+  "en": "A method isn't a recipe"
+ },
+ "principios": [
+  {
+   "t": {
+    "pt": "Trade-offs à vista",
+    "en": "Trade-offs in the open"
+   },
+   "d": {
+    "pt": "Ágil e Lean aparecem com seus custos e limites, nunca como resposta universal.",
+    "en": "Agile and Lean come with their costs and limits, never as a universal answer."
+   }
+  },
+  {
+   "t": {
+    "pt": "Mudança sem esconder",
+    "en": "Change without hiding"
+   },
+   "d": {
+    "pt": "Atraso e mudança de escopo são comunicados, não maquiados. O jogo avalia a transparência.",
+    "en": "Delays and scope changes are communicated, not glossed over. The game assesses transparency."
+   }
+  },
+  {
+   "t": {
+    "pt": "Sem pressa artificial",
+    "en": "No artificial rush"
+   },
+   "d": {
+    "pt": "Sem cronômetro obrigatório, sem ranking, sem perder progresso por ficar dias fora.",
+    "en": "No mandatory timer, no ranking, no lost progress for being away for days."
+   }
+  },
+  {
+   "t": {
+    "pt": "Acessível",
+    "en": "Accessible"
+   },
+   "d": {
+    "pt": "Teclado e foco visível, cronogramas e mapas com alternativa em texto, movimento reduzido e feedback que não depende só de cor ou som.",
+    "en": "Keyboard and visible focus, schedules and maps with a text alternative, reduced motion and feedback that never relies on colour or sound alone."
+   }
+  }
+ ]
+}

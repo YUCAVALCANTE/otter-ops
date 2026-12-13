@@ -1,0 +1,6 @@
+<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<rect width="1440" height="900" fill="#0d2140"/>
+<g fill="none" stroke="#ffd23f" stroke-opacity=".07" stroke-width="3"><path d="M1200 640 V180 H1420 M1200 180 L1290 130 L1420 180 M1200 260 L1260 180 M1200 340 L1240 270"/></g>
+<g fill="#5cc8ff" fill-opacity=".05"><rect x="60" y="720" width="120" height="60" rx="3"/><rect x="190" y="720" width="120" height="60" rx="3"/><rect x="125" y="655" width="120" height="60" rx="3"/></g>
+<g fill="none" stroke="#5cc8ff" stroke-opacity=".08" stroke-width="2.5"><path d="M0 860 q40 -14 80 0 t80 0 t80 0 t80 0 t80 0"/><path d="M1000 860 q40 -14 80 0 t80 0 t80 0 t80 0 t80 0 t80 0"/></g>
+</svg>
