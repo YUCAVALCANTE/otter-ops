@@ -469,8 +469,8 @@
    "arte": "p-aprendiz",
    "cor": "#6fb3ff",
    "papel": {
-    "pt": "Aprendiz · assistente de projetos",
-    "en": "Apprentice · project assistant"
+    "pt": "Aprendiz · patinho, assistente de projetos",
+    "en": "Apprentice · duckling, project assistant"
    },
    "desc": {
     "pt": "Faz cronogramas lindos que ignoram as férias de todo mundo. Os planos otimistas dele são o ponto de partida das missões.",
@@ -482,8 +482,8 @@
    "arte": "p-mentora",
    "cor": "#ff9f7a",
    "papel": {
-    "pt": "Mentora de campo · capitã do porto",
-    "en": "Field mentor · harbour master"
+    "pt": "Mentora de campo · pelicano, capitã do porto",
+    "en": "Field mentor · pelican, harbour master"
    },
    "desc": {
     "pt": "Conhece cada maré de Luma. Questiona cada resultado: e se chover? Quem foi avisado da mudança? Isso é gargalo ou só barulho?",
