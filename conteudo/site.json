@@ -6,7 +6,7 @@
  "slogan": "Plan. Improve. Deliver.",
  "num": 32,
  "linha": "Code Fauna Studio",
- "versao_css": 2,
+ "versao_css": 3,
  "esquema": "dark",
  "cores": {
   "fundo": "#0d2140"
@@ -131,12 +131,16 @@
  },
  "jornada": {
   "titulo": {
-   "pt": "Quatro atos, do escopo à entrega com retrospectiva",
-   "en": "Four acts, from scope to delivery and retrospective"
+   "pt": "O porto de Luma tem quatro píeres, do escopo à entrega",
+   "en": "The port of Luma has four piers, from scope to delivery"
   },
   "texto": {
-   "pt": "A ordem é sugerida e um diagnóstico pode indicar por onde começar. Cada ato termina com um desafio em que você explica o seu raciocínio.",
-   "en": "The order is a suggestion and a diagnostic can point you to a starting place. Each act ends with a challenge where you explain your reasoning."
+   "pt": "Comece pelo píer de cima e vá até a ponta de cada um. A ordem é sugerida, e um diagnóstico pode indicar por onde começar. Cada píer termina com um desafio em que você explica o seu raciocínio.",
+   "en": "Start at the top pier and walk to the end of each one. The order is a suggestion, and a diagnostic can point you to a starting place. Each pier ends with a challenge where you explain your reasoning."
+  },
+  "toque": {
+   "pt": "Toque numa parada do píer",
+   "en": "Tap a stop on the pier"
   }
  },
  "atos": [
@@ -198,7 +202,8 @@
    "sabe": {
     "pt": "Escrever um escopo claro, com entregáveis e exclusões.",
     "en": "Write a clear scope, with deliverables and exclusions."
-   }
+   },
+   "nome_pt": "Escopo"
   },
   {
    "n": 2,
@@ -216,7 +221,8 @@
    "sabe": {
     "pt": "Montar uma EAP e estimar com faixas, não com chutes únicos.",
     "en": "Build a WBS and estimate with ranges, not single guesses."
-   }
+   },
+   "nome_pt": "Etapas"
   },
   {
    "n": 3,
@@ -234,7 +240,8 @@
    "sabe": {
     "pt": "Montar um cronograma e encontrar o caminho crítico.",
     "en": "Build a schedule and find the critical path."
-   }
+   },
+   "nome_pt": "Prazos"
   },
   {
    "n": 4,
@@ -252,7 +259,8 @@
    "sabe": {
     "pt": "Alocar pessoas e equipamentos respeitando a capacidade real.",
     "en": "Allocate people and equipment respecting real capacity."
-   }
+   },
+   "nome_pt": "Equipe"
   },
   {
    "n": 5,
@@ -270,7 +278,8 @@
    "sabe": {
     "pt": "Identificar riscos e escolher respostas proporcionais.",
     "en": "Identify risks and choose proportionate responses."
-   }
+   },
+   "nome_pt": "Riscos"
   },
   {
    "n": 6,
@@ -288,7 +297,8 @@
    "sabe": {
     "pt": "Comparar Scrum e Kanban e adaptar ao contexto, sem dogma.",
     "en": "Compare Scrum and Kanban and adapt to the context, without dogma."
-   }
+   },
+   "nome_pt": "Ágil"
   },
   {
    "n": 7,
@@ -306,7 +316,8 @@
    "sabe": {
     "pt": "Modelar processos em BPMN e mapear o fluxo de valor.",
     "en": "Model processes in BPMN and map the value stream."
-   }
+   },
+   "nome_pt": "Processo"
   },
   {
    "n": 8,
@@ -324,7 +335,8 @@
    "sabe": {
     "pt": "Reconhecer desperdícios e melhorar o fluxo de trabalho.",
     "en": "Recognise waste and improve the flow of work."
-   }
+   },
+   "nome_pt": "Espera"
   },
   {
    "n": 9,
@@ -342,7 +354,8 @@
    "sabe": {
     "pt": "Ler variação num processo e escolher onde vale melhorar.",
     "en": "Read variation in a process and choose where improvement pays off."
-   }
+   },
+   "nome_pt": "Qualidade"
   },
   {
    "n": 10,
@@ -360,7 +373,8 @@
    "sabe": {
     "pt": "Encontrar o gargalo e melhorar o sistema a partir dele.",
     "en": "Find the bottleneck and improve the system around it."
-   }
+   },
+   "nome_pt": "Gargalo"
   },
   {
    "n": 11,
@@ -378,7 +392,8 @@
    "sabe": {
     "pt": "Mapear stakeholders e conduzir mudanças com transparência.",
     "en": "Map stakeholders and lead change transparently."
-   }
+   },
+   "nome_pt": "Mudança"
   },
   {
    "n": 12,
@@ -396,7 +411,8 @@
    "sabe": {
     "pt": "Medir antes e depois e conduzir uma retrospectiva útil.",
     "en": "Measure before and after and run a useful retrospective."
-   }
+   },
+   "nome_pt": "Entrega"
   }
  ],
  "ciclo": [
@@ -505,7 +521,7 @@
    }
   },
   {
-   "nome": "Mestre Iara",
+   "nome": "Mestra Iara",
    "arte": "p-mentora",
    "cor": "#ff9f7a",
    "papel": {
@@ -640,5 +656,194 @@
    "en": "Squirrel.sheet is already live and free: spreadsheets, from the basics to formulas."
   }
  },
- "nivel": "Iniciante"
+ "nivel": "Iniciante",
+ "slogan_par": {
+  "pt": "Planeje. Melhore. Entregue.",
+  "en": "Plan. Improve. Deliver."
+ },
+ "pergunta": {
+  "tipo": "rodadas",
+  "amigo": "p-aprendiz",
+  "nome_rodada": {
+   "pt": "Decisão",
+   "en": "Decision"
+  },
+  "aviso": {
+   "pt": "Quadro da obra, simulado",
+   "en": "Works board, simulated"
+  },
+  "convite": {
+   "pt": "O fornecedor ligou: o guindaste chega dez dias depois. A festa de inauguração já tem data. Replaneje com a Otter e o Davi.",
+   "en": "The supplier called: the crane arrives ten days late. The opening party already has a date. Replan with Otter and Davi."
+  },
+  "comeco": {
+   "pt": "Antes de correr, olhe o quadro. Quem espera por quem?",
+   "en": "Before rushing, look at the board. Who is waiting for whom?"
+  },
+  "rodadas": [
+   {
+    "arte": "leitura-1",
+    "arte_fim": "leitura-1b",
+    "situacao": {
+     "pt": "Sem guindaste não há montagem, e sem montagem não há pintura. Os folhetos não dependem de ninguém.",
+     "en": "No crane means no assembly, and no assembly means no painting. The leaflets depend on nobody."
+    },
+    "situacao_fim": {
+     "pt": "O tracejado é o plano antigo. O atraso passou de uma tarefa para a outra até chegar à festa.",
+     "en": "The dashed bars are the old plan. The delay moved from one task to the next until it reached the party."
+    },
+    "pergunta": {
+     "pt": "O guindaste atrasa 10 dias. E a festa?",
+     "en": "The crane is 10 days late. And the party?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Fica igual, só o guindaste atrasa",
+       "en": "Stays the same, only the crane is late"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "A montagem está parada esperando por ele. Siga a fila no quadro.",
+       "en": "Assembly is stopped, waiting for it. Follow the line on the board."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Atrasa 10 dias também",
+       "en": "Is 10 days late too"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. Fundação, guindaste, montagem e pintura formam o caminho crítico: se um atrasa, o fim atrasa.",
+       "en": "That's it. Base, crane, assembly and painting form the critical path: if one slips, the end slips."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Atrasa só se os folhetos atrasarem",
+       "en": "Is late only if the leaflets are late"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Os folhetos têm folga de sobra. Siga a fila no quadro.",
+       "en": "The leaflets have plenty of slack. Follow the line on the board."
+      }
+     }
+    ]
+   },
+   {
+    "arte": "leitura-2",
+    "arte_fim": "leitura-2b",
+    "situacao": {
+     "pt": "A festa pode mudar no máximo 3 dias, e sobraram R$ 20 mil. O teste de carga mostra se o cais aguenta peso.",
+     "en": "The party can move by 3 days at most, and R$ 20,000 are left. The load test shows whether the quay can bear weight."
+    },
+    "situacao_fim": {
+     "pt": "Alugar cabe no prazo e no dinheiro, sem mexer na segurança.",
+     "en": "Renting fits the time and the money, without touching safety."
+    },
+    "pergunta": {
+     "pt": "Qual saída você recomenda?",
+     "en": "Which way out do you recommend?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Pular o teste de carga",
+       "en": "Skip the load test"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "É rápido e de graça, até alguém se machucar. Compare de novo.",
+       "en": "It is quick and free, until someone gets hurt. Compare again."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Esperar o guindaste",
+       "en": "Wait for the crane"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Dez dias passam do limite de três. Compare de novo.",
+       "en": "Ten days is over the limit of three. Compare again."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Alugar outro guindaste",
+       "en": "Rent another crane"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. Dois dias e R$ 18 mil cabem no que temos, e o risco é baixo.",
+       "en": "That's it. Two days and R$ 18,000 fit what we have, and the risk is low."
+      }
+     }
+    ]
+   },
+   {
+    "arte": "leitura-3",
+    "arte_fim": "leitura-3b",
+    "situacao": {
+     "pt": "O guindaste alugado é menor e não levanta a cobertura. O cais abre sem ela.",
+     "en": "The rented crane is smaller and cannot lift the roof. The quay opens without it."
+    },
+    "situacao_fim": {
+     "pt": "Todos sabem o que muda, quando abre e quando a cobertura chega.",
+     "en": "Everyone knows what changes, when it opens and when the roof arrives."
+    },
+    "pergunta": {
+     "pt": "O que fazer com essa mudança?",
+     "en": "What to do about this change?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Avisar agora, com a data nova da cobertura",
+       "en": "Tell everyone now, with the new roof date"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. A mudança de escopo fica escrita, e ninguém descobre na festa.",
+       "en": "That's it. The scope change is written down, and nobody finds out at the party."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Tirar do plano e torcer para ninguém notar",
+       "en": "Take it off the plan and hope nobody notices"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Vão notar no primeiro dia de chuva. Tente outra saída.",
+       "en": "They will notice on the first rainy day. Try another way."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Contar só no dia da festa",
+       "en": "Tell people only on the day"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Aí ninguém tem mais tempo de se preparar. Tente outra saída.",
+       "en": "By then nobody has time to prepare. Try another way."
+      }
+     }
+    ]
+   }
+  ],
+  "fim": {
+   "titulo": {
+    "pt": "Festa remarcada, sem segredo",
+    "en": "Party moved, no secrets"
+   },
+   "texto": {
+    "pt": "Você achou o caminho crítico, comparou três saídas e contou o que mudou. E se a equipe de montagem perder duas pessoas? No jogo, essa é a próxima ligação.",
+    "en": "You found the critical path, compared three ways out and told people what changed. And if the assembly crew loses two people? In the game, that is the next phone call."
+   }
+  }
+ }
 }
