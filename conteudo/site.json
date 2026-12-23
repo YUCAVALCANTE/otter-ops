@@ -6,7 +6,7 @@
  "slogan": "Plan. Improve. Deliver.",
  "num": 32,
  "linha": "Code Fauna Studio",
- "versao_css": 1,
+ "versao_css": 2,
  "esquema": "dark",
  "cores": {
   "fundo": "#0d2140"
@@ -52,35 +52,62 @@
   },
   "linhas": [
    {
-    "t": "sem 3",
-    "rotulo": "ATRASO",
+    "t": {
+     "pt": "sem 3",
+     "en": "wk 3"
+    },
+    "rotulo": {
+     "pt": "ATRASO",
+     "en": "DELAY"
+    },
     "nivel": "alerta",
     "pt": "guindaste chega 10 dias depois",
     "en": "crane arrives 10 days late"
    },
    {
-    "t": "sem 3",
-    "rotulo": "CRÍTICO",
+    "t": {
+     "pt": "sem 3",
+     "en": "wk 3"
+    },
+    "rotulo": {
+     "pt": "CRÍTICO",
+     "en": "CRITICAL"
+    },
     "nivel": "info",
     "pt": "montagem está no caminho crítico",
     "en": "assembly is on the critical path"
    },
    {
-    "t": "sem 3",
-    "rotulo": "OPÇÃO",
+    "t": {
+     "pt": "sem 3",
+     "en": "wk 3"
+    },
+    "rotulo": {
+     "pt": "OPÇÃO",
+     "en": "OPTION"
+    },
     "nivel": "info",
     "pt": "turno extra: −6 dias, +R$ 18 mil",
     "en": "extra shift: −6 days, +R$ 18k"
    },
    {
-    "t": "sem 3",
-    "rotulo": "OPÇÃO",
+    "t": {
+     "pt": "sem 3",
+     "en": "wk 3"
+    },
+    "rotulo": {
+     "pt": "OPÇÃO",
+     "en": "OPTION"
+    },
     "nivel": "info",
     "pt": "adiar o pátio 2: escopo menor",
     "en": "postpone yard 2: smaller scope"
    },
    {
-    "t": "sem 4",
+    "t": {
+     "pt": "sem 4",
+     "en": "wk 4"
+    },
     "rotulo": "OK",
     "nivel": "ok",
     "pt": "novo plano comunicado, com a mudança à vista",
@@ -604,5 +631,14 @@
     "en": "Keyboard and visible focus, schedules and maps with a text alternative, reduced motion and feedback that never relies on colour or sound alone."
    }
   }
- ]
+ ],
+ "enquanto": {
+  "slug": "squirrel-sheet",
+  "nome": "Squirrel.sheet",
+  "texto": {
+   "pt": "O Squirrel.sheet já está no ar e é gratuito: planilhas, do básico às fórmulas.",
+   "en": "Squirrel.sheet is already live and free: spreadsheets, from the basics to formulas."
+  }
+ },
+ "nivel": "Iniciante"
 }
