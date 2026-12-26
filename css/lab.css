@@ -785,23 +785,14 @@
   .qd-pegar { padding: 12px 12px 10px; font-size: .95rem; }
 }
 
-/* ---------- itens 5, 29 e 32 (e A1 da rodada 4): a faixa do lugar no alto de uma missão com laboratório ---------- */
-/* No laboratório a faixa vira uma tira baixa do lugar (o cais, o chão e quem está no caso), para o aparelho aparecer
-   já na primeira tela; no celular ela sai (o Davi e a Mestra Iara já estão na bancada, ao lado do aparelho). */
-.foco-corpo:has(.lab) .faixa-cena { margin-bottom: 12px; }
-.foco-corpo:has(.lab) .faixa-cena .faixa-lugar { height: auto; aspect-ratio: 7 / 1; object-position: 50% 76%; }
-.foco-corpo:has(.lab) .faixa-cena .faixa-bicho { bottom: 7%; height: 84%; }
-.foco-corpo:has(.lab) .faixa-cena::after { content: ""; position: absolute; left: 5%; bottom: 4%; width: 15%; height: 9%; border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(23, 32, 46, .38), rgba(23, 32, 46, 0) 70%); pointer-events: none; }
-.foco-corpo:has(.lab) .faixa-cena:has(img[src*="lugar-05"]) .faixa-bicho { left: 21%; }
-.foco-corpo:has(.lab) .faixa-cena:has(img[src*="lugar-05"])::after { left: 20.5%; }
-/* quem está no caso já aparece na bancada: na tira fica só o lugar */
-.foco-corpo:has(.lab-bichos.com-davi, .lab-bichos.com-iara) .faixa-cena .faixa-bicho, .foco-corpo:has(.lab-bichos.com-davi, .lab-bichos.com-iara) .faixa-cena::after { display: none; }
+/* ---------- itens 5, 29 e 32, A1 (rodada 4) e item 14 (rodada 5): a faixa do lugar numa etapa de laboratório ---------- */
+/* Na etapa de laboratório a faixa sai também no computador: a tira baixa do lugar virava uma fatia sem sentido (chão,
+   base de prateleira, monitor cortado), e quem está no caso já aparece inteiro na bancada, sentado ao lado do aparelho
+   (a Otter, e o Davi ou a Mestra Iara). Assim fica igual nos dez aparelhos, e o aparelho sobe na primeira tela.
+   As etapas sem laboratório continuam com a faixa larga do lugar. */
+.foco-corpo:has(.lab) .faixa-cena { display: none; }
 /* a bancada um pouco mais baixa no computador: a Otter continua inteira, e o aparelho sobe */
 @media (min-width: 601px) { .lab-otter { --alt-bicho: 140px; } .lab-iara { --alt-bicho: 140px; } .lab-davi { --alt-bicho: 90px; } .lab-fala { margin-bottom: 34px; } }
-@media (max-width: 760px) {
-  .foco-corpo:has(.lab) .faixa-cena { display: none; }
-}
 .contraste .lab-cartao::after, .contraste .rk-fig::before, .contraste .rk-fig::after { display: none; }
 
 /* ---------- A1 (rodada 4): no celular o aparelho aparece na primeira tela ---------- */
@@ -819,12 +810,13 @@
 @media (max-width: 600px) {
   /* o bilhete da Otter ocupa a largura toda e ela fica de pé no canto dele: o recado cabe em poucas linhas */
   .lab-bancada { display: block; margin: 2px 0 -16px; }
-  .lab-fala { max-width: none; margin: 0 0 20px; padding: 10px 92px 10px 12px; transform: rotate(-.4deg); }
+  /* item 13 (rodada 5): a margem direita do bilhete passa dos bigodes da Otter com folga (nenhuma palavra fica sob a cabeça dela) */
+  .lab-fala { max-width: none; margin: 0 0 20px; padding: 10px 134px 10px 12px; transform: rotate(-.4deg); }
   .lab-fala::before { display: none; }
   .lab-bichos { position: absolute; right: -4px; bottom: 0; z-index: 2; }
-  .lab-otter { --alt-bicho: 100px; }
+  .lab-otter { --alt-bicho: 92px; }
 }
-@media (max-width: 360px) { .lab-otter { --alt-bicho: 86px; } .lab-fala { padding-right: 78px; } }
+@media (max-width: 360px) { .lab-otter { --alt-bicho: 72px; } .lab-fala { padding-right: 104px; } .lab-fala-tx { font-size: .88rem; line-height: 1.35; } }
 
 /* ---------- item 13 (rodada 4): eixos legíveis em todos os gráficos ---------- */
 /* o tamanho na tela é fixo (14 px no computador, 13 px no celular): o laboratorio.js mede a escala do desenho (--esc-svg) */

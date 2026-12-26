@@ -75,6 +75,11 @@ const A_MAO = /(^|\s)(ctl-|pn-|fila-curva|sim-|par-acum|par-80|lin-demanda|lin-r
 // encolha ou estique com a viewBox. O CSS divide o tamanho pela escala do desenho (--esc-svg), medida aqui.
 // No celular a largura do desenho acompanha a da tela, para a escala ficar perto de 1 e o resto do gráfico respirar.
 const fsEixo = () => (estreito() ? 13 : 14);
+// largura de um texto de eixo (fonte dos títulos, peso 800), para abrir a margem que ele pede
+// no computador o desenho pode encolher até ~3/4 da viewBox (e o texto cresce na mesma proporção dentro dela)
+const fsDesenho = () => (estreito() ? fsEixo() : fsEixo() / 0.75);
+let tela0 = null;
+const medeTx = (t, fs, peso = 800, fonte = '--titulo') => { try { tela0 = tela0 || document.createElement('canvas').getContext('2d'); tela0.font = `${peso} ${fs}px ${getComputedStyle(document.body).getPropertyValue(fonte).trim() || 'sans-serif'}`; return tela0.measureText(String(t)).width; } catch { return String(t).length * fs * 0.62; } };
 const largSvg = (larga, folga = 96) => (estreito() ? Math.round(Math.max(210, Math.min(340, (window.innerWidth || 390) - folga))) : larga);
 const medirSvg = svg => { const w = svg.getBoundingClientRect().width, vb = svg.viewBox?.baseVal; if (w && vb?.width) svg.style.setProperty('--esc-svg', (w / vb.width).toFixed(3)); };
 let obsSvg = null;
@@ -96,6 +101,19 @@ const svgFig = (rotulo, w, hh, ...filhos) => {
   return svg;
 };
 const esc = (v, a, b, c, d) => (b === a ? c : c + ((v - a) / (b - a)) * (d - c));
+// Item 17 (rodada 5): as marcas dos eixos caem em "passos bonitos" (1, 2 ou 5 × 10^n). O eixo começa e termina num
+// múltiplo do passo, e fica com o menor passo que cabe em até maxInt intervalos (nada de 29/42/55/68).
+function marcasBonitas(min, max, { maxInt = 5, inteiro = false } = {}) {
+  if (!(max > min)) max = min + 1;
+  for (let p = 10 ** Math.floor(Math.log10((max - min) / maxInt)); ; p *= 10) for (const f of [1, 2, 5]) {
+    const passo = f * p;
+    if (inteiro && passo < 1) continue;
+    const a = Math.floor(min / passo + 1e-9) * passo, b = Math.ceil(max / passo - 1e-9) * passo, n = Math.round((b - a) / passo);
+    if (n <= maxInt) return { min: a, max: b, passo, casas: Math.max(0, -Math.floor(Math.log10(passo) + 1e-9)), marcas: Array.from({ length: n + 1 }, (_, k) => +(a + k * passo).toFixed(10)) };
+  }
+}
+// marcas de um eixo de contagem (pontos, dias): o 1 e os múltiplos de um passo bonito
+const passoContagem = (n, quantas) => { const b = marcasBonitas(0, Math.max(1, n), { maxInt: quantas, inteiro: true }); return b.passo; };
 // ---------- o material dos gráficos ----------
 // Um SVG escondido, uma vez por página, guarda o que todos os gráficos usam: o recorte de papel (borda levemente
 // irregular com feTurbulence + feDisplacementMap e a sombra de papel colado) e as texturas de papel (as mesmas de
@@ -479,7 +497,7 @@ function cfd(e) {
   const W = largSvg(560), H = estreito() ? 190 : 210, m = { l: 34, r: 8, t: 10, b: 26 };
   const dias = [{ dia: 0, cols: e.inicioSim ? Object.fromEntries(e.colunas.map(c => [c.id, e.inicioSim.filter(x => x.col === c.id).length])) : {} }, ...e.historico];
   const cols = [...e.colunas].reverse();
-  const total = Math.max(1, ...dias.map(d => cols.reduce((s0, c) => s0 + (d.cols[c.id] || 0), 0)));
+  const eixoY = marcasBonitas(0, Math.max(1, ...dias.map(d => cols.reduce((s0, c) => s0 + (d.cols[c.id] || 0), 0))), { maxInt: 5, inteiro: true }), total = eixoY.max;
   const x = i => esc(i, 0, Math.max(1, dias.length - 1), m.l, W - m.r), y = v => esc(v, 0, total, H - m.b, m.t);
   const camadas = [];
   let base = dias.map(() => 0);
@@ -490,9 +508,9 @@ function cfd(e) {
     base = topo;
   });
   const marcas = [];
-  for (let v = 0; v <= total; v += Math.max(1, Math.ceil(total / 4))) marcas.push(s('g', {}, s('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: 'eixo-grade' }), s('text', { x: m.l - 5, y: y(v) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, String(v))));
-  const passo = Math.max(1, Math.ceil((dias.length - 1) / 6));
-  for (let i = 0; i < dias.length; i += passo) marcas.push(s('text', { x: x(i), y: H - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, String(dias[i].dia)));
+  for (const v of eixoY.marcas) marcas.push(s('g', {}, s('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: 'eixo-grade' }), s('text', { x: m.l - 5, y: y(v) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, String(v))));
+  const passo = passoContagem(dias.length - 1, 6);
+  for (let i = 0; i < dias.length; i++) if (dias[i].dia % passo === 0) marcas.push(s('text', { x: x(i), y: H - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, String(dias[i].dia)));
   const rot = L('Diagrama de fluxo cumulativo: cartões em cada coluna, dia a dia', 'Cumulative flow diagram: cards in each column, day by day');
   return h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Fluxo cumulativo (CFD)', 'Cumulative flow (CFD)')),
     h('div', { class: 'lab-carta' }, svgFig(rot, W, H, marcas, camadas, eixosMao(m.l, m.t, W - m.r, H - m.b))),
@@ -851,10 +869,16 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
     linhaDe[x.id] = outro != null && linhaDe[outro] != null ? linhaDe[outro] : nLinhas++;
   }
   // letra do diagrama: ~13 px na tela (o SVG é desenhado na largura em que vai aparecer)
-  const larguraMax = estreito() ? Math.max(220, Math.min(360, (window.innerWidth || 390) - 88)) : 660, fs = estreito() ? 14.5 : 14, lh = fs + 2;
+  const larguraMax = estreito() ? Math.max(220, Math.min(360, (window.innerWidth || 390) - 88)) : 660;
   const faixa = Math.min(170, (larguraMax - 4) / nR);
+  // na raia estreita (celular pequeno) a letra encolhe um pouco para a palavra mais comprida caber na coluna
+  const palavras = [...ativas.map(x => nomeE(x.id)), ...raias.map(r0 => tx(r0.nome))].flatMap(t => String(t).split(/\s+/));
+  const largPal = Math.max(1, ...palavras.map(w => medeTx(w, 14.5, 700, '--sans')));
+  const fs = estreito() ? Math.max(11.5, Math.min(14.5, (14.5 * (faixa - 14)) / largPal)) : 14, lh = fs + 2;
   const maxCar = Math.max(7, Math.floor((faixa - 12) / (fs * 0.56)));
-  const quebra = (t, max, nmax = 4) => { const pal = String(t).split(/\s+/); const ls = ['']; for (const p of pal) { if ((ls.at(-1) + ' ' + p).trim().length > max && ls.at(-1)) ls.push(p); else ls[ls.length - 1] = (ls.at(-1) + ' ' + p).trim(); } return ls.length > nmax ? [...ls.slice(0, nmax - 1), `${ls.slice(nmax - 1).join(' ').slice(0, max - 1)}…`] : ls; };
+  // palavra que ainda assim não cabe é partida com hífen
+  const parte = (w, max) => (w.length <= max + 1 ? [w] : [`${w.slice(0, max - 1)}-`, ...parte(w.slice(max - 1), max)]);
+  const quebra = (t, max, nmax = 4) => { const pal = String(t).split(/\s+/).flatMap(w => parte(w, max)); const ls = ['']; for (const p of pal) { if ((ls.at(-1) + ' ' + p).trim().length > max && ls.at(-1)) ls.push(p); else ls[ls.length - 1] = (ls.at(-1) + ' ' + p).trim(); } return ls.length > nmax ? [...ls.slice(0, nmax - 1), `${ls.slice(nmax - 1).join(' ').slice(0, max - 1)}…`] : ls; };
   const ehTarefa = x => !(x.tipo || 'tarefa').startsWith('evento') && !(x.tipo || '').startsWith('gateway');
   const maxLinhas = Math.max(2, ...ativas.filter(ehTarefa).map(x => quebra(nomeE(x.id), maxCar).length));
   const raiaLinhas = Math.max(1, ...raias.map(r0 => quebra(tx(r0.nome), maxCar, 2).length));
@@ -893,8 +917,12 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
     const de = ativas.filter(x => linhaDe[x.id] === r - 1), para = ativas.filter(x => linhaDe[x.id] === r);
     for (const a of de) for (const b of para) {
       const xDe = x => (aoLado && !ehTarefa(x) ? centro(x)[0] - faixa / 2 + 26 : centro(x)[0]);
-      const x1 = xDe(a), x2 = xDe(b), y1 = baixoDe(a), y2 = cimaDe(b) - 2, meio = (y1 + y2) / 2;
-      setas.push(s('path', { d: `M${x1},${y1} C${x1},${meio} ${x2},${meio} ${x2},${y2}`, class: `bp-seta${a.raia !== b.raia ? ' passagem' : ''}`, 'marker-end': 'url(#bp-ponta)' }));
+      // item 18 (rodada 5): de evento ou losango com o nome ao lado, a seta desce reta (à esquerda do nome) até passar
+      // do fim do nome, e só então faz a curva: nunca corre por baixo do rótulo
+      const nA = aoLado && !ehTarefa(a) ? linhasDe(a).length : 0;
+      const fimNome = nA ? centro(a)[1] + ((nA - 1) * (lh - 1)) / 2 + fs * 0.35 + 7 : -Infinity;
+      const x1 = xDe(a), x2 = xDe(b), y0 = baixoDe(a), y1 = x1 !== x2 ? Math.max(y0, fimNome) : y0, y2 = cimaDe(b) - 2, meio = (y1 + y2) / 2;
+      setas.push(s('path', { d: `M${x1},${y0}${y1 > y0 ? ` L${x1},${y1}` : ''} C${x1},${meio} ${x2},${meio} ${x2},${y2}`, class: `bp-seta${a.raia !== b.raia ? ' passagem' : ''}`, 'marker-end': 'url(#bp-ponta)' }));
     }
   }
   const faixas = raias.map((r0, k) => s('g', {}, vertical ? s('rect', { x: 2 + faixa * k, y: 0, width: faixa, height: H, class: `bp-raia r${k % 2}` }) : s('rect', { x: 0, y: 2 + faixa * k, width: W, height: faixa, class: `bp-raia r${k % 2}` }),
@@ -974,15 +1002,16 @@ function APARELHO_CONTROLE(e, disparar, ex, ui) {
   const lsc = i => (Array.isArray(c.lsc) ? c.lsc[i] : c.lsc), lic = i => (Array.isArray(c.lic) ? c.lic[i] : c.lic);
   const W = largSvg(620), H = estreito() ? 210 : 250, m = { l: 40, r: 10, t: 12, b: 26 };
   const cands = [...vals, ...(e.calculado ? [...vals.map((_, i) => lsc(i)), ...vals.map((_, i) => lic(i))] : []), e.espec?.lse, e.espec?.lie].filter(v => typeof v === 'number' && isFinite(v)).map(v => v * por);
-  let yMin = Math.min(...cands), yMax = Math.max(...cands); const folga = (yMax - yMin) * 0.12 || 1; yMin = Math.max(e.naoNegativo || e.tipo !== 'i' ? 0 : -Infinity, yMin - folga); yMax += folga;
+  let yMin = Math.min(...cands), yMax = Math.max(...cands); const folga = (yMax - yMin) * 0.06 || 1; yMin = Math.max(e.naoNegativo || e.tipo !== 'i' ? 0 : -Infinity, yMin - folga); yMax += folga;
+  const eixoY = marcasBonitas(yMin, yMax, { maxInt: 6 }); yMin = eixoY.min; yMax = eixoY.max;
+  m.l = Math.max(m.l, Math.ceil(Math.max(...eixoY.marcas.map(v => medeTx(fmt(v, eixoY.casas), fsDesenho()))) + 10));
   const x = i => esc(i, 0, Math.max(1, n - 1), m.l, W - m.r), y = v => esc(v * por, yMin, yMax, H - m.b, m.t);
   const g = [];
   const [bi, bf] = e.base;
   g.push(s('rect', { x: x(bi - 1) - 4, y: m.t, width: x(bf - 1) - x(bi - 1) + 8, height: H - m.t - m.b, class: 'ctl-base' }));
-  const passoY = (yMax - yMin) / 4;
-  for (let k = 0; k <= 4; k++) { const v = yMin + passoY * k; g.push(s('line', { x1: m.l, x2: W - m.r, y1: esc(v, yMin, yMax, H - m.b, m.t), y2: esc(v, yMin, yMax, H - m.b, m.t), class: 'eixo-grade' }), s('text', { x: m.l - 5, y: esc(v, yMin, yMax, H - m.b, m.t) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(v, v < 10 ? 1 : 0))); }
-  const passoX = Math.max(1, Math.ceil(n / (estreito() ? 6 : 10)));
-  for (let i = 0; i < n; i += passoX) g.push(s('text', { x: x(i), y: H - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, String(i + 1)));
+  for (const v of eixoY.marcas) { g.push(s('line', { x1: m.l, x2: W - m.r, y1: esc(v, yMin, yMax, H - m.b, m.t), y2: esc(v, yMin, yMax, H - m.b, m.t), class: 'eixo-grade' }), s('text', { x: m.l - 5, y: esc(v, yMin, yMax, H - m.b, m.t) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(v, eixoY.casas))); }
+  const passoX = passoContagem(n, estreito() ? 5 : 10);
+  for (let i = 0; i < n; i++) if (i === 0 || (i + 1) % passoX === 0) g.push(s('text', { x: x(i), y: H - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, String(i + 1)));
   // a série vem antes dos rótulos: eles procuram lugar sem encostar em ponto nem em traço
   const ptsXY = vals.map((v, i) => [x(i), y(v)]);
   const obst = [...caixasPontos(ptsXY, 7), ...caixasLinha(ptsXY)];
@@ -1025,7 +1054,7 @@ function APARELHO_CONTROLE(e, disparar, ex, ui) {
     const ordem = e.ordemPareto.map(id => e.pareto.find(p => p.id === id));
     const peso = p => M.helpers.CONTROLE.pesoPareto(e, p);
     const total = ordem.reduce((t, p) => t + peso(p), 0) || 1;
-    const Wp = largSvg(560), Hp = 200, mp = { l: 40, r: 40, t: 12, b: 34 };
+    const Wp = largSvg(560), Hp = 200, mp = { l: 40, r: Math.max(40, Math.ceil(medeTx('100%', fsDesenho()) + 8)), t: 12, b: 34 };
     const bw = (Wp - mp.l - mp.r) / ordem.length;
     const maxV = Math.max(...ordem.map(peso)) || 1;
     let ac = 0;
@@ -1036,7 +1065,7 @@ function APARELHO_CONTROLE(e, disparar, ex, ui) {
     const rotP = L('Gráfico de Pareto: barras em ordem e linha do acumulado', 'Pareto chart: bars in order and cumulative line');
     ac = 0;
     pareto = secao(L('Pareto', 'Pareto'), h('figure', { class: 'lab-fig' },
-      h('div', { class: 'lab-carta' }, svgFig(rotP, Wp, Hp, eixosMao(mp.l, mp.t, Wp - mp.r, Hp - mp.b), [0, 0.5, 0.8, 1].map(f => s('g', {}, s('line', { x1: mp.l, x2: Wp - mp.r, y1: esc(f, 0, 1, Hp - mp.b, mp.t), y2: esc(f, 0, 1, Hp - mp.b, mp.t), class: f === 0.8 ? 'par-80' : 'eixo-grade' }), s('text', { x: Wp - mp.r + 4, y: esc(f, 0, 1, Hp - mp.b, mp.t) + 4, class: 'eixo-tx' }, pct(f)))),
+      h('div', { class: 'lab-carta' }, svgFig(rotP, Wp, Hp, eixosMao(mp.l, mp.t, Wp - mp.r, Hp - mp.b), [0, 0.2, 0.4, 0.6, 0.8, 1].map(f => s('g', {}, s('line', { x1: mp.l, x2: Wp - mp.r, y1: esc(f, 0, 1, Hp - mp.b, mp.t), y2: esc(f, 0, 1, Hp - mp.b, mp.t), class: f === 0.8 ? 'par-80' : 'eixo-grade' }), s('text', { x: Wp - mp.r + 4, y: esc(f, 0, 1, Hp - mp.b, mp.t) + 4, class: 'eixo-tx' }, pct(f)))),
         barras, s('polyline', { points: pts.join(' '), class: 'par-acum' }), pts.map(p0 => { const [a0, b0] = p0.split(','); return s('circle', { cx: a0, cy: b0, r: 3.5, class: 'par-ponto' }); }))),
       tabelaAlt(rotP, ['#', L('Categoria', 'Category'), e.paretoPor === 'custo' ? L('Custo', 'Cost') : L('Qtd.', 'Count'), L('Acum.', 'Cum.')], ordem.map((p, k) => { ac += peso(p); return [String(k + 1), tx(p.nome), e.paretoPor === 'custo' ? rs(peso(p)) : fmt(peso(p)), pct(ac / total)]; }))),
       h('ol', { class: 'par-lista' }, ordem.map((p, k) => papel(p.id, { tag: 'li', class: e.vitais.includes(p.id) ? 'vital' : '' },
@@ -1064,7 +1093,12 @@ function APARELHO_CONTROLE(e, disparar, ex, ui) {
 function APARELHO_LINHA(e, disparar, ex, ui) {
   const c = M.linhaCalc(e);
   const u = un(e, L('itens/h', 'items/h'));
-  const W = largSvg(600), linhaH = 34, m = { l: estreito() ? 96 : 130, r: 44, t: 8, b: 22 };
+  // item 15 (rodada 5): a margem da esquerda é medida pelo nome mais comprido, no tamanho que o texto tem no desenho
+  // (no celular a escala fica perto de 1; no computador o desenho pode encolher até ~3/4, e o texto cresce na mesma
+  // proporção); nome que não cabe em 45% da largura é abreviado com "…"
+  const W = largSvg(600), linhaH = 34, fsN = fsDesenho(), cabeN = W * 0.45 - 12;
+  const nomeEst = st => { let t0 = String(tx(st.nome)); if (medeTx(t0, fsN) <= cabeN) return t0; while (t0.length > 3 && medeTx(`${t0}…`, fsN) > cabeN) t0 = t0.slice(0, -1); return `${t0.trimEnd()}…`; };
+  const m = { l: Math.max(estreito() ? 60 : 96, Math.ceil(Math.max(...e.estacoes.map(st => medeTx(nomeEst(st), fsN))) + 12)), r: 44, t: 8, b: 22 };
   const H = m.t + m.b + linhaH * e.estacoes.length;
   const maxV = Math.max(e.demanda, ...c.est.map(s0 => s0.cap), e.ritmo || 0) * 1.1;
   const x = v => esc(v, 0, maxV, m.l, W - m.r);
@@ -1075,7 +1109,7 @@ function APARELHO_LINHA(e, disparar, ex, ui) {
   const barras = e.estacoes.map((st, k) => { const ef = c.est[k]; const y0 = m.t + k * linhaH, yt = y0 + linhaH / 2 + 5, fim = x(ef.cap);
     const lin = [x(e.demanda), e.ritmo ? x(e.ritmo) : -1].filter(v => v > fim - 2).sort((a, b) => a - b);
     const pos = rotuloLivre([{ x: fim + 5, y: yt }, ...lin.map(v => ({ x: v + 7, y: yt })), { x: fim - 5, y: y0 + 2, anc: 'end' }], fmt(ef.ef), obst, limL);
-    return s('g', {}, s('text', { x: m.l - 6, y: yt, class: 'eixo-tx nome', 'text-anchor': 'end' }, String(tx(st.nome)).slice(0, estreito() ? 12 : 18)),
+    return s('g', {}, s('text', { x: m.l - 6, y: yt, class: 'eixo-tx nome', 'text-anchor': 'end' }, nomeEst(st)),
       ef.paradas ? s('rect', { x: m.l, y: y0 + 6, width: fim - m.l, height: linhaH - 12, class: 'lin-perda' }) : null,
       s('rect', { x: m.l, y: y0 + 6, width: Math.max(1, x(ef.ef) - m.l), height: linhaH - 12, class: 'lin-cap' }),
       rotuloEl(pos, fmt(ef.ef))); });
@@ -1108,14 +1142,14 @@ function APARELHO_LINHA(e, disparar, ex, ui) {
     let grafSim = null;
     if (r) {
       const Ws = largSvg(600), Hs = 170, ms = { l: 40, r: 10, t: 10, b: 40 };
-      const maxP = Math.max(1, r.horas.at(-1).produzido, e.horas * c.capGargalo);
+      const eixoP = marcasBonitas(0, Math.max(1, r.horas.at(-1).produzido, e.horas * c.capGargalo), { maxInt: 4, inteiro: true }), maxP = eixoP.max;
       const xs = hh => esc(hh, 0, e.horas, ms.l, Ws - ms.r), ys = v => esc(v, 0, maxP, Hs - ms.b, ms.t);
       const linhaIdeal = s('line', { x1: xs(0), y1: ys(0), x2: xs(e.horas), y2: ys(e.horas * c.vazao), class: 'sim-ideal' });
       const linhaReal = s('polyline', { points: [`${xs(0)},${ys(0)}`, ...r.horas.map(hh => `${xs(hh.h)},${ys(hh.produzido)}`)].join(' '), class: 'sim-real' });
       const paradas = r.horas.flatMap(hh => hh.parada.map((p, k) => (p ? s('rect', { x: xs(hh.h - 1) + 1, y: Hs - ms.b + 12 + k * 4, width: Math.max(2, xs(1) - xs(0) - 2), height: 3, class: 'sim-parada' }) : null)));
       const rotS = L(`Simulação de ${e.horas} horas: peças prontas acumuladas`, `${e.horas}-hour simulation: cumulative finished items`);
       grafSim = h('figure', { class: 'lab-fig' }, h('figcaption', {}, rotS),
-        h('div', { class: 'lab-carta' }, svgFig(rotS, Ws, Hs, eixosMao(ms.l, ms.t, Ws - ms.r, Hs - ms.b), [0, 0.5, 1].map(f => s('g', {}, s('line', { x1: ms.l, x2: Ws - ms.r, y1: ys(maxP * f), y2: ys(maxP * f), class: 'eixo-grade' }), s('text', { x: ms.l - 4, y: ys(maxP * f) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(maxP * f, 0)))),
+        h('div', { class: 'lab-carta' }, svgFig(rotS, Ws, Hs, eixosMao(ms.l, ms.t, Ws - ms.r, Hs - ms.b), eixoP.marcas.map(v => s('g', {}, s('line', { x1: ms.l, x2: Ws - ms.r, y1: ys(v), y2: ys(v), class: 'eixo-grade' }), s('text', { x: ms.l - 4, y: ys(v) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(v, 0)))),
           r.horas.map(hh => s('text', { x: xs(hh.h), y: Hs - ms.b + 10, class: 'eixo-tx', 'text-anchor': 'middle' }, hh.h % 2 === 0 || e.horas <= 8 ? `${hh.h}h` : '')), linhaIdeal, linhaReal, paradas)),
         h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-real', 'aria-hidden': 'true' }), L('prontas (simulado)', 'finished (simulated)')), h('li', {}, h('i', { class: 'leg-ideal', 'aria-hidden': 'true' }), L('sem paradas', 'with no stoppages')), h('li', {}, h('i', { class: 'leg-parada', 'aria-hidden': 'true' }), L('hora com parada (uma faixa por estação)', 'hour with a stoppage (one strip per station)'))),
         tabelaAlt(rotS, [L('Hora', 'Hour'), L('Prontas', 'Finished'), L('Na frente do gargalo', 'In front of the bottleneck'), L('Paradas', 'Stopped')], r.horas.map(hh => [String(hh.h), fmt(hh.produzido), fmt(hh.antesGargalo), hh.parada.map((p, k) => (p ? tx(e.estacoes[k].nome) : null)).filter(Boolean).join(', ') || '—'])));
@@ -1166,16 +1200,18 @@ function APARELHO_FILA(e, disparar, ex, ui) {
     instavel ? s('g', { class: 'fila-cresce' }, s('text', { x: 10, y: 16, class: 'eixo-tx alerta rot' }, L('a fila só cresce', 'it keeps growing')),
       s('path', { d: `M${estreito() ? 150 : 210},${H - 12 - 48 * esc0 - 6} L14,${H - 12 - 48 * esc0 - 6} m8,-6 l-8,6 l8,6`, class: 'fila-seta' })) : null);
   // curva de espera × ocupação (com c atendentes): por que 90% ocupado é perigoso
-  const Wc = largSvg(560), Hc = 190, mc = { l: 42, r: 12, t: 10, b: 30 };
+  // item 16 (rodada 5): ocupação de 20 em 20% (40%, 60%, 80%, 100%: nada colado), espera em minutos com "min" escrito
+  const Wc = largSvg(560), Hc = 200, mc = { l: 42, r: 22, t: 26, b: 30 };
   const pts = [];
   for (let rho = 0.3; rho <= 0.97 + 1e-9; rho += 0.01) { const q = M.filaMMc({ lambda: rho * e.c * (60 / p.atendimentoMin), atendimentoMin: p.atendimentoMin, c: e.c }); if (q.estavel) pts.push([rho, q.wqMin]); }
-  const maxW = Math.max(5, Math.min(60, pts.at(-1)?.[1] || 5));
+  const eixoW = marcasBonitas(0, Math.max(5, Math.min(60, pts.at(-1)?.[1] || 5)), { maxInt: 4, inteiro: true }), maxW = eixoW.max;
   const xc = v => esc(v, 0.3, 1, mc.l, Wc - mc.r), yc = v => esc(Math.min(v, maxW), 0, maxW, Hc - mc.b, mc.t);
   const rotC = L(`Espera média na fila conforme a ocupação, com ${e.c} atendentes e ${fmt(p.atendimentoMin)} min por atendimento`, `Average queue wait by utilisation, with ${e.c} servers and ${fmt(p.atendimentoMin)} min per service`);
-  const curva = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Espera × ocupação', 'Wait × utilisation')),
+  const curva = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Espera (min) × ocupação', 'Wait (min) × utilisation')),
     h('div', { class: 'lab-carta' }, svgFig(rotC, Wc, Hc,
-      [0.3, 0.5, 0.7, 0.9, 1].map(v => s('g', {}, s('line', { x1: xc(v), x2: xc(v), y1: mc.t, y2: Hc - mc.b, class: 'eixo-grade' }), s('text', { x: xc(v), y: Hc - 10, class: 'eixo-tx', 'text-anchor': 'middle' }, pct(v)))),
-      [0, maxW / 2, maxW].map(v => s('text', { x: mc.l - 5, y: yc(v) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, `${fmt(v, 0)}′`)),
+      [0.4, 0.6, 0.8, 1].map(v => s('g', {}, s('line', { x1: xc(v), x2: xc(v), y1: mc.t, y2: Hc - mc.b, class: 'eixo-grade' }), s('text', { x: xc(v), y: Hc - 10, class: 'eixo-tx', 'text-anchor': 'middle' }, pct(v)))),
+      eixoW.marcas.map(v => s('g', {}, v ? s('line', { x1: mc.l, x2: Wc - mc.r, y1: yc(v), y2: yc(v), class: 'eixo-grade' }) : null, s('text', { x: mc.l - 5, y: yc(v) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(v, 0)))),
+      s('text', { x: mc.l + 5, y: mc.t - 8, class: 'eixo-tx eixo-un' }, 'min'),
       eixosMao(mc.l, mc.t, Wc - mc.r, Hc - mc.b),
       s('polyline', { points: pts.map(([a, b]) => `${xc(a)},${yc(b)}`).join(' '), class: 'fila-curva' }),
       (() => { // o "agora" procura lugar longe da curva
@@ -1201,11 +1237,11 @@ function APARELHO_FILA(e, disparar, ex, ui) {
     const q = e.sim;
     let g = null;
     if (q) {
-      const Ws = largSvg(560), Hs = 140, ms = { l: 34, r: 8, t: 8, b: 24 }, mx = Math.max(4, q.filaMax);
+      const Ws = largSvg(560), Hs = 140, ms = { l: 34, r: 8, t: 8, b: 24 }, eixoQ = marcasBonitas(0, Math.max(4, q.filaMax), { maxInt: 4, inteiro: true }), mx = eixoQ.max;
       const bw = (Ws - ms.l - ms.r) / q.amostras.length;
       const rotS = L(`Um dia sorteado: pessoas na fila a cada 15 minutos, durante ${e.horas} horas`, `A random day: people queuing every 15 minutes, over ${e.horas} hours`);
       g = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Fila ao longo do dia (simulado)', 'Queue through the day (simulated)')),
-        h('div', { class: 'lab-carta' }, svgFig(rotS, Ws, Hs, eixosMao(ms.l, ms.t, Ws - ms.r, Hs - ms.b), [0, mx].map(v => s('text', { x: ms.l - 4, y: esc(v, 0, mx, Hs - ms.b, ms.t) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, String(v))),
+        h('div', { class: 'lab-carta' }, svgFig(rotS, Ws, Hs, eixosMao(ms.l, ms.t, Ws - ms.r, Hs - ms.b), eixoQ.marcas.map(v => s('g', {}, v ? s('line', { x1: ms.l, x2: Ws - ms.r, y1: esc(v, 0, mx, Hs - ms.b, ms.t), y2: esc(v, 0, mx, Hs - ms.b, ms.t), class: 'eixo-grade' }) : null, s('text', { x: ms.l - 4, y: esc(v, 0, mx, Hs - ms.b, ms.t) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, String(v)))),
           q.amostras.map((a, i) => s('rect', { x: ms.l + i * bw + 0.5, y: esc(a.fila, 0, mx, Hs - ms.b, ms.t), width: Math.max(1, bw - 1), height: Hs - ms.b - esc(a.fila, 0, mx, Hs - ms.b, ms.t), class: 'fila-barra' })),
           q.amostras.filter(a => a.min % 120 === 0).map(a => s('text', { x: ms.l + (a.min / 15) * bw, y: Hs - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, `${a.min / 60}h`)))),
         tabelaAlt(rotS, [L('Minuto', 'Minute'), L('Na fila', 'Queuing')], q.amostras.map(a => [String(a.min), String(a.fila)])));
@@ -1253,13 +1289,14 @@ function APARELHO_PAINEL(e, disparar, ex, ui) {
           pode(ex, 'preencher') ? campoNum(L(...NOMES_CAMPO[cp]), v != null ? fmt(v, 4) : '', val => disparar({ a: 'preencher', campo: cp, v: lerNum(val) }), `cp-${cp}`, { largura: 'medio' }) : h('p', {}, L(...NOMES_CAMPO[cp])),
           v != null ? h('p', { class: ok ? 'lab-ok pn-confere' : 'lab-erro-tx pn-refaz' }, ok ? L('Confere', 'Checks out') : L('Ainda não confere: refaça a conta.', 'Doesn\'t check out yet: redo the sum.')) : null); }))));
     if (e.periodos.length) {
-      const W = largSvg(580), H = 210, m = { l: 56, r: 12, t: 12, b: 28 };
-      const n = e.periodos.length, maxV = Math.max(e.ont || 0, ...e.periodos.flatMap(p => [p.vp, p.va, p.cr].filter(v => typeof v === 'number'))) * 1.05;
+      const n = e.periodos.length, eixoV = marcasBonitas(0, Math.max(1, e.ont || 0, ...e.periodos.flatMap(p => [p.vp, p.va, p.cr].filter(v => typeof v === 'number'))) * 1.02, { maxInt: 5 }), maxV = eixoV.max;
+      const rotV = v => (v ? fmt(v / 1000, Math.max(0, eixoV.casas - 3)) + L(' mil', 'k') : '0');
+      const W = largSvg(580), H = 210, m = { l: Math.max(40, Math.ceil(Math.max(...eixoV.marcas.map(v => medeTx(rotV(v), fsDesenho()))) + 10)), r: 12, t: 12, b: 28 };
       const x = i => esc(i, 0, n - 1 || 1, m.l, W - m.r), y = v => esc(v, 0, maxV, H - m.b, m.t);
       const serie = (k, cls) => { const pts = e.periodos.map((p, i) => [i, p[k]]).filter(([, v]) => typeof v === 'number'); return pts.length ? s('polyline', { points: pts.map(([i, v]) => `${x(i)},${y(v)}`).join(' '), class: `pn-${cls}` }) : null; };
       const rot = L('Curva S: valor planejado, valor agregado e custo real acumulados por período', 'S-curve: cumulative planned value, earned value and actual cost by period');
       curva = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Curva S (acumulado)', 'S-curve (cumulative)')),
-        h('div', { class: 'lab-carta' }, svgFig(rot, W, H, eixosMao(m.l, m.t, W - m.r, H - m.b), [0, 0.5, 1].map(f => s('g', {}, s('line', { x1: m.l, x2: W - m.r, y1: y(maxV * f), y2: y(maxV * f), class: 'eixo-grade' }), s('text', { x: m.l - 5, y: y(maxV * f) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(maxV * f / 1000, 0) + L(' mil', 'k')))),
+        h('div', { class: 'lab-carta' }, svgFig(rot, W, H, eixosMao(m.l, m.t, W - m.r, H - m.b), eixoV.marcas.map(v => s('g', {}, s('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: 'eixo-grade' }), s('text', { x: m.l - 5, y: y(v) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, rotV(v)))),
           e.periodos.map((p, i) => s('text', { x: x(i), y: H - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, tx(p.rot) || String(i + 1))),
           e.ont ? s('line', { x1: m.l, x2: W - m.r, y1: y(e.ont), y2: y(e.ont), class: 'pn-ont' }) : null, serie('vp', 'vp'), serie('va', 'va'), serie('cr', 'cr'))),
         h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-vp', 'aria-hidden': 'true' }), L('VP', 'PV')), h('li', {}, h('i', { class: 'leg-va', 'aria-hidden': 'true' }), L('VA', 'EV')), h('li', {}, h('i', { class: 'leg-cr', 'aria-hidden': 'true' }), L('CR', 'AC')), e.ont ? h('li', {}, h('i', { class: 'leg-ont', 'aria-hidden': 'true' }), L('ONT', 'BAC')) : null),
