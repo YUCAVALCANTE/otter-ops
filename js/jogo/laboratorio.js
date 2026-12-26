@@ -9,10 +9,15 @@ import * as M from './lab-modelos.js';
 
 let serie = 0;
 const nid = p => `${p}-${++serie}`;
-const btn = (rot, fn, attrs = {}) => h('button', { type: 'button', class: `lab-btn ${attrs.class || ''}`, onclick: fn, ...Object.fromEntries(Object.entries(attrs).filter(([k]) => k !== 'class')) }, rot);
-const toque = () => matchMedia('(pointer: coarse)').matches;
+// botão de papelão. Quando há um rótulo mais longo que o texto visível, ele vai como continuação escondida do próprio texto
+// (o nome acessível sempre começa pelo que está escrito no botão)
+const btn = (rot, fn, attrs = {}) => {
+  const { class: cls = '', 'aria-label': rotulo, ...resto } = attrs;
+  const vis = typeof rot === 'string' ? rot : '';
+  const extra = rotulo && vis ? h('span', { class: 'visualmente-oculto' }, rotulo.startsWith(vis) ? rotulo.slice(vis.length) : ` · ${rotulo}`) : null;
+  return h('button', { type: 'button', class: `lab-btn ${cls}`, onclick: fn, 'aria-label': extra ? null : rotulo, ...resto }, rot, extra);
+};
 const estreito = () => matchMedia('(max-width: 600px)').matches;
-const campo = (rot, input, ajuda) => { const id = input.id || nid('c'); input.id = id; return h('div', { class: 'lab-campo' }, h('label', { for: id }, rot), input, ajuda ? h('p', { class: 'lab-ajuda' }, ajuda) : null); };
 const estilo = (el, props) => { for (const [k, v] of Object.entries(props)) el.style.setProperty(k, v); return el; };
 // cada cartão de papel tem um giro pequeno e fixo (sai do id, para não pular a cada redesenho)
 const giro = id => { let n = 0; for (const c of String(id)) n = (n * 31 + c.charCodeAt(0)) % 997; return `${((n % 7) - 3) * 0.45}deg`; };
@@ -51,19 +56,70 @@ const tabelaAlt = (legenda, colunas, linhas, aberta = false) => h('details', { c
       h('tbody', {}, linhas.map(l => h('tr', {}, l.map((c, k) => (k ? h('td', {}, c) : h('th', { scope: 'row' }, c)))))))));
 const svgFig = (rotulo, w, hh, ...filhos) => s('svg', { viewBox: `0 0 ${w} ${hh}`, class: 'lab-svg', role: 'img', 'aria-label': rotulo, preserveAspectRatio: 'xMidYMid meet' }, s('title', {}, rotulo), ...filhos);
 const esc = (v, a, b, c, d) => (b === a ? c : c + ((v - a) / (b - a)) * (d - c));
-const grupoBotoes = (rotulo, opcoes, atual, fn, k) => h('div', { class: 'lab-seg', role: 'group', 'aria-label': rotulo },
-  opcoes.map(([v, r]) => btn(r, () => fn(v), { 'aria-pressed': String(atual === v), 'data-k': `${k}-${v}` })));
-const seletor = (rot, opcoes, valor, fn, k, attrs = {}) => campo(rot, h('select', { 'data-k': k, onchange: ev => fn(ev.target.value), ...attrs },
-  opcoes.map(([v, r]) => h('option', { value: v, selected: String(v) === String(valor) || null }, r))));
-// campo de número com botão de confirmar (Enter também confirma)
+const vo = t => h('span', { class: 'visualmente-oculto' }, t);
+// fichas de papel: escolher uma entre poucas opções tocando (ou Tab e Enter). Estilo "ficha" (etiqueta de papel),
+// "carimbo" (respostas: mitigar, transferir…) ou "numero" (1 a 5 da matriz). O nome acessível é o próprio texto da ficha.
+function fichas(rot, opcoes, valor, fn, k, { estilo = 'ficha', desmarca = false, rotVisivel = true, cls = '' } = {}) {
+  const id = nid('g');
+  return h('div', { class: `lab-escolha lab-escolha-${estilo} ${cls}` },
+    h('span', { class: rotVisivel ? 'lab-escolha-rot' : 'visualmente-oculto', id }, rot),
+    h('div', { class: 'lab-fichas', role: 'group', 'aria-labelledby': id },
+      opcoes.map(([v, r, extra]) => { const on = valor != null && String(v) === String(valor);
+        return h('button', { type: 'button', class: `lab-${estilo}${on ? ' on' : ''}`, 'aria-pressed': String(on), 'data-k': `${k}-${v}`, onclick: () => fn(on && desmarca ? '' : v) },
+          h('span', { class: 'lab-ficha-tx' }, r), extra ? h('small', {}, extra) : null); })));
+}
+// as listas de escolha viraram fichas; a opção vazia ("ninguém", "escolha…") vira tocar de novo na ficha marcada para desmarcar
+const seletor = (rot, opcoes, valor, fn, k) => fichas(rot, opcoes.filter(([v]) => v !== ''), valor === '' ? null : valor, fn, k, { desmarca: opcoes.some(([v]) => v === '') });
+const carimbos = (rot, opcoes, valor, fn, k, op = {}) => fichas(rot, opcoes, valor, fn, k, { estilo: 'carimbo', ...op });
+// botões − e + de papelão em volta de um número (WIP, dia de início, tamanho do lote, defasagem…)
+function contador(rot, valor, fn, k, { min = 0, max = 99, passo = 1, mostrar = v => fmt(v), vazio = '—', inicio = null, ajuda } = {}) {
+  const id = nid('ct');
+  const v = valor == null || valor === '' || Number.isNaN(+valor) ? null : +valor;
+  const ir = d => { const nv = v == null ? (inicio ?? min) : Math.min(max, Math.max(min, Math.round((v + d * passo) * 1000) / 1000)); if (nv === v) return; anunciar(`${rot}: ${mostrar(nv)}`); fn(nv); };
+  const mm = (sinal, d, rotAcao) => h('button', { type: 'button', class: 'lab-mm', 'data-k': `${k}-${d < 0 ? 'menos' : 'mais'}`, disabled: (v != null && (d < 0 ? v <= min : v >= max)) || null, onclick: () => ir(d) },
+    h('span', { 'aria-hidden': 'true' }, sinal), vo(`${rotAcao}: ${rot}`));
+  return h('div', { class: 'lab-contador', role: 'group', 'aria-labelledby': id },
+    h('span', { class: 'lab-escolha-rot', id }, rot),
+    h('span', { class: 'lab-contador-in' }, mm('−', -1, L('Menos', 'Less')), h('span', { class: `lab-contador-v${v == null ? ' vazio' : ''}` }, v == null ? vazio : mostrar(v)), mm('+', 1, L('Mais', 'More'))),
+    ajuda ? h('p', { class: 'lab-ajuda' }, ajuda) : null);
+}
+// alavanca de papelão (para valores em reais): arrastar, setas do teclado, ou os botões finos − e +
+function alavanca(rot, valor, fn, k, { min = 0, max = 100, passo = 1, mostrar = v => fmt(v) } = {}) {
+  const id = nid('al');
+  const v = valor == null || Number.isNaN(+valor) ? null : +valor;
+  const saida = h('span', { class: `lab-alavanca-v${v == null ? ' vazio' : ''}` }, v == null ? L('não definida', 'not set') : mostrar(v));
+  const inp = h('input', { type: 'range', id, min, max, step: passo, value: v ?? min, 'data-k': k, 'aria-valuetext': v == null ? L('não definida', 'not set') : mostrar(v),
+    oninput: ev => { saida.textContent = mostrar(+ev.target.value); saida.classList.remove('vazio'); }, onchange: ev => fn(+ev.target.value) });
+  const mm = (sinal, d, rotAcao) => h('button', { type: 'button', class: 'lab-mm', 'data-k': `${k}-${d < 0 ? 'menos' : 'mais'}`, disabled: (v != null && (d < 0 ? v <= min : v >= max)) || null,
+    onclick: () => { const nv = Math.min(max, Math.max(min, (v ?? 0) + d * passo)); anunciar(`${rot}: ${mostrar(nv)}`); fn(nv); } }, h('span', { 'aria-hidden': 'true' }, sinal), vo(`${rotAcao} ${mostrar(passo)}: ${rot}`));
+  return h('div', { class: 'lab-alavanca' }, h('label', { for: id, class: 'lab-escolha-rot' }, rot), saida,
+    h('span', { class: 'lab-alavanca-linha' }, mm('−', -1, L('Menos', 'Less')), inp, mm('+', 1, L('Mais', 'More'))));
+}
+// até onde vai a alavanca de reais: o dobro do maior valor que as metas citam (ou um padrão), arredondado
+const escalaReais = (ex, verif, padrao) => { const nums = (ex.metas || []).filter(m => m.c[0] === verif).flatMap(m => m.c.slice(1).filter(x => typeof x === 'number'));
+  const alvo = nums.length ? Math.max(...nums) * 2 : padrao; const p = 10 ** Math.floor(Math.log10(alvo)); return Math.ceil(alvo / p) * p; };
+// passo "redondo" para uma alavanca que vai até max (100, 500, 1.000…)
+const passoRedondo = (max, ex, verif) => {
+  const a = max / 200; const p0 = 10 ** Math.floor(Math.log10(a || 1)); let passo = a / p0 >= 5 ? 5 * p0 : a / p0 >= 2 ? 2 * p0 : p0;
+  // o passo tem de cair dentro de cada faixa que as metas pedem (ex.: reserva entre 17.800 e 17.800)
+  const faixas = ex ? (ex.metas || []).filter(m => m.c[0] === verif).map(m => m.c.filter(x => typeof x === 'number').slice(-2)).filter(f => f.length === 2) : [];
+  const cabe = q => faixas.every(([x, y]) => Math.floor(y / q) * q >= x);
+  const desce = q => { const m = q / 10 ** Math.floor(Math.log10(q)); return m === 5 ? q * 0.4 : q / 2; }; // 1000 → 500 → 200 → 100 → 50…
+  while (passo > 1 && !cabe(passo)) passo = desce(passo);
+  return Math.max(1, Math.round(passo));
+};
+// número que é a resposta de uma conta (valor agregado): campo de papel com o botão de conferir ao lado (Enter também confere)
 function campoNum(rot, valor, fn, k, { sufixo, largura = 'curto', ajuda } = {}) {
   const inp = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'data-k': k, value: valor ?? '', class: `lab-num-in ${largura}`,
     onkeydown: ev => { if (ev.key === 'Enter') { ev.preventDefault(); fn(inp.value); } } });
   const id = nid('n'); inp.id = id;
   return h('div', { class: 'lab-campo lab-campo-num' }, h('label', { for: id }, rot),
-    h('span', { class: 'lab-num-linha' }, inp, sufixo ? h('span', { class: 'lab-sufixo' }, sufixo) : null, btn(L('OK', 'OK'), () => fn(inp.value), { 'data-k': `${k}-ok`, 'aria-label': `${L('Confirmar', 'Confirm')}: ${rot}` })),
+    h('span', { class: 'lab-num-linha' }, inp, sufixo ? h('span', { class: 'lab-sufixo' }, sufixo) : null, btn([L('Conferir', 'Check'), vo(`: ${rot}`)], () => fn(inp.value), { 'data-k': `${k}-ok` })),
     ajuda ? h('p', { class: 'lab-ajuda' }, ajuda) : null);
 }
+// "1 dia", "2 dias"; "1 min", "3 min"
+const nUn = (n, unidade) => `${fmt(n)} ${Math.abs(n) === 1 ? String(unidade).replace(/s$/, '') : unidade}`;
+const diasTx = n => L(`${fmt(n)} ${Math.abs(n) === 1 ? 'dia' : 'dias'}`, `${fmt(n)} ${Math.abs(n) === 1 ? 'day' : 'days'}`);
 const sobeDesce = (rotulo, k, i, n, fn) => h('span', { class: 'lab-ordem' },
   btn(h('span', { 'aria-hidden': 'true' }, '▲'), () => fn(-1), { class: 'mini', disabled: i === 0 || null, 'aria-label': `${L('Subir', 'Move up')}: ${rotulo}`, 'data-k': `${k}-sobe` }),
   btn(h('span', { 'aria-hidden': 'true' }, '▼'), () => fn(1), { class: 'mini', disabled: i === n - 1 || null, 'aria-label': `${L('Descer', 'Move down')}: ${rotulo}`, 'data-k': `${k}-desce` }));
@@ -87,6 +143,20 @@ const MSGS = {
   numeroInvalido: ['Escreva um número (ex.: 0,92 ou 12500).', 'Type a number (e.g. 0.92 or 12500).'],
 };
 const msgTx = k => (MSGS[k] ? L(...MSGS[k]) : '');
+// o recado da Otter na bancada quando o laboratório não traz uma ajuda própria
+const FALAS = {
+  quadro: ['Toque num cartão (ou Tab e Enter) para pegá-lo e depois em “Pôr aqui” na coluna certa. Errou? É só pegar de novo.', 'Tap a card (or Tab and Enter) to pick it up, then “Put here” on the right column. Wrong? Just pick it up again.'],
+  eap: ['Pegue uma peça e escolha embaixo de quem ela fica. O que não é do projeto fica fora da árvore.', 'Pick a piece and choose what it hangs under. What isn\'t part of the project stays off the tree.'],
+  rede: ['Mexa nas ligações e veja o fim do projeto e o caminho crítico mudarem.', 'Change the links and watch the finish and the critical path move.'],
+  recursos: ['Escolha quem faz cada tarefa e em que dia começa, sem passar da capacidade de ninguém.', 'Choose who does each task and which day it starts, without overloading anyone.'],
+  riscos: ['Abra uma linha do registro de cada vez e carimbe a sua decisão.', 'Open one register line at a time and stamp your decision.'],
+  processo: ['Abra uma etapa de cada vez; o lead time e a eficiência mudam na hora.', 'Open one step at a time; lead time and efficiency change right away.'],
+  controle: ['Primeiro os limites, depois os sinais: só então decida o que fazer.', 'Limits first, then the signals: only then decide what to do.'],
+  linha: ['Ache a estação mais lenta: é ela que manda na vazão da linha.', 'Find the slowest station: it sets the line\'s throughput.'],
+  fila: ['Mude o número de atendentes e as melhorias, e veja a espera.', 'Change the number of servers and the improvements, and watch the wait.'],
+  painel: ['Faça as contas no papel e escreva cada resultado no seu campo.', 'Work out each sum on paper and write the result in its field.'],
+  padrao: ['Faça no aparelho, com calma: a lista vai se marcando sozinha.', 'Do it on the device, calmly: the list ticks itself.'],
+};
 
 // ---------- a moldura: metas, começar de novo, recado ----------
 export function laboratorio(ex) {
@@ -100,9 +170,18 @@ export function laboratorio(ex) {
   const contagem = h('span', { class: 'lab-metas-n' });
   const metas = h('details', { class: 'lab-metas', open: !matchMedia('(max-width: 760px)').matches },
     h('summary', { class: 'lab-metas-tit' }, L('O que fazer', 'What to do'), contagem), lista);
-  const recomecar = h('button', { type: 'button', class: 'btn couro lab-recomecar', onclick: () => { if (travado) return; e = M.criar(ex.aparelho, ex.cenario); avisou = false; for (const k of Object.keys(ui)) if (k !== 'redesenhar') delete ui[k]; desenhar(); recado.textContent = L('Laboratório recomeçado do zero.', 'Lab restarted from scratch.'); } }, L('Começar de novo', 'Start over'));
-  const ajuda = ex.ajuda ? rico(praToque(ex.ajuda), 'p', { class: 'lab-ajuda-tx' }) : null;
-  const raiz = h('div', { class: 'lab' }, metas, ajuda, tela, recado);
+  const recomecar = h('button', { type: 'button', class: 'btn couro lab-recomecar', onclick: () => { if (travado) return; bancada.classList.remove('feliz'); e = M.criar(ex.aparelho, ex.cenario); avisou = false; for (const k of Object.keys(ui)) if (k !== 'redesenhar') delete ui[k]; desenhar(); recado.textContent = L('Laboratório recomeçado do zero.', 'Lab restarted from scratch.'); } }, L('Começar de novo', 'Start over'));
+  // a bancada: a Otter (e o Davi ou a Mestra Iara, quando o caso é deles) ao lado do aparelho, com o recado do laboratório
+  const txEnun = tx(ex.enunciado) || '';
+  const quem = /Davi/.test(txEnun) ? 'davi' : /Iara/.test(txEnun) ? 'iara' : null;
+  const pose = n => h('img', { class: `lab-otter-${n}`, src: `img/otter-${n}.webp`, alt: '', width: 560, height: 470, decoding: 'async' });
+  const bichos = h('div', { class: `lab-bichos${quem ? ` com-${quem}` : ''}`, 'aria-hidden': 'true' },
+    h('div', { class: 'lab-otter' }, ['pensa', 'feliz'].map(pose)),
+    quem ? h('div', { class: `lab-par lab-${quem}` }, ['corpo', 'feliz'].map(n => h('img', { class: `lab-par-${n}`, src: `img/${quem}-${n}.webp`, alt: '', width: quem === 'davi' ? 300 : 420, height: quem === 'davi' ? 281 : 405, decoding: 'async' }))) : null);
+  const placar = h('p', { class: 'lab-fala-placar' });
+  const fala = h('div', { class: 'lab-fala' }, rico(praToque(ex.ajuda) || L(...(FALAS[ex.aparelho] || FALAS.padrao)), 'p', { class: 'lab-fala-tx' }), placar);
+  const bancada = h('div', { class: 'lab-bancada' }, bichos, fala);
+  const raiz = h('div', { class: `lab lab-de-${ex.aparelho}` }, metas, bancada, tela, recado);
   let avisou = false;
 
   // metas "não" (cuidados) nunca começam verdes: ficam neutras, com o escudo; quebrou, ficam em vermelho;
@@ -119,6 +198,11 @@ export function laboratorio(ex) {
       h('span', { class: 'visualmente-oculto' }, c === 'feita' ? L(' (feito)', ' (done)') : c === 'cuidado cumprida' ? L(' (cuidado cumprido)', ' (care kept)') : c === 'cuidado quebrada' ? L(' (cuidado quebrado)', ' (care broken)') : cuidado[i] ? L(' (cuidado)', ' (careful)') : L(' (a fazer)', ' (to do)'))); }));
     const feitas = ex.metas.filter((m, i) => sit[i] && !cuidado[i]).length, total = cuidado.filter(c => !c).length;
     contagem.textContent = L(` · ${feitas} de ${total}`, ` · ${feitas} of ${total}`);
+    const tudo = sit.every(Boolean), falta = total - feitas;
+    placar.textContent = tudo ? L('Tudo certo na lista “O que fazer”.', 'Everything on the “What to do” list is done.')
+      : falta === 0 ? L('As metas estão feitas; confira os cuidados.', 'The goals are done; check the cautions.')
+      : L(`Falta${falta > 1 ? 'm' : ''} ${falta} ${falta > 1 ? 'itens' : 'item'} da lista.`, `${falta} item${falta > 1 ? 's' : ''} left on the list.`);
+    bancada.classList.toggle('feliz', tudo);
     return sit;
   }
   function disparar(acao, op = {}) {
@@ -131,6 +215,7 @@ export function laboratorio(ex) {
     const quebrou = ex.metas.findIndex((m, i) => cuidado[i] && antes[i] && !depois[i]);
     if (quebrou >= 0) {
       recado.textContent = `${L('Opa: ', 'Oops: ')}${tx(ex.metas[quebrou].alerta || ex.metas[quebrou].t)} ${L('Use “Começar de novo” para tentar outra vez.', 'Use “Start over” to try again.')}`;
+      bancada.classList.add('preocupada'); setTimeout(() => bancada.classList.remove('preocupada'), 2400);
       raiz.dispatchEvent(new CustomEvent('lab-alerta', { bubbles: true, detail: { meta: quebrou } }));
     } else if (depois.every(Boolean) && !avisou) {
       avisou = true;
@@ -163,7 +248,10 @@ export function laboratorio(ex) {
       const falta = ex.metas.filter((m, i) => !sit[i]);
       return { ok: false, quase: falta.length === 1, msg: L(`Falta: ${tx(falta[0].t).replace(/\*\*|`/g, '')}`, `Still to do: ${tx(falta[0].t).replace(/\*\*|`/g, '')}`), detalhe: `lab falta ${falta.length}` };
     },
-    travar() { travado = true; raiz.classList.add('travado'); raiz.querySelectorAll('.lab-aparelho button, .lab-aparelho input, .lab-aparelho select, .lab-aparelho textarea').forEach(x => { x.disabled = true; }); },
+    travar() {
+      travado = true; raiz.classList.add('travado'); bancada.classList.add('feliz');
+      // no celular o recado da Otter abre por cima do pé da tela: leva o "Tudo feito" para o alto, onde nada o cobre
+      if (matchMedia('(max-width: 1020px)').matches) setTimeout(() => { const r = raiz.closest('.foco-corpo')?.querySelector('.retorno:not([hidden])'); r?.scrollIntoView({ block: 'start', behavior: 'auto' }); }, 60); raiz.querySelectorAll('.lab-aparelho button, .lab-aparelho input, .lab-aparelho select, .lab-aparelho textarea').forEach(x => { x.disabled = true; }); },
     estado: () => e,
   };
 }
@@ -171,6 +259,20 @@ export function laboratorio(ex) {
 // a prancha de papelão onde cada aparelho é montado, com o título escrito numa tira de papel
 const prancha = (titulo, ...corpo) => h('div', { class: 'lab-prancha' }, h('h2', { class: 'lab-prancha-tit' }, h('span', {}, titulo)), ...corpo);
 const secao = (titulo, ...corpo) => h('section', { class: 'lab-secao' }, titulo ? h('h3', {}, titulo) : null, ...corpo);
+// linha que abre e fecha (uma aberta de cada vez): o cabeçalho de papel mostra o resumo; aberta, traz as fichas e carimbos.
+// Assim o registro de riscos e as etapas do processo cabem no celular sem virar uma parede de campos.
+function sanfona(ui, grupo, id, { cls = '', cab, resumo, corpo, aberta0 = null }) {
+  ui.aberto = ui.aberto || {};
+  if (!(grupo in ui.aberto)) ui.aberto[grupo] = aberta0;
+  const on = ui.aberto[grupo] === id;
+  const idc = `sf-${grupo}-${id}-corpo`;
+  return papel(id, { tag: 'li', class: `lab-sanfona ${cls}${on ? ' aberta' : ''}` },
+    h('button', { type: 'button', class: 'lab-sanfona-cab', 'aria-expanded': String(on), 'aria-controls': on ? idc : null, 'data-k': `sf-${grupo}-${id}`,
+      onclick: () => { ui.aberto[grupo] = on ? null : id; ui.redesenhar(`sf-${grupo}-${id}`); } },
+      h('span', { class: 'lab-sanfona-tit' }, cab), resumo && resumo.length ? h('span', { class: 'lab-sanfona-resumo' }, resumo) : null, h('span', { class: 'lab-sanfona-seta', 'aria-hidden': 'true' })),
+    on ? h('div', { class: 'lab-sanfona-corpo', id: idc }, corpo()) : null);
+}
+const selo = (tx0, cls = '') => h('span', { class: `lab-selo ${cls}` }, tx0);
 
 // =================================================================== quadro
 function APARELHO_QUADRO(e, disparar, ex, ui) {
@@ -180,19 +282,24 @@ function APARELHO_QUADRO(e, disparar, ex, ui) {
   const pego = ui.pego && e.cartoes.some(c => c.id === ui.pego) ? ui.pego : null;
   const marcas = ex.cenario.marcas || (kanban ? [{ k: 'classe', v: 'expresso', nome: { pt: 'Expresso (passa na frente)', en: 'Expedite (jumps the queue)' } }] : []);
   const moverPara = (id, col) => { ui.pego = null; disparar({ a: 'mover', id, col }, { foco: `cartao-${id}` }); };
+  // o cartão pego abre embaixo dele um bilhete com os destinos (fichas com o nome de cada coluna) e as marcas
+  const painelPego = () => { const cp = e.cartoes.find(c => c.id === pego);
+    return h('div', { class: 'qd-pego-barra', role: 'group', 'aria-label': `${L('Cartão pego', 'Picked card')}: ${tx(cp.texto)}` },
+      pode(ex, 'mover') ? fichas(L('Levar para', 'Take to'), e.colunas.filter(c => c.id !== cp.col).map(c => [c.id, `→ ${nomeCol(c)}`]), null, v => moverPara(cp.id, v), 'pego-col') : null,
+      pode(ex, 'marcar') && marcas.length ? h('div', { class: 'lab-acoes' }, marcas.map(m => btn(tx(m.nome), () => disparar({ a: 'marcar', id: cp.id, k: m.k, v: cp[m.k] === m.v ? null : m.v }), { class: 'mini', 'aria-pressed': String(cp[m.k] === m.v), 'data-k': `marca-${m.k}-${m.v}` }))) : null,
+      btn(L('Soltar o cartão', 'Put the card down'), () => { ui.pego = null; ui.redesenhar(`cartao-${cp.id}`); }, { class: 'mini', 'data-k': 'soltar' })); };
   const cartaoEl = c => {
     const resta = kanban && c.sim && trab.includes(c.col) ? c.sim.resta[c.col] : null;
     const idade = kanban && trab.includes(c.col) && e.dia ? e.dia - (c.sim?.inicio ?? 0) : null;
-    const rot = `${tx(c.texto)}${c.classe ? ` (${c.classe})` : ''}`;
     return papel(c.id, { tag: 'li', class: `qd-cartao${pego === c.id ? ' pego' : ''}${c.classe ? ` classe-${c.classe}` : ''}` },
       h('button', { type: 'button', class: 'qd-pegar', 'data-k': `cartao-${c.id}`, 'aria-pressed': String(pego === c.id), disabled: !pode(ex, 'mover') && !marcas.length || null,
-        'aria-label': pego === c.id ? `${rot}. ${L('Pego: escolha a coluna onde pôr', 'Picked: choose the column to put it in')}` : `${rot}. ${L('Pegar este cartão', 'Pick up this card')}`,
         onclick: () => { ui.pego = pego === c.id ? null : c.id; ui.redesenhar(`cartao-${c.id}`); } },
         h('span', { class: 'qd-texto' }, tx(c.texto)),
         c.detalhe ? h('span', { class: 'qd-detalhe' }, tx(c.detalhe)) : null,
         c.classe ? h('span', { class: 'qd-selo' }, c.classe) : null,
         resta != null ? h('span', { class: 'qd-resta' }, resta > 0 ? L(`faltam ${resta} d aqui`, `${resta} d left here`) : L('pronto, esperando vaga', 'done, waiting for space')) : null,
-        idade != null ? h('span', { class: 'qd-idade' }, L(`idade ${idade} d`, `age ${idade} d`)) : null));
+        idade != null ? h('span', { class: 'qd-idade' }, L(`idade ${idade} d`, `age ${idade} d`)) : null,
+        h('span', { class: 'visualmente-oculto' }, pego === c.id ? L('. Pego: escolha para onde levar', '. Picked: choose where to take it') : L('. Pegar este cartão', '. Pick up this card'))));
   };
   const colEl = (col, extra = '') => {
     const cartoes = e.cartoes.filter(c => c.col === col.id).sort((a, b) => a._ordem - b._ordem);
@@ -204,10 +311,10 @@ function APARELHO_QUADRO(e, disparar, ex, ui) {
       !ehTrab && col.limite ? h('p', { class: 'qd-wip' }, L(`limite ${col.limite}`, `limit ${col.limite}`)) : null);
     const por = pego && pode(ex, 'mover') && e.cartoes.find(c => c.id === pego).col !== col.id
       ? btn(L('Pôr aqui', 'Put here'), () => moverPara(pego, col.id), { class: 'qd-por forte', 'data-k': `por-${col.id}`, 'aria-label': `${L('Pôr aqui', 'Put here')}: ${nomeCol(col)}`, disabled: cheio || null }) : null;
-    const lim = kanban && ehTrab && pode(ex, 'limite') ? seletor(L('Limite de WIP', 'WIP limit'), [[0, L('sem limite', 'no limit')], ...Array.from({ length: 8 }, (_, i) => [i + 1, String(i + 1)])], col.limite || 0,
-      v => disparar({ a: 'limite', col: col.id, n: +v }), `lim-${col.id}`) : null;
+    const lim = kanban && ehTrab && pode(ex, 'limite') ? contador(L(`Limite de WIP · ${nomeCol(col)}`, `WIP limit · ${nomeCol(col)}`), col.limite || 0,
+      v => disparar({ a: 'limite', col: col.id, n: +v }), `lim-${col.id}`, { min: 0, max: 8, mostrar: v => (v ? String(v) : L('sem', 'none')) }) : null;
     return h('section', { class: `qd-col ${extra}${ehTrab ? ' trabalho' : ''}`, 'aria-label': nomeCol(col) }, tit, lim,
-      h('ul', { class: 'qd-lista' }, cartoes.map(cartaoEl), cartoes.length ? null : h('li', { class: 'qd-vazio' }, L('vazio', 'empty'))), por);
+      h('ul', { class: 'qd-lista' }, cartoes.flatMap(c => [cartaoEl(c), c.id === pego ? h('li', { class: 'qd-pego-li' }, painelPego()) : null]), cartoes.length ? null : h('li', { class: 'qd-vazio' }, L('vazio', 'empty'))), por);
   };
   let quadro;
   if (grade) {
@@ -224,23 +331,19 @@ function APARELHO_QUADRO(e, disparar, ex, ui) {
     const meio = e.colunas.slice(1, -1);
     quadro = h('div', { class: 'qd-kanban' }, colEl(e.colunas[0], 'bandeja'),
       h('div', { class: `qd-colunas n${meio.length}` }, meio.map(c => colEl(c))), colEl(e.colunas.at(-1), 'bandeja entregue'));
+  } else if (ex.cenario.cartoes.every(c => c.col === e.colunas[0].id) && e.colunas.length > 2) {
+    // classificar: o monte de cartões fica numa bandeja larga em cima e as colunas de destino lado a lado embaixo
+    quadro = h('div', { class: 'qd-kanban' }, colEl(e.colunas[0], 'bandeja monte'), h('div', { class: `qd-colunas n${e.colunas.length - 1}` }, e.colunas.slice(1).map(c => colEl(c))));
   } else quadro = h('div', { class: `qd-colunas n${e.colunas.length}` }, e.colunas.map(c => colEl(c)));
-
-  // o cartão pego: mover por lista e marcas (classe de serviço etc.)
-  const cp = pego ? e.cartoes.find(c => c.id === pego) : null;
-  const barraPego = cp ? h('div', { class: 'qd-pego-barra', role: 'group', 'aria-label': L('Cartão pego', 'Picked card') },
-    h('p', {}, h('strong', {}, L('Pego: ', 'Picked: ')), tx(cp.texto)),
-    pode(ex, 'mover') ? seletor(L('Mover para', 'Move to'), e.colunas.map(c => [c.id, nomeCol(c)]), cp.col, v => moverPara(cp.id, v), 'pego-col') : null,
-    pode(ex, 'marcar') ? marcas.map(m => btn(tx(m.nome), () => disparar({ a: 'marcar', id: cp.id, k: m.k, v: cp[m.k] === m.v ? null : m.v }), { 'aria-pressed': String(cp[m.k] === m.v), 'data-k': `marca-${m.k}-${m.v}` })) : null,
-    btn(L('Soltar', 'Put down'), () => { ui.pego = null; ui.redesenhar(`cartao-${cp.id}`); }, { 'data-k': 'soltar' })) : null;
+  const barraPego = null;
 
   // pedidos de mudança: ver o impacto antes de decidir
   const mudancas = e.mudancas.length ? secao(L('Pedidos de mudança', 'Change requests'), h('ul', { class: 'qd-mudancas' }, e.mudancas.map(m => papel(m.id, { tag: 'li', class: 'qd-mudanca' },
     h('p', { class: 'qd-texto' }, tx(m.texto)),
     e.vistos[m.id] ? h('p', { class: 'qd-impacto' }, h('strong', {}, L('Impacto: ', 'Impact: ')), tx(m.impacto))
       : pode(ex, 'verImpacto') ? btn(L('Ver impacto', 'See impact'), () => disparar({ a: 'verImpacto', id: m.id }, { foco: `dec-${m.id}-aprovar` }), { 'data-k': `imp-${m.id}` }) : null,
-    pode(ex, 'decidir') ? grupoBotoes(L('Decisão', 'Decision'), [['aprovar', L('Aprovar', 'Approve')], ['recusar', L('Recusar', 'Reject')], ['adiar', L('Adiar', 'Defer')]], e.decisoes[m.id],
-      v => disparar({ a: 'decidir', id: m.id, v }), `dec-${m.id}`) : null)))) : null;
+    pode(ex, 'decidir') ? carimbos(L('Decisão', 'Decision'), [['aprovar', L('Aprovar', 'Approve')], ['recusar', L('Recusar', 'Reject')], ['adiar', L('Adiar', 'Defer')]], e.decisoes[m.id],
+      v => disparar({ a: 'decidir', id: m.id, v }), `dec-${m.id}`, { rotVisivel: false }) : null)))) : null;
 
   // simulação do Kanban
   let sim = null;
@@ -255,17 +358,15 @@ function APARELHO_QUADRO(e, disparar, ex, ui) {
       numeros(L(`Dia ${e.dia}`, `Day ${e.dia}`), [
         [L('Entregues', 'Delivered'), String(k.entregues)],
         [L('Vazão', 'Throughput'), e.dia ? L(`${fmt(k.vazao, 2)} por dia`, `${fmt(k.vazao, 2)} per day`) : '—'],
-        [L('Lead time médio', 'Average lead time'), k.lead != null ? L(`${fmt(k.lead)} dias`, `${fmt(k.lead)} days`) : '—'],
-        [L('Tempo de ciclo médio', 'Average cycle time'), k.ciclo != null ? L(`${fmt(k.ciclo)} dias`, `${fmt(k.ciclo)} days`) : '—'],
+        [L('Lead time médio', 'Average lead time'), k.lead != null ? diasTx((k.lead)) : '—'],
+        [L('Tempo de ciclo médio', 'Average cycle time'), k.ciclo != null ? diasTx((k.ciclo)) : '—'],
         [L('Em andamento (WIP)', 'In progress (WIP)'), L(`${k.wipAgora} agora · máx. ${k.wipMax}`, `${k.wipAgora} now · max ${k.wipMax}`)],
-        [L('Item mais velho em andamento', 'Oldest item in progress'), e.dia ? L(`${k.idadeMax} dias`, `${k.idadeMax} days`) : '—'],
-        mostra(ex, 'little') && e.dia && k.vazao ? [L('Lei de Little: WIP médio ÷ vazão', 'Little\'s Law: average WIP ÷ throughput'), L(`${fmt(k.wipMedio / k.vazao)} dias`, `${fmt(k.wipMedio / k.vazao)} days`), 'largo'] : null,
+        [L('Item mais velho em andamento', 'Oldest item in progress'), e.dia ? diasTx(k.idadeMax) : '—'],
+        mostra(ex, 'little') && e.dia && k.vazao ? [L('Lei de Little: WIP médio ÷ vazão', 'Little\'s Law: average WIP ÷ throughput'), diasTx((k.wipMedio / k.vazao)), 'largo'] : null,
       ]),
       e.historico.length ? cfd(e) : null);
   }
   return prancha(tx(e.titulo) || L('Quadro', 'Board'),
-    pode(ex, 'mover') ? h('p', { class: 'lab-ajuda' }, toque() ? L('Toque num cartão para pegá-lo e depois em “Pôr aqui” na coluna certa.', 'Tap a card to pick it up, then tap “Put here” on the right column.')
-      : L('Clique num cartão (ou Tab e Enter) para pegá-lo e depois em “Pôr aqui” na coluna certa.', 'Click a card (or Tab and Enter) to pick it up, then “Put here” on the right column.')) : null,
     mudancas, quadro, barraPego, sim);
 }
 // diagrama de fluxo cumulativo: uma faixa por coluna, empilhadas de "Entregue" (embaixo) até a fila (em cima)
@@ -308,7 +409,7 @@ function APARELHO_EAP(e, disparar, ex, ui) {
     return filhos.length ? h('ul', { class: 'eap-ramo' }, filhos.map(f => h('li', {},
       papel(f.id, { class: `eap-no${pego === f.id ? ' pego' : ''}` },
         h('button', { type: 'button', class: 'eap-pegar', 'data-k': `peca-${f.id}`, 'aria-pressed': String(pego === f.id), onclick: () => { ui.pego = pego === f.id ? null : f.id; ui.redesenhar(`peca-${f.id}`); },
-          'aria-label': `${nome(f)}. ${pego === f.id ? L('Pega: escolha onde pendurar', 'Picked: choose where to hang it') : L('Pegar para mudar de lugar', 'Pick up to move it')}` }, nome(f)),
+ }, nome(f), vo(pego === f.id ? L('. Pega: escolha onde pendurar', '. Picked: choose where to hang it') : L('. Pegar para mudar de lugar', '. Pick up to move it'))),
         e.estimativas[f.id] ? h('span', { class: 'eap-pert' }, `PERT ${fmt(M.pert(e.estimativas[f.id]))}`) : null,
         alvoPor(f.id, nome(f)),
         pode(ex, 'tirar') ? btn(L('Tirar', 'Remove'), () => disparar({ a: 'tirar', id: f.id }, { foco: `peca-${f.id}` }), { class: 'mini', 'data-k': `tirar-${f.id}`, 'aria-label': `${L('Tirar da árvore', 'Take off the tree')}: ${nome(f)}` }) : null),
@@ -319,29 +420,34 @@ function APARELHO_EAP(e, disparar, ex, ui) {
     ramo(e.raiz.id));
   const monte = secao(L('Peças soltas', 'Loose pieces'), soltas.length ? h('ul', { class: 'eap-monte' }, soltas.map(p => papel(p.id, { tag: 'li', class: `eap-solta${pego === p.id ? ' pego' : ''}` },
     h('button', { type: 'button', class: 'eap-pegar', 'data-k': `peca-${p.id}`, 'aria-pressed': String(pego === p.id), disabled: !pode(ex, 'colocar') || null,
-      onclick: () => { ui.pego = pego === p.id ? null : p.id; ui.redesenhar(`peca-${p.id}`); }, 'aria-label': `${nome(p)}. ${pego === p.id ? L('Pega: escolha onde pendurar', 'Picked: choose where to hang it') : L('Pegar', 'Pick up')}` }, nome(p)))))
+      onclick: () => { ui.pego = pego === p.id ? null : p.id; ui.redesenhar(`peca-${p.id}`); }, }, nome(p), vo(pego === p.id ? L('. Pega: escolha onde pendurar', '. Picked: choose where to hang it') : L('. Pegar', '. Pick up'))))))
     : h('p', { class: 'lab-ajuda' }, L('Todas as peças estão na árvore.', 'Every piece is on the tree.')));
   const pp = pego ? e.pecas.find(p => p.id === pego) : null;
   const destinos = [[e.raiz.id, tx(e.raiz.nome)], ...e.pecas.filter(p => p.id !== pego && P.naArvore(e, p.id)).map(p => [p.id, nome(p)])];
   const barra = pp ? h('div', { class: 'qd-pego-barra', role: 'group', 'aria-label': L('Peça pega', 'Picked piece') },
     h('p', {}, h('strong', {}, L('Pega: ', 'Picked: ')), nome(pp)),
-    seletor(L('Pendurar embaixo de', 'Hang under'), [['', L('escolha…', 'choose…')], ...destinos], '', v => v && pendurar(pp.id, v), 'pego-pai'),
-    btn(L('Soltar', 'Put down'), () => { ui.pego = null; ui.redesenhar(`peca-${pp.id}`); }, { 'data-k': 'soltar' })) : null;
+    pode(ex, 'colocar') ? fichas(L('Pendurar embaixo de', 'Hang under'), destinos.filter(([id]) => id !== e.nos[pp.id]), null, v => pendurar(pp.id, v), 'pego-pai') : null,
+    btn(L('Soltar a peça', 'Put the piece down'), () => { ui.pego = null; ui.redesenhar(`peca-${pp.id}`); }, { class: 'mini', 'data-k': 'soltar' })) : null;
 
   // estimativas de três pontos
   let est = null;
   if (e.estimar.length) {
     const t = M.eapTotais(e);
+    const unEap = un(e, L('dias', 'days'));
     est = secao(L('Estimativas de três pontos', 'Three-point estimates'),
       h('ul', { class: 'eap-est' }, e.estimar.map(id => {
         const p = e.pecas.find(x => x.id === id) || { id, nome: id }; const v = e.estimativas[id] || {}; const d = e.dados[id];
-        const ins = {};
-        const cx = (k, rot) => { const inp = h('input', { type: 'text', inputmode: 'decimal', class: 'lab-num-in curto', 'data-k': `est-${id}-${k}`, value: v[k] ?? '', 'aria-label': `${rot}: ${nome(p)}` }); ins[k] = inp; return h('label', { class: 'eap-est-cx' }, h('span', {}, rot), inp); };
+        // as três fichas que a equipe falou (fora de ordem) e as três casas: otimista, mais provável, pessimista
+        if (!ui.est) ui.est = {};
+        const atual = ui.est[id]?.sujo ? ui.est[id] : (ui.est[id] = { ...v });
+        const gravar = (k, val) => { atual[k] = val === '' ? undefined : +val; atual.sujo = true; if (['o', 'm', 'p'].every(q => atual[q] != null)) { atual.sujo = false; disparar({ a: 'estimar', id, o: atual.o, m: atual.m, p: atual.p }, { foco: `est-${id}-${k}-${val}` }); } else ui.redesenhar(`est-${id}-${k}-${val}`); };
+        const valores = d ? [...new Set([d.o, d.m, d.p])].sort((a0, b0) => ((a0 * 7919 + id.length) % 11) - ((b0 * 7919 + id.length) % 11) || a0 - b0) : null;
+        const casa = (k, rot) => (valores ? fichas(rot, valores.map(x => [x, fmt(x)]), atual[k], val => gravar(k, val), `est-${id}-${k}`, { estilo: 'numero', desmarca: true })
+          : contador(rot, atual[k], val => gravar(k, val), `est-${id}-${k}`, { min: 0, max: 200, inicio: atual.m ?? 1 }));
         return papel(id, { tag: 'li', class: 'eap-est-linha' },
           h('p', { class: 'eap-est-nome' }, nome(p)),
-          d ? h('p', { class: 'lab-ajuda' }, L(`O que a equipe disse: otimista ${fmt(d.o)}, mais provável ${fmt(d.m)}, pessimista ${fmt(d.p)}`, `What the team said: optimistic ${fmt(d.o)}, most likely ${fmt(d.m)}, pessimistic ${fmt(d.p)}`)) : null,
-          pode(ex, 'estimar') ? h('div', { class: 'eap-est-campos' }, cx('o', L('Otimista', 'Optimistic')), cx('m', L('Mais provável', 'Most likely')), cx('p', L('Pessimista', 'Pessimistic')),
-            btn(L('Guardar', 'Save'), () => disparar({ a: 'estimar', id, o: lerNum(ins.o.value), m: lerNum(ins.m.value), p: lerNum(ins.p.value) }), { 'data-k': `est-${id}-ok`, 'aria-label': `${L('Guardar estimativa', 'Save estimate')}: ${nome(p)}` })) : null,
+          d ? h('p', { class: 'lab-ajuda' }, L(`A equipe falou ${valores.map(x => fmt(x)).join(', ')} (${unEap}). Ponha cada número na sua casa.`, `The team said ${valores.map(x => fmt(x)).join(', ')} (${unEap}). Put each number in its slot.`)) : null,
+          pode(ex, 'estimar') ? h('div', { class: 'eap-est-campos' }, casa('o', L('Otimista', 'Optimistic')), casa('m', L('Mais provável', 'Most likely')), casa('p', L('Pessimista', 'Pessimistic'))) : null,
           e.estimativas[id] ? h('p', { class: 'eap-est-res' }, `PERT (o+4m+p)/6 = ${fmt(M.pert(v), 2)} · ${L('desvio', 'std dev')} (p−o)/6 = ${fmt(M.desvioPert(v), 2)}`) : null);
       })),
       numeros(L('Somando os pacotes estimados', 'Adding up the estimated packages'), [
@@ -351,11 +457,11 @@ function APARELHO_EAP(e, disparar, ex, ui) {
         t.n ? [L('Faixa de ~95% (±2 desvios)', '~95% range (±2 std dev)'), `${fmt(t.total - 2 * t.desvio, 1)} a ${fmt(t.total + 2 * t.desvio, 1)}`, 'largo'] : null,
       ]));
   }
-  const reservas = e.reservasLig && pode(ex, 'reserva') ? secao(L('Reservas', 'Reserves'), h('div', { class: 'lab-linha-campos' },
-    campoNum(L('Reserva de contingência (riscos conhecidos)', 'Contingency reserve (known risks)'), e.reservas.contingencia, v => disparar({ a: 'reserva', tipo: 'contingencia', v: lerNum(v) }), 'res-cont'),
-    campoNum(L('Reserva gerencial (o que ninguém previu)', 'Management reserve (the unforeseen)'), e.reservas.gerencial, v => disparar({ a: 'reserva', tipo: 'gerencial', v: lerNum(v) }), 'res-ger'))) : null;
+  const maxRes = escalaReais(ex, 'reservaEntre', 100000);
+  const reservas = e.reservasLig && pode(ex, 'reserva') ? secao(L('Reservas', 'Reserves'), h('div', { class: 'lab-alavancas' },
+    alavanca(L('Reserva de contingência (riscos conhecidos)', 'Contingency reserve (known risks)'), e.reservas.contingencia, v => disparar({ a: 'reserva', tipo: 'contingencia', v }), 'res-cont', { max: maxRes, passo: passoRedondo(maxRes, ex, 'reservaEntre'), mostrar: rs }),
+    alavanca(L('Reserva gerencial (o que ninguém previu)', 'Management reserve (the unforeseen)'), e.reservas.gerencial, v => disparar({ a: 'reserva', tipo: 'gerencial', v }), 'res-ger', { max: maxRes, passo: passoRedondo(maxRes, ex, 'reservaEntre'), mostrar: rs }))) : null;
   return prancha(L('Estrutura analítica do projeto (EAP)', 'Work breakdown structure (WBS)'),
-    pode(ex, 'colocar') ? h('p', { class: 'lab-ajuda' }, L('Pegue uma peça e escolha embaixo de quem ela fica. O que não é do projeto fica fora da árvore.', 'Pick a piece and choose what it hangs under. What isn\'t part of the project stays off the tree.')) : null,
     h('div', { class: 'eap-mesa' }, arvore, monte), barra, est, reservas);
 }
 
@@ -381,7 +487,7 @@ function APARELHO_REDE(e, disparar, ex, ui) {
       verFolgas && r.TF[t.id] > 0 ? s('rect', { x: (r.EF[t.id] / escalaFim) * W, y: 8, width: (r.TF[t.id] / escalaFim) * W, height: 10, class: 'gantt-folga' }) : null,
       t.dur > 0 ? s('rect', { x: (r.ES[t.id] / escalaFim) * W, y: 4, width: Math.max(4, (t.dur / escalaFim) * W), height: 18, rx: 3, class: `gantt-barra${crit ? ' critica' : ''}${t.tirada ? ' tirada' : ''}` })
         : s('rect', { x: (r.ES[t.id] / escalaFim) * W - 6, y: 7, width: 12, height: 12, class: 'gantt-marco', transform: `rotate(45 ${(r.ES[t.id] / escalaFim) * W} 13)` }));
-    const info = [`${L('dura', 'takes')} ${fmt(t.dur)} ${t.dur === 1 ? unidade.replace(/s$/, '') : unidade}`, `${L('início', 'start')} ${fmt(r.ES[t.id])} · ${L('fim', 'finish')} ${fmt(r.EF[t.id])}`,
+    const info = [`${L('dura', 'takes')} ${nUn(t.dur, unidade)}`, `${L('início', 'start')} ${fmt(r.ES[t.id])} · ${L('fim', 'finish')} ${fmt(r.EF[t.id])}`,
       verFolgas ? `${L('folga total', 'total float')} ${fmt(r.TF[t.id])} · ${L('livre', 'free')} ${fmt(r.FF[t.id])}` : null].filter(Boolean);
     return h('li', { class: `gantt-linha${crit ? ' critica' : ''}` },
       h('div', { class: 'gantt-rot' }, h('span', { class: 'gantt-nome' }, t.id !== tx(t.nome) ? h('b', { class: 'gantt-id' }, t.id) : null, tx(t.nome), t.tirada ? L(' (cortada)', ' (cut)') : ''),
@@ -390,10 +496,13 @@ function APARELHO_REDE(e, disparar, ex, ui) {
       h('div', { class: 'gantt-acoes' },
         max && pode(ex, 'comprimir') ? btn(L(`Comprimir 1 ${unidade.replace(/s$/, '')} (${rs(t.comprimir.custoDia)})`, `Crash 1 ${unidade.replace(/s$/, '')} (${rs(t.comprimir.custoDia)})`), () => disparar({ a: 'comprimir', id: t.id, dias: 1 }), { class: 'mini', disabled: comp >= max || null, 'data-k': `comp-${t.id}`, 'aria-label': `${L('Comprimir 1 dia', 'Crash 1 day')}: ${tx(t.nome)} (${comp}/${max})` }) : null,
         comp && pode(ex, 'descomprimir') ? btn(L(`Desfazer −${comp}`, `Undo −${comp}`), () => disparar({ a: 'descomprimir', id: t.id }), { class: 'mini', 'data-k': `desc-${t.id}`, 'aria-label': `${L('Desfazer compressão', 'Undo crashing')}: ${tx(t.nome)}` }) : null,
-        pode(ex, 'marcarCritica') && (ex.permite || usaMeta(ex, 'marcouCriticas')) ? h('label', { class: 'lab-check-linha' }, h('input', { type: 'checkbox', checked: !!e.marcadas[t.id] || null, 'data-k': `crit-${t.id}`, onchange: ev => disparar({ a: 'marcarCritica', id: t.id, v: ev.target.checked }) }), L('crítica', 'critical')) : null));
+        pode(ex, 'marcarCritica') && (ex.permite || usaMeta(ex, 'marcouCriticas')) ? btn(L('É crítica', 'Critical'), () => disparar({ a: 'marcarCritica', id: t.id, v: !e.marcadas[t.id] }), { class: 'mini lab-marca', 'aria-pressed': String(!!e.marcadas[t.id]), 'data-k': `crit-${t.id}`, 'aria-label': `${L('É crítica', 'Critical')}: ${tx(t.nome)}` }) : null));
   });
-  const regua = h('div', { class: 'gantt-regua', 'aria-hidden': 'true' }, Array.from({ length: Math.floor(escalaFim / 10) + 1 }, (_, i) => estilo(h('span', {}, String(i * 10)), { left: pc(i * 10) })),
-    e.prazo ? estilo(h('span', { class: 'prazo' }, L(`prazo ${e.prazo}`, `deadline ${e.prazo}`)), { left: pc(e.prazo) }) : null);
+  // régua: marcas de 10 em 10 numa linha; o prazo numa bandeirinha na linha de baixo (nunca em cima de uma marca)
+  const passoR = escalaFim > 120 ? 20 : escalaFim > 60 ? 10 : 5;
+  const regua = h('div', { class: 'gantt-regua', 'aria-hidden': 'true' },
+    h('div', { class: 'gantt-marcas' }, Array.from({ length: Math.floor(escalaFim / passoR) + 1 }, (_, i) => estilo(h('span', { class: i === 0 ? 'zero' : (i * passoR) / escalaFim > 0.94 ? 'fim' : '' }, String(i * passoR)), { left: pc(i * passoR) }))),
+    e.prazo ? h('div', { class: 'gantt-prazo-linha' }, estilo(h('span', { class: `prazo${e.prazo / escalaFim > 0.6 ? ' a-esquerda' : ''}` }, L(`prazo: ${nUn(e.prazo, unidade)}`, `deadline: ${nUn(e.prazo, unidade)}`)), { left: pc(e.prazo) })) : null);
   const gantt = h('figure', { class: 'lab-fig gantt' }, h('figcaption', {}, L(`Cronograma (Gantt), em ${unidade}`, `Schedule (Gantt), in ${unidade}`)),
     h('div', { class: 'lab-carta' }, regua, h('ul', { class: 'gantt-lista' }, linhas)),
     h('ul', { class: 'lab-legenda' }, verCriticas ? h('li', {}, h('i', { class: 'leg-critica', 'aria-hidden': 'true' }), L('caminho crítico', 'critical path')) : null,
@@ -403,20 +512,21 @@ function APARELHO_REDE(e, disparar, ex, ui) {
 
   // ligações
   const opsT = e.tarefas.map(t => [t.id, `${t.id !== tx(t.nome) ? `${t.id} · ` : ''}${tx(t.nome)}`]);
-  ui.nova = ui.nova || { de: e.tarefas[0]?.id, para: e.tarefas[1]?.id, tipo: 'TI', def: 0 };
+  ui.nova = ui.nova || { de: e.tarefas[0]?.id, para: e.tarefas[1]?.id, tipo: 'TI', def: 0, defAnt: 0 };
   const nova = ui.nova;
   const ligacoes = h('details', { class: 'lab-gaveta', 'data-k': 'gav-deps', open: (pode(ex, 'ligar') && (ex.permite || usaMeta(ex, 'ligado', 'depsCertas'))) || null },
     h('summary', {}, L(`Ligações entre tarefas (${e.deps.length})`, `Links between tasks (${e.deps.length})`)),
     h('ul', { class: 'rede-deps' }, e.deps.map(d => h('li', {}, h('span', {}, `${nomeT(d.de)} → ${nomeT(d.para)}`, h('small', {}, ` ${siglaDep(d.tipo)}${d.def ? ` ${d.def > 0 ? '+' : ''}${d.def}` : ''}`)),
       pode(ex, 'paralelizar') && d.tipo === 'TI' && (ex.permite || usaMeta(ex, 'fimAte')) ? btn(L('Paralelizar', 'Fast-track'), () => { ui.par = `${d.de}>${d.para}`; ui.redesenhar(`par-def-${d.de}-${d.para}`); }, { class: 'mini', 'data-k': `par-${d.de}-${d.para}`, 'aria-label': `${L('Paralelizar', 'Fast-track')}: ${nomeT(d.de)} → ${nomeT(d.para)}` }) : null,
-      ui.par === `${d.de}>${d.para}` ? campoNum(L('Começar quantos dias depois do início?', 'Start how many days after the start?'), '', v => { ui.par = null; disparar({ a: 'paralelizar', de: d.de, para: d.para, def: lerNum(v) || 0 }); }, `par-def-${d.de}-${d.para}`) : null,
+      ui.par === `${d.de}>${d.para}` ? h('div', { class: 'rede-par' }, contador(L('Começar quantos dias depois do início?', 'Start how many days after the start?'), ui.parDef ?? 0, v => { ui.parDef = v; ui.redesenhar(`par-def-${d.de}-${d.para}-${v > (ui.parAnt ?? 0) ? 'mais' : 'menos'}`); ui.parAnt = v; }, `par-def-${d.de}-${d.para}`, { min: 0, max: Math.max(1, (e.tarefas.find(t => t.id === d.de)?.dur || 10)), mostrar: diasTx }),
+        btn(L('Paralelizar assim', 'Fast-track like this'), () => { const def = ui.parDef ?? 0; ui.par = null; ui.parDef = null; disparar({ a: 'paralelizar', de: d.de, para: d.para, def }); }, { class: 'mini forte', 'data-k': `par-ok-${d.de}-${d.para}` })) : null,
       pode(ex, 'desligar') ? btn(L('Desligar', 'Unlink'), () => disparar({ a: 'desligar', de: d.de, para: d.para }), { class: 'mini', 'data-k': `desl-${d.de}-${d.para}`, 'aria-label': `${L('Desligar', 'Unlink')}: ${nomeT(d.de)} → ${nomeT(d.para)}` }) : null))),
-    pode(ex, 'ligar') ? h('div', { class: 'rede-nova' },
-      seletor(L('De', 'From'), opsT, nova.de, v => { nova.de = v; }, 'nova-de'),
-      seletor(L('Para', 'To'), opsT, nova.para, v => { nova.para = v; }, 'nova-para'),
-      seletor(L('Tipo', 'Type'), TIPOS_DEP(), nova.tipo, v => { nova.tipo = v; }, 'nova-tipo'),
-      campo(L('Defasagem (− antecipa)', 'Lag (− = lead)'), h('input', { type: 'text', inputmode: 'numeric', class: 'lab-num-in curto', value: nova.def, 'data-k': 'nova-def', oninput: ev => { nova.def = lerNum(ev.target.value) || 0; } })),
-      btn(L('Ligar', 'Link'), () => disparar({ a: 'ligar', de: nova.de, para: nova.para, tipo: nova.tipo, def: nova.def }), { class: 'forte', 'data-k': 'nova-ok' })) : null);
+    pode(ex, 'ligar') ? h('details', { class: 'rede-nova', 'data-k': 'gav-nova', open: !estreito() || null }, h('summary', {}, L('Fazer uma ligação nova', 'Make a new link')),
+      fichas(L('Ligar de', 'Link from'), opsT, nova.de, v => { nova.de = v; ui.redesenhar(`nova-de-${v}`); }, 'nova-de', { cls: 'rede-tarefas' }),
+      fichas(L('para', 'to'), opsT.filter(([id]) => id !== nova.de), nova.para, v => { nova.para = v; ui.redesenhar(`nova-para-${v}`); }, 'nova-para', { cls: 'rede-tarefas' }),
+      carimbos(L('Tipo de dependência', 'Dependency type'), TIPOS_DEP(), nova.tipo, v => { nova.tipo = v; ui.redesenhar(`nova-tipo-${v}`); }, 'nova-tipo'),
+      contador(L('Defasagem (− antecipa)', 'Lag (− = lead)'), nova.def, v => { nova.def = v; ui.redesenhar(`nova-def-${v > nova.defAnt ? 'mais' : 'menos'}`); nova.defAnt = v; }, 'nova-def', { min: -30, max: 30, mostrar: diasTx }),
+      btn(nova.de && nova.para ? L(`Ligar ${nova.de} → ${nova.para}`, `Link ${nova.de} → ${nova.para}`) : L('Ligar', 'Link'), () => disparar({ a: 'ligar', de: nova.de, para: nova.para, tipo: nova.tipo, def: nova.def }), { class: 'forte', 'data-k': 'nova-ok' })) : null);
 
   const eventos = e.eventos.length ? secao(L('Notícias do cais', 'News from the dock'), h('ul', { class: 'lab-cartoes' }, e.eventos.map(ev => papel(ev.id, { tag: 'li', class: `rede-evento${e.ocorridos.includes(ev.id) ? ' feito' : ''}` },
     h('p', {}, tx(ev.texto)),
@@ -436,9 +546,9 @@ function APARELHO_REDE(e, disparar, ex, ui) {
   const custos = mostra(ex, 'custos', 'custoAte') || e.multa || e.indireto || e.opcoes.length || e.tarefas.some(t => t.comprimir);
   return prancha(L('Cronograma em rede', 'Network schedule'), eventos,
     numeros(L('O projeto agora', 'The project now'), [
-      [L('Fim do projeto', 'Project finish'), `${fmt(r.fim)} ${unidade}`, e.prazo != null && r.fim > e.prazo ? 'ruim' : ''],
-      e.prazo != null ? [L('Prazo', 'Deadline'), `${fmt(e.prazo)} ${unidade}`] : null,
-      e.prazo != null ? [L('Atraso', 'Delay'), r.atraso ? `${fmt(r.atraso)} ${unidade}` : L('nenhum', 'none'), r.atraso ? 'ruim' : 'bom'] : null,
+      [L('Fim do projeto', 'Project finish'), nUn(r.fim, unidade), e.prazo != null && r.fim > e.prazo ? 'ruim' : ''],
+      e.prazo != null ? [L('Prazo', 'Deadline'), nUn(e.prazo, unidade)] : null,
+      e.prazo != null ? [L('Atraso', 'Delay'), r.atraso ? nUn(r.atraso, unidade) : L('nenhum', 'none'), r.atraso ? 'ruim' : 'bom'] : null,
       custos ? [L('Compressões', 'Crashing'), rs(r.custoComp)] : null,
       custos && e.opcoes.length ? [L('Opções', 'Options'), rs(r.custoOpc)] : null,
       custos && (e.multa || e.indireto) ? [L('Multa + indireto do atraso', 'Penalty + overhead of delay'), rs(r.custoAtraso + r.custoIndireto)] : null,
@@ -471,9 +581,9 @@ function APARELHO_RECURSOS(e, disparar, ex, ui) {
     const tarefas = e.tarefas.filter(t => t.pessoa === p.id);
     return papel(p.id, { class: `rec-pessoa${r.sobre[p.id].length ? ' sobre' : ''}` },
       h('h3', {}, tx(p.nome), h('small', {}, ` · ${fmt(p.cap)} h/${L('dia', 'day')}${e.foco !== 1 ? ` × ${L('foco', 'focus')} ${fmt(e.foco, 2)} = ${fmt(util)} h` : ''}`)),
-      h('p', { class: 'lab-ajuda' }, L('Sabe: ', 'Skills: '), (p.habilidades || []).join(', ') || '—', (p.ausente || []).length ? L(` · ausente nos dias ${p.ausente.join(', ')}`, ` · away on days ${p.ausente.join(', ')}`) : ''),
+      h('p', { class: 'lab-ajuda' }, L('Sabe: ', 'Skills: '), (p.habilidades || []).join(', ') || '—', (p.ausente || []).length ? (p.ausente.length === 1 ? L(` · ausente no dia ${p.ausente[0]}`, ` · away on day ${p.ausente[0]}`) : L(` · ausente nos dias ${p.ausente.join(', ')}`, ` · away on days ${p.ausente.join(', ')}`)) : ''),
       h('div', { class: 'lab-carta' }, svg),
-      r.sobre[p.id].length ? h('p', { class: 'lab-erro' }, L(`Sobrecarga nos dias ${r.sobre[p.id].join(', ')}`, `Overload on days ${r.sobre[p.id].join(', ')}`)) : null,
+      r.sobre[p.id].length ? h('p', { class: 'lab-erro' }, r.sobre[p.id].length === 1 ? L(`Sobrecarga no dia ${r.sobre[p.id][0]}`, `Overload on day ${r.sobre[p.id][0]}`) : L(`Sobrecarga nos dias ${r.sobre[p.id].join(', ')}`, `Overload on days ${r.sobre[p.id].join(', ')}`)) : null,
       h('p', { class: 'rec-tarefas' }, tarefas.length ? tarefas.map(t => tx(t.nome)).join(' · ') : L('sem tarefas', 'no tasks')),
       h('p', { class: 'lab-ajuda' }, L(`Utilização até o fim: ${pct(r.utilizacao[p.id])}`, `Utilisation to the end: ${pct(r.utilizacao[p.id])}`)),
       tabelaAlt(rot, [L('Dia', 'Day'), L('Horas', 'Hours'), L('Situação', 'Status')], Array.from({ length: nDias }, (_, i) => i + 1).map(d => [String(d), fmt(carga[d]), (p.ausente || []).includes(d) ? L('ausente', 'away') : r.sobre[p.id].includes(d) ? L('sobrecarga', 'overload') : 'ok'])));
@@ -481,14 +591,15 @@ function APARELHO_RECURSOS(e, disparar, ex, ui) {
   const tarefas = h('ul', { class: 'rec-lista' }, e.tarefas.map(t => {
     const fimT = t.inicio + t.dur - 1;
     const habOk = !t.pessoa || (e.pessoas.find(p => p.id === t.pessoa)?.habilidades || []).includes(t.hab);
-    return papel(t.id, { tag: 'li', class: 'rec-tarefa' },
-      h('p', { class: 'qd-texto' }, tx(t.nome)),
-      h('p', { class: 'lab-ajuda' }, `${fmt(t.dur)} ${t.dur === 1 ? unidade.replace(/s$/, '') : unidade} · ${fmt(t.horas_dia)} h/${L('dia', 'day')} · ${L('pede', 'needs')} ${t.hab}`, (t.preds || []).length ? ` · ${L('depois de', 'after')} ${t.preds.map(id => tx(e.tarefas.find(x => x.id === id)?.nome) || id).join(', ')}` : ''),
-      h('p', { class: 'rec-datas' }, L(`Dias ${t.inicio} a ${fimT}`, `Days ${t.inicio} to ${fimT}`), ` · ${L('folga', 'float')} ${fmt(r.folga[t.id])}`, !habOk ? h('strong', { class: 'lab-erro-tx' }, L(' · não sabe fazer', ' · lacks the skill')) : null),
-      h('div', { class: 'lab-linha-campos' },
-        pode(ex, 'atribuir') ? seletor(L('Quem faz', 'Who does it'), [['', L('ninguém', 'nobody')], ...e.pessoas.map(p => [p.id, `${tx(p.nome)}${(p.habilidades || []).includes(t.hab) ? '' : L(' (não sabe)', ' (no skill)')}`])], t.pessoa || '',
-          v => disparar(v ? { a: 'atribuir', tarefa: t.id, pessoa: v } : { a: 'soltar', tarefa: t.id }), `pes-${t.id}`) : h('p', {}, L('Quem faz: ', 'Who: '), nomeP(t.pessoa)),
-        pode(ex, 'mover') ? seletor(L('Começa no dia', 'Starts on day'), Array.from({ length: Math.max(1, e.dias - t.dur + 1) }, (_, i) => [i + 1, String(i + 1)]), t.inicio, v => disparar({ a: 'mover', tarefa: t.id, inicio: +v }), `ini-${t.id}`) : null));
+    return sanfona(ui, 'rec', t.id, { cls: `rec-tarefa${habOk ? '' : ' alerta'}`, aberta0: e.tarefas[0]?.id,
+      cab: tx(t.nome),
+      resumo: [selo(t.pessoa ? nomeP(t.pessoa) : L('sem ninguém', 'nobody'), t.pessoa ? 'on' : ''), selo(L(`dias ${t.inicio}–${fimT}`, `days ${t.inicio}–${fimT}`)), !habOk ? selo(L('não sabe fazer', 'lacks the skill'), 'ruim') : null].filter(Boolean),
+      corpo: () => [
+        h('p', { class: 'lab-ajuda' }, `${nUn(t.dur, unidade)} · ${fmt(t.horas_dia)} h/${L('dia', 'day')} · ${L('pede', 'needs')} ${t.hab}`, (t.preds || []).length ? ` · ${L('depois de', 'after')} ${t.preds.map(id => tx(e.tarefas.find(x => x.id === id)?.nome) || id).join(', ')}` : '', ` · ${L('folga', 'float')} ${diasTx(r.folga[t.id] ?? 0)}`),
+        pode(ex, 'atribuir') ? fichas(L('Quem faz', 'Who does it'), e.pessoas.map(p => [p.id, tx(p.nome), (p.habilidades || []).includes(t.hab) ? null : L('não sabe', 'no skill')]), t.pessoa || null,
+          v => disparar(v ? { a: 'atribuir', tarefa: t.id, pessoa: v } : { a: 'soltar', tarefa: t.id }), `pes-${t.id}`, { desmarca: pode(ex, 'soltar') }) : h('p', {}, L('Quem faz: ', 'Who: '), nomeP(t.pessoa)),
+        pode(ex, 'mover') ? contador(L('Começa no dia', 'Starts on day'), t.inicio, v => disparar({ a: 'mover', tarefa: t.id, inicio: v }), `ini-${t.id}`, { min: 1, max: Math.max(1, e.dias - t.dur + 1), mostrar: v => L(`dia ${v}`, `day ${v}`) }) : null,
+      ] });
   }));
   return prancha(L('Equipes e capacidade', 'Teams and capacity'),
     numeros(L('O plano agora', 'The plan now'), [
@@ -504,6 +615,19 @@ function APARELHO_RECURSOS(e, disparar, ex, ui) {
 const TIPOS_RISCO = () => ([['risco', L('Risco (ameaça)', 'Risk (threat)')], ['oportunidade', L('Oportunidade', 'Opportunity')], ['problema', L('Problema (já aconteceu)', 'Issue (already happened)')]]);
 const NOMES_RESP = () => ({ evitar: L('Evitar', 'Avoid'), mitigar: L('Mitigar', 'Mitigate'), transferir: L('Transferir', 'Transfer'), escalar: L('Escalar', 'Escalate'), aceitar: L('Aceitar', 'Accept'),
   explorar: L('Explorar', 'Exploit'), melhorar: L('Melhorar', 'Enhance'), compartilhar: L('Compartilhar', 'Share'), resolver: L('Resolver', 'Resolve') });
+// quem pode ser dono de uma linha do registro quando o cenário não diz: a equipe da obra do porto
+const DONOS_PADRAO = ['Otter', 'Davi', 'Lia', 'Marta'];
+// texto curto escrito à mão (o gatilho de um risco): fica guardado num bilhete; tocar em "Escrever" abre o campo
+function campoTexto(rot, valor, fn, k, ui) {
+  ui.escrevendo = ui.escrevendo || {};
+  if (!ui.escrevendo[k]) return h('div', { class: 'lab-bilhete' }, h('span', { class: 'lab-escolha-rot' }, rot), valor ? h('span', { class: 'lab-bilhete-tx' }, `“${valor}”`) : null,
+    btn(valor ? L('Reescrever', 'Rewrite') : L('Escrever', 'Write'), () => { ui.escrevendo[k] = true; ui.redesenhar(k); }, { class: 'mini', 'data-k': `${k}-abrir`, 'aria-label': `${valor ? L('Reescrever', 'Rewrite') : L('Escrever', 'Write')}: ${rot}` }));
+  const id = nid('t');
+  const inp = h('input', { type: 'text', id, value: valor ?? '', autocomplete: 'off', 'data-k': k, class: 'lab-num-in longo', onkeydown: ev => { if (ev.key === 'Enter') { ev.preventDefault(); salvar(); } } });
+  const salvar = () => { ui.escrevendo[k] = false; fn(inp.value.trim()); };
+  setTimeout(() => inp.isConnected && inp.focus(), 0);
+  return h('div', { class: 'lab-campo lab-bilhete aberto' }, h('label', { for: id }, rot), h('span', { class: 'lab-num-linha' }, inp, btn([L('Guardar', 'Save'), vo(`: ${rot}`)], salvar, { class: 'mini forte', 'data-k': `${k}-ok` })));
+}
 const NOME_ZONA = () => ({ alta: L('alta', 'high'), media: L('média', 'medium'), baixa: L('baixa', 'low') });
 function APARELHO_RISCOS(e, disparar, ex, ui) {
   const R = M.helpers.RISCOS, c = M.calcular.riscos(e);
@@ -524,23 +648,28 @@ function APARELHO_RISCOS(e, disparar, ex, ui) {
       h('div', { class: 'rk-num-x', 'aria-hidden': 'true' }, Array.from({ length: n }, (_, i) => h('span', {}, String(i + 1)))),
       h('p', { class: 'rk-eixo-x' }, L('Impacto →', 'Impact →'))),
     h('p', { class: 'lab-ajuda' }, L('A = zona alta, M = média, B = baixa. Os números são os itens do registro.', 'H = high zone, M = medium, L = low. The numbers are the register items.')));
+  const donos = e.donos ? e.donos.map(d => tx(d)) : DONOS_PADRAO;
   const itens = h('ol', { class: 'rk-itens' }, e.itens.map((x, k) => {
     const tipo = R.tipoDe(x), v = R.vme(x), v0 = R.vme(x, false);
-    const resp = M.RESPOSTAS[x.tipo || (x.tipo_certo ? null : 'risco')] || [];
+    const resp = M.RESPOSTAS[pode(ex, 'classificar') && x.tipo_certo ? x.tipo : tipo] || []; // sem classificar no laboratório, vale o tipo do cenário
     const z = M.zonaRisco(R.pEf(x), x.i, e.zonas);
-    return papel(x.id, { tag: 'li', class: `rk-item t-${x.tipo || 'novo'}` },
-      h('p', { class: 'qd-texto' }, h('span', { class: 'rk-n' }, `${k + 1}`), tx(x.texto)),
-      typeof x.prob === 'number' || typeof x.valor === 'number' ? h('p', { class: 'lab-ajuda' }, typeof x.prob === 'number' ? `${L('chance', 'chance')} ${pct(x.prob)}` : '', typeof x.valor === 'number' ? ` · ${L('valor', 'value')} ${rs(Math.abs(x.valor))}` : '') : null,
-      h('div', { class: 'lab-linha-campos' },
-        pode(ex, 'classificar') && x.tipo_certo ? seletor(L('É um…', 'It is a…'), [['', L('escolha…', 'choose…')], ...TIPOS_RISCO()], x.tipo || '', v1 => v1 && disparar({ a: 'classificar', id: x.id, tipo: v1 }), `tipo-${x.id}`) : null,
-        pode(ex, 'avaliar') && R.tipoDe(x) !== 'problema' ? seletor(L('Probabilidade', 'Probability'), [['', '—'], ...Array.from({ length: n }, (_, i) => [i + 1, String(i + 1)])], x.p ?? '', v1 => v1 && disparar({ a: 'avaliar', id: x.id, p: +v1, i: x.i ?? 1 }), `p-${x.id}`) : null,
-        pode(ex, 'avaliar') && R.tipoDe(x) !== 'problema' ? seletor(L('Impacto', 'Impact'), [['', '—'], ...Array.from({ length: n }, (_, i) => [i + 1, String(i + 1)])], x.i ?? '', v1 => v1 && disparar({ a: 'avaliar', id: x.id, p: x.p ?? R.pEf(x) ?? 1, i: +v1 }), `i-${x.id}`) : null,
-        pode(ex, 'responder') && resp.length ? seletor(L('Resposta', 'Response'), [['', L('nenhuma', 'none')], ...resp.map(r0 => [r0, `${NOMES_RESP()[r0]}${x.custos?.[r0] ? ` (${rs(x.custos[r0])})` : ''}`])], x.resposta || '', v1 => disparar({ a: 'responder', id: x.id, r: v1 || null }), `resp-${x.id}`) : null,
-        pode(ex, 'dono') && (ex.permite || usaMeta(ex, 'todosComDono')) ? (e.donos ? seletor(L('Dono', 'Owner'), [['', L('ninguém', 'nobody')], ...e.donos.map(d => [tx(d), tx(d)])], x.dono || '', v1 => disparar({ a: 'dono', id: x.id, quem: v1 || null }), `dono-${x.id}`)
-          : campoNum(L('Dono', 'Owner'), x.dono || '', v1 => disparar({ a: 'dono', id: x.id, quem: String(v1).trim() || null }), `dono-${x.id}`, { largura: 'medio' })) : null,
-        pode(ex, 'gatilho') && ex.permite ? campoNum(L('Gatilho (sinal de que vai acontecer)', 'Trigger (sign it\'s about to happen)'), x.gatilho, v1 => disparar({ a: 'gatilho', id: x.id, v: v1 }), `gat-${x.id}`, { largura: 'longo' }) : null),
-      h('p', { class: 'rk-res' }, z ? `${L('Zona', 'Zone')} ${NOME_ZONA()[z]}` : L('Ainda não avaliado', 'Not assessed yet'),
-        verVme && v != null && tipo !== 'problema' ? ` · VME ${rs(v0)}${x.resposta && v !== v0 ? ` → ${rs(v)} ${L('com a resposta', 'with the response')}` : ''}` : ''));
+    const nomeTipo = Object.fromEntries(TIPOS_RISCO().map(([a0, b0]) => [a0, b0]));
+    return sanfona(ui, 'rk', x.id, { cls: `rk-item t-${x.tipo || 'novo'}`, aberta0: e.itens[0]?.id,
+      cab: [h('span', { class: 'rk-n', 'aria-hidden': 'true' }, `${k + 1}`), tx(x.texto)],
+      resumo: [x.tipo ? selo(nomeTipo[x.tipo], 'on') : null, x.resposta ? selo(NOMES_RESP()[x.resposta], 'carimbado') : null, x.dono ? selo(`${L('dono', 'owner')}: ${x.dono}`) : null,
+        z && (pode(ex, 'avaliar') || verVme) ? selo(`${L('zona', 'zone')} ${NOME_ZONA()[z]}`, `z-${z}`) : null].filter(Boolean),
+      corpo: () => [
+        typeof x.prob === 'number' || typeof x.valor === 'number' ? h('p', { class: 'lab-ajuda' }, typeof x.prob === 'number' ? `${L('chance', 'chance')} ${pct(x.prob)}` : '', typeof x.valor === 'number' ? ` · ${L('valor', 'value')} ${rs(Math.abs(x.valor))}` : '') : null,
+        pode(ex, 'classificar') && x.tipo_certo ? carimbos(L('Isto é um…', 'This is a…'), TIPOS_RISCO(), x.tipo || null, v1 => v1 && disparar({ a: 'classificar', id: x.id, tipo: v1 }), `tipo-${x.id}`) : null,
+        pode(ex, 'avaliar') && tipo !== 'problema' ? h('div', { class: 'rk-avaliar' },
+          fichas(L('Probabilidade', 'Probability'), Array.from({ length: n }, (_, i) => [i + 1, String(i + 1)]), x.p ?? null, v1 => disparar({ a: 'avaliar', id: x.id, p: +v1, i: x.i ?? 1 }), `p-${x.id}`, { estilo: 'numero' }),
+          fichas(L('Impacto', 'Impact'), Array.from({ length: n }, (_, i) => [i + 1, String(i + 1)]), x.i ?? null, v1 => disparar({ a: 'avaliar', id: x.id, p: x.p ?? R.pEf(x) ?? 1, i: +v1 }), `i-${x.id}`, { estilo: 'numero' })) : null,
+        pode(ex, 'responder') && resp.length ? carimbos(L('Resposta', 'Response'), resp.map(r0 => [r0, NOMES_RESP()[r0], x.custos?.[r0] ? rs(x.custos[r0]) : null]), x.resposta || null, v1 => disparar({ a: 'responder', id: x.id, r: v1 || null }), `resp-${x.id}`, { desmarca: true }) : null,
+        pode(ex, 'dono') && (ex.permite || usaMeta(ex, 'todosComDono')) ? fichas(L('Dono', 'Owner'), donos.map(d => [d, d]), x.dono || null, v1 => disparar({ a: 'dono', id: x.id, quem: v1 || null }), `dono-${x.id}`, { desmarca: true }) : null,
+        pode(ex, 'gatilho') && ex.permite ? campoTexto(L('Gatilho (sinal de que vai acontecer)', 'Trigger (sign it\'s about to happen)'), x.gatilho, v1 => disparar({ a: 'gatilho', id: x.id, v: v1 }, { foco: `gat-${x.id}-abrir` }), `gat-${x.id}`, ui) : null,
+        h('p', { class: 'rk-res' }, z ? `${L('Zona', 'Zone')} ${NOME_ZONA()[z]}` : (pode(ex, 'avaliar') ? L('Ainda não avaliado', 'Not assessed yet') : ''),
+          verVme && v != null && tipo !== 'problema' ? `${z ? ' · ' : ''}VME ${rs(v0)}${x.resposta && v !== v0 ? ` → ${rs(v)} ${L('com a resposta', 'with the response')}` : ''}` : ''),
+      ] });
   }));
   return prancha(L('Registro e matriz de riscos', 'Risk register and matrix'),
     h('div', { class: 'rk-mesa' }, matriz, h('div', {},
@@ -552,7 +681,8 @@ function APARELHO_RISCOS(e, disparar, ex, ui) {
         verVme ? [L('Exposição total (|VME residual| + custo)', 'Total exposure (|residual EMV| + cost)'), rs(c.exposicao), 'forte'] : null,
         verVme && c.oportunidades ? [L('VME das oportunidades', 'EMV of opportunities'), rs(c.oportunidades)] : null,
       ]) : null,
-      pode(ex, 'reserva') && (ex.permite || usaMeta(ex, 'reservaEntre')) ? campoNum(L('Reserva de contingência', 'Contingency reserve'), e.reserva ?? '', v => disparar({ a: 'reserva', v: lerNum(v) }), 'reserva', { sufixo: 'R$', largura: 'medio' }) : null)),
+      pode(ex, 'reserva') && (ex.permite || usaMeta(ex, 'reservaEntre')) ? (() => { const mx = escalaReais(ex, 'reservaEntre', Math.max(10000, Math.abs(c.vmeInicial || 0) * 1.5));
+        return alavanca(L('Reserva de contingência', 'Contingency reserve'), e.reserva, v => disparar({ a: 'reserva', v }), 'reserva', { max: mx, passo: passoRedondo(mx, ex, 'reservaEntre'), mostrar: rs }); })() : null)),
     secao(L('Registro', 'Register'), itens));
 }
 
@@ -577,24 +707,28 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
     const outro = par && (par[0] === x.id ? par[1] : par[0]);
     linhaDe[x.id] = outro != null && linhaDe[outro] != null ? linhaDe[outro] : nLinhas++;
   }
-  const larguraMax = estreito() ? 320 : 600;
-  const passo = 76, faixa = Math.min(150, (larguraMax - 4) / nR), cab = 32;
+  // letra do diagrama: ~13 px na tela (o SVG é desenhado na largura em que vai aparecer)
+  const larguraMax = estreito() ? Math.max(220, Math.min(360, (window.innerWidth || 390) - 88)) : 640, fs = estreito() ? 13.5 : 14, lh = fs + 2;
+  const faixa = Math.min(170, (larguraMax - 4) / nR);
+  const maxCar = Math.max(7, Math.floor((faixa - 12) / (fs * 0.56)));
+  const quebra = (t, max, nmax = 4) => { const pal = String(t).split(/\s+/); const ls = ['']; for (const p of pal) { if ((ls.at(-1) + ' ' + p).trim().length > max && ls.at(-1)) ls.push(p); else ls[ls.length - 1] = (ls.at(-1) + ' ' + p).trim(); } return ls.length > nmax ? [...ls.slice(0, nmax - 1), `${ls.slice(nmax - 1).join(' ').slice(0, max - 1)}…`] : ls; };
+  const maxLinhas = Math.max(2, ...ativas.map(x => quebra(nomeE(x.id), maxCar).length));
+  const raiaLinhas = Math.max(1, ...raias.map(r0 => quebra(tx(r0.nome), maxCar, 2).length));
+  const cab = 10 + raiaLinhas * lh, alt = Math.max(34 + 2 * lh, maxLinhas * lh + 12), passo = alt + 28;
   const W = faixa * nR + 4, H = cab + passo * Math.max(1, nLinhas) + 6;
   // duas etapas na mesma linha e na mesma raia: uma vai um pouco para cada lado
   const desvio = x => { const mesma = ativas.filter(y => linhaDe[y.id] === linhaDe[x.id] && y.raia === x.raia); return mesma.length > 1 ? (mesma.indexOf(x) - 0.5) * faixa * 0.45 : 0; };
   const centro = x => [faixa * posR(x.raia) + faixa / 2 + 2 + desvio(x), cab + passo * linhaDe[x.id] + passo / 2];
-  const quebra = (t, max) => { const pal = String(t).split(/\s+/); const ls = ['']; for (const p of pal) { if ((ls.at(-1) + ' ' + p).trim().length > max && ls.at(-1)) ls.push(p); else ls[ls.length - 1] = (ls.at(-1) + ' ' + p).trim(); } return ls.slice(0, 3); };
-  const maxCar = Math.max(8, Math.floor((faixa - 14) / 6.6));
   const formas = ativas.map(x => {
     const [cx, cy] = centro(x), tipo = x.tipo || 'tarefa';
-    const larg = Math.min(faixa - 10, 132), alt = 56;
+    const larg = faixa - 8;
     const linhasTx = quebra(nomeE(x.id), maxCar);
-    const texto = s('text', { x: cx, y: cy - (linhasTx.length - 1) * 7 + 4, class: 'bp-tx', 'text-anchor': 'middle' }, linhasTx.map((l, i) => s('tspan', { x: cx, dy: i ? 14 : 0 }, l)));
+    const texto = s('text', { x: cx, y: cy - ((linhasTx.length - 1) * lh) / 2 + fs * 0.35, class: 'bp-tx', 'font-size': fs, 'text-anchor': 'middle' }, linhasTx.map((l, i) => s('tspan', { x: cx, dy: i ? lh : 0 }, l)));
     let forma;
-    if (tipo.startsWith('evento')) forma = s('circle', { cx, cy: cy - 8, r: 14, class: `bp-evento ${tipo}` });
-    else if (tipo.startsWith('gateway')) forma = s('g', {}, s('rect', { x: cx - 13, y: cy - 21, width: 26, height: 26, class: 'bp-gateway', transform: `rotate(45 ${cx} ${cy - 8})` }), s('text', { x: cx, y: cy - 3, class: 'bp-sinal', 'text-anchor': 'middle' }, tipo === 'gateway_paralelo' ? '+' : '×'));
+    if (tipo.startsWith('evento')) forma = s('circle', { cx, cy: cy - alt / 2 + 15, r: 13, class: `bp-evento ${tipo}` });
+    else if (tipo.startsWith('gateway')) forma = s('g', {}, s('rect', { x: cx - 12, y: cy - alt / 2 + 4, width: 24, height: 24, class: 'bp-gateway', transform: `rotate(45 ${cx} ${cy - alt / 2 + 16})` }), s('text', { x: cx, y: cy - alt / 2 + 22, class: 'bp-sinal', 'text-anchor': 'middle' }, tipo === 'gateway_paralelo' ? '+' : '×'));
     else forma = s('rect', { x: cx - larg / 2, y: cy - alt / 2, width: larg, height: alt, rx: 8, class: `bp-tarefa${e.paralelos.some(p => p.includes(x.id)) ? ' paralela' : ''}` });
-    const rotulo = tipo.startsWith('tarefa') ? texto : s('text', { x: cx, y: cy + 22, class: 'bp-tx pequeno', 'text-anchor': 'middle' }, linhasTx.slice(0, 2).map((l, i) => s('tspan', { x: cx, dy: i ? 12 : 0 }, l)));
+    const rotulo = tipo.startsWith('tarefa') ? texto : s('text', { x: cx, y: cy - alt / 2 + 32 + fs * 0.8, class: 'bp-tx', 'font-size': fs - 1, 'text-anchor': 'middle' }, linhasTx.slice(0, 2).map((l, i) => s('tspan', { x: cx, dy: i ? lh - 1 : 0 }, l)));
     return s('g', {}, forma, rotulo);
   });
   const setas = [];
@@ -602,11 +736,11 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
     const de = ativas.filter(x => linhaDe[x.id] === r - 1), para = ativas.filter(x => linhaDe[x.id] === r);
     for (const a of de) for (const b of para) {
       const [x1, y1] = centro(a), [x2, y2] = centro(b);
-      setas.push(s('path', { d: `M${x1},${y1 + 28} C${x1},${y1 + passo / 2} ${x2},${y2 - passo / 2} ${x2},${y2 - 30}`, class: `bp-seta${a.raia !== b.raia ? ' passagem' : ''}`, 'marker-end': 'url(#bp-ponta)' }));
+      setas.push(s('path', { d: `M${x1},${y1 + alt / 2} C${x1},${y1 + passo / 2} ${x2},${y2 - passo / 2} ${x2},${y2 - alt / 2 - 2}`, class: `bp-seta${a.raia !== b.raia ? ' passagem' : ''}`, 'marker-end': 'url(#bp-ponta)' }));
     }
   }
   const faixas = raias.map((r0, k) => s('g', {}, vertical ? s('rect', { x: 2 + faixa * k, y: 0, width: faixa, height: H, class: `bp-raia r${k % 2}` }) : s('rect', { x: 0, y: 2 + faixa * k, width: W, height: faixa, class: `bp-raia r${k % 2}` }),
-    vertical ? s('text', { x: 2 + faixa * k + faixa / 2, y: 20, class: 'bp-raia-tx', 'text-anchor': 'middle' }, quebra(tx(r0.nome), 12)[0]) : s('text', { x: 10, y: 2 + faixa * k + faixa / 2 + 5, class: 'bp-raia-tx' }, quebra(tx(r0.nome), 11).map((l, i) => s('tspan', { x: 10, dy: i ? 15 : 0 }, l)))));
+    vertical ? s('text', { x: 2 + faixa * k + faixa / 2, y: 6 + fs, class: 'bp-raia-tx', 'font-size': fs, 'text-anchor': 'middle' }, quebra(tx(r0.nome), maxCar, 2).map((l, i) => s('tspan', { x: 2 + faixa * k + faixa / 2, dy: i ? lh : 0 }, l))) : s('text', { x: 10, y: 2 + faixa * k + faixa / 2 + 5, class: 'bp-raia-tx' }, quebra(tx(r0.nome), 11).map((l, i) => s('tspan', { x: 10, dy: i ? 15 : 0 }, l)))));
   const rotDiag = L(`Mapa do processo com ${raias.length} raias e ${ativas.length} etapas, na ordem: `, `Process map with ${raias.length} lanes and ${ativas.length} steps, in order: `) + ativas.map(x => `${nomeE(x.id)} (${tx(raias[posR(x.raia)]?.nome)})`).join(', ');
   const diagrama = h('figure', { class: `lab-fig bp-fig${vertical ? ' vertical' : ''}` }, h('figcaption', {}, L('Mapa do processo (raias)', 'Process map (swimlanes)')),
     h('div', { class: 'lab-carta' }, svgFig(rotDiag, W, H, s('defs', {}, s('marker', { id: 'bp-ponta', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, s('path', { d: 'M0,0 L10,5 L0,10 z', class: 'bp-ponta' }))), faixas, setas, formas)),
@@ -631,16 +765,24 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
     tabelaAlt(L('Tempo de cada etapa', 'Time of each step'), [L('Etapa', 'Step'), L('Espera', 'Wait'), L('Trabalho', 'Work'), L('Raia', 'Lane'), '%C&A'],
       blocos.map(b => [nomeE(b.id) + e.juntadas.filter(([a]) => a === b.id).map(([, y]) => ` + ${nomeE(y)}`).join(''), `${fmt(b.espera)} ${unidade}`, `${fmt(b.tp)} ${unidade}`, tx(raias[posR(b.raia)]?.nome) || '—', pct(b.ca)])));
   const ordemAtiva = ativas.map(x => x.id);
+  const nomeCls = Object.fromEntries(TIPOS_ETAPA());
   const lista = h('ol', { class: 'bp-lista' }, e.ordem.filter(id => !juntadaEm(id)).map(id => {
     const x = P.etapa(e, id), fora = e.removidas.includes(id), k = ordemAtiva.indexOf(id);
-    return papel(id, { tag: 'li', class: `bp-item${fora ? ' fora' : ''}` },
-      h('div', { class: 'bp-item-cab' }, h('p', { class: 'qd-texto' }, nomeE(id), e.juntadas.filter(([a]) => a === id).map(([, y]) => ` + ${nomeE(y)}`).join(''), fora ? L(' (tirada)', ' (removed)') : ''),
-        !fora && pode(ex, 'ordenar') && (ex.permite || e.ordemCerta) ? sobeDesce(nomeE(id), `ord-${id}`, k, ordemAtiva.length, d => disparar({ a: 'ordenar', ordem: trocar(ordemAtiva, k, d) }, { foco: `ord-${id}-${d < 0 ? 'sobe' : 'desce'}` })) : null),
-      h('p', { class: 'lab-ajuda' }, `${L('espera', 'wait')} ${fmt(P.espera(e, x))} ${unidade} · ${L('trabalho', 'work')} ${fmt(x.tp || 0)} ${unidade}${x.ca != null ? ` · %C&A ${pct(x.ca)}` : ''}${x.estoque != null ? ` · ${L('estoque', 'stock')} ${fmt(x.estoque)}` : ''}`),
-      h('div', { class: 'lab-linha-campos' },
-        pode(ex, 'classificar') && x.tipo_certo ? seletor(L('Esta etapa…', 'This step…'), [['', L('escolha…', 'choose…')], ...TIPOS_ETAPA()], e.classes[id] || '', v => v && disparar({ a: 'classificar', id, tipo: v }), `cls-${id}`) : null,
-        pode(ex, 'mudarRaia') && (ex.permite || usaMeta(ex, 'passagensAte')) ? seletor(L('Raia', 'Lane'), raias.map(r0 => [r0.id, tx(r0.nome)]), x.raia, v => disparar({ a: 'mudarRaia', id, raia: v }), `raia-${id}`) : null,
-        e.podeRemover.includes(id) && pode(ex, fora ? 'restaurar' : 'remover') ? btn(fora ? L('Pôr de volta', 'Put back') : L('Tirar do processo', 'Remove from process'), () => disparar({ a: fora ? 'restaurar' : 'remover', id }), { 'data-k': `rem-${id}`, class: fora ? '' : 'perigo' }) : null));
+    const ordenavel = !fora && pode(ex, 'ordenar') && (ex.permite || e.ordemCerta);
+    const nomeTudo = nomeE(id) + e.juntadas.filter(([a0]) => a0 === id).map(([, y]) => ` + ${nomeE(y)}`).join('');
+    return sanfona(ui, 'bp', id, { cls: `bp-item${fora ? ' fora' : ''}`, aberta0: estreito() ? null : e.ordem[0],
+      cab: [h('span', { class: 'bp-n', 'aria-hidden': 'true' }, fora ? '–' : String(k + 1)), nomeTudo, fora ? L(' (tirada)', ' (removed)') : ''],
+      resumo: [selo(`${L('espera', 'wait')} ${fmt(P.espera(e, x))} · ${L('trabalho', 'work')} ${fmt(x.tp || 0)} ${unidade}`),
+        e.classes[id] ? selo(nomeCls[e.classes[id]], `carimbado c-${e.classes[id]}`) : null,
+        pode(ex, 'mudarRaia') && (ex.permite || usaMeta(ex, 'passagensAte')) ? selo(tx(raias[posR(x.raia)]?.nome)) : null].filter(Boolean),
+      corpo: () => [
+        h('p', { class: 'lab-ajuda' }, `${L('raia', 'lane')}: ${tx(raias[posR(x.raia)]?.nome) || '—'}${x.ca != null ? ` · %C&A ${pct(x.ca)}` : ''}${x.estoque != null ? ` · ${L('estoque', 'stock')} ${fmt(x.estoque)}` : ''}`),
+        ordenavel ? h('div', { class: 'bp-ordem' }, h('span', { class: 'lab-escolha-rot' }, L(`Posição ${k + 1} de ${ordemAtiva.length}`, `Position ${k + 1} of ${ordemAtiva.length}`)),
+          sobeDesce(nomeE(id), `ord-${id}`, k, ordemAtiva.length, d => disparar({ a: 'ordenar', ordem: trocar(ordemAtiva, k, d) }, { foco: `ord-${id}-${d < 0 ? 'sobe' : 'desce'}` }))) : null,
+        pode(ex, 'classificar') && x.tipo_certo ? carimbos(L('Esta etapa…', 'This step…'), TIPOS_ETAPA(), e.classes[id] || null, v => v && disparar({ a: 'classificar', id, tipo: v }), `cls-${id}`) : null,
+        pode(ex, 'mudarRaia') && (ex.permite || usaMeta(ex, 'passagensAte')) ? fichas(L('Quem faz (raia)', 'Who does it (lane)'), raias.map(r0 => [r0.id, tx(r0.nome)]), x.raia, v => disparar({ a: 'mudarRaia', id, raia: v }), `raia-${id}`) : null,
+        e.podeRemover.includes(id) && pode(ex, fora ? 'restaurar' : 'remover') ? h('div', { class: 'lab-acoes' }, btn(fora ? L('Pôr de volta', 'Put back') : L('Tirar do processo', 'Remove from process'), () => disparar({ a: fora ? 'restaurar' : 'remover', id }, { foco: `rem-${id}` }), { 'data-k': `rem-${id}`, class: `mini${fora ? '' : ' perigo'}`, 'aria-label': `${fora ? L('Pôr de volta', 'Put back') : L('Tirar do processo', 'Remove from process')}: ${nomeE(id)}` })) : null,
+      ] });
   }));
   const pares = [...(pode(ex, 'juntar') ? e.podeJuntar.map(p => ['juntar', p]) : []), ...(pode(ex, 'paralelo') ? e.podeParalelo.map(p => ['paralelo', p]) : [])];
   const mudancas = pares.length ? secao(L('Mudanças possíveis', 'Possible changes'), h('ul', { class: 'lab-cartoes' }, pares.map(([tipo, [a, b]]) => {
@@ -649,7 +791,7 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
       feito ? (pode(ex, 'restaurar') ? btn(L('Desfazer', 'Undo'), () => disparar({ a: 'restaurar', id: b }), { 'data-k': `${tipo}-${a}-${b}` }) : h('p', { class: 'lab-ok' }, L('Feito', 'Done')))
         : btn(tipo === 'juntar' ? L('Juntar', 'Merge') : L('Em paralelo', 'In parallel'), () => disparar({ a: tipo, x: a, b }), { class: 'forte', 'data-k': `${tipo}-${a}-${b}` }));
   }))) : null;
-  const lote = e.loteCfg && pode(ex, 'lote') ? seletor(L('Tamanho do lote (pedidos juntos)', 'Batch size (orders together)'), Array.from({ length: e.loteCfg.max ?? Math.max(10, e.loteCfg.n) }, (_, i) => [i + 1, String(i + 1)]), e.lote, v => disparar({ a: 'lote', n: +v }), 'lote') : null;
+  const lote = e.loteCfg && pode(ex, 'lote') ? h('div', { class: 'lab-cartao bp-lote' }, contador(L('Tamanho do lote (pedidos juntos)', 'Batch size (orders together)'), e.lote, v => disparar({ a: 'lote', n: v }), 'lote', { min: 1, max: e.loteCfg.max ?? Math.max(10, e.loteCfg.n), mostrar: v => L(`${v} ${v === 1 ? 'pedido' : 'pedidos'}`, `${v} ${v === 1 ? 'order' : 'orders'}`) })) : null;
   return prancha(L('Mapa do processo e do fluxo de valor', 'Process and value stream map'),
     numeros(L('O pedido, de ponta a ponta', 'The order, end to end'), [
       [L('Lead time', 'Lead time'), `${fmt(c.lead)} ${unidade}`, 'forte'],
@@ -703,11 +845,11 @@ function APARELHO_CONTROLE(e, disparar, ex, ui) {
     tabelaAlt(rot, [L('Ponto', 'Point'), nomeVal, ...(e.tipo !== 'i' ? [L('Contagem', 'Count'), L('Volume', 'Volume')] : [L('Amplitude móvel', 'Moving range')]), ...(e.calculado ? ['LIC', 'LSC'] : []), L('Marcado', 'Marked')],
       vals.map((v, i) => [rotPt(i), fmt(v * por, 2), ...(e.tipo !== 'i' ? [fmt(e.pontos[i]), fmt(e.volumes[i])] : [c.amplitudes[i] != null ? fmt(c.amplitudes[i], 2) : '—']), ...(e.calculado ? [fmt(lic(i) * por, 2), fmt(lsc(i) * por, 2)] : []), e.marcados.includes(i + 1) ? L('sim', 'yes') : ''])));
   const pontos = pode(ex, 'marcar') && (ex.permite || e.especiais) ? h('details', { class: 'lab-gaveta', 'data-k': 'gav-marcar', open: e.calculado || null }, h('summary', {}, L('Marcar pontos como causa especial', 'Mark points as special cause')),
-    h('div', { class: 'ctl-pontos', role: 'group', 'aria-label': L('Pontos', 'Points') }, vals.map((v, i) => btn(h('span', {}, h('b', {}, String(i + 1)), h('small', {}, fmt(v * por, 1))), () => disparar({ a: 'marcar', i: i + 1, v: !e.marcados.includes(i + 1) }), { class: 'mini ctl-pt', 'aria-pressed': String(e.marcados.includes(i + 1)), 'aria-label': `${rotPt(i)}: ${fmt(v * por, 2)}`, 'data-k': `pt-${i + 1}` })))) : null;
+    h('div', { class: 'ctl-pontos', role: 'group', 'aria-label': L('Pontos', 'Points') }, vals.map((v, i) => btn([h('b', {}, String(i + 1)), ' ', h('small', {}, fmt(v * por, 1)), vo(` · ${rotPt(i)}`)], () => disparar({ a: 'marcar', i: i + 1, v: !e.marcados.includes(i + 1) }), { class: 'mini ctl-pt', 'aria-pressed': String(e.marcados.includes(i + 1)), 'data-k': `pt-${i + 1}` })))) : null;
   if (ui.baseDe !== String(e.base)) { ui.base = [...e.base]; ui.baseDe = String(e.base); }
   const base = pode(ex, 'base') && (ex.permite || usaMeta(ex, 'baseEntre')) ? h('div', { class: 'lab-linha-campos' },
-    seletor(L('Base: do ponto', 'Baseline: from point'), vals.map((_, i) => [i + 1, String(i + 1)]), ui.base[0], v => { ui.base[0] = +v; }, 'base-ini'),
-    seletor(L('até o ponto', 'to point'), vals.map((_, i) => [i + 1, String(i + 1)]), ui.base[1], v => { ui.base[1] = +v; }, 'base-fim'),
+    contador(L('Base: do ponto', 'Baseline: from point'), ui.base[0], v => { ui.base[0] = v; ui.redesenhar(); }, 'base-ini', { min: 1, max: ui.base[1] - 1 }),
+    contador(L('até o ponto', 'to point'), ui.base[1], v => { ui.base[1] = v; ui.redesenhar(); }, 'base-fim', { min: ui.base[0] + 1, max: n }),
     btn(L('Usar como base', 'Use as baseline'), () => disparar({ a: 'base', ini: ui.base[0], fim: ui.base[1] }), { 'data-k': 'base-ok' })) : null;
   const regrasEl = e.calculado && mostra(ex, 'regras') ? secao(L('Sinais pelas regras', 'Signals by the rules'), c.sinais.length ? h('ul', {}, c.sinais.map(sn => h('li', {}, `${NOMES_REGRA()[sn.regra]}: ${L('pontos', 'points')} ${sn.pontos[0]}–${sn.pontos.at(-1)}`))) : h('p', {}, L('Nenhum sinal.', 'No signals.'))) : null;
   let pareto = null;
@@ -728,7 +870,7 @@ function APARELHO_CONTROLE(e, disparar, ex, ui) {
     pareto = secao(L('Pareto', 'Pareto'), h('figure', { class: 'lab-fig' },
       h('div', { class: 'lab-carta' }, svgFig(rotP, Wp, Hp, [0, 0.5, 0.8, 1].map(f => s('g', {}, s('line', { x1: mp.l, x2: Wp - mp.r, y1: esc(f, 0, 1, Hp - mp.b, mp.t), y2: esc(f, 0, 1, Hp - mp.b, mp.t), class: f === 0.8 ? 'par-80' : 'eixo-grade' }), s('text', { x: Wp - mp.r + 4, y: esc(f, 0, 1, Hp - mp.b, mp.t) + 4, class: 'eixo-tx' }, pct(f)))),
         barras, s('polyline', { points: pts.join(' '), class: 'par-acum' }), pts.map(p0 => { const [a0, b0] = p0.split(','); return s('circle', { cx: a0, cy: b0, r: 3.5, class: 'par-ponto' }); }))),
-      tabelaAlt(rotP, ['#', L('Categoria', 'Category'), e.paretoPor === 'custo' ? L('Custo', 'Cost') : L('Quantidade', 'Count'), L('Acumulado', 'Cumulative')], ordem.map((p, k) => { ac += peso(p); return [String(k + 1), tx(p.nome), e.paretoPor === 'custo' ? rs(peso(p)) : fmt(peso(p)), pct(ac / total)]; }), true)),
+      tabelaAlt(rotP, ['#', L('Categoria', 'Category'), e.paretoPor === 'custo' ? L('Custo', 'Cost') : L('Qtd.', 'Count'), L('Acum.', 'Cum.')], ordem.map((p, k) => { ac += peso(p); return [String(k + 1), tx(p.nome), e.paretoPor === 'custo' ? rs(peso(p)) : fmt(peso(p)), pct(ac / total)]; }))),
       h('ol', { class: 'par-lista' }, ordem.map((p, k) => papel(p.id, { tag: 'li', class: e.vitais.includes(p.id) ? 'vital' : '' },
         h('span', { class: 'qd-texto' }, `${k + 1}. ${tx(p.nome)}`, h('small', {}, ` · ${e.paretoPor === 'custo' ? rs(peso(p)) : fmt(p.n)}`)),
         pode(ex, 'ordenarPareto') ? sobeDesce(tx(p.nome), `par-${p.id}`, k, ordem.length, d => disparar({ a: 'ordenarPareto', ordem: trocar(e.ordemPareto, k, d) }, { foco: `par-${p.id}-${d < 0 ? 'sobe' : 'desce'}` })) : null,
@@ -746,7 +888,7 @@ function APARELHO_CONTROLE(e, disparar, ex, ui) {
     temGrafico ? grafico : null,
     temGrafico ? h('div', { class: 'lab-acoes' }, pode(ex, 'calcular') ? btn(e.calculado ? L('Recalcular limites', 'Recalculate limits') : L('Calcular limites', 'Calculate limits'), () => disparar({ a: 'calcular' }), { class: 'forte', 'data-k': 'calc' }) : null) : null,
     temGrafico ? base : null, temGrafico ? pontos : null, regrasEl,
-    pode(ex, 'decidir') && (ex.permite || usaMeta(ex, 'decidiu', 'naoAjustou')) ? secao(L('O que fazer com o processo?', 'What to do with the process?'), grupoBotoes(L('Decisão', 'Decision'), DECISOES_CTRL(), e.decisao, v => disparar({ a: 'decidir', v }), 'dec')) : null,
+    pode(ex, 'decidir') && (ex.permite || usaMeta(ex, 'decidiu', 'naoAjustou')) ? secao(L('O que fazer com o processo?', 'What to do with the process?'), carimbos(L('Decisão', 'Decision'), DECISOES_CTRL(), e.decisao, v => disparar({ a: 'decidir', v }), 'dec', { rotVisivel: false })) : null,
     pareto);
 }
 
@@ -782,8 +924,10 @@ function APARELHO_LINHA(e, disparar, ex, ui) {
     verMarcar ? papel('mercado', { tag: 'li', class: `lin-estacao mercado${e.marcado === 'mercado' ? ' marcada' : ''}` }, h('p', { class: 'qd-texto' }, L('O mercado (a demanda)', 'The market (demand)')),
       h('p', { class: 'lab-ajuda' }, `${fmt(e.demanda)} ${u}`), btn(L('A restrição é a demanda', 'Demand is the constraint'), () => disparar({ a: 'marcarGargalo', id: 'mercado' }), { class: 'mini', 'aria-pressed': String(e.marcado === 'mercado'), 'data-k': 'garg-mercado' })) : null);
   const tambor = h('div', { class: 'lab-linha-campos' },
-    pode(ex, 'ritmo') && (ex.permite || usaMeta(ex, 'ritmoNoGargalo')) ? campoNum(L('Ritmo de liberação (tambor)', 'Release pace (drum)'), e.ritmo ?? '', v => disparar({ a: 'ritmo', v: lerNum(v) || null }), 'ritmo', { sufixo: u, ajuda: L('Vazio = libera tudo o que chega.', 'Empty = release everything that arrives.') }) : null,
-    pode(ex, 'pulmao') && (ex.permite || usaMeta(ex, 'simulou')) ? seletor(L('Pulmão antes do gargalo', 'Buffer before the bottleneck'), [0, 0.5, 1, 2, 3, 4].map(v => [v, v ? L(`${fmt(v)} h de trabalho`, `${fmt(v)} h of work`) : L('nenhum', 'none')]), e.pulmao, v => disparar({ a: 'pulmao', n: +v }), 'pulmao') : null);
+    pode(ex, 'ritmo') && (ex.permite || usaMeta(ex, 'ritmoNoGargalo')) ? h('div', { class: 'lab-cartao lin-tambor' }, contador(L('Ritmo de liberação (tambor)', 'Release pace (drum)'), e.ritmo, v => disparar({ a: 'ritmo', v: v || null }), 'ritmo',
+      { min: 0, max: Math.ceil(e.demanda * 1.5), inicio: Math.round(e.demanda), mostrar: v => (v ? `${fmt(v)} ${u}` : L('libera tudo', 'releases all')), vazio: L('libera tudo', 'releases all'), ajuda: L('No zero, libera tudo o que chega.', 'At zero, it releases everything that arrives.') }),
+      btn(L('Soltar o tambor', 'Release the drum'), () => disparar({ a: 'ritmo', v: null }), { class: 'mini', 'data-k': 'ritmo-sem', disabled: e.ritmo == null || null })) : null,
+    pode(ex, 'pulmao') && (ex.permite || usaMeta(ex, 'simulou')) ? h('div', { class: 'lab-cartao lin-pulmao' }, seletor(L('Pulmão antes do gargalo', 'Buffer before the bottleneck'), [0, 0.5, 1, 2, 3, 4].map(v => [v, v ? L(`${fmt(v)} h de trabalho`, `${fmt(v)} h of work`) : L('nenhum', 'none')]), e.pulmao, v => disparar({ a: 'pulmao', n: +v }), 'pulmao')) : null);
   let sim = null;
   if (pode(ex, 'simular') && (ex.permite || usaMeta(ex, 'simulou') || e.estacoes.some(s0 => s0.paradas))) {
     const r = e.sim;
@@ -824,10 +968,7 @@ function APARELHO_LINHA(e, disparar, ex, ui) {
 function APARELHO_FILA(e, disparar, ex, ui) {
   const r = M.calcular.fila(e), p = r.p;
   const instavel = !r.estavel;
-  const contador = h('div', { class: 'fila-contador', role: 'group', 'aria-label': L('Atendentes', 'Servers') },
-    btn('−', () => disparar({ a: 'atendentes', n: e.c - 1 }), { class: 'mini', disabled: e.c <= 1 || !pode(ex, 'atendentes') || null, 'aria-label': L('Um atendente a menos', 'One server fewer'), 'data-k': 'at-menos' }),
-    h('p', { class: 'fila-c', 'aria-live': 'polite' }, h('b', {}, String(e.c)), ` ${e.c === 1 ? L('atendente', 'server') : L('atendentes', 'servers')}`),
-    btn('+', () => disparar({ a: 'atendentes', n: e.c + 1 }), { class: 'mini', disabled: e.c >= e.max || !pode(ex, 'atendentes') || null, 'aria-label': L('Um atendente a mais', 'One server more'), 'data-k': 'at-mais' }));
+  const cont = h('div', { class: 'fila-contador' }, contador(L('Atendentes no balcão', 'Servers at the counter'), e.c, v => disparar({ a: 'atendentes', n: v }), 'at', { min: pode(ex, 'atendentes') ? 1 : e.c, max: pode(ex, 'atendentes') ? e.max : e.c, mostrar: v => L(`${v} ${v === 1 ? 'atendente' : 'atendentes'}`, `${v} ${v === 1 ? 'server' : 'servers'}`) }));
   // o balcão desenhado: atendentes e a fila de bonequinhos (até 12), só para dar a ideia do tamanho
   const naFila = instavel ? 12 : Math.min(12, Math.round(r.lq));
   const W = estreito() ? 320 : 560, H = 92;
@@ -855,7 +996,7 @@ function APARELHO_FILA(e, disparar, ex, ui) {
       h('p', { class: 'lab-ajuda' }, [mh.atendimento_min != null ? L(`atendimento ${fmt(mh.atendimento_min)} min`, `service ${fmt(mh.atendimento_min)} min`) : null, mh.chegadas_h != null ? L(`chegadas ${fmt(mh.chegadas_h)}/h`, `arrivals ${fmt(mh.chegadas_h)}/h`) : null, mh.custo ? `${rs(mh.custo)}/h` : null].filter(Boolean).join(' · ')),
       btn(on ? L('Desfazer', 'Undo') : L('Aplicar', 'Apply'), () => disparar(on ? { a: 'desfazer', m: mh.id } : { a: 'aplicar', m: mh.id }), { class: on ? '' : 'forte', 'aria-pressed': String(on), 'data-k': `mel-${mh.id}` })); }))) : null;
   const comparar = e.comparaFilas ? secao(L('Uma fila só ou uma fila por atendente?', 'One queue or one per server?'),
-    pode(ex, 'filas') ? grupoBotoes(L('Arrumação das filas', 'Queue layout'), [['unica', L('Fila única', 'Single queue')], ['separadas', L('Filas separadas', 'Separate queues')]], e.filas, v => disparar({ a: 'filas', v }), 'filas') : null,
+    pode(ex, 'filas') ? carimbos(L('Arrumação das filas', 'Queue layout'), [['unica', L('Fila única', 'Single queue')], ['separadas', L('Filas separadas', 'Separate queues')]], e.filas, v => disparar({ a: 'filas', v }), 'filas', { rotVisivel: false }) : null,
     tabelaAlt(L('Comparação das filas', 'Queue comparison'), [L('Arrumação', 'Layout'), L('Ocupação', 'Utilisation'), L('Espera média', 'Average wait')],
       [[L('Fila única', 'Single queue'), pct(r.unica.rho), r.unica.estavel ? `${fmt(r.unica.wqMin)} min` : L('instável', 'unstable')], [L(`${e.c} filas separadas`, `${e.c} separate queues`), pct(r.separadas.rho), r.separadas.estavel ? `${fmt(r.separadas.wqMin)} min` : L('instável', 'unstable')]], true)) : null;
   let sim = null;
@@ -877,7 +1018,7 @@ function APARELHO_FILA(e, disparar, ex, ui) {
         q.noAlvo != null ? [L(`Atendidos em até ${fmt(e.alvo)} min`, `Served within ${fmt(e.alvo)} min`), pct(q.noAlvo)] : null]) : null, g);
   }
   return prancha(L('Fila de atendimento', 'Service queue'),
-    h('div', { class: 'fila-topo' }, contador, h('div', { class: 'lab-carta fila-desenho' }, balcao)),
+    h('div', { class: 'fila-topo' }, cont, h('div', { class: 'lab-carta fila-desenho' }, balcao)),
     numeros(L('A fila em média (modelo M/M/c)', 'The queue on average (M/M/c model)'), [
       [L('Chegadas (λ)', 'Arrivals (λ)'), L(`${fmt(p.lambda)} por hora`, `${fmt(p.lambda)} per hour`)],
       [L('Atendimento', 'Service'), L(`${fmt(p.atendimentoMin)} min (μ = ${fmt(r.mu)}/h cada)`, `${fmt(p.atendimentoMin)} min (μ = ${fmt(r.mu)}/h each)`)],
@@ -938,7 +1079,7 @@ function APARELHO_PAINEL(e, disparar, ex, ui) {
           h('p', { class: 'qd-texto' }, tx(x.nome)),
           typeof x.antes === 'number' ? h('p', { class: 'pn-antes' }, `${L('antes', 'before')} ${fmtInd(x.antes, x)} → ${L('depois', 'after')} ${fmtInd(depois, x)}`,
             melhorou != null ? h('strong', { class: melhorou ? 'lab-ok' : 'lab-erro-tx' }, melhorou ? L(' · melhorou', ' · improved') : L(' · não melhorou', ' · did not improve')) : null, x.melhor ? h('small', {}, x.melhor === 'menor' ? L(' (menor é melhor)', ' (lower is better)') : L(' (maior é melhor)', ' (higher is better)')) : null) : null,
-          pode(ex, 'classificar') && x.tipo_certo ? seletor(L('Tipo', 'Type'), [['', L('escolha…', 'choose…')], ...TIPOS_IND()], e.classes[x.id] || '', v => v && disparar({ a: 'classificar', id: x.id, tipo: v }), `ind-${x.id}`) : null,
+          pode(ex, 'classificar') && x.tipo_certo ? carimbos(L('Este indicador é…', 'This indicator is…'), TIPOS_IND(), e.classes[x.id] || null, v => v && disparar({ a: 'classificar', id: x.id, tipo: v }), `ind-${x.id}`) : null,
           e.escolher != null && pode(ex, 'escolher') ? btn(e.escolhidos.includes(x.id) ? L('No painel ✓', 'On the dashboard ✓') : L('Pôr no painel', 'Put on the dashboard'), () => disparar({ a: 'escolher', id: x.id, v: !e.escolhidos.includes(x.id) }), { class: 'mini', 'aria-pressed': String(e.escolhidos.includes(x.id)), 'data-k': `esc-${x.id}`, 'aria-label': `${L('Pôr no painel', 'Put on the dashboard')}: ${tx(x.nome)}` }) : null);
       })));
   }
