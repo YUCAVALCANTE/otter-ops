@@ -1539,10 +1539,9 @@ html.sem-movimento .confete i { animation: none; top: var(--y); transform: rotat
 @media (max-width: 760px) {
   .certificado { aspect-ratio: auto; min-height: 0; padding: 17% 12% 19%; }
   .certificado .cert-texto { font-size: .9rem; line-height: 1.5; }
-  .cert-assina { align-items: flex-start; margin-left: 0; }
-  .cert-assina p { text-align: left; min-width: 140px; }
+  .cert-assina { align-items: center; margin: 2px auto 0; }
+  .cert-assina p { text-align: center; min-width: 140px; }
   .cert-assina img { margin-bottom: -8px; }
-  .cert-selo-cera { bottom: 8%; right: 11%; }
 }
 /* r6 item 4: o selo de cera nunca cobre o texto da assinatura. No computador, o cargo da Iara quebra em duas linhas
    e a linha da assinatura termina antes do selo; no celular, o selo sai da camada de cima e desce para o canto
@@ -1551,6 +1550,11 @@ html.sem-movimento .confete i { animation: none; top: var(--y); transform: rotat
 @media (max-width: 760px) {
   .cert-assina p { max-width: none; }
   .cert-selo-cera { position: relative; display: block; right: auto; bottom: auto; margin: 6px 0 -10px auto; }
+}
+/* r7 item 11: no celular tudo centrado, como no computador: a assinatura e o cargo no meio, e o selo de cera num
+   tamanho legível, centrado logo abaixo da assinatura (o papel em pé já vem sem a rosa dos ventos) */
+@media (max-width: 760px) {
+  .cert-selo-cera { width: 56px; margin: 10px auto 0; transform: rotate(-6deg); }
 }
 @media (max-width: 760px) { .foco-corpo:has(.lab) .faixa-cena .faixa-lugar { height: 64px; } .foco-corpo:has(.lab) .faixa-bicho { height: 84%; } }
 
@@ -1952,3 +1956,9 @@ html.sem-movimento .fim-cena .confete i { animation: none; }
   .topo .lang button { min-width: 40px; padding: 0 7px; }
 }
 @media (max-width: 374px) { .topo .lang button { min-width: 34px; padding: 0 5px; font-size: .85rem; } }
+
+/* fim do mundo no computador: a fita "Mundo NN aceso" no canto de cima à esquerda cobria o título do quadro nos
+   mundos em que ele fica à esquerda (3, 4, 7 e, no celular, também 1 e 9). Ela desce para o chão da cena, entre o
+   Davi e a Mestra Iara, onde nenhum dos 12 lugares tem letreiro */
+.fim-cena.acesa .fc-placa { left: 22%; right: auto; top: auto; bottom: 8%; transform: rotate(-2deg); }
+@media (max-width: 760px) { .fim-cena.acesa .fc-placa { left: 21%; bottom: 7%; } }

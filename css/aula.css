@@ -200,3 +200,12 @@
 .rd-tabela tbody th { text-align: left; font-weight: 600; }
 .rd-tabela tr.critica th, .rd-tabela tr.critica td { color: #7d2d16; font-weight: 700; }
 .rd-cel .rd-nome { font-size: 10.5px; }
+
+/* r7 item 9: a cena da aula na mesma base de papelão das outras telas (a imagem com borda de kraft), e no índice das
+   aulas o recorte do porto começa no alto: o sol e o farol inteiros, o cais e a primeira faixa de água embaixo */
+.aula-cena { box-sizing: border-box; padding: 10px 10px 18px; background: var(--papelao), var(--kraft); }
+.aula-cena.cena-porto { aspect-ratio: 2 / 1; object-position: 50% 0%; }
+@media (max-width: 760px) {
+  .aula-cena { padding: 7px 7px 12px; }
+  .aula-cena.cena-porto { aspect-ratio: 16 / 10; }
+}

@@ -106,8 +106,8 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{r}css/jogo.css?v=22">
-<link rel="stylesheet" href="{r}css/aula.css?v=8">
+<link rel="stylesheet" href="{r}css/jogo.css?v=23">
+<link rel="stylesheet" href="{r}css/aula.css?v=9">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
 </script>
@@ -234,7 +234,7 @@ def pagina_indice(C):
         atos.append(f'    <section class="pagina capitulo" aria-labelledby="a{a}">\n      <h2 id="a{a}">Parte {a} · {e(ato["nome"]["pt"])}</h2>\n      <ol class="indice">\n{itens}\n      </ol>\n    </section>')
     return cabeca(titulo, desc, url, 1, ld) + f'''<main id="aula" class="aula-in">
   <nav class="trilha" aria-label="Você está em"><a href="../">Otter.ops</a> › Aulas</nav>
-  <img class="aula-cena" src="../img/cena-fundo.webp" alt="" width="1600" height="1000">
+  <img class="aula-cena cena-porto" src="../img/cena-fundo.webp" alt="" width="1600" height="1000">
   <header class="aula-topo">
     <p class="kicker">Curso grátis · 12 mundos · 36 missões</p>
     <h1>Aulas de gestão de projetos e processos</h1>

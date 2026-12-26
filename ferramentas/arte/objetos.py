@@ -160,10 +160,12 @@ def caderneta_pagina():
 
 def certificado_papel(W=1400, H=990):
     """O certificado: uma carta náutica nova, limpa (sem sondagens nem barbante por cima do texto), com a moldura graduada
-    e a rosa dos ventos num canto longe dos medalhões (embaixo à esquerda; na versão em pé, bem no canto de cima). W, H = 990, 1400 dá a versão em pé, para o celular."""
+    e a rosa dos ventos num canto longe dos medalhões (embaixo à esquerda). W, H = 990, 1400 dá a versão em pé, para o
+    celular, sem a rosa (r7 item 11: no canto de cima ela ficava espremida, colada aos retratos)."""
     em_pe = H > W
     s = [carta_nautica(W, H, seed=14, grade=140, sondagens=0, rosa=None)]
-    s.append(rosa_dos_ventos(170, H - 170, 64, MARINHO, -6) if not em_pe else rosa_dos_ventos(W - 132, 132, 44, MARINHO, -6))  # longe dos medalhões da tripulação
+    if not em_pe:
+        s.append(rosa_dos_ventos(170, H - 170, 64, MARINHO, -6))  # longe dos medalhões da tripulação
     s.append(f'<rect x="60" y="60" width="{W - 120}" height="{H - 120}" fill="none" stroke="{MARINHO}" stroke-width="3"/>')
     s.append(f'<rect x="72" y="72" width="{W - 144}" height="{H - 144}" fill="none" stroke="{MARINHO}" stroke-width="1"/>')
     s.append(fita(20, 26, 160, 36, -16, seed=8) + fita(W - 180, 26, 160, 36, 14, seed=9))

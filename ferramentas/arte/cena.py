@@ -269,8 +269,10 @@ def porto(w=1600, h=1000, com_bichos=True, celular=False):
     """A maquete inteira. No celular (800x1000) a mesma maquete recomposta na vertical."""
     s = []
     # 1. a carta náutica da baía pregada atrás, como céu do diorama
-    # sem as manchas de terra nas bordas: no recorte da abertura elas viravam arcos cortados pela moldura
-    s.append(carta_nautica(w, h, seed=5, rosa=(w * .36, h * .13, 50 if not celular else 44, MARINHO, -8), grade=120, sondagens=70))
+    # sem as manchas de terra nas bordas: no recorte da abertura elas viravam arcos cortados pela moldura.
+    # r7 item 8: sem a moldura graduada da carta: os morros, o cais e a água a cobriam e o tracejado sumia no meio da
+    # direita; a moldura da cena é a base de papelão da página
+    s.append(carta_nautica(w, h, seed=5, rosa=(w * .36, h * .13, 50 if not celular else 44, MARINHO, -8), grade=120, sondagens=70, borda=False))
     # título de carta no canto
     s.append(f'<g filter="url(#imp)" font-family="Fraunces" fill="{SEPIA}"><text x="{w * .5}" y="{h * .06:.0f}" text-anchor="middle" font-weight="800" font-size="{20 if not celular else 18}" letter-spacing="4" opacity=".7">BAÍA DE LUMA</text>'
              f'<text x="{w * .5}" y="{h * .06 + 20:.0f}" text-anchor="middle" font-weight="600" font-size="12" letter-spacing="2" opacity=".6">sondagens em metros</text></g>')
