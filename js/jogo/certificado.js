@@ -2,7 +2,7 @@
 // (docs/certificados.md da Code Fauna: sigla OTR, emissão só para quem entrou e concluiu, conferida no banco).
 // Sem conta, o certificado aparece sem código, com o aviso de que só o emitido pela conta é validável.
 import { t, L, getLang } from './i18n.js';
-import { h, anunciar, limpar } from './ui.js';
+import { h, anunciar, limpar, rodape } from './ui.js';
 import * as E from './estado.js';
 import { usuario, nomeUsuario, abrirConta, emitirCertificado, carregarAjudanteCert } from './conta.js';
 import { calcularConquistas, selo } from './conquistas.js';
@@ -22,7 +22,7 @@ export function telaCertificado(C, raiz) {
   const st = E.estado();
   const total = C.ordem.length;
   const feitas = C.ordem.filter(id => st.missoes[id]?.concluida).length;
-  const voltar = h('a', { class: 'voltar', href: '#/' }, '← ', t('voltarEstante'));
+  const voltar = h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante'));
   const titulo = L('Certificado', 'Certificate');
 
   const projetoFalta = C.projeto && !st.missoes[C.projeto.id]?.concluida;
@@ -111,7 +111,7 @@ export function telaCertificado(C, raiz) {
   // a tripulação que acompanhou a jornada assina embaixo: os três medalhões no alto e a assinatura da Mestra Iara no pé
   const medalhoes = h('p', { class: 'cert-tripulacao', 'aria-hidden': 'true' }, ['otter', 'davi', 'iara'].map(q => h('img', { src: `img/retrato-${q}.webp`, alt: '', width: 256, height: 256 })));
   const assinatura = h('div', { class: 'cert-assina' }, h('img', { src: 'img/assinatura-iara.webp', alt: '', width: 360, height: 184 }),
-    h('p', {}, h('b', {}, L('Mestra Iara', 'Captain Iara')), h('span', {}, L('Capitania do Porto de Luma', 'Luma Harbour Office'))));
+    h('p', {}, h('b', {}, L('Mestra Iara', 'Captain Iara')), h('span', {}, L('Capitã do porto, representa a Prefeitura de Luma, patrocinadora do projeto', 'Harbour master, representing Luma City Hall, the project\'s sponsor'))));
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
     medalhoes,
     h('p', { class: 'cert-marca' }, 'Code Fauna · Otter.ops'),
@@ -140,5 +140,5 @@ export function telaCertificado(C, raiz) {
     h('p', { class: 'cert-nota' }, L('Otter.ops é um jogo gratuito e de código aberto da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Otter.ops is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')),
     blocoEmitir,
     conquistas.length ? h('div', { class: 'cert-selos' }, h('p', { class: 'kicker' }, L('Selos da caderneta', 'Notebook stamps')), conquistas.map(c => h('span', { class: 'cert-selo' }, selo(c, true), h('small', {}, L(c.nome.pt, c.nome.en))))) : null,
-    h('div', { class: 'acoes esq' }, h('button', { class: 'btn couro', type: 'button', onclick: () => print() }, L('Imprimir ou salvar em PDF', 'Print or save as PDF')))));
+    h('div', { class: 'acoes esq' }, h('button', { class: 'btn couro', type: 'button', onclick: () => print() }, L('Imprimir ou salvar em PDF', 'Print or save as PDF')))), rodape());
 }

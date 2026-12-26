@@ -9,6 +9,13 @@ import { capyVivo } from './mascote.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 import { dominio, liberada } from './progresso.js';
+
+// falas da Otter no acerto: nenhuma repete o “Isso!” do título nem o começo da explicação
+const FALAS_OK = [
+  () => L('Boa! Guarde esse porquê: ele volta nas próximas missões.', 'Nice! Keep that reason in mind: it comes back in later missions.'),
+  () => L('Mandou bem. Leia o porquê na ficha e siga.', 'Well done. Read the reason on the card and carry on.'),
+  () => L('É por aí. Esse raciocínio serve para qualquer cais.', 'That\'s the way. This reasoning works on any pier.'),
+];
 import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 
 const XP_ETAPA = 10, XP_TRANSF = 20, XP_MISSAO = 25;
@@ -241,7 +248,7 @@ export function telaMissao(C, raiz, id) {
           h('p', { class: 'retorno-tit' }, ex.tipo === 'lab' ? L('Tudo feito no aparelho', 'All done on the device') : t('certo')),
           certeza === 3 ? h('p', { class: 'calibra' }, t('calibrou')) : null,
           r.porque ? rico(r.porque) : null, ricoBlocos(ex.tipo === 'lab' ? praToque(ex.explica) : ex.explica, { class: 'explica' }));
-        dizer(ex.falaOk || (ex.tipo === 'lab' ? L('Feito, e do jeito certo. Leia por que funciona e siga.', 'Done, and the right way. Read why it works and carry on.') : L('Isso! Mais um passo firme.', 'Yes! One more firm step.')), true);
+        dizer(ex.falaOk || (ex.tipo === 'lab' ? L('Feito, e do jeito certo. Leia por que funciona e siga.', 'Done, and the right way. Read why it works and carry on.') : FALAS_OK[((Number(indice) || 0) + (transf ? 1 : 0)) % FALAS_OK.length]()), true);
         reagir('feliz'); som.certo();
         limpar(F.botoes).append(botao(t('seguir'), 'ouro', () => ir(passo + 1)));
         F.botoes.querySelector('button').focus();
@@ -303,7 +310,7 @@ export function telaMissao(C, raiz, id) {
       h('div', { class: 'lugar-ganho' }, h('img', { class: 'fg-icone', src: `img/mundo-${nn}.webp`, alt: '', width: 96, height: 96 }),
         h('span', { class: 'fg-n' }, nn), h('span', { class: 'fg-nome' }, nomeMundo(mundo.numero)),
         h('span', { class: 'fg-cont', 'aria-hidden': 'true' }, mundo.missoes.map((m, k) => h('i', { class: k < feitasMundo ? 'cheia' : '' })))),
-      h('p', { class: 'vitoria-tx' }, mundoFeito ? L(`${nomeMundo(mundo.numero)} aceso na carta do porto.`, `${nomeMundo(mundo.numero)} lit up on the port chart.`) : L(`${nomeMundo(mundo.numero)}: ${feitasMundo} de ${mundo.missoes.length} missões. ${faltamMundo === 1 ? 'Falta uma' : `Faltam ${faltamMundo}`} para acender o lugar no mapa.`, `${nomeMundo(mundo.numero)}: ${feitasMundo} of ${mundo.missoes.length} missions. ${faltamMundo} more to light the place up on the map.`)));
+      h('p', { class: 'vitoria-tx' }, mundoFeito ? L(`As ${mundo.missoes.length} missões de ${nomeMundo(mundo.numero)} estão feitas.`, `All ${mundo.missoes.length} ${nomeMundo(mundo.numero)} missions are done.`) : L(`${nomeMundo(mundo.numero)}: ${feitasMundo} de ${mundo.missoes.length} missões. ${faltamMundo === 1 ? 'Falta uma' : `Faltam ${faltamMundo}`} para acender o lugar no mapa.`, `${nomeMundo(mundo.numero)}: ${feitasMundo} of ${mundo.missoes.length} missions. ${faltamMundo} more to light the place up on the map.`)));
     // a festa no próprio lugar: o lugar do mundo com papel picado caindo, o Davi comemorando e, quando o lugar acende,
     // a Mestra Iara também vem ver (a Otter comemora na coluna do lado, como sempre)
     const papelPicado = () => h('span', { class: 'confete', 'aria-hidden': 'true' }, Array.from({ length: 14 }, () => h('i')));
@@ -317,15 +324,21 @@ export function telaMissao(C, raiz, id) {
     const marca = h('div', { class: `fim-marca d${d}` }, h('p', { class: 'fim-nivel' }, t('fimNivel', { n: t(`nivel${d}`) })), h('p', { class: 'small' }, t(`nivelExp${d}`)));
     limpar(F.corpo).append(h('div', { class: `fim${mundoFeito ? ' fim-mundo' : ''}` },
       cenaFim(),
-      h('p', { class: 'kicker' }, tx(mi.titulo)),
+      h('p', { class: 'kicker' }, L(`Missão ${mundo.missoes.indexOf(id) + 1} · `, `Mission ${mundo.missoes.indexOf(id) + 1} · `), tx(mi.titulo)),
       h('h1', { tabindex: '-1' }, mundoFeito ? L(`${nomeMundo(mundo.numero)} aceso no porto!`, `${nomeMundo(mundo.numero)} lit up in the port!`) : t('fimTitulo')),
       h('p', { class: 'fim-xp' }, xpGanho ? t('fimXp', { n: xpGanho }) : L('Sem XP novo: esta você já tinha feito.', 'No new XP: you had done this one before.')),
       // o selo novo vem logo depois do XP, à vista na primeira tela, antes de qualquer outra coisa
       avisoNovas(novas),
       fichaDoMundo(),
-      mundoFeito ? h('p', { class: 'fim-davi' }, h('b', {}, 'Davi: '), L('“Mais um lugar aceso no porto! Vou pregar no quadro.”', '“Another place lit up in the port! I\'ll pin it on the board.”')) : null,
+      mundoFeito ? h('p', { class: 'fim-davi' }, h('b', {}, 'Davi: '), L('“Três de três! Vou pregar a ficha no quadro do porto.”', '“Three out of three! I\'ll pin the card on the port board.”')) : null,
       marca));
-    const falaFim = mundoFeito ? (prox ? (() => { const mp = C.mundos.find(w => w.missoes.includes(prox)); const np = String(mp.numero).padStart(2, '0'); return L(`Mundo ${nn} completo. A próxima parada é o Mundo ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`, `World ${nn} complete. The next stop is World ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`); })() : L('Os 12 lugares do porto de Luma estão acesos. O projeto final está aberto.', 'All 12 places in Luma port are lit. The final project is open.')) : L(`Mais ${faltamMundo === 1 ? 'uma missão' : `${faltamMundo} missões`} e este lugar acende no mapa.`, `${faltamMundo} more ${faltamMundo === 1 ? 'mission' : 'missions'} and this place lights up on the map.`);
+    const falaFim = mundoFeito ? (prox ? (() => { const mp = C.mundos.find(w => w.missoes.includes(prox)); const np = String(mp.numero).padStart(2, '0'); return L(`Mundo ${nn} completo. A próxima parada é o Mundo ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`, `World ${nn} complete. The next stop is World ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`); })() : L('Os 12 lugares do porto de Luma estão acesos. O projeto final está aberto.', 'All 12 places in Luma port are lit. The final project is open.')) : (() => {
+      // o balão comenta o conteúdo da missão (o progresso do lugar já está na ficha logo acima)
+      const nomes = (mi.termos || []).slice(0, 3).map(tm => tx(tm.t));
+      if (!nomes.length) return L('Anotei tudo no caderno. Dá para rever quando quiser.', 'I wrote it all in the notebook. You can review it any time.');
+      const lista = (ult, e) => nomes.length === 1 ? nomes[0] : `${nomes.slice(0, -1).join(', ')} ${e} ${nomes[nomes.length - 1]}`;
+      return L(`Entrou no caderno: ${lista(0, 'e')}. Esses termos voltam nas próximas missões.`, `Into the notebook: ${lista(0, 'and')}. These terms come back in later missions.`);
+    })();
     dizer(falaFim);
     // no celular a fala do fim vira uma linha da própria folha e o balão some (uma fala só, não duas iguais)
     base.classList.add('fala-na-folha');

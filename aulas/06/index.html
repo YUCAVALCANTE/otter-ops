@@ -19,8 +19,8 @@
 <meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=20">
-<link rel="stylesheet" href="../../css/aula.css?v=6">
+<link rel="stylesheet" href="../../css/jogo.css?v=21">
+<link rel="stylesheet" href="../../css/aula.css?v=7">
 <script type="application/ld+json">
 [
  {
@@ -103,10 +103,19 @@
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="../../">Otter<b>.ops</b></a>
-    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn couro mini" lang="en" href="../../ementa/?lang=en" aria-label="English: course syllabus">English</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="lang-troca lang-aula-cel" lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
   </div>
 </header>
-<main id="aula" class="aula-in">
+<main id="aula" class="aula-in com-sumario">
+  <nav class="aula-sumario" aria-label="Nesta aula">
+    <div class="sumario-folha">
+      <p class="kicker">Nesta aula</p>
+      <ol class="sumario-missoes"><li><a href="#c0"><span>06.1</span> Scrum de verdade, não de crachá</a></li><li><a href="#c1"><span>06.2</span> O quadro que puxa</a></li><li><a href="#c2"><span>06.3</span> Desafio: o jeito de trabalhar do balcão</a></li></ol>
+      <p class="kicker">Palavras do caso</p>
+      <ul class="sumario-termos"><li><a href="#t0">Empirismo</a></li><li><a href="#t0">Responsabilidades (Scrum)</a></li><li><a href="#t0">Compromissos dos artefatos</a></li><li><a href="#t0">Velocidade</a></li><li><a href="#t1">Limite de WIP</a></li><li><a href="#t1">Idade do item</a></li><li><a href="#t1">Lei de Little</a></li><li><a href="#t1">Simulação de Monte Carlo</a></li><li><a href="#t2">Classe de serviço</a></li><li><a href="#t2">Nível de serviço esperado</a></li><li><a href="#t2">Cadência</a></li><li><a href="#t2">Abordagem híbrida</a></li></ul>
+      <p><a class="btn ouro mini" href="../../#/mundo/6">Jogar esta aula</a></p>
+    </div>
+  </nav>
   <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 06</nav>
   <img class="aula-cena" src="../../img/lugar-06.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
@@ -127,7 +136,7 @@
       <p>Scrum é um arcabouço leve para gerar valor em problemas complexos. Ele se apoia no <strong>empirismo</strong> (decidir pelo que se observa: <strong>transparência</strong>, <strong>inspeção</strong> e <strong>adaptação</strong>) e no pensamento lean. Seus <strong>valores</strong> são compromisso, foco, abertura, respeito e coragem. O Guia do Scrum 2020 define:</p>
       <ul class="lista-ideia"><li>Um único <strong>Time Scrum</strong>, pequeno (em geral 10 pessoas ou menos), sem sub-times nem hierarquia, com três <strong>responsabilidades</strong>: o <strong>Product Owner</strong> maximiza o valor do produto e gere o Backlog do Produto (é uma pessoa, não um comitê); os <strong>Developers</strong> criam o plano da Sprint, garantem a qualidade e adaptam o plano a cada dia; o <strong>Scrum Master</strong> responde pela eficácia do time e pelo empirismo, como líder que serve, não como chefe.</li><li>Cinco <strong>eventos</strong>: a <strong>Sprint</strong> (no máximo um mês) é o contêiner dos outros quatro. <strong>Planejamento da Sprint</strong>: por que, o quê e como; até 8 h para uma Sprint de um mês. <strong>Daily Scrum</strong>: 15 minutos, dos Developers, para inspecionar o avanço rumo à Meta da Sprint. <strong>Revisão da Sprint</strong>: até 4 h, com partes interessadas, para inspecionar o resultado e adaptar o Backlog. <strong>Retrospectiva da Sprint</strong>: até 3 h, para melhorar o jeito de trabalhar.</li><li>Três <strong>artefatos</strong>, cada um com seu <strong>compromisso</strong>: Backlog do Produto → <strong>Meta do Produto</strong>; Backlog da Sprint → <strong>Meta da Sprint</strong>; Incremento → <strong>Definição de Pronto</strong>.</li><li><strong>Refinamento</strong> é atividade contínua, não evento.</li></ul>
       <p>E a <strong>velocidade</strong> (pontos por Sprint), que o Guia nem cita? Ela serve para o próprio time prever. Pontos são relativos a cada time; comparar times ou cobrar mais pontos só ensina a inflar estimativas (lei de Goodhart). Velocidade <strong>não mede produtividade nem valor</strong>.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t0">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Empirismo</dt><dd>Decidir com base no que se observa: transparência, inspeção e adaptação.</dd></div>
           <div><dt>Responsabilidades (Scrum)</dt><dd>Product Owner, Developers e Scrum Master: o que cada um responde dentro de um único Time Scrum.</dd></div>
@@ -139,7 +148,7 @@
         <h3>Exercício</h3>
         <p>Qual é o compromisso ligado ao Incremento?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> A Meta da Sprint em andamento</li><li><span class="letra">B)</span> A Meta do Produto</li><li><span class="letra">C)</span> A Definição de Pronto</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> Isso: só é Incremento o que atende à Definição de Pronto. Backlog do Produto → Meta do Produto; Backlog da Sprint → Meta da Sprint; Incremento → Definição de Pronto.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> Só é Incremento o que atende à Definição de Pronto. Backlog do Produto → Meta do Produto; Backlog da Sprint → Meta da Sprint; Incremento → Definição de Pronto.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Real Scrum, not just the badge. Scrum is <strong>empiricism</strong> with one team, three accountabilities, five events and three commitments; velocity is for the team to forecast, <strong>never</strong> to compare teams.</p></details>
     </section>
@@ -161,7 +170,7 @@
       <p>A <strong>Lei de Little</strong> liga as três: <strong>tempo de ciclo médio = WIP médio ÷ vazão média</strong>. Vale para médias, num sistema estável (entra mais ou menos o que sai, e o que entra termina). Serve para entender e dimensionar, não para prever um item.</p>
       <p>O <strong>diagrama de fluxo cumulativo</strong> desenha uma faixa por etapa: a distância vertical é o WIP, a horizontal é aproximadamente o tempo no sistema; faixa alargando é trabalho acumulando.</p>
       <p>Para prever sem estimar item por item, usa-se <strong>previsão por vazão</strong>: a <strong>simulação de Monte Carlo</strong> sorteia, semana a semana, uma vazão já observada, até acabar o trabalho; repete milhares de vezes e conta em quantas terminou até cada data. O resultado é uma probabilidade (“97% até 6 semanas”), não uma data única. Do histórico de tempos de ciclo sai o <strong>nível de serviço esperado</strong>: “85% dos pedidos saem em até 6 dias”.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t1">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Limite de WIP</dt><dd>Máximo de itens em andamento numa etapa; cria o sistema puxado. Não aumenta a capacidade do gargalo.</dd></div>
           <div><dt>Idade do item</dt><dd>Tempo desde o início de um item que ainda não terminou; alarme precoce de item empacado.</dd></div>
@@ -182,7 +191,7 @@
       <h2 id="c2">Desafio: o jeito de trabalhar do balcão</h2>
       <div class="caso-fala">
         <img class="caso-retrato" src="../../img/retrato-iara.webp" alt="" width="88" height="88">
-        <p class="caso"><span class="caso-quem">Mestra Iara, capitã do porto</span> A Mestra Iara chama todos à Sala do quadro. O balcão vai atender por dia uns 300 pedidos de rotina, de minutos cada; por semana, uns 15 pedidos especiais de vários dias e 2 ou 3 urgências (carga perecível que precisa embarcar em horas), além de autorizações com data de navio. Em paralelo, o porto quer um sistema novo de senhas e agendamento, que ninguém sabe ainda como deve ser. O Davi propõe “Scrum puro: Sprints de duas semanas para tudo”. A Iara não quer um rótulo: quer a justificativa.</p>
+        <p class="caso"><span class="caso-quem">Mestra Iara, capitã do porto, representa a Prefeitura de Luma, patrocinadora do projeto</span> A Mestra Iara chama todos à Sala do quadro. O balcão vai atender por dia uns 300 pedidos de rotina, de minutos cada; por semana, uns 15 pedidos especiais de vários dias e 2 ou 3 urgências (carga perecível que precisa embarcar em horas), além de autorizações com data de navio. Em paralelo, o porto quer um sistema novo de senhas e agendamento, que ninguém sabe ainda como deve ser. O Davi propõe “Scrum puro: Sprints de duas semanas para tudo”. A Iara não quer um rótulo: quer a justificativa.</p>
       </div>
       <div class="caso-fala">
         <img class="caso-retrato" src="../../img/retrato-davi.webp" alt="" width="88" height="88">
@@ -192,7 +201,7 @@
       <p>Escolher um jeito de trabalhar é casar o método com a <strong>natureza do trabalho</strong>, não com a moda. Perguntas que decidem: que incerteza existe (no quê fazer, no como fazer)? Como a demanda chega? Quanto custa esperar? Com que frequência é preciso inspecionar com quem usa?</p>
       <ul class="lista-ideia"><li><strong>Preditivo</strong> (plano detalhado, linha de base, marcos): bom quando o escopo é estável e mudar sai caro, como a obra física do novo balcão, com projeto aprovado e contrato fechado.</li><li><strong>Scrum</strong>: bom para criar um <strong>produto</strong> sob incerteza, quando dá para proteger uma Meta da Sprint por algumas semanas e inspecionar um Incremento com os usuários. Num <strong>balcão de operação</strong>, Scrum puro costuma ser escolha ruim: a demanda chega a toda hora, a prioridade muda no mesmo dia, e uma meta de duas semanas vira ficção quando boa parte do trabalho ainda nem chegou.</li><li><strong>Kanban</strong>: bom para <strong>fluxo contínuo</strong> de itens variados. Limites de WIP, nível de serviço esperado e <strong>cadências</strong> (repor a fila, revisar o fluxo, olhar riscos) dão previsibilidade sem fingir que a demanda é planejável.</li><li><strong>Classes de serviço</strong> (do Método Kanban, de David Anderson; o Kanban Guide não as define) são políticas para custos de atraso diferentes: <strong>expresso</strong> (custo alto e imediato: fura a fila, com limite próprio, de preferência um por vez, porque atrasa os outros), <strong>data fixa</strong> (perde o valor depois de uma data: começa a tempo, nem cedo nem tarde), <strong>padrão</strong> (o custo cresce aos poucos: primeiro a entrar, primeiro a sair) e <strong>intangível</strong> (não dói hoje, mas vira urgência se ignorada, como atualizar o manual).</li><li><strong>Híbrido</strong> não é ficar no meio: é usar cada abordagem onde ela se paga, e saber dizer por quê.</li></ul>
       <p>Toda previsão por fluxo (Little, Monte Carlo, nível de serviço) tem uma <strong>limitação</strong>: supõe que o futuro se parece com o passado medido. Na cheia, com regra nova ou com equipe nova, refaça com dados novos.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t2">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Classe de serviço</dt><dd>Política de atendimento ligada ao custo do atraso: expresso, data fixa, padrão ou intangível (Método Kanban).</dd></div>
           <div><dt>Nível de serviço esperado</dt><dd>Previsão tirada do histórico: “85% dos pedidos saem em até X dias”.</dd></div>
@@ -204,7 +213,7 @@
         <h3>Exercício</h3>
         <p>O que um item expresso custa ao resto do quadro?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> Ele fura a fila e ocupa capacidade, então o tempo de ciclo dos outros cresce; por isso se limita a quantidade de expressos ao mesmo tempo</li><li><span class="letra">B)</span> Nada: o expresso usa uma raia separada no quadro, então não divide atendentes nem tempo com os pedidos de nenhuma das outras classes de serviço</li><li><span class="letra">C)</span> Só custa se o expresso for mais demorado que os outros pedidos; se for rápido, a passagem dele pela fila é neutra para o fluxo</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Isso: expresso tem custo; sem limite, tudo vira urgente e nada é. Expresso compra velocidade para um item com o tempo dos outros. Use com política e limite.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Expresso tem custo; sem limite, tudo vira urgente e nada é. Expresso compra velocidade para um item com o tempo dos outros. Use com política e limite.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Challenge: how the counter should work. Choose the method by the <strong>nature of the work</strong> (demand, uncertainty, cost of delay) and state each forecast&#x27;s <strong>limitation</strong>; the label justifies nothing.</p></details>
     </section>

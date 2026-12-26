@@ -19,8 +19,8 @@
 <meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=20">
-<link rel="stylesheet" href="../../css/aula.css?v=6">
+<link rel="stylesheet" href="../../css/jogo.css?v=21">
+<link rel="stylesheet" href="../../css/aula.css?v=7">
 <script type="application/ld+json">
 [
  {
@@ -103,10 +103,19 @@
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="../../">Otter<b>.ops</b></a>
-    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn couro mini" lang="en" href="../../ementa/?lang=en" aria-label="English: course syllabus">English</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="lang-troca lang-aula-cel" lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
   </div>
 </header>
-<main id="aula" class="aula-in">
+<main id="aula" class="aula-in com-sumario">
+  <nav class="aula-sumario" aria-label="Nesta aula">
+    <div class="sumario-folha">
+      <p class="kicker">Nesta aula</p>
+      <ol class="sumario-missoes"><li><a href="#c0"><span>10.1</span> O elo mais fraco do balcão</a></li><li><a href="#c1"><span>10.2</span> Tambor, pulmão e corda</a></li><li><a href="#c2"><span>10.3</span> Por que 90% ocupado é perigoso</a></li></ol>
+      <p class="kicker">Palavras do caso</p>
+      <ul class="sumario-termos"><li><a href="#t0">Restrição (gargalo)</a></li><li><a href="#t0">Vazão</a></li><li><a href="#t0">Cinco passos focalizadores</a></li><li><a href="#t0">Restrição de política</a></li><li><a href="#t1">Ganho (contabilidade de ganhos)</a></li><li><a href="#t1">Tambor-pulmão-corda</a></li><li><a href="#t1">Pulmão</a></li><li><a href="#t1">Capacidade de proteção</a></li><li><a href="#t2">Utilização (ρ)</a></li><li><a href="#t2">Aproximação de Kingman</a></li><li><a href="#t2">Nível de serviço</a></li><li><a href="#t2">Fila única</a></li></ul>
+      <p><a class="btn ouro mini" href="../../#/mundo/10">Jogar esta aula</a></p>
+    </div>
+  </nav>
   <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 10</nav>
   <img class="aula-cena" src="../../img/lugar-10.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
@@ -133,7 +142,7 @@
       <p>5. <strong>Repetir</strong>: quebrada a restrição, outra etapa vira o elo fraco. Volte ao passo 1 e não deixe a <strong>inércia</strong> (a regra antiga) virar a próxima restrição.</p>
       <p>Nem toda restrição é física. Se a demanda é menor que todas as capacidades, a restrição é o <strong>mercado</strong>: falta pedido, não balcão. E muitas vezes é uma <strong>política</strong>: “todo documento passa pelo carimbo do supervisor” limita a vazão tanto quanto um guichê lento, e mudar a regra custa zero.</p>
       <p>A regra de bolso: <strong>uma hora perdida no gargalo é uma hora perdida do porto inteiro; uma hora ganha fora dele é uma miragem</strong>.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t0">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Restrição (gargalo)</dt><dd>A etapa de menor capacidade efetiva; ela define a vazão do sistema inteiro.</dd></div>
           <div><dt>Vazão</dt><dd>Quantos pedidos o sistema entrega por unidade de tempo, não quantos cada etapa consegue fazer.</dd></div>
@@ -145,7 +154,7 @@
         <h3>Exercício</h3>
         <p>Com a documentação ainda em 30 pedidos/h, a inspeção (45/h) ganha um reforço e passa a 55/h. O que acontece com a vazão do balcão?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> Continua em 30 por hora: a inspeção não era o gargalo, e agora só fica mais tempo esperando</li><li><span class="letra">B)</span> Sobe para cerca de 33 por hora, porque parte da folga da inspeção ajuda a escoar a fila</li><li><span class="letra">C)</span> Cai um pouco, porque a inspeção mais rápida puxa pedidos incompletos da documentação</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Isso: melhorar fora do gargalo não muda a vazão. A vazão é a do elo mais fraco. Folga fora dele aparece como ociosidade, não como pedidos a mais.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Melhorar fora do gargalo não muda a vazão. A vazão é a do elo mais fraco. Folga fora dele aparece como ociosidade, não como pedidos a mais.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">The weakest link at the counter. Throughput is the <strong>bottleneck&#x27;s</strong>: identify, <strong>exploit without spending</strong>, subordinate the rest and only then <strong>elevate</strong>. Then look again: it may be the market or a rule.</p></details>
     </section>
@@ -163,7 +172,7 @@
       <ul class="lista-ideia"><li><strong>Tambor</strong>: o gargalo dita o ritmo do sistema inteiro.</li><li><strong>Pulmão</strong>: uma reserva de trabalho logo antes do gargalo, medida em <strong>tempo de trabalho dele</strong> (meia hora de documentação, por exemplo). Quando a balança trava, a documentação continua comendo o pulmão.</li><li><strong>Corda</strong>: a liberação de pedidos na entrada é amarrada ao ritmo do tambor. Liberar mais que isso não aumenta a vazão, só aumenta a pilha, o tempo de espera e a confusão.</li></ul>
       <p>Duas consequências contrariam a intuição. Primeira: as etapas fora do gargalo <strong>precisam</strong> de capacidade sobrando (capacidade de proteção). É com ela que a balança, depois de destravar, enche o pulmão de novo; trabalhar a 100% ali seria perder essa proteção. Segunda: o pulmão se dimensiona pela <strong>maior parada que você quer absorver</strong>, não pela média. Paradas de até 30 minutos pedem 30 minutos de trabalho do gargalo guardados na frente dele.</p>
       <p>Só depois disso vale <strong>elevar</strong>: e de preferência tirando trabalho do gargalo e levando para quem tem folga.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t1">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Ganho (contabilidade de ganhos)</dt><dd>Receita menos custos totalmente variáveis por pedido; o que o sistema gera de dinheiro novo.</dd></div>
           <div><dt>Tambor-pulmão-corda</dt><dd>O gargalo dita o ritmo, um pulmão de tempo o protege das paradas e a liberação na entrada segue o ritmo dele.</dd></div>
@@ -175,7 +184,7 @@
         <h3>Exercício</h3>
         <p>Por que as etapas que não são gargalo precisam ter capacidade sobrando?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> Para poder adiantar trabalho e produzir estoque quando o gargalo estiver mais lento</li><li><span class="letra">B)</span> Porque a lei trabalhista proíbe que mais de uma etapa trabalhe a 100% no mesmo turno</li><li><span class="letra">C)</span> Para recuperar o pulmão depois de uma parada, sem deixar o gargalo sem trabalho</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> Isso: é capacidade de proteção, não desperdício. Sem folga antes do gargalo, cada parada vira perda definitiva de vazão, porque ninguém consegue repor o pulmão.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> É capacidade de proteção, não desperdício. Sem folga antes do gargalo, cada parada vira perda definitiva de vazão, porque ninguém consegue repor o pulmão.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Drum, buffer and rope. The <strong>bottleneck is the drum</strong>: release at its pace (<strong>rope</strong>), protect it with a time <strong>buffer</strong> against the longest stoppage, and spend only where throughput is stuck.</p></details>
     </section>
@@ -196,7 +205,7 @@
       <p>Duas consequências práticas:</p>
       <ul class="lista-ideia"><li><strong>Fila única</strong> para vários atendentes espera muito menos que <strong>filas separadas</strong> com as mesmas pessoas, porque ninguém fica parado enquanto outra fila anda devagar.</li><li><strong>Lei de Little</strong>: pessoas na fila = chegadas × espera (L = λW), para médias em regime estável. Serve para dimensionar o salão.</li></ul>
       <p>Moral: folga de atendente não é desperdício. É o que segura a espera quando a demanda e o atendimento variam.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t2">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Utilização (ρ)</dt><dd>Chegadas divididas pela capacidade total de atendimento; acima de 1, a fila cresce sem limite.</dd></div>
           <div><dt>Aproximação de Kingman</dt><dd>Espera ≈ variabilidade × ρ/(1 − ρ) × tempo de atendimento: mostra por que a espera explode perto de 100%.</dd></div>
@@ -208,7 +217,7 @@
         <h3>Exercício</h3>
         <p>Com 4 atendentes, o salão tem espera média de 3,9 min com 50 pedidos/h. No pico, chegam 56/h (12% a mais). O que acontece com a espera?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> Sobe uns 12%, para cerca de 4,4 minutos, acompanhando o aumento das chegadas</li><li><span class="letra">B)</span> Mais que triplica, para cerca de 12,8 minutos, porque ρ passa de 0,83 para 0,93</li><li><span class="letra">C)</span> Fica igual, porque com 4 atendentes ainda sobra capacidade para atender os 56 por hora</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Isso: o termo ρ/(1 − ρ) vai de 5 para 14. Pequenos aumentos de demanda perto da capacidade causam grandes aumentos de espera. Planeje pelo pico, não pela média do dia.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> O termo ρ/(1 − ρ) vai de 5 para 14. Pequenos aumentos de demanda perto da capacidade causam grandes aumentos de espera. Planeje pelo pico, não pela média do dia.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Why 90% busy is dangerous. Waiting explodes near 100%: <strong>slack is protection</strong>. Pull the three levers (utilisation, variability, time), prefer a <strong>single queue</strong> and never compute an average with ρ ≥ 1.</p></details>
     </section>

@@ -19,8 +19,8 @@
 <meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=20">
-<link rel="stylesheet" href="../../css/aula.css?v=6">
+<link rel="stylesheet" href="../../css/jogo.css?v=21">
+<link rel="stylesheet" href="../../css/aula.css?v=7">
 <script type="application/ld+json">
 [
  {
@@ -103,10 +103,19 @@
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="../../">Otter<b>.ops</b></a>
-    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn couro mini" lang="en" href="../../ementa/?lang=en" aria-label="English: course syllabus">English</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="lang-troca lang-aula-cel" lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
   </div>
 </header>
-<main id="aula" class="aula-in">
+<main id="aula" class="aula-in com-sumario">
+  <nav class="aula-sumario" aria-label="Nesta aula">
+    <div class="sumario-folha">
+      <p class="kicker">Nesta aula</p>
+      <ol class="sumario-missoes"><li><a href="#c0"><span>09.1</span> Ruído ou sinal?</a></li><li><a href="#c1"><span>09.2</span> Não mexa no ruído</a></li><li><a href="#c2"><span>09.3</span> As reclamações subiram?</a></li></ol>
+      <p class="kicker">Palavras do caso</p>
+      <ul class="sumario-termos"><li><a href="#t0">Causa comum</a></li><li><a href="#t0">Causa especial</a></li><li><a href="#t0">Limite de controle</a></li><li><a href="#t0">Definição operacional</a></li><li><a href="#t1">Ajuste excessivo</a></li><li><a href="#t1">Gráfico p e gráfico u</a></li><li><a href="#t1">Cp e Cpk</a></li><li><a href="#t1">Regras de sinal</a></li><li><a href="#t2">DMAIC</a></li><li><a href="#t2">Gráfico u</a></li><li><a href="#t2">Pareto</a></li><li><a href="#t2">Ishikawa</a></li></ul>
+      <p><a class="btn ouro mini" href="../../#/mundo/9">Jogar esta aula</a></p>
+    </div>
+  </nav>
   <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 09</nav>
   <img class="aula-cena" src="../../img/lugar-09.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
@@ -134,7 +143,7 @@
       <p><strong>Limite de controle</strong> é a <strong>voz do processo</strong>: o que ele entrega hoje. <strong>Especificação ou meta</strong> é a <strong>voz do cliente</strong>: o que se quer. Nunca desenhe a meta como se fosse limite. Um processo pode estar estável e, mesmo assim, estourar a meta com frequência: aí o problema é o sistema, e treinar todo mundo por causa de um dia não muda nada.</p>
       <p>Dois erros simétricos: tratar ruído como sinal (mexer à toa, o ajuste excessivo da próxima missão) e tratar sinal como ruído (perder o aviso).</p>
       <p>Antes do gráfico vem o dado. Sem <strong>definição operacional</strong> (o que conta, quando o relógio começa e para, quem registra, em que unidade), o gráfico desenha a diferença entre o Caio e a Rosa, não o processo.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t0">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Causa comum</dt><dd>Variação própria do sistema, dentro de limites previsíveis; só diminui mudando o sistema.</dd></div>
           <div><dt>Causa especial</dt><dd>Algo identificável que mudou e aparece como sinal no gráfico.</dd></div>
@@ -146,7 +155,7 @@
         <h3>Exercício</h3>
         <p>O processo está estável, mas 30% dos dias passam da meta do contrato. O que isso quer dizer?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> Que o processo é previsível, mas não é capaz de cumprir a meta: é preciso mudar o sistema</li><li><span class="letra">B)</span> Que há causas especiais em 30% dos dias, e cada um desses dias precisa de uma investigação própria</li><li><span class="letra">C)</span> Que a meta deve virar o novo limite de controle, para o gráfico mostrar os dias que precisam de ação</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Isso: controle e capacidade são perguntas diferentes. Estável é previsível, não necessariamente bom. Se a faixa normal passa da meta, a resposta é mudar o sistema.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Controle e capacidade são perguntas diferentes. Estável é previsível, não necessariamente bom. Se a faixa normal passa da meta, a resposta é mudar o sistema.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Noise or signal?. Before reacting to a number, look at the <strong>series</strong>. Within limits with no pattern is noise: change the system, don&#x27;t react to the day. Outside or patterned is a signal: investigate. A <strong>limit</strong> is the voice of the process, a <strong>target</strong> the voice of the customer, and data without an <strong>operational definition</strong> serves neither.</p></details>
     </section>
@@ -167,7 +176,7 @@
       <ul class="lista-ideia"><li><strong>p</strong>: proporção de itens defeituosos (pedidos com erro ÷ pedidos). Limites por ponto: p̄ ± 3√(p̄(1 − p̄)/n). Dia com pouco volume tem faixa mais larga.</li><li><strong>u</strong>: defeitos por unidade de exposição (reclamações por 1.000 passageiros). Limites: ū ± 3√(ū/n).</li></ul>
       <p>Contagem não é taxa: o dia com mais erros pode simplesmente ser o dia com mais pedidos.</p>
       <p><strong>Capacidade</strong> compara o processo com a especificação: <strong>Cp</strong> = (LSE − LIE) ÷ 6σ é o potencial, como se estivesse centrado; <strong>Cpk</strong> = menor entre (LSE − μ) e (μ − LIE), dividido por 3σ, é o real. Do XmR, σ ≈ AM média ÷ 1,128. Referência comum: Cpk ≥ 1,33. Atenção: <strong>capacidade só vale com processo estável</strong>. Num processo com sinais, a média e o σ de amanhã são desconhecidos, e o Cpk não prevê nada.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t1">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Ajuste excessivo</dt><dd>Corrigir o processo a cada ponto de ruído; aumenta a variação.</dd></div>
           <div><dt>Gráfico p e gráfico u</dt><dd>p: proporção de itens defeituosos; u: defeitos por unidade de exposição. Ambos com limites pelo volume.</dd></div>
@@ -179,7 +188,7 @@
         <h3>Exercício</h3>
         <p>As reclamações do terminal são contadas por semana, e o número de passageiros muda de uma semana para outra. Que gráfico usar?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> Gráfico u, com reclamações por 1.000 passageiros e limites ajustados ao volume de cada semana</li><li><span class="letra">B)</span> Gráfico p, porque reclamação é sempre uma proporção de passageiros insatisfeitos</li><li><span class="letra">C)</span> Gráfico XmR das contagens, porque o volume de passageiros não interfere no número de reclamações</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Isso: ocorrências por unidade de exposição. Ocorrências por exposição que varia: gráfico <strong>u</strong>. Proporção de itens defeituosos: gráfico <strong>p</strong>.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Ocorrências por unidade de exposição. Ocorrências por exposição que varia: gráfico <strong>u</strong>. Proporção de itens defeituosos: gráfico <strong>p</strong>.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Don&#x27;t touch the noise. <strong>Only adjust on a signal</strong>: point outside, 8 on one side or 6 trending. A count isn&#x27;t a rate: use <strong>p</strong> or <strong>u</strong> with the volume. <strong>Cp and Cpk</strong> only once the process is stable.</p></details>
     </section>
@@ -188,7 +197,7 @@
       <h2 id="c2">As reclamações subiram?</h2>
       <div class="caso-fala">
         <img class="caso-retrato" src="../../img/retrato-iara.webp" alt="" width="88" height="88">
-        <p class="caso"><span class="caso-quem">Mestra Iara, capitã do porto</span> A Mestra Iara põe um relatório na mesa. Nas semanas 1 a 12, o balcão recebeu em média 30 reclamações por semana; nas 8 semanas seguintes, sempre entre 38 e 43. A meta da Prefeitura é “no máximo 35”, a Associação dos Comerciantes do Cais já reclamou e o Davi quer trocar dois atendentes. Um detalhe no rodapé: a nova linha de balsas Luma–Ilha começou na semana 13. “O processo piorou? Quero gráfico, quero a causa principal e quero a limitação da sua conclusão.”</p>
+        <p class="caso"><span class="caso-quem">Mestra Iara, capitã do porto, representa a Prefeitura de Luma, patrocinadora do projeto</span> A Mestra Iara põe um relatório na mesa. Nas semanas 1 a 12, o balcão recebeu em média 30 reclamações por semana; nas 8 semanas seguintes, sempre entre 38 e 43. A meta da Prefeitura é “no máximo 35”, a Associação dos Comerciantes do Cais já reclamou e o Davi quer trocar dois atendentes. Um detalhe no rodapé: a nova linha de balsas Luma–Ilha começou na semana 13. “O processo piorou? Quero gráfico, quero a causa principal e quero a limitação da sua conclusão.”</p>
       </div>
       
       <h3>A ideia</h3>
@@ -197,7 +206,7 @@
       <p>Três armadilhas deste caso:</p>
       <ul class="lista-ideia"><li><strong>Sinal na contagem não é processo pior.</strong> Oito semanas seguidas acima da média é sinal: algo mudou. Mas o quê? Se o volume de passageiros mudou, a contagem muda junto. O <strong>gráfico u</strong> (reclamações por 1.000 passageiros) responde se a taxa mudou.</li><li><strong>Meta não é limite.</strong> “No máximo 35” é voz do cliente, escrita para outro volume. Com a taxa constante e mais passageiros, a meta em contagem vira impossível sem que nada tenha piorado. A meta precisa virar taxa.</li><li><strong>Pareto escolhe, Ishikawa explica.</strong> O <strong>Pareto</strong> ordena as categorias e mostra as poucas que concentram o problema (o “80/20” é tendência, não lei; e a barra “outros” deve ser pequena). Ele pode ser feito <strong>por contagem, por custo ou por gravidade</strong>, e cada um responde uma pergunta diferente. O <strong>Ishikawa</strong> (espinha de peixe: método, mão de obra, máquina, material, medição, meio ambiente) se faz <strong>só da maior barra</strong>, e cada causa levantada é hipótese até ser confirmada com dado.</li></ul>
       <p>Conclusão profissional sempre vem com <strong>limitação</strong>: reclamação registrada mede quem reclama, não todos os insatisfeitos, e muda se o canal de registro mudar.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t2">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>DMAIC</dt><dd>Definir, Medir, Analisar, Melhorar, Controlar: o roteiro de um projeto de melhoria.</dd></div>
           <div><dt>Gráfico u</dt><dd>Ocorrências por unidade de exposição, com limites que dependem do volume de cada período.</dd></div>
@@ -209,7 +218,7 @@
         <h3>Exercício</h3>
         <p>A Bia mostra outra conta: bagagem tem só 60 reclamações, mas cada uma custa R$ 250 de indenização (R$ 15.000); espera tem 150, a R$ 40 de vale cada (R$ 6.000). E agora?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> O Pareto por contagem estava errado e deve ser descartado, porque só o Pareto por custo vale para decidir onde investir</li><li><span class="letra">B)</span> Somar contagem e custo num índice único ponderado, para o Pareto ter uma resposta só e acabar com a discussão</li><li><span class="letra">C)</span> Os dois respondem perguntas diferentes: espera incomoda mais gente, bagagem custa mais. A decisão diz qual objetivo vem primeiro</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> Isso: Pareto por contagem, por custo ou por gravidade, com a escolha explícita. Pareto pode ser por contagem, custo ou gravidade. Quando os rankings divergem, a decisão é sobre objetivos, e deve ser dita.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> Pareto por contagem, por custo ou por gravidade, com a escolha explícita. Pareto pode ser por contagem, custo ou gravidade. Quando os rankings divergem, a decisão é sobre objetivos, e deve ser dita.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Did complaints go up?. A signal says <strong>something changed</strong>, not that <strong>it got worse</strong>: normalise by volume (<strong>u chart</strong>) before concluding. <strong>A target isn&#x27;t a limit.</strong> <strong>Pareto</strong> picks the biggest cause, <strong>Ishikawa</strong> explains only that one, and every conclusion comes with its <strong>limitation</strong>.</p></details>
     </section>

@@ -8,6 +8,10 @@
 // Contextos (antes das opções): recibos, tabela, nota, ficha e fluxo.
 import { t, tx, L } from './i18n.js';
 import { h, s, rico, numeroBR } from './ui.js';
+
+// nome do grupo em caixa baixa e sem parêntese: “Projeto (temporário, resultado único)” vira “Projeto: temporário, resultado único”
+const nomeGrupo = c => tx(c.nome).replace(/^(.+?)\s*\((.+)\)\s*$/, '$1: $2');
+const curtoGrupo = c => tx(c.nome).replace(/\s*[(:].*$/, '');
 import { laboratorio } from './laboratorio.js';
 
 let serie = 0;
@@ -101,7 +105,7 @@ const TIPOS = {
       const radios = ex.categorias.map(c => {
         const id = novoId('cat');
         const r = h('input', { type: 'radio', name: nome, id, value: c.id, class: 'visualmente-oculto' });
-        return { r, lab: h('label', { class: 'gaveta-op', for: id }, r, h('span', {}, tx(c.nome))) };
+        return { r, lab: h('label', { class: 'gaveta-op', for: id }, r, h('span', {}, nomeGrupo(c))) };
       });
       const fs = h('fieldset', { class: 'item-cl' }, h('legend', {}, rico(it.texto, 'span')), h('div', { class: 'gavetas-op' }, radios.map(x => x.lab)));
       return { fs, radios, it };
@@ -117,11 +121,11 @@ const TIPOS = {
           const err = esc[i] !== g.it.cat;
           g.fs.classList.toggle('errado', err);
           g.fs.querySelector('.cl-aviso')?.remove();
-          if (err) g.fs.querySelector('legend').append(h('span', { class: 'cl-aviso' }, h('span', { 'aria-hidden': 'true' }, '✕ '), L('na gaveta errada', 'in the wrong drawer')));
+          if (err) { const c = ex.categorias.find(k => k.id === esc[i]); g.fs.querySelector('legend').append(h('span', { class: 'cl-aviso' }, h('span', { 'aria-hidden': 'true' }, '✕ '), c ? L(`não é ${curtoGrupo(c).toLowerCase()}`, `not ${curtoGrupo(c).toLowerCase()}`) : L('classificação errada', 'wrong group'))); }
         });
         if (!erradas.length) return { ok: true };
         const nomes = erradas.map(g => `“${tx(g.it.texto).replace(/\*\*/g, '')}”`).join(erradas.length > 2 ? '; ' : L(' e ', ' and '));
-        return { ok: false, quase: erradas.length === 1, msg: L(`${erradas.length > 1 ? `${erradas.length} itens estão na gaveta errada` : 'Um item está na gaveta errada'} (marcado${erradas.length > 1 ? 's' : ''} com ✕): ${nomes}.`, `${erradas.length > 1 ? `${erradas.length} items are` : 'One item is'} in the wrong drawer (marked with ✕): ${nomes}.`), detalhe: `erradas ${erradas.length}` };
+        return { ok: false, quase: erradas.length === 1, msg: L(`${erradas.length > 1 ? `${erradas.length} itens estão com a classificação errada` : 'Um item está com a classificação errada'} (marcado${erradas.length > 1 ? 's' : ''} com ✕): ${nomes}.`, `${erradas.length > 1 ? `${erradas.length} items are` : 'One item is'} in the wrong group (marked with ✕): ${nomes}.`), detalhe: `erradas ${erradas.length}` };
       },
       travar() { grupos.forEach(g => { g.fs.classList.remove('errado'); g.fs.querySelector('.cl-aviso')?.remove(); g.radios.forEach(x => { x.r.disabled = true; }); }); },
     };

@@ -19,8 +19,8 @@
 <meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=20">
-<link rel="stylesheet" href="../../css/aula.css?v=6">
+<link rel="stylesheet" href="../../css/jogo.css?v=21">
+<link rel="stylesheet" href="../../css/aula.css?v=7">
 <script type="application/ld+json">
 [
  {
@@ -103,10 +103,19 @@
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="../../">Otter<b>.ops</b></a>
-    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn couro mini" lang="en" href="../../ementa/?lang=en" aria-label="English: course syllabus">English</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="lang-troca lang-aula-cel" lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
   </div>
 </header>
-<main id="aula" class="aula-in">
+<main id="aula" class="aula-in com-sumario">
+  <nav class="aula-sumario" aria-label="Nesta aula">
+    <div class="sumario-folha">
+      <p class="kicker">Nesta aula</p>
+      <ol class="sumario-missoes"><li><a href="#c0"><span>04.1</span> Horas no papel, horas de verdade</a></li><li><a href="#c1"><span>04.2</span> Um soldador, duas frentes</a></li><li><a href="#c2"><span>04.3</span> Mais gente, mais rápido?</a></li></ol>
+      <p class="kicker">Palavras do caso</p>
+      <ul class="sumario-termos"><li><a href="#t0">Disponibilidade</a></li><li><a href="#t0">Fator de foco</a></li><li><a href="#t0">Esforço x duração</a></li><li><a href="#t0">Utilização</a></li><li><a href="#t1">Suavização de recursos</a></li><li><a href="#t1">Nivelamento de recursos</a></li><li><a href="#t1">Corrente crítica</a></li><li><a href="#t1">Pulmão do projeto</a></li><li><a href="#t2">Troca de contexto</a></li><li><a href="#t2">Lei de Brooks</a></li><li><a href="#t2">Matriz de habilidades</a></li><li><a href="#t2">Fator ônibus</a></li></ul>
+      <p><a class="btn ouro mini" href="../../#/mundo/4">Jogar esta aula</a></p>
+    </div>
+  </nav>
   <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 04</nav>
   <img class="aula-cena" src="../../img/lugar-04.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
@@ -132,7 +141,7 @@
       <p>Com esses números se calcula a <strong>utilização</strong> = carga planejada ÷ capacidade. Ela mede o quanto o plano depende de tudo dar certo. Planejar perto de 100% parece eficiente, mas não sobra espaço para a solda reprovada ou a manhã de chuva, e cada variação vira atraso; perto de 100% as filas crescem muito depressa (você vai medir isso no mundo 10). Para trabalho variável, planos sérios miram algo entre 70% e 85%.</p>
       <p>Recurso não é só gente: <strong>equipamentos</strong> (guindaste, balsa), <strong>materiais</strong> e <strong>espaço</strong> (só cabe uma turma na laje por vez) também têm capacidade e calendário próprios.</p>
       <p>Por fim, o fator de foco não é nota de preguiça: é uma medida do <strong>sistema de trabalho</strong>. Para aumentá-lo, tire o que rouba foco (material que não chegou, reunião sem pauta, espera por liberação) em vez de exigir mais horas das mesmas pessoas.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t0">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Disponibilidade</dt><dd>Horas em que a pessoa ou o equipamento está de fato no projeto, já sem férias, feriados e treinamentos.</dd></div>
           <div><dt>Fator de foco</dt><dd>Fração do tempo presente que vira trabalho do projeto; capacidade = disponibilidade × fator de foco.</dd></div>
@@ -144,7 +153,7 @@
         <h3>Exercício</h3>
         <p>Um time tem fator de foco 0,7. O que isso quer dizer?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> O time trabalha 70% do tempo e descansa 30%, o que indica pouca dedicação e pede uma conversa individual com cada pessoa</li><li><span class="letra">B)</span> O time entregou 70% do escopo previsto até agora e precisa acelerar para cumprir o prazo final do projeto</li><li><span class="letra">C)</span> De cada 10 horas presentes, cerca de 7 viram trabalho do projeto; o resto vai para reuniões, deslocamentos, esperas e passagens de turno</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> Isso: é a conversão de presença em capacidade. Capacidade = disponibilidade × fator de foco.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> É a conversão de presença em capacidade. Capacidade = disponibilidade × fator de foco.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Hours on paper, hours for real. Plan with <strong>capacity</strong> (availability × focus factor), not contract hours, and leave slack: a plan at 100% utilisation turns any variation into delay.</p></details>
     </section>
@@ -162,7 +171,7 @@
       <p>A <strong>corrente crítica</strong> (Eliyahu Goldratt, 1997) leva isso a sério: é a cadeia mais longa considerando dependências de tarefa <strong>e</strong> de recurso. O método também propõe:</p>
       <ul class="lista-ideia"><li>estimar cada tarefa sem a gordura individual (perto do provável) e juntar parte da segurança num <strong>pulmão do projeto</strong>, no fim;</li><li>pôr <strong>pulmões de convergência</strong> onde cadeias não críticas alimentam a corrente;</li><li>acompanhar o projeto pelo <strong>consumo do pulmão</strong> em relação ao avanço da corrente, e não pela data de cada tarefa;</li><li>evitar multitarefa nos recursos da corrente.</li></ul>
       <p>Alternativas ao atraso existem (outra pessoa com a habilidade, hora extra pontual, mudar o método), e cada uma tem custo e risco.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t1">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Suavização de recursos</dt><dd>Mover tarefas dentro da folga para tirar picos de carga, sem mudar o fim nem o caminho crítico.</dd></div>
           <div><dt>Nivelamento de recursos</dt><dd>Ajustar datas pela disponibilidade do recurso, mesmo além da folga; pode atrasar o fim e muda o caminho crítico.</dd></div>
@@ -193,7 +202,7 @@
       <p>Três armadilhas de recursos que parecem boas ideias:</p>
       <ul class="lista-ideia"><li><strong>Multitarefa e troca de contexto</strong>: três trabalhos de 10 dias feitos em sequência entregam nos dias 10, 20 e 30 (média 20). Intercalados, os três saem perto do dia 30, e cada troca custa (retomar, lembrar onde parou, montar o equipamento de novo). Com 20% de perda nas trocas, os três terminam por volta do dia 37,5. <strong>Terminar antes de começar</strong> encurta cada entrega sem ninguém trabalhar mais.</li><li><strong>Lei de Brooks</strong> (Fred Brooks, 1975, sobre software): pôr gente num projeto atrasado o atrasa mais. As causas valem fora do software: <strong>rampa de aprendizagem</strong> (quem ensina são justamente os mais produtivos), <strong>canais de comunicação</strong> que crescem como n(n−1)/2, e <strong>trabalho indivisível</strong> ou limitado por espaço (a cura do concreto não acelera com mais gente; só cabem 6 pessoas no pátio de armação). Não é lei da física: gente experiente, que entra cedo, numa frente independente e divisível, ajuda de verdade.</li><li><strong>Pessoa-chave</strong>: quando só uma pessoa sabe fazer algo, ela vira o gargalo do projeto e um risco (o <strong>fator ônibus</strong> é 1). A <strong>matriz de habilidades</strong> (pessoas × habilidades, com níveis como aprende, faz com apoio, faz sozinho, ensina) mostra isso antes que vire crise.</li></ul>
       <p>Respostas para a pessoa-chave: tirar dela tudo o que outros podem fazer, <strong>parear</strong> para formar uma segunda pessoa, documentar o jeito de fazer e proteger o tempo dela das interrupções. Recurso escasso se usa só onde ele é insubstituível.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t2">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Troca de contexto</dt><dd>Tempo perdido ao alternar entre trabalhos: retomar, relembrar, remontar. Multitarefa atrasa todas as entregas.</dd></div>
           <div><dt>Lei de Brooks</dt><dd>Adicionar pessoas a um projeto atrasado tende a atrasá-lo mais, por rampa de aprendizagem, comunicação e trabalho indivisível.</dd></div>
@@ -205,7 +214,7 @@
         <h3>Exercício</h3>
         <p>Por que a pessoa-chave é ao mesmo tempo gargalo e risco?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> Porque ela costuma ganhar mais que os outros, e o custo do projeto sobe toda vez que ela é alocada numa tarefa</li><li><span class="letra">B)</span> Porque pessoas muito experientes tendem a resistir a mudanças de plano e atrasam as decisões da equipe toda</li><li><span class="letra">C)</span> Tudo que só ela sabe fazer espera na fila dela, e se ela faltar esse trabalho para por completo</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> Isso: fator ônibus 1. A matriz de habilidades mostra a dependência; pareamento e documentação a reduzem.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> Fator ônibus 1. A matriz de habilidades mostra a dependência; pareamento e documentação a reduzem.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">More people, faster?. Before adding new people, ask whether the work splits, who&#x27;ll teach and how many extra conversations it creates; before splitting someone across four fronts, <strong>finish one</strong>.</p></details>
     </section>

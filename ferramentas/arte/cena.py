@@ -313,17 +313,18 @@ def porto(w=1600, h=1000, com_bichos=True, celular=False):
     s.append(guindaste(830, 610, 330, 250))
     # 6. o cais (do armazém até o terminal)
     s.append(cais(-20, 1620, 600, 50, 15))
-    s.append(cabeco(140, 606) + cabeco(980, 606) + cabeco(1480, 606))
+    s.append(cabeco(140, 606) + cabeco(1000, 606) + cabeco(1480, 606))
     # caixas e contêineres empilhados no cais
-    s.append(conteiner(980, 552, 90, 50, AMARELO, 3) + conteiner(994, 506, 70, 46, MARINHO, 3))
+    s.append(conteiner(1372, 552, 90, 50, AMARELO, 3) + conteiner(1386, 506, 70, 46, MARINHO, 3))
     # 8. os bichos no cais
     if com_bichos:
-        # a mesma escala para os três (bichos.ESCALA): o filhote bem menor que a lontra, o pelicano menor que o armazém
-        K = .6
-        # a capitã de pé, cabeça erguida (pose feliz), com o comprimento de uma lontra
-        s.append(por(bichos.iara("feliz"), 590, 616, K * bichos.ESCALA["iara"]))
-        s.append(por(bichos.otter("corpo"), 960, 618, K))
-        s.append(por(bichos.davi("corpo"), 1270, 616, K * bichos.ESCALA["davi"]))
+        # a mesma escala (bichos.ESCALA), o pelicano menor que o armazém. O Davi (1/3 da altura da Otter) ficaria com
+        # uns 20 px nesta maquete pequena, ilegível: ele aparece grande nas telas de missão, no mapa e na ementa.
+        K = .66
+        # a capitã de pé diante do armazém, com o bico livre contra a parede (longe do guindaste)
+        s.append(por(bichos.iara("corpo"), 460, 616, K * bichos.ESCALA["iara"]))
+        # a Otter no meio do cais, com respiro antes do balcão do terminal
+        s.append(por(bichos.otter("corpo"), 770, 618, K))
     # 9. defeitos da maquete: fita segurando a água, cola, canto amassado
     s.append(mesa_base(w, h, 952))
     s.append(fita(30, 930, 110, 26, 6, seed=3) + fita(1460, 932, 120, 26, -8, seed=4))
@@ -334,7 +335,7 @@ def porto(w=1600, h=1000, com_bichos=True, celular=False):
 
 def _porto_celular(w, h, com_bichos):
     """Maquete no celular (800 x 1000, mostrada inteira): farol inteiro à direita, armazém com a etiqueta livre à esquerda,
-    os três bichos no cais na mesma escala e a água embaixo. Sem guindaste (cobria a etiqueta) e sem barbante solto."""
+    a Otter e a Mestra Iara no cais na mesma escala e a água embaixo. Sem guindaste (cobria a etiqueta) e sem barbante solto."""
     s = []
     morro = f"M-20 470 C120 400 260 380 400 400 C560 420 680 370 820 370 L820 600 L-20 600Z"
     s.append(camada(p(morro, KRAFT_CLARO), 1, "kra"))
@@ -352,10 +353,9 @@ def _porto_celular(w, h, com_bichos):
     s.append(cais(-20, 820, 640, 46, 14))
     s.append(cabeco(40, 646) + cabeco(770, 646))
     if com_bichos:
-        K = .5
-        s.append(por(bichos.iara("feliz"), 150, 656, K * bichos.ESCALA["iara"]))
-        s.append(por(bichos.otter("corpo"), 470, 658, K))
-        s.append(por(bichos.davi("corpo"), 700, 656, K * bichos.ESCALA["davi"]))
+        K = .56
+        s.append(por(bichos.iara("corpo"), 160, 656, K * bichos.ESCALA["iara"]))
+        s.append(por(bichos.otter("corpo"), 500, 658, K))
     s.append(barquinho(330, 960, .6))
     s.append(fita(20, 940, 110, 26, 6, seed=3) + fita(680, 944, 120, 26, -8, seed=4))
     return "".join(s)

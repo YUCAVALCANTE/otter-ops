@@ -44,7 +44,7 @@ def B(x):
 
 # arte do jogo (img/*.webp), em papel recortado: cada personagem tem o retrato e o corpo inteiro
 PINTURA = {"p-otter": ("retrato-otter", 256, 256), "p-aprendiz": ("retrato-davi", 256, 256), "p-mentora": ("retrato-iara", 256, 256)}
-CORPO = {"p-otter": ("otter-corpo", 560, 285), "p-aprendiz": ("davi-corpo", 300, 281), "p-mentora": ("iara-corpo", 420, 307)}
+CORPO = {"p-otter": ("otter-pensa", 560, 285), "p-aprendiz": ("davi-corpo", 300, 281), "p-mentora": ("iara-corpo", 420, 307)}
 
 
 def pintura(nome, cls="", corpo=False):
@@ -354,7 +354,7 @@ missao_html = (pergunta_rodadas() if PG.get("tipo") == "rodadas" else pergunta()
       </div>'''
 
 pers_html = "".join(
-    f'''<li class="revela" style="--c:{p["cor"]}">
+    f'''<li class="revela {p["arte"]}" style="--c:{p["cor"]}">
           <div class="p-rosto">{pintura(p["arte"], corpo=True)}</div>
           <h3>{T(B(p["nome"]))}</h3>{T(sem_quebra(p["papel"]), "p", "p-papel")}{T(p["desc"], "p", "p-desc")}
         </li>''' for p in S["personagens"])

@@ -88,7 +88,7 @@ export function telaProjeto(C, raiz) {
       // o parecer é a ficha da capitã do porto: papel pautado, uma linha por decisão, e o carimbo da Mestra Iara no canto
       h('section', { class: `ficha-parecer${aprovado ? ' aprovado' : ''}`, 'aria-label': L('Parecer da Mestra Iara', 'Captain Iara\'s assessment') },
         h('header', { class: 'fp-cab' }, h('img', { src: 'img/retrato-iara.webp', alt: '', width: 256, height: 256 }),
-          h('div', {}, h('p', { class: 'fp-rot' }, L('Capitania do Porto de Luma · Ficha de parecer', 'Luma Harbour Office · Assessment card')), h('p', { class: 'fp-quem' }, L('Avaliadora: Mestra Iara, capitã do porto', 'Assessor: Captain Iara, harbour master')))),
+          h('div', {}, h('p', { class: 'fp-rot' }, L('Prefeitura de Luma · Ficha de parecer', 'Luma City Hall · Assessment card')), h('p', { class: 'fp-quem' }, L('Avaliadora: Mestra Iara, capitã do porto, representa a Prefeitura de Luma, patrocinadora do projeto', 'Assessor: Captain Iara, harbour master, representing Luma City Hall, the project\'s sponsor')))),
         h('ol', { class: 'parecer' }, P.decisoes.map((d, k) => { const p = pontos(d, k), m = maximo(d); return h('li', { class: p === m ? 'cheio' : 'parcial' },
           h('p', { class: 'par-tit' }, h('span', { class: 'par-marca', 'aria-hidden': 'true' }, p === m ? '✓' : '~'), h('b', {}, tx(d.tema)), h('span', { class: 'par-pts' }, `${p}/${m}`)), rico(d.lab ? (p === m ? d.porque_ok : d.porque_nao) : d.opcoes[escolhas[k]].porque)); })),
         h('p', { class: 'fp-total' }, L(`Total: ${nota} de 100`, `Total: ${nota} out of 100`)),

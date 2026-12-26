@@ -163,7 +163,9 @@ function mapaPorto() {
     for (const [k, v] of Object.entries({ '--x': `${x}%`, '--y': `${y}%`, '--xc': `${xc}%`, '--yc': `${yc}%` })) li.style.setProperty(k, v);
     const oculto = lib ? t('missoesDe', { a: f, b: n }) : t('travado', { n: String(m.numero - 1).padStart(2, '0') });
     const corpo = [
-      h('span', { class: 'lg-placa' }, h('span', { class: 'lg-n', 'aria-hidden': 'true' }, String(m.numero).padStart(2, '0')), h('span', { class: 'lg-nome' }, nomeMundo(m.numero))),
+      h('span', { class: 'lg-placa' }, h('span', { class: 'lg-n', 'aria-hidden': 'true' }, String(m.numero).padStart(2, '0')), h('span', { class: 'lg-nome' }, nomeMundo(m.numero)),
+        // fechado: um cadeado de papel na placa (o lugar abre quando o anterior acende)
+        lib ? null : h('img', { class: 'lg-cadeado', src: 'img/ic-cadeado.webp', alt: '', width: 96, height: 96 })),
       h('span', { class: 'lg-bolinhas', 'aria-hidden': 'true' }, m.missoes.map((_, k) => h('i', { class: k < f ? 'cheia' : '' }))),
       estado === 'agora' ? h('span', { class: 'lg-aqui', 'aria-hidden': 'true' }, L('você está aqui', 'you are here')) : null,
       h('span', { class: 'visualmente-oculto' }, `${i % 3 === 0 ? `${t('ato', { n: m.ato })}, ${tx(C.atos[m.ato - 1].nome)}. ` : ''}${t('mundo', { n: String(m.numero).padStart(2, '0') })}: ${tx(m.tema)}. ${oculto}`)];

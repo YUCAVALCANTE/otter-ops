@@ -48,14 +48,15 @@ def retrato(nome, olhos="normal"):
     cx, cy, r = x + w / 2, y + h / 2, w / 2 - 6
     fundo = M.mix(M.AZUL_CLARO, M.CARTA, .35)
     k = w / 230
-    # a reação fica legível mesmo no medalhão pequeno do celular: brilhos amarelos de alegria, gota azul de preocupação
+    # a reação fica legível mesmo no medalhão pequeno do celular: brilhos amarelos de alegria, risquinhos de tensão na preocupação
     extra = ""
     if olhos == "feliz":
         estrela = lambda x, y, t: M.camada(f'<path d="M{x} {y - t} L{x + t * .3} {y - t * .3} L{x + t} {y} L{x + t * .3} {y + t * .3} L{x} {y + t} L{x - t * .3} {y + t * .3} L{x - t} {y} L{x - t * .3} {y - t * .3}Z" fill="{M.AMARELO}"/>', 3)
         extra = estrela(634, 96, 15) + estrela(664, 116, 10) + estrela(598, 78, 8)
     elif olhos == "preocupado":
-        extra = M.camada(f'<path d="M532 74 C520 92 516 102 520 110 C524 118 540 118 544 110 C548 102 544 92 532 74Z" fill="{M.mix(M.AZUL, M.AZUL_CLARO, .35)}"/>'
-                         f'<path d="M526 104 C526 110 530 112 534 111" stroke="{M.CREME}" stroke-width="2.4" fill="none" stroke-linecap="round"/>', 3)
+        # três risquinhos de tensão acima da testa (preocupada); nada de gota azul, que lia como lágrima
+        extra = M.camada("".join(f'<path d="M{x0} {y0} L{x1} {y1}" stroke="{M.MARINHO}" stroke-width="7" stroke-linecap="round"/>'
+                                 for x0, y0, x1, y1 in ((520, 92, 512, 70), (548, 84, 548, 60), (576, 92, 586, 70))), 3)
     return (f'<clipPath id="rc"><circle cx="{cx}" cy="{cy}" r="{r - 3 * k}"/></clipPath>'
             + M.camada(f'<circle cx="{cx}" cy="{cy}" r="{r + 4 * k}" fill="{M.KRAFT}"/>', 2, "kra")
             + M.camada(f'<circle cx="{cx}" cy="{cy}" r="{r - 2 * k}" fill="{fundo}"/>', 1)

@@ -19,8 +19,8 @@
 <meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=20">
-<link rel="stylesheet" href="../../css/aula.css?v=6">
+<link rel="stylesheet" href="../../css/jogo.css?v=21">
+<link rel="stylesheet" href="../../css/aula.css?v=7">
 <script type="application/ld+json">
 [
  {
@@ -103,10 +103,19 @@
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="../../">Otter<b>.ops</b></a>
-    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn couro mini" lang="en" href="../../ementa/?lang=en" aria-label="English: course syllabus">English</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="lang-troca lang-aula-cel" lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
   </div>
 </header>
-<main id="aula" class="aula-in">
+<main id="aula" class="aula-in com-sumario">
+  <nav class="aula-sumario" aria-label="Nesta aula">
+    <div class="sumario-folha">
+      <p class="kicker">Nesta aula</p>
+      <ol class="sumario-missoes"><li><a href="#c0"><span>01.1</span> Por que este projeto existe?</a></li><li><a href="#c1"><span>01.2</span> Pronto é o quê?</a></li><li><a href="#c2"><span>01.3</span> Só mais uma coisinha</a></li></ol>
+      <p class="kicker">Palavras do caso</p>
+      <ul class="sumario-termos"><li><a href="#t0">Termo de abertura</a></li><li><a href="#t0">Justificativa de negócio</a></li><li><a href="#t0">Entregável</a></li><li><a href="#t0">Patrocinador</a></li><li><a href="#t1">Requisito</a></li><li><a href="#t1">Critério de aceite</a></li><li><a href="#t1">Premissa x restrição</a></li><li><a href="#t1">Matriz de rastreabilidade</a></li><li><a href="#t2">Aumento descontrolado do escopo</a></li><li><a href="#t2">Banho de ouro</a></li><li><a href="#t2">Análise de impacto</a></li><li><a href="#t2">Linha de base</a></li></ul>
+      <p><a class="btn ouro mini" href="../../#/mundo/1">Jogar esta aula</a></p>
+    </div>
+  </nav>
   <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 01</nav>
   <img class="aula-cena" src="../../img/lugar-01.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
@@ -124,7 +133,7 @@
       </div>
       <div class="caso-fala">
         <img class="caso-retrato" src="../../img/retrato-iara.webp" alt="" width="88" height="88">
-        <p class="caso"><span class="caso-quem">Mestra Iara, capitã do porto</span> Quem assina o termo sou eu, em nome da Prefeitura, que paga a reforma. Termo sem justificativa é lista de compras: quero o porquê, em reais, antes de assinar.</p>
+        <p class="caso"><span class="caso-quem">Mestra Iara, capitã do porto, representa a Prefeitura de Luma, patrocinadora do projeto</span> Quem assina o termo sou eu, em nome da Prefeitura, que paga a reforma. Termo sem justificativa é lista de compras: quero o porquê, em reais, antes de assinar.</p>
       </div>
       <h3>A ideia</h3>
       <p>Um <strong>projeto</strong> é um esforço <strong>temporário</strong> para criar um resultado <strong>único</strong>: tem começo, fim e um objetivo que, uma vez alcançado, encerra o trabalho. Uma <strong>operação</strong> é o trabalho contínuo e repetitivo que mantém o porto funcionando todo dia. Reformar o Cais 3 é projeto; atender as cargas no cais depois da reforma é operação. Os dois se encontram na <strong>passagem para a operação</strong>: o projeto só termina bem quando quem vai usar o resultado o recebe e consegue tocá-lo.</p>
@@ -132,7 +141,7 @@
       <ul class="lista-ideia"><li>a <strong>justificativa de negócio</strong>: o problema ou a oportunidade, em números, e o benefício esperado;</li><li>o <strong>objetivo mensurável</strong>: o que muda, quanto, até quando e com quanto dinheiro;</li><li>os <strong>entregáveis principais</strong>, os <strong>marcos resumidos</strong>, o <strong>orçamento resumido</strong>, os riscos de alto nível e os <strong>critérios de sucesso</strong>.</li></ul>
       <p><strong>Entregável</strong> é um resultado verificável, que se descreve com substantivo: plataforma reconstruída, laudo aprovado. <strong>Atividade</strong> é o trabalho que produz o entregável, descrito com verbo: demolir, concretar, alugar. O termo fala de entregáveis; as atividades vão para o cronograma, depois.</p>
       <p>A justificativa não é enfeite de capa. Ela é a régua de todas as decisões seguintes: se o benefício deixar de existir no meio do caminho (por exemplo, a Cooperativa muda de porto), o projeto deve ser revisto ou encerrado. Projeto que não se paga é só gasto organizado.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t0">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Termo de abertura</dt><dd>Documento assinado pelo patrocinador que autoriza o projeto, nomeia o gerente e resume justificativa, objetivo, entregáveis, marcos e orçamento.</dd></div>
           <div><dt>Justificativa de negócio</dt><dd>O porquê do projeto em números: o problema ou a oportunidade e o benefício esperado comparado ao custo.</dd></div>
@@ -144,7 +153,7 @@
         <h3>Exercício</h3>
         <p>No quarto mês da reforma, a Cooperativa anuncia que vai trocar de porto de vez. O que a justificativa de negócio pede?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> Terminar a obra do jeito planejado, porque o termo já foi assinado e mudar agora seria perder o que já foi gasto</li><li><span class="letra">B)</span> Acelerar a obra para terminar antes que a Cooperativa vá embora e assim manter a receita prometida</li><li><span class="letra">C)</span> Levar o caso ao patrocinador para rever ou encerrar o projeto, já que o principal benefício deixou de existir</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> Isso: a justificativa é conferida ao longo do projeto. Sem benefício, continuar é desperdício, e quem decide é o patrocinador. A justificativa de negócio vale o projeto inteiro, não só na assinatura. Mudou o benefício, o patrocinador decide se o projeto continua, muda ou para. Ignore o custo já afundado.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> A justificativa é conferida ao longo do projeto. Sem benefício, continuar é desperdício, e quem decide é o patrocinador. A justificativa de negócio vale o projeto inteiro, não só na assinatura. Mudou o benefício, o patrocinador decide se o projeto continua, muda ou para. Ignore o custo já afundado.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Why does this project exist?. Before the first task, the charter answers: <strong>why</strong> (business case in numbers), <strong>what success is</strong> (verifiable objective) and <strong>who authorises</strong> (sponsor). Activities wait for the schedule.</p></details>
     </section>
@@ -161,7 +170,7 @@
       <p>A <strong>declaração do escopo</strong> detalha o que o termo resumiu:</p>
       <ul class="lista-ideia"><li><strong>Critérios de aceite</strong>: como provar que está pronto. Bom critério é <strong>mensurável</strong> e tem <strong>método</strong>: “iluminância média de 20 lux, medida com luxímetro em 10 pontos, nenhum abaixo de 10”. “Bem iluminado” não é critério.</li><li><strong>Exclusões</strong>: o que o projeto <strong>não</strong> faz, por escrito. Evitam o “achei que estava incluído” no dia da entrega.</li><li><strong>Premissas</strong>: o que se assume verdadeiro sem certeza (“o Estaleiro Maré Alta entrega as vigas em 20 dias”). Toda premissa tem dono e data para ser confirmada, porque premissa falsa vira risco.</li><li><strong>Restrições</strong>: limites impostos de fora, que a equipe não escolhe (teto de R$ 1,2 milhão, inauguração em 30/11, obra só das 7h às 18h por lei municipal).</li></ul>
       <p>Declaração do escopo, EAP e dicionário da EAP formam a <strong>linha de base do escopo</strong>: a referência contra a qual todo pedido de mudança será comparado. Escopo vago não protege ninguém: nem o cliente, que não sabe o que vai receber, nem a equipe, que não sabe quando parar.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t1">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Requisito</dt><dd>Necessidade ou condição pedida por uma parte interessada. Só vira escopo quando um entregável aprovado a atende.</dd></div>
           <div><dt>Critério de aceite</dt><dd>Condição mensurável, com método de verificação, que o entregável precisa cumprir para ser aceito.</dd></div>
@@ -173,7 +182,7 @@
         <h3>Exercício</h3>
         <p>A premissa “o Estaleiro entrega as vigas em 20 dias” está no escopo. O que um gerente experiente faz com ela?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> Trata como restrição fixa do projeto, já que o fornecedor foi escolhido e assinou o pedido de compra</li><li><span class="letra">B)</span> Dá um dono e uma data para confirmá-la e a acompanha como possível risco do projeto</li><li><span class="letra">C)</span> Tira do documento, porque escopo deve conter só o que é certo e premissas só confundem o leitor</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Isso: premissa não confirmada é incerteza. Se o Estaleiro disser 27 dias, você quer saber hoje, não no dia 20. Premissas são escritas justamente para serem <strong>testadas</strong>: dono, data de confirmação e, se falharem, entram no registro de riscos.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Premissa não confirmada é incerteza. Se o Estaleiro disser 27 dias, você quer saber hoje, não no dia 20. Premissas são escritas justamente para serem <strong>testadas</strong>: dono, data de confirmação e, se falharem, entram no registro de riscos.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">What does “done” mean?. A requirement is the ask; scope is the answer. Each approved requirement has a <strong>deliverable</strong> and an <strong>acceptance criterion with a number and a method</strong>; what&#x27;s left out becomes a <strong>written exclusion</strong>.</p></details>
     </section>
@@ -192,7 +201,7 @@
       <ul class="lista-ideia"><li><strong>Prazo</strong>: a mudança mexe em tarefa do caminho crítico ou cabe na folga?</li><li><strong>Custo</strong> e <strong>recursos</strong>: quanto, e quem deixa de fazer outra coisa?</li><li><strong>Qualidade e risco</strong>: o que pode dar errado de novo?</li><li><strong>Objetivo</strong>: a mudança serve à justificativa do termo de abertura?</li></ul>
       <p>Com isso na mão, há três respostas honestas: <strong>aprovar</strong> (e atualizar a linha de base, o orçamento e o cronograma), <strong>recusar</strong> (explicando por quê e, se couber, para onde o pedido deve ir) ou <strong>adiar</strong> para uma fase ou projeto seguinte. Exigência legal ou de segurança costuma ser aprovada mesmo cara, porque sem ela o entregável não é aceito. O gerente <strong>recomenda</strong>; quem <strong>decide</strong> é o patrocinador ou o comitê de mudanças, conforme o tamanho do impacto.</p>
       <p>O “sim” mais caro é o informal: entra sem verba, não aparece no cronograma e só se descobre no fim, quando não dá mais para negociar.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t2">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Aumento descontrolado do escopo</dt><dd>Acréscimos que entram aos poucos sem análise de impacto nem ajuste de prazo e custo.</dd></div>
           <div><dt>Banho de ouro</dt><dd>Extras que a equipe acrescenta por conta própria, sem pedido do cliente nem aprovação.</dd></div>
@@ -204,7 +213,7 @@
         <h3>Exercício</h3>
         <p>O patrocinador aprovou o guarda-corpo da norma nova. Qual é o passo seguinte?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> Mandar a Turma da Solda começar já e deixar a papelada para o fim, quando sobrar tempo</li><li><span class="letra">B)</span> Atualizar a linha de base do escopo, do custo e do cronograma e avisar quem é afetado</li><li><span class="letra">C)</span> Tirar o valor da verba de outro entregável, para que o orçamento total aprovado não precise mudar</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Isso: sem atualizar a linha de base, o projeto passa a ser medido contra um plano que não existe mais. Mudança aprovada <strong>entra na linha de base</strong> e é <strong>comunicada</strong>. Só assim o desempenho continua sendo medido contra o plano certo.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Sem atualizar a linha de base, o projeto passa a ser medido contra um plano que não existe mais. Mudança aprovada <strong>entra na linha de base</strong> e é <strong>comunicada</strong>. Só assim o desempenho continua sendo medido contra o plano certo.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Just one more little thing. No yes before the <strong>impact analysis</strong> (schedule, cost, risk, objective). The manager recommends, whoever has authority decides, and an approved change <strong>updates the baseline</strong>.</p></details>
     </section>

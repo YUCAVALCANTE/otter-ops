@@ -19,8 +19,8 @@
 <meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=20">
-<link rel="stylesheet" href="../../css/aula.css?v=6">
+<link rel="stylesheet" href="../../css/jogo.css?v=21">
+<link rel="stylesheet" href="../../css/aula.css?v=7">
 <script type="application/ld+json">
 [
  {
@@ -103,10 +103,19 @@
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="../../">Otter<b>.ops</b></a>
-    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn couro mini" lang="en" href="../../ementa/?lang=en" aria-label="English: course syllabus">English</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="lang-troca lang-aula-cel" lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
   </div>
 </header>
-<main id="aula" class="aula-in">
+<main id="aula" class="aula-in com-sumario">
+  <nav class="aula-sumario" aria-label="Nesta aula">
+    <div class="sumario-folha">
+      <p class="kicker">Nesta aula</p>
+      <ol class="sumario-missoes"><li><a href="#c0"><span>07.1</span> O mapa do balcão</a></li><li><a href="#c1"><span>07.2</span> 28 minutos de trabalho, 190 de espera</a></li><li><a href="#c2"><span>07.3</span> Onde o pedido espera</a></li></ol>
+      <p class="kicker">Palavras do caso</p>
+      <ul class="sumario-termos"><li><a href="#t0">SIPOC</a></li><li><a href="#t0">Piscina e raia</a></li><li><a href="#t0">Fluxo de sequência x fluxo de mensagem</a></li><li><a href="#t0">Gateway exclusivo x paralelo</a></li><li><a href="#t1">Tempo de atravessamento (lead time)</a></li><li><a href="#t1">Eficiência do ciclo do processo</a></li><li><a href="#t1">%C&amp;A</a></li><li><a href="#t1">Necessária sem valor</a></li><li><a href="#t2">Passagem de bastão</a></li><li><a href="#t2">Lei de Little</a></li><li><a href="#t2">Controle por exceção</a></li><li><a href="#t2">Célula de trabalho</a></li></ul>
+      <p><a class="btn ouro mini" href="../../#/mundo/7">Jogar esta aula</a></p>
+    </div>
+  </nav>
   <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 07</nav>
   <img class="aula-cena" src="../../img/lugar-07.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
@@ -132,7 +141,7 @@
       <ul class="lista-ideia"><li><strong>Eventos</strong> (círculos): de <strong>início</strong>, <strong>intermediário</strong> (esperar uma mensagem, um prazo) e de <strong>fim</strong>.</li><li><strong>Tarefas</strong> (retângulos arredondados): trabalho feito por uma pessoa ou por um sistema.</li><li><strong>Gateways</strong> (losangos): o <strong>exclusivo</strong> (X) escolhe um único caminho por uma condição (“documentação completa?”); o <strong>paralelo</strong> (+) abre todos os caminhos ao mesmo tempo e, na junção, <strong>espera todos chegarem</strong>.</li><li><strong>Piscina</strong>: um participante, em geral uma organização (o porto, a transportadora). <strong>Raia</strong>: um papel ou área dentro da piscina (balcão, balança, financeiro).</li><li><strong>Fluxo de sequência</strong> (seta cheia): a ordem do trabalho <strong>dentro</strong> de uma piscina; nunca cruza a borda dela. <strong>Fluxo de mensagem</strong> (seta tracejada): comunicação <strong>entre</strong> piscinas. O porto não manda na sequência de trabalho da transportadora: só troca mensagens com ela.</li></ul>
       <p>Um detalhe que derruba profissional: ramos abertos por um gateway paralelo se fecham com outro <strong>paralelo</strong>. Fechados por um exclusivo, cada ramo passa sozinho e a tarefa seguinte acontece <strong>duas vezes</strong>, ou antes da hora.</p>
       <p>Desenhe primeiro o <strong>como é</strong>, observado no lugar e com os desvios reais, e só depois o <strong>como será</strong>. O mapa ideal desenhado na sala de reunião esconde justamente as esperas que você quer achar.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t0">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>SIPOC</dt><dd>Fornecedores, entradas, processo, saídas e clientes numa folha: delimita o processo antes de mapear.</dd></div>
           <div><dt>Piscina e raia</dt><dd>Piscina é um participante (uma organização); raia é um papel ou área dentro dele.</dd></div>
@@ -144,7 +153,7 @@
         <h3>Exercício</h3>
         <p>O que faz um gateway paralelo usado como junção?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> Espera todos os ramos que foram abertos chegarem e só então segue em frente</li><li><span class="letra">B)</span> Deixa passar o primeiro ramo que chegar e descarta os outros, para o processo andar mais rápido</li><li><span class="letra">C)</span> Escolhe um dos ramos de acordo com uma condição escrita na seta de saída</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Isso: ele sincroniza os ramos. A junção paralela sincroniza: o processo só continua quando todos os ramos abertos terminaram. Por isso o tempo de atravessamento conta o ramo mais lento.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Ele sincroniza os ramos. A junção paralela sincroniza: o processo só continua quando todos os ramos abertos terminaram. Por isso o tempo de atravessamento conta o ramo mais lento.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Mapping the counter. Scope with a <strong>SIPOC</strong> and draw the <strong>as-is</strong> at the level of decisions and handoffs. Another organisation is a <strong>pool</strong> (it only exchanges <strong>messages</strong>); an internal area is a <strong>lane</strong>. What opens in <strong>parallel</strong> closes in parallel.</p></details>
     </section>
@@ -164,7 +173,7 @@
       <p>A <strong>eficiência do ciclo do processo</strong> = tempo das etapas de valor ÷ tempo de atravessamento. Em escritórios e balcões ela costuma ficar abaixo de 10%: quase todo o tempo é espera. Por isso, acelerar quem já trabalha rende pouco; atacar a espera rende muito. A eficiência é um diagnóstico, não uma meta: ela até cai quando o trabalho de valor fica mais rápido.</p>
       <p>A qualidade entra no mapa pelo <strong>%C&amp;A</strong> (% completo e preciso): a fração dos pedidos que a etapa <strong>seguinte</strong> recebe sem precisar corrigir, completar ou perguntar. Quem mede é quem recebe. O <strong>%C&amp;A acumulado</strong> é o produto dos %C&amp;A de todas as etapas: a chance de um pedido atravessar o processo sem nenhuma correção. Seis etapas de 95% dão só 73,5%.</p>
       <p>Espera também aparece como <strong>estoque</strong>: pela Lei de Little, uma pilha de 24 pedidos numa etapa que despacha 12 por hora são 2 horas de espera.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t1">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Tempo de atravessamento (lead time)</dt><dd>Do pedido do cliente até a entrega: tempo de processo mais espera.</dd></div>
           <div><dt>Eficiência do ciclo do processo</dt><dd>Tempo das etapas de valor dividido pelo tempo de atravessamento.</dd></div>
@@ -176,7 +185,7 @@
         <h3>Exercício</h3>
         <p>Quem informa o %C&amp;A de uma etapa?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> A própria etapa, que sabe melhor do que ninguém se fez o trabalho completo</li><li><span class="letra">B)</span> A etapa seguinte, que recebe o trabalho e precisa ou não corrigir</li><li><span class="letra">C)</span> O cliente final, numa pesquisa de satisfação feita depois da entrega</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Isso: quem recebe mede. O %C&amp;A é medido por quem recebe: é ali que se descobre o que faltou ou veio errado.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Quem recebe mede. O %C&amp;A é medido por quem recebe: é ali que se descobre o que faltou ou veio errado.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">28 minutes of work, 190 of waiting. <strong>Lead time = work + waiting</strong>, and waiting almost always rules. Measure <strong>process cycle efficiency</strong> and <strong>rolled %C&amp;A</strong> before speeding up people already working; necessary non-value is reduced, not cut.</p></details>
     </section>
@@ -194,7 +203,7 @@
       <p>A <strong>Lei de Little</strong> liga estoque e tempo: <strong>L = λ × W</strong>. Em <strong>regime estável</strong>, o tempo médio de espera W = pedidos na pilha ÷ vazão. Contar pilhas é um jeito barato de medir espera, mas a lei vale para médias, não para o pedido de hoje.</p>
       <p>Reduzir passagens com uma <strong>célula</strong> (quem confere e quem cobra sentam juntos no balcão) funciona, com um cuidado: a raia é um papel, e o trabalho precisa de capacidade. Mover tarefas para o balcão sem mover gente junto só muda a fila de lugar, e um balcão perto de 100% de ocupação forma fila sem fim.</p>
       <p>Comprar sistema para gerenciar uma pilha que não precisava existir é o erro mais caro: primeiro pergunte se a etapa precisa estar ali.</p>
-      <h3>Palavras do caso</h3>
+      <h3 id="t2">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Passagem de bastão</dt><dd>Troca de responsável entre etapas seguidas; cada uma cria fila e perde informação.</dd></div>
           <div><dt>Lei de Little</dt><dd>Em regime estável, estoque médio = vazão × tempo médio no sistema (L = λW).</dd></div>
@@ -206,7 +215,7 @@
         <h3>Exercício</h3>
         <p>Quando a conta da Lei de Little (espera = pilha ÷ vazão) deixa de valer?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> Quando os pedidos têm tempos de atendimento diferentes entre si</li><li><span class="letra">B)</span> Quando a pilha cresce o dia todo, porque chega mais do que sai</li><li><span class="letra">C)</span> Quando há mais de um atendente trabalhando na mesma etapa</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Isso: a lei vale para médias em regime estável. Little vale para <strong>médias</strong> num sistema <strong>estável</strong>. Se a pilha só cresce, não existe média estável para calcular.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> A lei vale para médias em regime estável. Little vale para <strong>médias</strong> num sistema <strong>estável</strong>. Se a pilha só cresce, não existe média estável para calcular.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Where the order waits. Waiting has an address: <strong>queue, batch, handoff, approval and rework</strong>. Remove controls that catch nothing (or turn them into exceptions) and cut handoffs, but move <strong>capacity along with the work</strong>.</p></details>
     </section>

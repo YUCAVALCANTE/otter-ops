@@ -85,3 +85,41 @@
 }
 /* "Também": a 404 no celular sem o vazio antes do rodapé */
 @media (max-width: 760px) { .fora { min-height: 0; padding-top: 16px; padding-bottom: 8px; } .fora + .rodape, .fora ~ footer { margin-top: 24px; } }
+
+/* Rodada r5. Item 32: o mesmo seletor "PT | EN" do jogo e da ementa (aqui PT é a página atual e EN leva à ementa em inglês) */
+.lang-aula > a, .lang-aula > span { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; min-width: 44px; padding: 0 10px;
+  font: 700 .9rem var(--sans); color: var(--marinho); text-decoration: none; }
+.lang-aula > .lang-atual { background: var(--papel-marinho), var(--marinho); color: var(--creme); }
+.lang-aula > a:hover { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.lang-aula-cel { text-decoration: none; }
+@media (max-width: 760px) { .topo-acoes .lang-aula { display: none; } .topo-acoes .lang-aula-cel { display: inline-flex; align-items: center; } }
+@media (min-width: 761px) { .topo-acoes .lang-aula-cel { display: none; } }
+.quem-aula { font-size: .98rem; color: var(--suave); }
+.quem-aula b { color: var(--marinho); }
+
+/* item 31: no computador largo a coluna da aula ganha, à direita, um sumário fixo com as três missões e as palavras do
+   caso; os dois juntos ficam centrados na página */
+.aula-sumario { display: none; }
+@media (min-width: 1180px) {
+  .aula-in.com-sumario { max-width: 1150px; display: grid; grid-template-columns: minmax(0, 860px) 250px; column-gap: 34px; align-items: start; }
+  .aula-in.com-sumario > * { grid-column: 1; }
+  .aula-in.com-sumario > .aula-sumario { display: block; grid-column: 2; grid-row: 1 / span 40; align-self: stretch; }
+  .sumario-folha { position: sticky; top: 96px; margin-top: 64px; padding: 20px 18px 16px; background: var(--papel-creme), #fbf6e8; box-shadow: var(--sombra-baixa); border-radius: 2px 4px 2px 3px; }
+  .sumario-folha::before { content: ""; position: absolute; top: -12px; left: 50%; width: 90px; height: 24px; margin-left: -45px; background: url(../img/fita.webp) center / 100% 100% no-repeat; transform: rotate(-3deg); }
+  .sumario-folha .kicker { margin: 0 0 6px; }
+  .sumario-missoes, .sumario-termos { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 2px; }
+  .sumario-missoes a, .sumario-termos a { display: flex; gap: 8px; align-items: baseline; min-height: 32px; padding: 4px 0; color: var(--marinho); text-decoration: none; font-weight: 700; line-height: 1.3; }
+  .sumario-missoes a:hover, .sumario-termos a:hover { text-decoration: underline; }
+  .sumario-missoes span { flex: none; font: 800 .85rem var(--titulo); color: var(--terra-txt); }
+  .sumario-termos a { font-weight: 400; min-height: 28px; padding: 2px 0; }
+  .sumario-folha .btn { margin: 0; }
+}
+
+/* item 19: a 404 inteira na primeira tela do computador, com o mesmo rodapé do celular à vista */
+@media (min-width: 761px) {
+  .fora { min-height: 0; padding-top: 18px; padding-bottom: 8px; }
+  .fora-cena { width: min(820px, 100%); }
+  .fora-bilhete { margin-top: -46px; padding: 18px 26px 16px; }
+  .fora-bilhete h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); }
+  .fora + .rodape, .fora ~ footer { margin-top: 18px; }
+}

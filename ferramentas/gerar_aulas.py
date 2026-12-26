@@ -77,8 +77,8 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{r}css/jogo.css?v=20">
-<link rel="stylesheet" href="{r}css/aula.css?v=6">
+<link rel="stylesheet" href="{r}css/jogo.css?v=21">
+<link rel="stylesheet" href="{r}css/aula.css?v=7">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
 </script>
@@ -90,7 +90,7 @@ def cabeca(titulo, descricao, url, nivel, ld):
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="{r}">Otter<b>.ops</b></a>
-    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn couro mini" lang="en" href="{r}ementa/?lang=en" aria-label="English: course syllabus">English</a><a class="btn ouro mini" href="{r}">Jogar</a></nav>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="{r}ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="lang-troca lang-aula-cel" lang="en" href="{r}ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a><a class="btn ouro mini" href="{r}">Jogar</a></nav>
   </div>
 </header>
 '''
@@ -111,7 +111,9 @@ def curso():
 
 
 NOME_MUNDO = [m.get("nome_pt", m["nome"]) for m in json.loads((RAIZ / "conteudo/site.json").read_text(encoding="utf-8"))["mundos"]]
-QUEM = {"otter": "Otter, a coordenadora do porto", "davi": "Davi, assistente de projetos", "iara": "Mestra Iara, capitã do porto"}
+# a Mestra Iara tem uma descrição só, igual no jogo (certificado e parecer), na ementa e aqui
+IARA = "capitã do porto, representa a Prefeitura de Luma, patrocinadora do projeto"
+QUEM = {"otter": "Otter, a coordenadora do porto", "davi": "Davi, assistente de projetos", "iara": "Mestra Iara, " + IARA}
 LETRAS = "ABCDEF"
 
 
@@ -159,15 +161,20 @@ def pagina_mundo(C, m):
       {aparte_html(mi)}
       <h3>A ideia</h3>
       {blocos_html(mi["ideia"]["pt"])}
-      {f'<h3>Palavras do caso</h3>{chr(10)}        <dl class="termos">{chr(10)}{ts}{chr(10)}        </dl>' if ts else ""}
+      {f'<h3 id="t{k}">Palavras do caso</h3>{chr(10)}        <dl class="termos">{chr(10)}{ts}{chr(10)}        </dl>' if ts else ""}
       <p class="regra-aula"><span>Para o caderno:</span> {rico(mi["regra"]["pt"])}</p>
       {exercicio_html(mi, k)}
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">{e(mi["titulo"]["en"])}. {rico(mi["regra"]["en"])}</p></details>
     </section>''')
+    # sumário fixo à direita no computador largo: as três missões e as palavras do caso (a coluna não fica sozinha à esquerda)
+    sum_m = "".join(f'<li><a href="#c{k}"><span>{n:02d}.{k + 1}</span> {e(C["missoes"][mid]["titulo"]["pt"])}</a></li>' for k, mid in enumerate(m["missoes"]))
+    sum_t = "".join(f'<li><a href="#t{k}">{e(t["t"]["pt"] if isinstance(t["t"], dict) else t["t"])}</a></li>' for k, mid in enumerate(m["missoes"]) for t in C["missoes"][mid].get("termos", []))
+    sumario = (f'  <nav class="aula-sumario" aria-label="Nesta aula">\n    <div class="sumario-folha">\n      <p class="kicker">Nesta aula</p>\n      <ol class="sumario-missoes">{sum_m}</ol>\n'
+               f'      <p class="kicker">Palavras do caso</p>\n      <ul class="sumario-termos">{sum_t}</ul>\n      <p><a class="btn ouro mini" href="../../#/mundo/{n}">Jogar esta aula</a></p>\n    </div>\n  </nav>\n')
     ant = f'<a href="../{n - 1:02d}/">‹ Mundo {n - 1:02d}</a>' if n > 1 else '<span></span>'
     prox = f'<a href="../{n + 1:02d}/">Mundo {n + 1:02d} ›</a>' if n < len(C["mundos"]) else '<a href="../../#/projeto">Projeto final ›</a>'
-    return cabeca(titulo, desc, url, 2, ld) + f'''<main id="aula" class="aula-in">
-  <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo {n:02d}</nav>
+    return cabeca(titulo, desc, url, 2, ld) + f'''<main id="aula" class="aula-in com-sumario">
+{sumario}  <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo {n:02d}</nav>
   <img class="aula-cena" src="../../img/lugar-{n:02d}.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
     <p class="kicker">Aula grátis · Mundo {n:02d} · {NOME_MUNDO[n - 1]}</p>
@@ -199,6 +206,7 @@ def pagina_indice(C):
     <p class="kicker">Curso grátis · 12 mundos · 36 missões</p>
     <h1>Aulas de gestão de projetos e processos</h1>
     <p class="sub">{e(desc)} Cada aula resume o que o jogo ensina e traz exercícios com resposta comentada; para praticar no laboratório, com dicas e revisão, jogue.</p>
+    <p class="quem-aula"><b>Quem está no porto:</b> {QUEM["otter"]}; {QUEM["davi"]}; e a {QUEM["iara"]}.</p>
     <p><a class="btn ouro" href="../">Jogar o Otter.ops</a> <a class="btn couro" href="../ementa/">Ver a ementa</a></p>
   </header>
 {chr(10).join(atos)}

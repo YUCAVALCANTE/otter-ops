@@ -1846,3 +1846,75 @@ html.sem-movimento .confete i { animation: none; top: var(--y); transform: rotat
 .cad-selo.falta .cad-carimbo::before { border: 2px dashed rgba(60, 57, 52, .7); }
 .cad-selo.falta .selo { filter: grayscale(1) brightness(.8); opacity: .6; }
 .cad-selo.ganho .selo-prog { color: var(--marinho); font-weight: 800; }
+
+/* ============================================================================================
+   RODADA 5: crítica independente r5. Camada final, vence as anteriores.
+   ============================================================================================ */
+/* item 6: no fim do mundo o Davi e a Mestra Iara ficam na escala do jogo (bichos.ESCALA: a imagem do Davi tem 1/3,54
+   da altura da imagem da Iara). No computador a faixa fica mais alta para o Davi continuar legível; no celular a
+   faixa é baixa demais para os dois na mesma escala, e fica só o Davi */
+@media (min-width: 761px) {
+  .fim.fim-mundo .fc-lugar { aspect-ratio: 3.3 / 1; object-position: 50% 16%; }
+  /* a fita "Mundo NN aceso" sai de cima da cabeça da Iara e vai para o canto de cima à esquerda, na janela */
+  .fim-cena.acesa .fc-placa { right: auto; left: 3%; top: 14px; transform: rotate(-2deg); }
+  /* o resto do fim do mundo fica mais compacto para tudo continuar inteiro acima da barra */
+  .fim.fim-mundo .vitoria { margin: 6px 0 4px; }
+  .fim.fim-mundo .lugar-ganho { padding: 12px 16px 8px; }
+  .fim.fim-mundo .lugar-ganho .fg-icone { width: 58px; height: 58px; }
+  .fim.fim-mundo .fim-davi { margin: 8px 0; }
+}
+.fim-cena.acesa .fc-iara { height: 88%; bottom: 3px; right: 4%; }
+.fim .fim-cena.acesa .fc-davi { height: calc(88% / 3.54); bottom: 6px; left: 12%; }
+@media (max-width: 760px) { .fim-cena.acesa .fc-iara { display: none; } .fim .fim-cena.acesa .fc-davi { height: 62%; left: 6%; } }
+
+/* item 11: o lugar aceso é conquista: papel amarelo com halo de luz e um varal de lâmpadas como o da cena */
+.vitoria:not(.meio) .lugar-ganho { background: var(--papel-amarelo), #f7e2a6; background-blend-mode: normal;
+  box-shadow: 0 0 0 3px rgba(239, 180, 47, .4), 0 0 26px 8px rgba(255, 214, 110, .55), var(--sombra); }
+.vitoria:not(.meio) .lugar-ganho::before { content: ""; position: absolute; left: 6px; right: 6px; top: -9px; height: 20px; pointer-events: none;
+  background: radial-gradient(circle at 50% 62%, #fff3c4 0 3px, var(--amarelo) 3.5px 5px, transparent 5.5px) 0 0 / 22px 20px repeat-x,
+    linear-gradient(transparent 10px, rgba(58, 42, 31, .7) 10px 11.5px, transparent 11.5px); }
+.vitoria:not(.meio) .lugar-ganho .fg-n { color: #6b4a12; }
+
+/* item 12: no computador o rabicho do balão desce até a cabeça da Otter, que muda de lugar em cada pose
+   (--bx: meio da cabeça na largura; --by: alto da cabeça na altura do quadro comum das poses) */
+@media (min-width: 1021px) {
+  .lado-base:has(> .capy-vivo)::before { display: none; }
+  .lado-base > .capy-vivo { --bx: 87%; --by: 50%; --fresta: 18px; }
+  .lado-base > .capy-vivo.aponta { --bx: 13%; --by: 50%; }
+  .lado-base > .capy-vivo.feliz { --bx: 48%; --by: 10%; }
+  .lado-base > .capy-vivo.pensa { --bx: 47%; --by: 14%; }
+  .lado-base > .capy-vivo.murcha { --bx: 54%; --by: 30%; }
+  .lado-base > .capy-vivo::after { content: ""; position: absolute; z-index: 3; left: var(--bx); top: calc(-1 * var(--fresta) - 3px); width: 30px; margin-left: -15px;
+    height: calc(var(--fresta) + 3px + var(--by)); background: var(--papel-creme), var(--creme); clip-path: polygon(0 0, 100% 0, 50% 100%);
+    filter: drop-shadow(1px 2px 1px rgba(23, 32, 46, .25)); pointer-events: none; transition: left .25s, height .25s; }
+  .lado-base.sem-fala > .capy-vivo::after, .lado-base.recolhido > .capy-vivo::after, .lado-base:has(.balao:empty) > .capy-vivo::after { display: none; }
+}
+
+/* item 13: as opções de classificação são etiquetas de leitura fácil: caixa baixa, sem serifa, retas */
+.gaveta-op, .gaveta-op:nth-child(even) { font: 600 .98rem/1.3 var(--sans); letter-spacing: 0; text-transform: none; transform: none; }
+.gaveta-op:has(input:checked) { transform: translateY(1px); font-weight: 700; }
+.cl-aviso { text-transform: none; letter-spacing: 0; font-size: .86rem; }
+
+/* item 14: os lugares fechados também mostram os três pontinhos (vazios), um cadeado de papel e o desenho esmaecido */
+.lugar.fechado .lg-bolinhas { display: flex; }
+.lugar.fechado .lg-bolinhas i { background: rgba(30, 53, 83, .12); box-shadow: inset 0 0 0 1.5px rgba(30, 53, 83, .35); }
+.lg-cadeado { width: 1.25em; height: 1.25em; margin-left: 2px; flex: none; }
+.lugar.fechado > .lg-in::before { content: ""; position: absolute; left: 50%; top: 0; width: 14cqw; height: 11cqw; transform: translate(-50%, -30%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(239, 229, 203, .62), rgba(239, 229, 203, .5) 70%, transparent); pointer-events: none; }
+
+/* item 15: no celular os nomes dos lugares têm 13 px ou mais e o "você está aqui" fica acima do desenho, longe do nome */
+@media (max-width: 760px) {
+  .lg-placa, .lg-placa .lg-nome { font-size: 13px; }
+  .lg-placa .lg-n { font-size: 12px; }
+  .lugar.fechado > .lg-in::before { width: 28cqw; height: 22cqw; }
+  .lg-aqui { top: -7.5cqw; bottom: auto; transform: translate(-50%, -100%) rotate(-2deg); font-size: 13px; }
+}
+
+/* item 17: no certificado os selos são os mesmos selos ganhos da caderneta: carimbo sobre o disco de papel amarelo */
+.cert-selo .selo { position: relative; border-radius: 50%; }
+.cert-selo .selo::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--papel-amarelo), var(--amarelo);
+  box-shadow: 0 2px 0 rgba(158, 112, 30, .55), 0 3px 5px rgba(23, 32, 46, .25); }
+.cert-selo .selo img { position: relative; z-index: 1; mix-blend-mode: multiply; filter: saturate(1.3) contrast(1.15); }
+
+/* item 18: o certificado termina com respiro e o rodapé de todas as páginas */
+.pagina-cert > .acoes:last-of-type { margin-bottom: 56px; }
