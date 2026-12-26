@@ -214,10 +214,14 @@ def sem_saida(placa="FIM DO CAIS"):
     s.append(cais(-20, 520, 360, 40, 14))
     # o cais termina em tábuas quebradas
     s.append(camada(p("M500 360 L540 352 L536 372 L560 366 L548 400 L500 400Z", KRAFT_ESC), 3, "kra"))
-    s.append(camada(f'<rect x="380" y="230" width="10" height="130" fill="{KRAFT_ESC}"/>', 2, "kra"))
+    # r6 item 3: a placa cresce para a direita a partir de uma borda fixa, longe dos bigodes e das patas da Otter
+    # (o texto em inglês é mais longo e, centrado, cobria o bicho)
     pw = max(200, 18 * len(placa) + 24)
-    s.append(f'<g transform="rotate(-6 390 230)">' + camada(f'<rect x="{400 - pw / 2}" y="200" width="{pw}" height="60" fill="{AMARELO}"/>'
-             f'<text x="400" y="240" text-anchor="middle" font-family="Fraunces" font-weight="800" font-size="26" fill="{MARINHO}">{placa}</text>', 3) + "</g>")
+    esq = 318
+    cx = esq + pw / 2
+    s.append(camada(f'<rect x="{esq + pw * .4 - 5:.0f}" y="230" width="10" height="130" fill="{KRAFT_ESC}"/>', 2, "kra"))
+    s.append(f'<g transform="rotate(-6 {cx:.0f} 230)">' + camada(f'<rect x="{esq}" y="200" width="{pw}" height="60" fill="{AMARELO}"/>'
+             f'<text x="{cx:.0f}" y="240" text-anchor="middle" font-family="Fraunces" font-weight="800" font-size="26" fill="{MARINHO}">{placa}</text>', 3) + "</g>")
     s.append(gaivota(700, 140, 1.6) + gaivota(780, 190, 1.1))
     s.append(barquinho(760, 520, 1.0))
     # neblina: papel vegetal por cima

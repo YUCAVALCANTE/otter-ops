@@ -69,7 +69,6 @@ function montarTopo() {
     h('a', { class: 'marca', href: '#/' }, 'Otter', h('b', {}, '.ops')),
     h('nav', { class: 'topo-acoes', 'aria-label': L('Atalhos', 'Shortcuts') },
       h('div', { class: 'lang', role: 'group', 'aria-label': L('Idioma', 'Language') }, ['pt', 'en'].map(l => h('button', { type: 'button', lang: l, 'aria-pressed': String(getLang() === l), 'aria-label': l === 'pt' ? 'PT, Português' : 'EN, English', onclick: () => { if (getLang() !== l) trocarIdioma(l); } }, l.toUpperCase()))),
-      (() => { const o = getLang() === 'pt' ? 'en' : 'pt'; return h('button', { type: 'button', class: 'lang-troca', lang: o, 'aria-label': o === 'pt' ? 'PT, Português' : 'EN, English', onclick: () => trocarIdioma(o) }, o === 'pt' ? 'PT' : 'EN'); })(),
       h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('ajustes'), onclick: abrirAjustes }, icone('engrenagem')),
       botaoConta())));
 }
@@ -91,7 +90,7 @@ function telaInicio() {
     h('div', { class: 'entrada-bilhete' },
       h('p', { class: 'kicker' }, L('Gestão de projetos e processos, no\u00a0porto', 'Project and process management, at the port')),
       h('h1', { id: 'titulo', tabindex: '-1' }, 'Otter', h('span', {}, '.ops')),
-      h('p', { class: 'slogan' }, L('Planejar o cais, destravar a fila.', 'Plan the pier, unblock the queue.')),
+      h('p', { class: 'slogan' }, t('slogan')),
       h('p', { class: 'lead' }, t('lead')),
       h('p', { class: 'lead-curto' }, t('leadCurto')),
       proxDef && !novo ? h('p', { class: 'proxima-missao' }, h('span', {}, t('proximaMissao')), ' ', tx(proxDef.titulo)) : null,

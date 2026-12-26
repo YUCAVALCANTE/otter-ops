@@ -19,8 +19,8 @@
 <meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=21">
-<link rel="stylesheet" href="../../css/aula.css?v=7">
+<link rel="stylesheet" href="../../css/jogo.css?v=22">
+<link rel="stylesheet" href="../../css/aula.css?v=8">
 <script type="application/ld+json">
 [
  {
@@ -103,7 +103,7 @@
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="../../">Otter<b>.ops</b></a>
-    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="lang-troca lang-aula-cel" lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="btn ouro mini" href="../../">Jogar</a></nav>
   </div>
 </header>
 <main id="aula" class="aula-in com-sumario">
@@ -117,7 +117,7 @@
     </div>
   </nav>
   <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 09</nav>
-  <img class="aula-cena" src="../../img/lugar-09.webp" alt="" width="1200" height="480">
+  <img class="aula-cena cena-09" src="../../img/lugar-09.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
     <p class="kicker">Aula grátis · Mundo 09 · Qualidade</p>
     <h1>Variação e melhoria</h1>
@@ -143,6 +143,7 @@
       <p><strong>Limite de controle</strong> é a <strong>voz do processo</strong>: o que ele entrega hoje. <strong>Especificação ou meta</strong> é a <strong>voz do cliente</strong>: o que se quer. Nunca desenhe a meta como se fosse limite. Um processo pode estar estável e, mesmo assim, estourar a meta com frequência: aí o problema é o sistema, e treinar todo mundo por causa de um dia não muda nada.</p>
       <p>Dois erros simétricos: tratar ruído como sinal (mexer à toa, o ajuste excessivo da próxima missão) e tratar sinal como ruído (perder o aviso).</p>
       <p>Antes do gráfico vem o dado. Sem <strong>definição operacional</strong> (o que conta, quando o relógio começa e para, quem registra, em que unidade), o gráfico desenha a diferença entre o Caio e a Rosa, não o processo.</p>
+      
       <h3 id="t0">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Causa comum</dt><dd>Variação própria do sistema, dentro de limites previsíveis; só diminui mudando o sistema.</dd></div>
@@ -176,6 +177,7 @@
       <ul class="lista-ideia"><li><strong>p</strong>: proporção de itens defeituosos (pedidos com erro ÷ pedidos). Limites por ponto: p̄ ± 3√(p̄(1 − p̄)/n). Dia com pouco volume tem faixa mais larga.</li><li><strong>u</strong>: defeitos por unidade de exposição (reclamações por 1.000 passageiros). Limites: ū ± 3√(ū/n).</li></ul>
       <p>Contagem não é taxa: o dia com mais erros pode simplesmente ser o dia com mais pedidos.</p>
       <p><strong>Capacidade</strong> compara o processo com a especificação: <strong>Cp</strong> = (LSE − LIE) ÷ 6σ é o potencial, como se estivesse centrado; <strong>Cpk</strong> = menor entre (LSE − μ) e (μ − LIE), dividido por 3σ, é o real. Do XmR, σ ≈ AM média ÷ 1,128. Referência comum: Cpk ≥ 1,33. Atenção: <strong>capacidade só vale com processo estável</strong>. Num processo com sinais, a média e o σ de amanhã são desconhecidos, e o Cpk não prevê nada.</p>
+      
       <h3 id="t1">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Ajuste excessivo</dt><dd>Corrigir o processo a cada ponto de ruído; aumenta a variação.</dd></div>
@@ -206,6 +208,7 @@
       <p>Três armadilhas deste caso:</p>
       <ul class="lista-ideia"><li><strong>Sinal na contagem não é processo pior.</strong> Oito semanas seguidas acima da média é sinal: algo mudou. Mas o quê? Se o volume de passageiros mudou, a contagem muda junto. O <strong>gráfico u</strong> (reclamações por 1.000 passageiros) responde se a taxa mudou.</li><li><strong>Meta não é limite.</strong> “No máximo 35” é voz do cliente, escrita para outro volume. Com a taxa constante e mais passageiros, a meta em contagem vira impossível sem que nada tenha piorado. A meta precisa virar taxa.</li><li><strong>Pareto escolhe, Ishikawa explica.</strong> O <strong>Pareto</strong> ordena as categorias e mostra as poucas que concentram o problema (o “80/20” é tendência, não lei; e a barra “outros” deve ser pequena). Ele pode ser feito <strong>por contagem, por custo ou por gravidade</strong>, e cada um responde uma pergunta diferente. O <strong>Ishikawa</strong> (espinha de peixe: método, mão de obra, máquina, material, medição, meio ambiente) se faz <strong>só da maior barra</strong>, e cada causa levantada é hipótese até ser confirmada com dado.</li></ul>
       <p>Conclusão profissional sempre vem com <strong>limitação</strong>: reclamação registrada mede quem reclama, não todos os insatisfeitos, e muda se o canal de registro mudar.</p>
+      
       <h3 id="t2">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>DMAIC</dt><dd>Definir, Medir, Analisar, Melhorar, Controlar: o roteiro de um projeto de melhoria.</dd></div>
@@ -225,6 +228,7 @@
   <nav class="vizinhos" aria-label="Outros mundos"><a href="../08/">‹ Mundo 08</a> <a href="../10/">Mundo 10 ›</a></nav>
 </main>
 <footer class="rodape">
+  <p class="slogan">Planeje. Melhore. Entregue.</p>
   <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O porto de Luma, seus personagens, empresas e números são fictícios, feitos para ensinar.</p>
   <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/otter-ops/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/otter-ops">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
 </footer>

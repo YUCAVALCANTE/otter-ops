@@ -6,7 +6,7 @@
  "slogan": "Plan. Improve. Deliver.",
  "num": 32,
  "linha": "Code Fauna Studio",
- "versao_css": 7,
+ "versao_css": 8,
  "esquema": "light",
  "cores": {
   "fundo": "#efe5cb"
@@ -497,8 +497,8 @@
    "arte": "p-otter",
    "cor": "#f5c542",
    "papel": {
-    "pt": "Guia · lontra-neotropical, coordenadora do porto",
-    "en": "Guide · neotropical otter, port coordinator"
+    "pt": "Coordenadora do porto · lontra-neotropical",
+    "en": "Port coordinator · neotropical otter"
    },
    "desc": {
     "pt": "Organiza tudo boiando de costas, com o mapa na barriga. Pergunta “o que acontece se isso atrasar?”, mas o plano é seu.",
@@ -510,8 +510,8 @@
    "arte": "p-aprendiz",
    "cor": "#6fb3ff",
    "papel": {
-    "pt": "Aprendiz · marreca-ananaí filhote, assistente de projetos",
-    "en": "Apprentice · Brazilian teal duckling, project assistant"
+    "pt": "Assistente · marreca-ananaí filhote",
+    "en": "Assistant · Brazilian teal duckling"
    },
    "desc": {
     "pt": "Faz cronogramas lindos que ignoram as férias de todo mundo. Os planos otimistas dele são o ponto de partida das missões.",
@@ -526,12 +526,12 @@
    "arte": "p-mentora",
    "cor": "#ff9f7a",
    "papel": {
-    "pt": "Mentora · pelicano-pardo",
-    "en": "Mentor · brown pelican"
+    "pt": "Capitã do porto\u00a0·\u00a0patrocinadora · pelicano-pardo",
+    "en": "Harbour master\u00a0·\u00a0sponsor · brown pelican"
    },
    "desc": {
-    "pt": "Capitã do porto, representa a Prefeitura de Luma, patrocinadora do projeto. Conhece cada maré de Luma e questiona cada resultado: e se chover? Quem foi avisado da mudança? Isso é gargalo ou só barulho? É ela quem avalia o projeto final.",
-    "en": "Harbour master, representing Luma City Hall, the project's sponsor. She knows every tide in Luma and questions every result: what if it rains? Who was told about the change? Is that a bottleneck or just noise? She's the one who assesses the final project."
+    "pt": "Representa a Prefeitura de Luma, que patrocina o projeto. Conhece cada maré de Luma e questiona cada resultado: e se chover? Quem foi avisado da mudança? Isso é gargalo ou só barulho? É ela quem avalia o projeto final.",
+    "en": "She represents Luma City Hall, which sponsors the project. She knows every tide in Luma and questions every result: what if it rains? Who was told about the change? Is that a bottleneck or just noise? She's the one who assesses the final project."
    }
   }
  ],

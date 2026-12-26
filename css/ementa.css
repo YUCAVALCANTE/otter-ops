@@ -354,7 +354,8 @@ h1 span { color: var(--marinho); background: linear-gradient(transparent 60%, rg
    cima da moldura comum), com os pés na prancha. --w: largura da moldura; --cx: meio do bicho; --h: altura visível */
 .pers { --u: .5; }
 .pers .p-otter { --w: 700; --cx: 246; --h: 342; }
-.pers .p-aprendiz { --w: 140; --cx: 62; --h: 104; }
+/* r6 item 1: o Davi fica com escala própria no cartão (cerca de 60% da altura da Otter), senão vira um ponto na prancha */
+.pers .p-aprendiz { --w: 272; --cx: 120; --h: 204; }
 .pers .p-mentora { --w: 634; --cx: 318; --h: 388; }
 .pers .p-rosto { position: relative; display: block; width: 100%; height: calc(388px * var(--u)); margin: 0 0 30px; overflow: hidden; }
 .pers .p-rosto img { position: absolute; bottom: 0; left: 50%; width: calc(var(--w) * 1px * var(--u)); max-width: none; height: auto; transform: translateX(calc(var(--cx) * -1px * var(--u))); }
@@ -364,3 +365,7 @@ h1 span { color: var(--marinho); background: linear-gradient(transparent 60%, rg
   .pers .p-rosto { height: calc(var(--h) * 1px * var(--u)); margin: 24px 0 26px; }
   .pers li::before, .pers li:first-child::before, .pers li:last-child::before { top: calc(var(--h) * 1px * var(--u) + 18px); }
 }
+
+/* r6 item 15: o texto do rodapé sobre o kraft fica em azul-marinho (o cinza pequeno dava cerca de 3,3:1) */
+.rodape .rodape-in, .rodape .rodape-in p, .rodape .licenca { color: var(--marinho); }
+.rodape .licenca { font-size: .92rem; }

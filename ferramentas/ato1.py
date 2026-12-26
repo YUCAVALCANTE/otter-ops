@@ -89,7 +89,7 @@ M.append(missao("m01a", 1, L("Por que este projeto existe?", "Why does this proj
    lab(L("Arrume o rascunho do Davi: separe justificativa, objetivo, entregáveis e as atividades que nem deviam estar no termo", "Sort Davi's draft: separate business case, objective, deliverables and the activities that shouldn't even be in the charter"),
      "quadro",
      {"titulo": L("Termo de abertura do Cais 3: rascunho do Davi", "Pier 3 charter: Davi's draft"), "modo": "livre",
-      "colunas": [{"id": "rascunho", "nome": L("Rascunho do Davi", "Davi's draft")},
+      "colunas": [{"id": "rascunho", "nome": L("A separar", "To sort")},
                   {"id": "just", "nome": L("Justificativa de negócio", "Business case")},
                   {"id": "obj", "nome": L("Objetivo mensurável", "Measurable objective")},
                   {"id": "entr", "nome": L("Entregável", "Deliverable")},

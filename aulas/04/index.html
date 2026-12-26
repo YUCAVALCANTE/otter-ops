@@ -19,8 +19,8 @@
 <meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=21">
-<link rel="stylesheet" href="../../css/aula.css?v=7">
+<link rel="stylesheet" href="../../css/jogo.css?v=22">
+<link rel="stylesheet" href="../../css/aula.css?v=8">
 <script type="application/ld+json">
 [
  {
@@ -103,7 +103,7 @@
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="../../">Otter<b>.ops</b></a>
-    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="lang-troca lang-aula-cel" lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="btn ouro mini" href="../../">Jogar</a></nav>
   </div>
 </header>
 <main id="aula" class="aula-in com-sumario">
@@ -117,7 +117,7 @@
     </div>
   </nav>
   <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 04</nav>
-  <img class="aula-cena" src="../../img/lugar-04.webp" alt="" width="1200" height="480">
+  <img class="aula-cena cena-04" src="../../img/lugar-04.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
     <p class="kicker">Aula grátis · Mundo 04 · Recursos</p>
     <h1>Capacidade e alocação</h1>
@@ -141,6 +141,7 @@
       <p>Com esses números se calcula a <strong>utilização</strong> = carga planejada ÷ capacidade. Ela mede o quanto o plano depende de tudo dar certo. Planejar perto de 100% parece eficiente, mas não sobra espaço para a solda reprovada ou a manhã de chuva, e cada variação vira atraso; perto de 100% as filas crescem muito depressa (você vai medir isso no mundo 10). Para trabalho variável, planos sérios miram algo entre 70% e 85%.</p>
       <p>Recurso não é só gente: <strong>equipamentos</strong> (guindaste, balsa), <strong>materiais</strong> e <strong>espaço</strong> (só cabe uma turma na laje por vez) também têm capacidade e calendário próprios.</p>
       <p>Por fim, o fator de foco não é nota de preguiça: é uma medida do <strong>sistema de trabalho</strong>. Para aumentá-lo, tire o que rouba foco (material que não chegou, reunião sem pauta, espera por liberação) em vez de exigir mais horas das mesmas pessoas.</p>
+      
       <h3 id="t0">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Disponibilidade</dt><dd>Horas em que a pessoa ou o equipamento está de fato no projeto, já sem férias, feriados e treinamentos.</dd></div>
@@ -171,6 +172,7 @@
       <p>A <strong>corrente crítica</strong> (Eliyahu Goldratt, 1997) leva isso a sério: é a cadeia mais longa considerando dependências de tarefa <strong>e</strong> de recurso. O método também propõe:</p>
       <ul class="lista-ideia"><li>estimar cada tarefa sem a gordura individual (perto do provável) e juntar parte da segurança num <strong>pulmão do projeto</strong>, no fim;</li><li>pôr <strong>pulmões de convergência</strong> onde cadeias não críticas alimentam a corrente;</li><li>acompanhar o projeto pelo <strong>consumo do pulmão</strong> em relação ao avanço da corrente, e não pela data de cada tarefa;</li><li>evitar multitarefa nos recursos da corrente.</li></ul>
       <p>Alternativas ao atraso existem (outra pessoa com a habilidade, hora extra pontual, mudar o método), e cada uma tem custo e risco.</p>
+      
       <h3 id="t1">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Suavização de recursos</dt><dd>Mover tarefas dentro da folga para tirar picos de carga, sem mudar o fim nem o caminho crítico.</dd></div>
@@ -202,6 +204,7 @@
       <p>Três armadilhas de recursos que parecem boas ideias:</p>
       <ul class="lista-ideia"><li><strong>Multitarefa e troca de contexto</strong>: três trabalhos de 10 dias feitos em sequência entregam nos dias 10, 20 e 30 (média 20). Intercalados, os três saem perto do dia 30, e cada troca custa (retomar, lembrar onde parou, montar o equipamento de novo). Com 20% de perda nas trocas, os três terminam por volta do dia 37,5. <strong>Terminar antes de começar</strong> encurta cada entrega sem ninguém trabalhar mais.</li><li><strong>Lei de Brooks</strong> (Fred Brooks, 1975, sobre software): pôr gente num projeto atrasado o atrasa mais. As causas valem fora do software: <strong>rampa de aprendizagem</strong> (quem ensina são justamente os mais produtivos), <strong>canais de comunicação</strong> que crescem como n(n−1)/2, e <strong>trabalho indivisível</strong> ou limitado por espaço (a cura do concreto não acelera com mais gente; só cabem 6 pessoas no pátio de armação). Não é lei da física: gente experiente, que entra cedo, numa frente independente e divisível, ajuda de verdade.</li><li><strong>Pessoa-chave</strong>: quando só uma pessoa sabe fazer algo, ela vira o gargalo do projeto e um risco (o <strong>fator ônibus</strong> é 1). A <strong>matriz de habilidades</strong> (pessoas × habilidades, com níveis como aprende, faz com apoio, faz sozinho, ensina) mostra isso antes que vire crise.</li></ul>
       <p>Respostas para a pessoa-chave: tirar dela tudo o que outros podem fazer, <strong>parear</strong> para formar uma segunda pessoa, documentar o jeito de fazer e proteger o tempo dela das interrupções. Recurso escasso se usa só onde ele é insubstituível.</p>
+      
       <h3 id="t2">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Troca de contexto</dt><dd>Tempo perdido ao alternar entre trabalhos: retomar, relembrar, remontar. Multitarefa atrasa todas as entregas.</dd></div>
@@ -221,6 +224,7 @@
   <nav class="vizinhos" aria-label="Outros mundos"><a href="../03/">‹ Mundo 03</a> <a href="../05/">Mundo 05 ›</a></nav>
 </main>
 <footer class="rodape">
+  <p class="slogan">Planeje. Melhore. Entregue.</p>
   <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O porto de Luma, seus personagens, empresas e números são fictícios, feitos para ensinar.</p>
   <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/otter-ops/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/otter-ops">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
 </footer>

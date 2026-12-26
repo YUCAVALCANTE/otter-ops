@@ -19,8 +19,8 @@
 <meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=21">
-<link rel="stylesheet" href="../../css/aula.css?v=7">
+<link rel="stylesheet" href="../../css/jogo.css?v=22">
+<link rel="stylesheet" href="../../css/aula.css?v=8">
 <script type="application/ld+json">
 [
  {
@@ -103,7 +103,7 @@
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="../../">Otter<b>.ops</b></a>
-    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="lang-troca lang-aula-cel" lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="btn ouro mini" href="../../">Jogar</a></nav>
   </div>
 </header>
 <main id="aula" class="aula-in com-sumario">
@@ -117,7 +117,7 @@
     </div>
   </nav>
   <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 10</nav>
-  <img class="aula-cena" src="../../img/lugar-10.webp" alt="" width="1200" height="480">
+  <img class="aula-cena cena-10" src="../../img/lugar-10.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
     <p class="kicker">Aula grátis · Mundo 10 · Restrições</p>
     <h1>Gargalos e teoria das restrições</h1>
@@ -142,6 +142,7 @@
       <p>5. <strong>Repetir</strong>: quebrada a restrição, outra etapa vira o elo fraco. Volte ao passo 1 e não deixe a <strong>inércia</strong> (a regra antiga) virar a próxima restrição.</p>
       <p>Nem toda restrição é física. Se a demanda é menor que todas as capacidades, a restrição é o <strong>mercado</strong>: falta pedido, não balcão. E muitas vezes é uma <strong>política</strong>: “todo documento passa pelo carimbo do supervisor” limita a vazão tanto quanto um guichê lento, e mudar a regra custa zero.</p>
       <p>A regra de bolso: <strong>uma hora perdida no gargalo é uma hora perdida do porto inteiro; uma hora ganha fora dele é uma miragem</strong>.</p>
+      
       <h3 id="t0">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Restrição (gargalo)</dt><dd>A etapa de menor capacidade efetiva; ela define a vazão do sistema inteiro.</dd></div>
@@ -172,6 +173,7 @@
       <ul class="lista-ideia"><li><strong>Tambor</strong>: o gargalo dita o ritmo do sistema inteiro.</li><li><strong>Pulmão</strong>: uma reserva de trabalho logo antes do gargalo, medida em <strong>tempo de trabalho dele</strong> (meia hora de documentação, por exemplo). Quando a balança trava, a documentação continua comendo o pulmão.</li><li><strong>Corda</strong>: a liberação de pedidos na entrada é amarrada ao ritmo do tambor. Liberar mais que isso não aumenta a vazão, só aumenta a pilha, o tempo de espera e a confusão.</li></ul>
       <p>Duas consequências contrariam a intuição. Primeira: as etapas fora do gargalo <strong>precisam</strong> de capacidade sobrando (capacidade de proteção). É com ela que a balança, depois de destravar, enche o pulmão de novo; trabalhar a 100% ali seria perder essa proteção. Segunda: o pulmão se dimensiona pela <strong>maior parada que você quer absorver</strong>, não pela média. Paradas de até 30 minutos pedem 30 minutos de trabalho do gargalo guardados na frente dele.</p>
       <p>Só depois disso vale <strong>elevar</strong>: e de preferência tirando trabalho do gargalo e levando para quem tem folga.</p>
+      
       <h3 id="t1">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Ganho (contabilidade de ganhos)</dt><dd>Receita menos custos totalmente variáveis por pedido; o que o sistema gera de dinheiro novo.</dd></div>
@@ -205,6 +207,7 @@
       <p>Duas consequências práticas:</p>
       <ul class="lista-ideia"><li><strong>Fila única</strong> para vários atendentes espera muito menos que <strong>filas separadas</strong> com as mesmas pessoas, porque ninguém fica parado enquanto outra fila anda devagar.</li><li><strong>Lei de Little</strong>: pessoas na fila = chegadas × espera (L = λW), para médias em regime estável. Serve para dimensionar o salão.</li></ul>
       <p>Moral: folga de atendente não é desperdício. É o que segura a espera quando a demanda e o atendimento variam.</p>
+      
       <h3 id="t2">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Utilização (ρ)</dt><dd>Chegadas divididas pela capacidade total de atendimento; acima de 1, a fila cresce sem limite.</dd></div>
@@ -224,6 +227,7 @@
   <nav class="vizinhos" aria-label="Outros mundos"><a href="../09/">‹ Mundo 09</a> <a href="../11/">Mundo 11 ›</a></nav>
 </main>
 <footer class="rodape">
+  <p class="slogan">Planeje. Melhore. Entregue.</p>
   <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O porto de Luma, seus personagens, empresas e números são fictícios, feitos para ensinar.</p>
   <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/otter-ops/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/otter-ops">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
 </footer>

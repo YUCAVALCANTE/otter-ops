@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 URL = "https://yucavalcante.com/otter-ops/"
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; "
        "connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'")
@@ -50,6 +51,34 @@ def blocos_html(s):
     return "\n      ".join(out)
 
 
+# r6 item 18: missões com caso em rede ganham o desenho da rede (atividade no nó, caminho crítico em ferrugem) e o
+# mini-Gantt com o prazo. Os números saem do próprio laboratório da missão (conteudo/jogo.json); "dur" troca uma
+# duração para mostrar o estado que o texto descreve, e "fim" confere que o desenho bate com o texto do caso.
+REDES = {
+    "m03b": {"dur": {"D": 20}, "fim": 50, "rede": True,
+             "legenda": "A rede original do Cais 3, antes da notícia das vigas. A ida dá o fim no dia 50, igual ao prazo; a volta mostra "
+                        "o caminho crítico A, B, C, E, G, H. As vigas (D) têm 5 dias de folga: com 27 dias em vez de 20, passam 2 dias da folga "
+                        "e o fim vai para o dia 52. A elétrica (F) tem 23 dias de folga."},
+    "m03c": {"fim": 56,
+             "legenda": "O guindaste atrasou: a cravação (C) passa de 15 para 21 dias e, como C está no caminho crítico, o fim vai do dia 50 "
+                        "para o 56. A faixa listrada são os 6 dias depois do prazo, cada um com R$ 5.000 de multa e R$ 2.000 de custo indireto."},
+}
+
+
+def figura_caso(mid, mi):
+    cfg = REDES.get(mid)
+    if not cfg:
+        return ""
+    import rede_aula as RA
+    cen = next(et["cenario"] for et in mi["etapas"] if et.get("aparelho") == "rede")
+    tarefas = [{"id": t["id"], "nome": t["nome"]["pt"], "dur": cfg.get("dur", {}).get(t["id"], t["dur"])} for t in cen["tarefas"]]
+    deps = cen["deps"]
+    _, fim, _, _ = RA.cpm(tarefas, deps)
+    assert fim == cfg["fim"], f"{mid}: o desenho da rede termina no dia {fim}, o texto diz {cfg['fim']}"
+    f = RA.figura_rede if cfg.get("rede") else RA.figura_gantt
+    return f(tarefas, deps, cen["prazo"], mid, e(cfg["legenda"]), cen.get("unidade", "dias"))
+
+
 def plano(s):
     return re.sub(r"`([^`]+)`", r"\1", re.sub(r"\*\*([^*]+)\*\*", r"\1", str(s)))
 
@@ -77,8 +106,8 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{r}css/jogo.css?v=21">
-<link rel="stylesheet" href="{r}css/aula.css?v=7">
+<link rel="stylesheet" href="{r}css/jogo.css?v=22">
+<link rel="stylesheet" href="{r}css/aula.css?v=8">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
 </script>
@@ -90,13 +119,16 @@ def cabeca(titulo, descricao, url, nivel, ld):
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="{r}">Otter<b>.ops</b></a>
-    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="{r}ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="lang-troca lang-aula-cel" lang="en" href="{r}ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a><a class="btn ouro mini" href="{r}">Jogar</a></nav>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="{r}ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="btn ouro mini" href="{r}">Jogar</a></nav>
   </div>
 </header>
 '''
 
 
+# r6 item 16: o mesmo slogan do jogo, da ementa e do README
+SLOGAN = "Planeje. Melhore. Entregue."
 RODAPE = '''<footer class="rodape">
+  <p class="slogan">''' + SLOGAN + '''</p>
   <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O porto de Luma, seus personagens, empresas e números são fictícios, feitos para ensinar.</p>
   <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/otter-ops/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/otter-ops">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
 </footer>
@@ -161,6 +193,7 @@ def pagina_mundo(C, m):
       {aparte_html(mi)}
       <h3>A ideia</h3>
       {blocos_html(mi["ideia"]["pt"])}
+      {figura_caso(mid, mi)}
       {f'<h3 id="t{k}">Palavras do caso</h3>{chr(10)}        <dl class="termos">{chr(10)}{ts}{chr(10)}        </dl>' if ts else ""}
       <p class="regra-aula"><span>Para o caderno:</span> {rico(mi["regra"]["pt"])}</p>
       {exercicio_html(mi, k)}
@@ -175,7 +208,7 @@ def pagina_mundo(C, m):
     prox = f'<a href="../{n + 1:02d}/">Mundo {n + 1:02d} ›</a>' if n < len(C["mundos"]) else '<a href="../../#/projeto">Projeto final ›</a>'
     return cabeca(titulo, desc, url, 2, ld) + f'''<main id="aula" class="aula-in com-sumario">
 {sumario}  <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo {n:02d}</nav>
-  <img class="aula-cena" src="../../img/lugar-{n:02d}.webp" alt="" width="1200" height="480">
+  <img class="aula-cena cena-{n:02d}" src="../../img/lugar-{n:02d}.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
     <p class="kicker">Aula grátis · Mundo {n:02d} · {NOME_MUNDO[n - 1]}</p>
     <h1>{e(m["tema"]["pt"])}</h1>
@@ -205,6 +238,7 @@ def pagina_indice(C):
   <header class="aula-topo">
     <p class="kicker">Curso grátis · 12 mundos · 36 missões</p>
     <h1>Aulas de gestão de projetos e processos</h1>
+    <p class="slogan">{SLOGAN}</p>
     <p class="sub">{e(desc)} Cada aula resume o que o jogo ensina e traz exercícios com resposta comentada; para praticar no laboratório, com dicas e revisão, jogue.</p>
     <p class="quem-aula"><b>Quem está no porto:</b> {QUEM["otter"]}; {QUEM["davi"]}; e a {QUEM["iara"]}.</p>
     <p><a class="btn ouro" href="../">Jogar o Otter.ops</a> <a class="btn couro" href="../ementa/">Ver a ementa</a></p>

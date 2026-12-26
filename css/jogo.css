@@ -1544,6 +1544,14 @@ html.sem-movimento .confete i { animation: none; top: var(--y); transform: rotat
   .cert-assina img { margin-bottom: -8px; }
   .cert-selo-cera { bottom: 8%; right: 11%; }
 }
+/* r6 item 4: o selo de cera nunca cobre o texto da assinatura. No computador, o cargo da Iara quebra em duas linhas
+   e a linha da assinatura termina antes do selo; no celular, o selo sai da camada de cima e desce para o canto
+   inferior direito, abaixo da assinatura */
+.cert-assina p { max-width: 340px; }
+@media (max-width: 760px) {
+  .cert-assina p { max-width: none; }
+  .cert-selo-cera { position: relative; display: block; right: auto; bottom: auto; margin: 6px 0 -10px auto; }
+}
 @media (max-width: 760px) { .foco-corpo:has(.lab) .faixa-cena .faixa-lugar { height: 64px; } .foco-corpo:has(.lab) .faixa-bicho { height: 84%; } }
 
 /* o papel picado: cada pedaço num ponto do céu (a política de segurança não deixa estilo em atributo) */
@@ -1918,3 +1926,29 @@ html.sem-movimento .confete i { animation: none; top: var(--y); transform: rotat
 
 /* item 18: o certificado termina com respiro e o rodapé de todas as páginas */
 .pagina-cert > .acoes:last-of-type { margin-bottom: 56px; }
+
+/* r6 item 6: o papel picado não fica parado no céu cobrindo o título do quadro nem o rosto de ninguém. Ele cai uma
+   vez e assenta no chão do lugar (como confete de verdade); sem movimento, já aparece assentado. No celular a
+   Mestra Iara volta para a festa do lugar aceso, com o Davi em escala própria e a fita no canto de cima à esquerda */
+.fim-cena .confete i { top: var(--y); transform: rotate(var(--r)); animation: picado-chao 2.6s cubic-bezier(.35, .1, .6, 1) both; }
+@keyframes picado-chao { from { top: -14px; transform: rotate(0); opacity: 1; } to { top: var(--y); transform: rotate(var(--r)); opacity: 1; } }
+html.sem-movimento .fim-cena .confete i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .fim-cena .confete i { animation: none !important; } }
+.fim-cena .confete i:nth-child(odd) { --y: 90%; } .fim-cena .confete i:nth-child(even) { --y: 94%; }
+.fim-cena .confete i:nth-child(3n) { --y: 92%; } .fim-cena .confete i:nth-child(5n) { --y: 88%; }
+.fim-cena .confete i { animation-delay: calc(var(--d, 0) * 1s); }
+.fim-cena .confete i:nth-child(2n) { --d: .3; } .fim-cena .confete i:nth-child(3n) { --d: .6; } .fim-cena .confete i:nth-child(5n) { --d: .9; }
+@media (max-width: 760px) {
+  .fim-cena.acesa .fc-iara { display: block; right: 0; bottom: 3px; height: 72%; }
+  .fim .fim-cena.acesa .fc-davi { height: 46%; left: 5%; bottom: 5px; }
+  .fim-cena.acesa .fc-placa { left: 3%; right: auto; top: 10px; transform: rotate(-2deg); }
+}
+
+/* r6 item 17: a chave de idioma é a mesma em todas as páginas (jogo, ementa, aulas): o par PT | EN, com o idioma
+   atual marcado, também no celular. A troca de um botão só ("EN") deixa de aparecer */
+.lang-troca { display: none !important; }
+@media (max-width: 760px) {
+  .topo .lang { display: inline-flex; }
+  .topo .lang button { min-width: 40px; padding: 0 7px; }
+}
+@media (max-width: 374px) { .topo .lang button { min-width: 34px; padding: 0 5px; font-size: .85rem; } }

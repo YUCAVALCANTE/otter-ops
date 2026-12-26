@@ -19,8 +19,8 @@
 <meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=21">
-<link rel="stylesheet" href="../../css/aula.css?v=7">
+<link rel="stylesheet" href="../../css/jogo.css?v=22">
+<link rel="stylesheet" href="../../css/aula.css?v=8">
 <script type="application/ld+json">
 [
  {
@@ -103,7 +103,7 @@
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="../../">Otter<b>.ops</b></a>
-    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="lang-troca lang-aula-cel" lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="btn ouro mini" href="../../">Jogar</a></nav>
   </div>
 </header>
 <main id="aula" class="aula-in com-sumario">
@@ -117,7 +117,7 @@
     </div>
   </nav>
   <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 02</nav>
-  <img class="aula-cena" src="../../img/lugar-02.webp" alt="" width="1200" height="480">
+  <img class="aula-cena cena-02" src="../../img/lugar-02.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
     <p class="kicker">Aula grátis · Mundo 02 · Planejar</p>
     <h1>EAP e estimativas</h1>
@@ -136,6 +136,7 @@
       <p>A <strong>estrutura analítica do projeto (EAP)</strong> decompõe o <strong>escopo total</strong> em partes menores, em níveis, até chegar a pedaços que dá para estimar, atribuir e acompanhar.</p>
       <ul class="lista-ideia"><li><strong>Orientada a entregas</strong>: cada elemento é um resultado (substantivo), não um departamento nem uma ação. “Plataforma de 80 m”, não “Turma do Concreto” nem “concretar”.</li><li><strong>Regra dos 100%</strong>: os filhos de um elemento somam exatamente 100% do trabalho do pai. Nada a menos (falta a rampa? falta o gerenciamento do projeto?) e nada a mais (a pintura do Cais 2 não é escopo). Vale para trabalho e também para custo.</li><li><strong>Pacote de trabalho</strong>: o nível mais baixo de cada ramo. É onde se estima custo e duração, se dá um responsável e se mede o avanço. Regra prática: pequeno o bastante para estimar com confiança e acompanhar entre duas medições; grande o bastante para não virar lista de tarefas.</li><li><strong>Conta de controle</strong>: um ponto da EAP onde o custo e o prazo de vários pacotes são acompanhados juntos, com um responsável.</li><li><strong>Dicionário da EAP</strong>: a ficha de cada elemento (código como 1.2, descrição, critério de aceite, responsável, premissas, estimativas e marcos). É ele que transforma o nome de uma caixinha em um compromisso.</li></ul>
       <p>As <strong>atividades</strong> saem dos pacotes depois, no cronograma: “ligar para o Estaleiro” é um passo dentro do pacote Vigas e laje, não um galho da árvore. E nem tudo precisa estar detalhado no primeiro dia: o que está longe e incerto pode ficar num nível mais alto e ser detalhado quando chegar perto (<strong>planejamento em ondas sucessivas</strong>).</p>
+      
       <h3 id="t0">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>EAP</dt><dd>Decomposição hierárquica do escopo total do projeto em entregas e pacotes de trabalho.</dd></div>
@@ -165,6 +166,7 @@
       <ul class="lista-ideia"><li><strong>Análoga</strong> (de cima para baixo): parte de um projeto parecido (“o Cais 1 levou 9 meses”). Rápida e barata, boa no começo, quando quase nada está definido; erra muito se os projetos forem menos parecidos do que parecem.</li><li><strong>Paramétrica</strong>: taxa × quantidade (“meio dia por estaca × 24 estacas = 12 dias”). Boa quando a relação é estável e medida em dados reais.</li><li><strong>Bottom-up</strong> (de baixo para cima): estima cada pacote da EAP e soma. Mais precisa e mais cara; exige a EAP pronta.</li><li><strong>Três pontos</strong>: para cada pacote, otimista <strong>o</strong>, mais provável <strong>m</strong> e pessimista <strong>p</strong>. Na distribuição <strong>beta (PERT)</strong>, média = (o + 4m + p) ÷ 6; na <strong>triangular</strong>, (o + m + p) ÷ 3, que pesa mais os extremos. O desvio padrão é aproximado por (p − o) ÷ 6.</li></ul>
       <p>Três verdades que separam o amador do profissional:</p>
       <ul class="lista-ideia"><li>Prazo de obra tem <strong>cauda longa</strong>: dá para atrasar muito mais do que adiantar. Por isso a média fica acima do mais provável, e somar só os “mais prováveis” dá um total otimista.</li><li>Para tarefas em <strong>sequência no mesmo caminho</strong>, as médias se somam e as <strong>variâncias</strong> (desvio²) se somam; os desvios não. Isso supõe tarefas independentes e não vale para caminhos que correm em paralelo.</li><li>Estimativa honesta é uma <strong>faixa com nível de confiança</strong>. Aproximando por uma curva normal, a média dá cerca de 50% de chance, média + 1 desvio cerca de 84% e média + 2 desvios cerca de 98%. No início do projeto, uma estimativa de ordem de grandeza costuma ter faixa de −25% a +75%; perto da execução, uma estimativa definitiva fica entre −5% e +10%.</li></ul>
+      
       <h3 id="t1">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Estimativa de três pontos</dt><dd>Usa otimista, mais provável e pessimista. PERT (beta): (o + 4m + p) ÷ 6; triangular: (o + m + p) ÷ 3.</dd></div>
@@ -199,6 +201,7 @@
       <ul class="lista-ideia"><li><strong>Reserva de contingência</strong>: para riscos <strong>identificados</strong> (incógnitas conhecidas: chuva, atraso das vigas, solo pior). Calculada a partir dos riscos, por exemplo pela soma dos valores monetários esperados (probabilidade × impacto). Faz parte da <strong>linha de base dos custos</strong>; o gerente a usa quando o risco acontece.</li><li><strong>Reserva gerencial</strong>: para o que <strong>ninguém previu</strong> (incógnitas desconhecidas). Fica <strong>fora</strong> da linha de base, mas <strong>dentro do orçamento</strong>; usá-la exige o patrocinador e muda a linha de base.</li></ul>
       <p>Assim: estimativas dos pacotes + contingência = <strong>linha de base dos custos</strong>; + reserva gerencial = <strong>orçamento do projeto</strong>.</p>
       <p>Distribuída no tempo e acumulada, a linha de base desenha a <strong>curva S</strong>: começa devagar (mobilização), acelera no meio (estacas e vigas) e achata no fim (acabamento e testes). Ela é a régua do avanço: sem ela, “já gastamos 60%” não diz se isso é bom ou ruim.</p>
+      
       <h3 id="t2">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Reserva de contingência</dt><dd>Dinheiro ou tempo para riscos identificados. Faz parte da linha de base; o gerente a administra.</dd></div>
@@ -218,6 +221,7 @@
   <nav class="vizinhos" aria-label="Outros mundos"><a href="../01/">‹ Mundo 01</a> <a href="../03/">Mundo 03 ›</a></nav>
 </main>
 <footer class="rodape">
+  <p class="slogan">Planeje. Melhore. Entregue.</p>
   <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O porto de Luma, seus personagens, empresas e números são fictícios, feitos para ensinar.</p>
   <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/otter-ops/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/otter-ops">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
 </footer>

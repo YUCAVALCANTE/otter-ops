@@ -19,8 +19,8 @@
 <meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=21">
-<link rel="stylesheet" href="../../css/aula.css?v=7">
+<link rel="stylesheet" href="../../css/jogo.css?v=22">
+<link rel="stylesheet" href="../../css/aula.css?v=8">
 <script type="application/ld+json">
 [
  {
@@ -103,7 +103,7 @@
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="../../">Otter<b>.ops</b></a>
-    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="lang-troca lang-aula-cel" lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="btn ouro mini" href="../../">Jogar</a></nav>
   </div>
 </header>
 <main id="aula" class="aula-in com-sumario">
@@ -117,7 +117,7 @@
     </div>
   </nav>
   <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 07</nav>
-  <img class="aula-cena" src="../../img/lugar-07.webp" alt="" width="1200" height="480">
+  <img class="aula-cena cena-07" src="../../img/lugar-07.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
     <p class="kicker">Aula grátis · Mundo 07 · Processos</p>
     <h1>BPMN e fluxo de valor</h1>
@@ -141,6 +141,7 @@
       <ul class="lista-ideia"><li><strong>Eventos</strong> (círculos): de <strong>início</strong>, <strong>intermediário</strong> (esperar uma mensagem, um prazo) e de <strong>fim</strong>.</li><li><strong>Tarefas</strong> (retângulos arredondados): trabalho feito por uma pessoa ou por um sistema.</li><li><strong>Gateways</strong> (losangos): o <strong>exclusivo</strong> (X) escolhe um único caminho por uma condição (“documentação completa?”); o <strong>paralelo</strong> (+) abre todos os caminhos ao mesmo tempo e, na junção, <strong>espera todos chegarem</strong>.</li><li><strong>Piscina</strong>: um participante, em geral uma organização (o porto, a transportadora). <strong>Raia</strong>: um papel ou área dentro da piscina (balcão, balança, financeiro).</li><li><strong>Fluxo de sequência</strong> (seta cheia): a ordem do trabalho <strong>dentro</strong> de uma piscina; nunca cruza a borda dela. <strong>Fluxo de mensagem</strong> (seta tracejada): comunicação <strong>entre</strong> piscinas. O porto não manda na sequência de trabalho da transportadora: só troca mensagens com ela.</li></ul>
       <p>Um detalhe que derruba profissional: ramos abertos por um gateway paralelo se fecham com outro <strong>paralelo</strong>. Fechados por um exclusivo, cada ramo passa sozinho e a tarefa seguinte acontece <strong>duas vezes</strong>, ou antes da hora.</p>
       <p>Desenhe primeiro o <strong>como é</strong>, observado no lugar e com os desvios reais, e só depois o <strong>como será</strong>. O mapa ideal desenhado na sala de reunião esconde justamente as esperas que você quer achar.</p>
+      
       <h3 id="t0">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>SIPOC</dt><dd>Fornecedores, entradas, processo, saídas e clientes numa folha: delimita o processo antes de mapear.</dd></div>
@@ -173,6 +174,7 @@
       <p>A <strong>eficiência do ciclo do processo</strong> = tempo das etapas de valor ÷ tempo de atravessamento. Em escritórios e balcões ela costuma ficar abaixo de 10%: quase todo o tempo é espera. Por isso, acelerar quem já trabalha rende pouco; atacar a espera rende muito. A eficiência é um diagnóstico, não uma meta: ela até cai quando o trabalho de valor fica mais rápido.</p>
       <p>A qualidade entra no mapa pelo <strong>%C&amp;A</strong> (% completo e preciso): a fração dos pedidos que a etapa <strong>seguinte</strong> recebe sem precisar corrigir, completar ou perguntar. Quem mede é quem recebe. O <strong>%C&amp;A acumulado</strong> é o produto dos %C&amp;A de todas as etapas: a chance de um pedido atravessar o processo sem nenhuma correção. Seis etapas de 95% dão só 73,5%.</p>
       <p>Espera também aparece como <strong>estoque</strong>: pela Lei de Little, uma pilha de 24 pedidos numa etapa que despacha 12 por hora são 2 horas de espera.</p>
+      
       <h3 id="t1">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Tempo de atravessamento (lead time)</dt><dd>Do pedido do cliente até a entrega: tempo de processo mais espera.</dd></div>
@@ -203,6 +205,7 @@
       <p>A <strong>Lei de Little</strong> liga estoque e tempo: <strong>L = λ × W</strong>. Em <strong>regime estável</strong>, o tempo médio de espera W = pedidos na pilha ÷ vazão. Contar pilhas é um jeito barato de medir espera, mas a lei vale para médias, não para o pedido de hoje.</p>
       <p>Reduzir passagens com uma <strong>célula</strong> (quem confere e quem cobra sentam juntos no balcão) funciona, com um cuidado: a raia é um papel, e o trabalho precisa de capacidade. Mover tarefas para o balcão sem mover gente junto só muda a fila de lugar, e um balcão perto de 100% de ocupação forma fila sem fim.</p>
       <p>Comprar sistema para gerenciar uma pilha que não precisava existir é o erro mais caro: primeiro pergunte se a etapa precisa estar ali.</p>
+      
       <h3 id="t2">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Passagem de bastão</dt><dd>Troca de responsável entre etapas seguidas; cada uma cria fila e perde informação.</dd></div>
@@ -222,6 +225,7 @@
   <nav class="vizinhos" aria-label="Outros mundos"><a href="../06/">‹ Mundo 06</a> <a href="../08/">Mundo 08 ›</a></nav>
 </main>
 <footer class="rodape">
+  <p class="slogan">Planeje. Melhore. Entregue.</p>
   <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O porto de Luma, seus personagens, empresas e números são fictícios, feitos para ensinar.</p>
   <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/otter-ops/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/otter-ops">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
 </footer>

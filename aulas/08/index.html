@@ -19,8 +19,8 @@
 <meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=21">
-<link rel="stylesheet" href="../../css/aula.css?v=7">
+<link rel="stylesheet" href="../../css/jogo.css?v=22">
+<link rel="stylesheet" href="../../css/aula.css?v=8">
 <script type="application/ld+json">
 [
  {
@@ -103,7 +103,7 @@
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
     <a class="marca" href="../../">Otter<b>.ops</b></a>
-    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="lang-troca lang-aula-cel" lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="btn ouro mini" href="../../">Jogar</a></nav>
   </div>
 </header>
 <main id="aula" class="aula-in com-sumario">
@@ -117,7 +117,7 @@
     </div>
   </nav>
   <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 08</nav>
-  <img class="aula-cena" src="../../img/lugar-08.webp" alt="" width="1200" height="480">
+  <img class="aula-cena cena-08" src="../../img/lugar-08.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
     <p class="kicker">Aula grátis · Mundo 08 · Lean</p>
     <h1>Desperdícios e fluxo</h1>
@@ -146,6 +146,7 @@
       <ul class="lista-ideia"><li><strong>Mura</strong> (irregularidade): carga desigual no tempo ou no tipo. Manhã vazia e tarde lotada.</li><li><strong>Muri</strong> (sobrecarga): pessoas ou equipamentos acima do limite razoável, como a hora extra da Rosa ou a balança que trava no pico.</li></ul>
       <p>Os três andam juntos: a <strong>mura</strong> cria picos, o pico gera <strong>muri</strong>, e a sobrecarga produz <strong>muda</strong> (erro, fila, retrabalho). Cortar muda sem atacar a mura devolve o problema no próximo pico.</p>
       <p>Cuidado com a etapa <strong>necessária sem valor</strong>: a conferência de lacre exigida pela segurança portuária não é desperdício para apagar, é custo para simplificar. E contratar alguém para dar conta de desperdício só paga o desperdício com mais salário.</p>
+      
       <h3 id="t0">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Muda</dt><dd>Desperdício: consome tempo e recursos sem acrescentar nada para o cliente.</dd></div>
@@ -177,6 +178,7 @@
       <p><strong>Lotes</strong>: num lote de n pedidos, o último espera os outros n − 1 chegarem e depois espera o lote inteiro ser processado. O <strong>fluxo unitário</strong> (um pedido de cada vez) encurta o tempo de atravessamento e mostra o defeito no primeiro pedido, não no décimo. Lote só se justifica pelo custo de <strong>preparação</strong> (setup), como a caminhada até o financeiro; e a saída Lean é baixar o setup, não aumentar o lote.</p>
       <p><strong>Heijunka</strong> é nivelar <strong>volume e mix</strong>: em vez de receber 60% na segunda, oferecer janelas de agendamento distribuídas na semana e intercalar tipos (pescado, carga seca, passageiros com bagagem) para o takt ficar estável. Nem tudo nivela: pescado não espera. Nivele o que é flexível e reserve capacidade para o que não é.</p>
       <p>O takt também é a base do <strong>trabalho padronizado</strong>, que vem na próxima missão.</p>
+      
       <h3 id="t1">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Takt</dt><dd>Tempo disponível dividido pela demanda: o ritmo em que o cliente pede.</dd></div>
@@ -208,6 +210,7 @@
       <p>Lean é um sistema de <strong>melhoria contínua com respeito pelas pessoas</strong>. Sem o segundo pedaço, o primeiro para: quem perde o colega na primeira rodada esconde o problema na segunda. A capacidade liberada vai para o crescimento (a nova linha de balsas vem aí), para a próxima melhoria ou para tirar a hora extra, não para o corte.</p>
       <p>As ferramentas, na ordem em que aparecem:</p>
       <ul class="lista-ideia"><li><strong>Gemba</strong>: o lugar onde o trabalho acontece. Problema se entende vendo, no horário em que dói, com quem faz.</li><li><strong>5 porquês</strong>: perguntar “por quê?” até chegar a uma causa no <strong>processo</strong>. Não é uma cadeia única: cada porquê pode abrir dois ou três ramos, e cada ramo se confirma com dado. Se a resposta final é uma pessoa (“a Bia é desatenta”), a análise parou cedo: por que o processo deixa o erro passar?</li><li><strong>Poka-yoke</strong> (à prova de erro): de <strong>controle</strong>, que impede o erro (o portal não aceita CNPJ com dígito inválido), ou de <strong>alerta</strong>, que avisa na hora (peso declarado 10% diferente do pesado). Cartaz e treinamento não são à prova de erro: dependem de atenção.</li><li><strong>PDCA</strong>: planejar com hipótese e meta mensurável, fazer em pequena escala, checar com dado, agir (padronizar o que deu certo ou ajustar).</li><li><strong>A3</strong>: o PDCA numa folha, nesta sequência: contexto, situação atual com dado, meta, análise de causa, contramedidas, plano e acompanhamento. Solução que aparece antes da causa é palpite.</li><li><strong>Kaizen</strong>: melhoria pequena, frequente, feita por quem faz o trabalho.</li><li><strong>Trabalho padronizado</strong>: o melhor jeito conhecido <strong>hoje</strong>, escrito por quem faz: sequência, tempo de cada passo comparado ao takt e o estoque mínimo entre etapas. Não é engessar. Sem padrão não dá para saber se uma mudança melhorou, e por isso o padrão é o ponto de partida do próximo kaizen.</li></ul>
+      
       <h3 id="t2">Palavras do caso</h3>
         <dl class="termos">
           <div><dt>Gemba</dt><dd>O lugar real onde o trabalho acontece; é lá que o problema se entende.</dd></div>
@@ -227,6 +230,7 @@
   <nav class="vizinhos" aria-label="Outros mundos"><a href="../07/">‹ Mundo 07</a> <a href="../09/">Mundo 09 ›</a></nav>
 </main>
 <footer class="rodape">
+  <p class="slogan">Planeje. Melhore. Entregue.</p>
   <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O porto de Luma, seus personagens, empresas e números são fictícios, feitos para ensinar.</p>
   <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/otter-ops/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/otter-ops">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
 </footer>

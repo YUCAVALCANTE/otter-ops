@@ -123,3 +123,80 @@
   .fora-bilhete h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); }
   .fora + .rodape, .fora ~ footer { margin-top: 18px; }
 }
+
+/* r6 item 5: no celular a cena da aula é recortada em 4:3 (640 de 1200 de largura); o recorte centrado cortava o
+   título do quadro (“GRAMA · CAIS 3”). Em cada mundo cujo quadro fica fora do meio, o recorte acompanha o quadro
+   inteiro; no Mundo 7, o quadro do processo é mais largo que 640 e a cena fica um pouco mais baixa */
+@media (max-width: 760px) {
+  .aula-cena.cena-02, .aula-cena.cena-03, .aula-cena.cena-04, .aula-cena.cena-12 { object-position: 0% 50%; }
+  .aula-cena.cena-09 { object-position: 6% 50%; }
+  .aula-cena.cena-07 { aspect-ratio: 8 / 5; object-position: 4.6% 50%; }
+}
+
+/* r6 item 17: no celular a aula mostra o mesmo par PT | EN do jogo e da ementa, não só “EN” */
+@media (max-width: 760px) {
+  .topo-acoes .lang-aula { display: inline-flex; }
+  .topo-acoes .lang-aula-cel { display: none; }
+  .lang-aula > a, .lang-aula > span { min-width: 40px; padding: 0 7px; }
+}
+
+/* r6 item 18: a rede do caso desenhada na aula, no papel do laboratório. Fichas creme (atividade no nó: em cima
+   início cedo, duração e fim cedo; embaixo início tarde, folga total e fim tarde), setas de barbante, caminho
+   crítico em ferrugem e o mini-Gantt com a linha do prazo. Deitada no computador, em pé no celular */
+.rd-fig { margin: 18px 0 20px; padding: 16px 16px 12px; background: var(--grao) 0 0 / 384px, #dcc49c; box-shadow: var(--sombra-baixa); border-radius: 2px 4px 2px 3px; position: relative; }
+.rd-fig::before { content: ""; position: absolute; top: -11px; left: 50%; width: 92px; height: 24px; margin-left: -46px; background: url(../img/fita.webp) center / 100% 100% no-repeat; transform: rotate(-2deg); }
+.rd-cabeca { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-bottom: 6px; }
+.rd-chave { width: 300px; max-width: 100%; height: auto; }
+.rd-ler { margin: 0; font: 700 .9rem/1.6 var(--sans); color: var(--marinho); }
+.rd-amostra { display: inline-block; width: 26px; height: 4px; margin: 0 4px 0 0; vertical-align: middle; background: #8f6c49; border-radius: 2px; }
+.rd-amostra.critica { height: 5px; background: #9c3a1e; }
+.rd-li { display: inline-block; white-space: nowrap; margin-right: 14px; }
+.rd-desenho { margin: 6px 0; }
+.rd-svg { display: block; width: 100%; height: auto; max-width: 100%; }
+.rd-cel { display: none; }
+@media (max-width: 760px) {
+  .rd-pc { display: none; }
+  .rd-cel { display: block; }
+  .rd-fig { margin-left: -8px; margin-right: -4px; padding: 14px 8px 10px; }
+  .rd-chave { width: 280px; }
+}
+.rd-sombra { fill: rgba(23, 32, 46, .2); }
+.rd-papel { fill: #fbf6e8; stroke: #3a4656; stroke-width: 1.2; }
+.rd-no.critica .rd-papel { stroke: #9c3a1e; stroke-width: 2.6; }
+.rd-div { stroke: rgba(30, 53, 83, .6); stroke-width: 1.3; }
+.rd-div.fino { stroke-width: 1; }
+.rd-no.critica .rd-div { stroke: rgba(156, 58, 30, .7); }
+.rd-folga-zero { fill: #9c3a1e; }
+.rd-num { font: 700 12.5px var(--sans); fill: #1e3553; font-variant-numeric: tabular-nums; }
+.rd-num.dur { fill: #3a2a1f; }
+.rd-no.critica .rd-num.folga { fill: #fff8ee; }
+.rd-chave .rd-num.folga { font-size: 11px; }
+.rd-nome { font: 700 11px var(--sans); fill: #1f2a38; }
+.rd-gantt .rd-nome { font-size: 12px; }
+.rd-id { fill: #1e3553; }
+.rd-id-t { font: 800 10.5px var(--sans); fill: #f8f2e2; }
+.rd-leg { font: 600 11px var(--sans); fill: #1e3553; }
+.rd-fio { fill: none; stroke: #8f6c49; stroke-width: 2.4; stroke-linecap: round; }
+.rd-fio-fiapo { fill: none; stroke: #d9bf94; stroke-width: 1; stroke-dasharray: 2 4; }
+.rd-fio.critica { stroke: #9c3a1e; stroke-width: 3; }
+.rd-fio-fiapo.critica { stroke: #e0a48c; }
+.rd-ponta { fill: #8f6c49; }
+.rd-ponta.critica { fill: #9c3a1e; }
+.rd-grade { stroke: rgba(30, 53, 83, .22); stroke-width: 1; }
+.rd-eixo { font: 600 11px var(--sans); fill: #1e3553; }
+.rd-barra { fill: #4f7fae; stroke: #1e3553; stroke-width: 1; }
+.rd-barra.critica { fill: #9c3a1e; stroke: #6e2814; }
+.rd-folga-barra { fill: none; stroke: #4f7fae; stroke-width: 1.4; stroke-dasharray: 3 2; }
+.rd-lista { fill: #9c3a1e; opacity: .28; }
+.rd-prazo { stroke: #1e3553; stroke-width: 2.4; stroke-dasharray: 6 3; }
+.rd-prazo-t, .rd-fim-t { font: 800 11.5px var(--sans); fill: #1e3553; }
+.rd-fim { stroke: #9c3a1e; stroke-width: 2.4; }
+.rd-fim-t { fill: #9c3a1e; }
+.rd-fig figcaption { margin: 8px 0 4px; font-size: .95rem; color: #1f2a38; }
+.rd-tabela summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--marinho); }
+.rd-rola { overflow-x: auto; }
+.rd-tabela table { border-collapse: collapse; width: 100%; font-size: .88rem; background: #fbf6e8; font-variant-numeric: tabular-nums; }
+.rd-tabela th, .rd-tabela td { padding: 4px 6px; border: 1px solid rgba(30, 53, 83, .3); text-align: center; }
+.rd-tabela tbody th { text-align: left; font-weight: 600; }
+.rd-tabela tr.critica th, .rd-tabela tr.critica td { color: #7d2d16; font-weight: 700; }
+.rd-cel .rd-nome { font-size: 10.5px; }

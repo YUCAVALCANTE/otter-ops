@@ -10,6 +10,8 @@ Play: https://yucavalcante.com/otter-ops/ · Syllabus: https://yucavalcante.com/
 
 ## English
 
+**Plan. Improve. Deliver.**
+
 Otter.ops is a free, bilingual (Portuguese and English) browser game that teaches project and process management. In the fictional river port of Luma, Otter (a neotropical otter who coordinates the port) asks "what happens if this slips?", but the plan is yours. Davi, a Brazilian teal duckling, writes the optimistic plans that each mission starts from, and Captain Iara, a brown pelican who runs the harbour office, questions every result and assesses the final project. Parts 1 and 2 follow a project (the Pier 3 renovation); parts 3 and 4 follow an operation (the cargo and passenger counter). It is part of [Code Fauna](https://yucavalcante.com/code-fauna/), a collection of open-source games for learning technology.
 
 ### What is in the game
@@ -83,6 +85,8 @@ Code under AGPL-3.0 (`LICENSE`); educational content and art under CC BY-NC-SA 4
 ---
 
 ## Português
+
+**Planeje. Melhore. Entregue.**
 
 O Otter.ops é um jogo grátis, no navegador e bilíngue (português e inglês), que ensina gestão de projetos e de processos. No porto fictício de Luma, numa baía de rio, a Otter (uma lontra-neotropical, coordenadora do porto) pergunta "o que acontece se isso atrasar?", mas o plano é seu. O Davi, um filhote de marreca-ananaí, escreve os planos otimistas de onde cada missão parte, e a Mestra Iara, pelicano-pardo e capitã do porto, questiona cada resultado e avalia o projeto final. As partes 1 e 2 acompanham um projeto (a reforma do Cais 3); as partes 3 e 4, uma operação (o balcão de cargas e passageiros). Faz parte da [Code Fauna](https://yucavalcante.com/code-fauna/), uma coleção de jogos de código aberto para aprender tecnologia.
 
