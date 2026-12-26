@@ -299,7 +299,7 @@ M.append(missao("m01c", 1, L("Só mais uma coisinha", "Just one more little thin
       ("ouro", L("Banho de ouro (a equipe inventou)", "Gold plating (the team made it up)")),
       ("ctrl", L("Mudança controlada", "Controlled change")),
       ("nao", L("Não é mudança: já estava no escopo", "Not a change: it was already in scope"))],
-     [(L("O fiscal da Prefeitura pediu no canteiro mais dois bancos no cais e a Turma do Concreto já fez", "The City Hall inspector asked on site for two more benches and the Concrete Crew already made them"), "creep"),
+     [(L("O fiscal da Prefeitura pediu no canteiro mais dois bancos no cais e a Turma do Concreto já fez", "City Hall inspector asked on site for two more benches and the Concrete Crew already made them"), "creep"),
       (L("Davi trocou as luminárias por um modelo colorido com aplicativo, sem ninguém pedir", "Davi swapped the lamps for an app-controlled colourful model, without anyone asking"), "ouro"),
       (L("A Turma da Solda fez o guarda-corpo em aço inox “porque fica mais bonito”, no lugar do galvanizado especificado", "The Welding Crew made the guardrail in stainless steel “because it looks nicer”, instead of the specified galvanised"), "ouro"),
       (L("O guarda-corpo de 1,10 m da norma nova foi registrado, teve o impacto calculado e o patrocinador aprovou", "The new rule's 1.10 m guardrail was logged, its impact calculated and the sponsor approved it"), "ctrl"),
@@ -325,8 +325,8 @@ M.append(missao("m01c", 1, L("Só mais uma coisinha", "Just one more little thin
          "impacto": L("+R$ 90.000 e +12 dias: a fundação do quiosque precisa do mesmo guindaste das estacas, que está no caminho crítico. Não serve ao objetivo do termo (reabrir para barcos de 60 t). A Prefeitura tem verba própria para quiosques no ano que vem, quando o cais já estiver pronto.",
                       "+R$ 90,000 and +12 days: the kiosk foundation needs the same crane as the piles, which is on the critical path. It doesn't serve the charter's objective (reopen for 60 t boats). City Hall has its own kiosk budget next year, when the pier will be finished.")},
         {"id": "guarda", "texto": L("Capitania: guarda-corpo de 1,10 m (norma nova, obrigatória a partir de outubro)", "Harbour Office: 1.10 m guardrail (new rule, mandatory from October)"),
-         "impacto": L("+R$ 18.000 e +2 dias na serralheria, que tem 6 dias de folga: a data final não muda. Sem ele, o laudo da Capitania não sai e o cais não reabre. Cabe na verba de imprevistos já aprovada.",
-                      "+R$ 18,000 and +2 days in the metalwork, which has 6 days of float: the end date doesn't move. Without it, the Harbour Office report won't be issued and the pier won't reopen. It fits the contingency money already approved.")},
+         "impacto": L("+R$ 18.000 e +2 dias na serralheria, que tem 6 dias de folga: a data final não muda. Sem ele, o laudo da Capitania não sai e o cais não reabre. O patrocinador já indicou que cobre o valor com a reserva gerencial.",
+                      "+R$ 18,000 and +2 days in the metalwork, which has 6 days of float: the end date doesn't move. Without it, the Harbour Office report won't be issued and the pier won't reopen. The sponsor has already said the money will come from the management reserve.")},
         {"id": "pintura", "texto": L("Cooperativa: “já que a obra está aí”, pintar o Cais 2", "Cooperative: “since the works are on anyway”, paint Pier 2"),
          "impacto": L("+R$ 40.000 e a mesma equipe de pintura do Cais 3. É manutenção de rotina de outro cais, já prevista no orçamento de operação da Capitania; não tem relação com o objetivo deste projeto.",
                       "+R$ 40,000 and the same painting crew as Pier 3. It's routine maintenance of another pier, already in the Harbour Office operating budget; it has nothing to do with this project's objective.")}]},
@@ -350,7 +350,7 @@ M.append(missao("m01c", 1, L("Só mais uma coisinha", "Just one more little thin
      [L("Some as sete coisinhas primeiro.", "Add up the seven little things first."),
       L("Divida o total pela linha de base e multiplique por 100.", "Divide the total by the baseline and multiply by 100.")],
      unidade="%", tolerancia=0.01),
-   escolha(L("O secretário da Prefeitura encontra a Otter no cais: “dá para pôr o quiosque, né? É coisinha”. O que ela responde?", "The City Hall secretary runs into Otter on the pier: “you can fit the kiosk in, right? It's a small thing”. What does she answer?"),
+   escolha(L("O secretário da Prefeitura encontra a Otter no cais: “dá para pôr o quiosque, né? É coisinha”. O que ela responde?", "City Hall secretary runs into Otter on the pier: “you can fit the kiosk in, right? It's a small thing”. What does she answer?"),
      [(L("“Dá sim, a gente encaixa.” Recusar um pedido da Prefeitura, que é a patrocinadora, cria atrito desnecessário", "“Sure, we'll fit it in.” Refusing City Hall, which is the project's sponsor, only creates needless friction"), False,
        L("Sim de corredor é aumento descontrolado. Até o patrocinador precisa ver o impacto antes de decidir, para decidir de verdade.", "A corridor yes is scope creep. Even the sponsor needs to see the impact before deciding, so the decision is real.")),
       (L("“Vou registrar o pedido e trazer o impacto em prazo, custo e risco até sexta, para o senhor decidir”", "“I'll log the request and bring you its impact on time, cost and risk by Friday, for you to decide”"), True,
@@ -380,7 +380,7 @@ M.append(missao("m01c", 1, L("Só mais uma coisinha", "Just one more little thin
       (L("Mandar a Turma da Solda começar já e deixar a papelada para o fim, quando sobrar tempo", "Tell the Welding Crew to start now and leave the paperwork for the end, when there's time"), False,
        L("Papelada no fim é como mudança invisível: o custo aparece como estouro sem explicação.", "Paperwork at the end is like an invisible change: the cost shows up as an unexplained overrun.")),
       (L("Tirar o valor da verba de outro entregável, para que o orçamento total aprovado não precise mudar", "Take the money from another deliverable's budget, so the total approved budget doesn't have to change"), False,
-       L("Isso esconde a mudança e deixa outro entregável sem dinheiro. A verba de imprevistos existe justamente para isso, e o uso dela fica registrado.", "That hides the change and starves another deliverable. Contingency money exists for exactly this, and its use is recorded."))],
+       L("Isso esconde a mudança e deixa outro entregável sem dinheiro. Mudança aprovada se paga com a reserva gerencial ou com orçamento novo, liberados pelo patrocinador e registrados na linha de base.", "That hides the change and starves another deliverable. An approved change is paid from the management reserve or new budget, released by the sponsor and recorded in the baseline."))],
      L("Mudança aprovada **entra na linha de base** e é **comunicada**. Só assim o desempenho continua sendo medido contra o plano certo.",
        "An approved change **goes into the baseline** and is **communicated**. Only then is performance still measured against the right plan."),
      [L("Contra o que o progresso é medido depois da mudança?", "What is progress measured against after the change?"),
@@ -502,7 +502,7 @@ M.append(missao("m02b", 2, L("Quanto tempo, de verdade?", "How long, really?"), 
     "Davi estimated the deck at 35 days: 10 for demolition, 15 for piles and 10 for beams and slab. “I took the most likely number for each”, he explained, proudly. Otter opened the 2019 Pier 1 renovation notebook: demolition there took 17 days because of rebar hidden in the deck, and one pile broke during driving. She handed the notebook back: “Davi, 35 is the day everything goes right at once. What are the odds of that?”."),
   L("Quatro técnicas, cada uma com sua hora:\n"
     "- **Análoga** (de cima para baixo): parte de um projeto parecido (“o Cais 1 levou 9 meses”). Rápida e barata, boa no começo, quando quase nada está definido; erra muito se os projetos forem menos parecidos do que parecem.\n"
-    "- **Paramétrica**: taxa × quantidade (“1,5 dia por estaca × 24 estacas”). Boa quando a relação é estável e medida em dados reais.\n"
+    "- **Paramétrica**: taxa × quantidade (“meio dia por estaca × 24 estacas = 12 dias”). Boa quando a relação é estável e medida em dados reais.\n"
     "- **Bottom-up** (de baixo para cima): estima cada pacote da EAP e soma. Mais precisa e mais cara; exige a EAP pronta.\n"
     "- **Três pontos**: para cada pacote, otimista **o**, mais provável **m** e pessimista **p**. Na distribuição **beta (PERT)**, média = (o + 4m + p) ÷ 6; na **triangular**, (o + m + p) ÷ 3, que pesa mais os extremos. O desvio padrão é aproximado por (p − o) ÷ 6.\n"
     "Três verdades que separam o amador do profissional:\n"
@@ -511,7 +511,7 @@ M.append(missao("m02b", 2, L("Quanto tempo, de verdade?", "How long, really?"), 
     "- Estimativa honesta é uma **faixa com nível de confiança**. Aproximando por uma curva normal, a média dá cerca de 50% de chance, média + 1 desvio cerca de 84% e média + 2 desvios cerca de 98%. No início do projeto, uma estimativa de ordem de grandeza costuma ter faixa de −25% a +75%; perto da execução, uma estimativa definitiva fica entre −5% e +10%.",
     "Four techniques, each with its moment:\n"
     "- **Analogous** (top-down): starts from a similar project (“Pier 1 took 9 months”). Quick and cheap, good early on, when almost nothing is defined; very wrong if the projects are less alike than they look.\n"
-    "- **Parametric**: rate × quantity (“1.5 days per pile × 24 piles”). Good when the relationship is stable and measured on real data.\n"
+    "- **Parametric**: rate × quantity (“half a day per pile × 24 piles = 12 days”). Good when the relationship is stable and measured on real data.\n"
     "- **Bottom-up**: estimates each WBS package and adds them up. More accurate and more expensive; needs the WBS ready.\n"
     "- **Three-point**: for each package, optimistic **o**, most likely **m** and pessimistic **p**. With the **beta (PERT)** distribution, mean = (o + 4m + p) ÷ 6; with the **triangular**, (o + m + p) ÷ 3, which weighs the extremes more. Standard deviation is approximated by (p − o) ÷ 6.\n"
     "Three truths that separate amateurs from professionals:\n"
