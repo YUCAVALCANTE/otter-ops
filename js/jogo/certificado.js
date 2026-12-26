@@ -1,5 +1,5 @@
 // Otter.ops: certificado do curso (todas as missões jogáveis), com código de validação e QR pela base comum do hub
-// (docs/certificados.md da Code Fauna: sigla CAP, emissão só para quem entrou e concluiu, conferida no banco).
+// (docs/certificados.md da Code Fauna: sigla OTR, emissão só para quem entrou e concluiu, conferida no banco).
 // Sem conta, o certificado aparece sem código, com o aviso de que só o emitido pela conta é validável.
 import { t, L, getLang } from './i18n.js';
 import { h, anunciar, limpar } from './ui.js';
@@ -30,7 +30,7 @@ export function telaCertificado(C, raiz) {
     h('div', { class: 'cb-papel' }, h('img', { class: 'cb-fundo', src: 'img/certificado-papel.webp', alt: '', width: 1400, height: 990 }),
       h('span', { class: 'cb-linhas' }, h('i'), h('i'), h('i')),
       h('span', { class: 'cb-selo' }, h('img', { src: 'img/selo-cera.webp', alt: '', width: 240, height: 240 }), h('b', {}, falta))),
-    h('img', { class: 'cb-jaci', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 307 }));
+    h('img', { class: 'cb-iara', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 307 }));
   if (feitas === total && projetoFalta) {
     limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
       h('h1', { tabindex: '-1' }, titulo),

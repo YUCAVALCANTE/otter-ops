@@ -29,8 +29,8 @@ export function telaMissao(C, raiz, id) {
   const vivo = capyVivo({ classe: 'no-palco' });
   const reagir = tipo => vivo.reagir(tipo);
   const balao = h('div', { class: 'balao', role: 'status' });
-  // ao lado: as palavras do caso (fichinhas presas com alfinete) e, embaixo delas, a Capybara com o balão.
-  // Seu Tonho e Jaci falam dentro da folha, com o retrato ao lado da fala, quando o caso é deles.
+  // ao lado: as palavras do caso (fichinhas presas com alfinete) e, embaixo delas, a Otter com o balão.
+  // Davi e a Mestra Iara falam dentro da folha, com o retrato ao lado da fala, quando o caso é deles.
   const etiquetas = h('div', { class: 'etiquetas', role: 'region', tabindex: '0', 'aria-label': L('Palavras do caso', 'Words in this case') });
   // só as palavras da etapa atual (as que aparecem no enunciado, nas opções ou na ficha); duas à vista e o resto num "+N".
   // No celular a lista vira uma barra recolhida "Palavras do caso · N", que abre ao toque.
@@ -62,15 +62,15 @@ export function telaMissao(C, raiz, id) {
     const vistas = lista.slice(0, 2), resto = lista.slice(2);
     const corpo = h('div', { class: 'nota-corpo' }, h('dl', { class: 'nota-termos' }, vistas.map(ficha)),
       resto.length ? h('details', { class: 'nota-mais' }, h('summary', {}, `+${resto.length} ${L(resto.length > 1 ? 'palavras' : 'palavra', resto.length > 1 ? 'words' : 'word')}`), h('dl', { class: 'nota-termos' }, resto.map(ficha))) : null);
-    const caixa = h('details', { class: 'nota-pal' }, h('summary', { class: 'nota-tit aba-papel' }, h('img', { class: 'nota-jaci', src: 'img/retrato-iara.webp', alt: '', width: 256, height: 256 }), L('Palavras do caso', 'Words in this case'), h('span', { class: 'nota-n' }, ` · ${lista.length}`)), corpo);
+    const caixa = h('details', { class: 'nota-pal' }, h('summary', { class: 'nota-tit aba-papel' }, h('img', { class: 'nota-iara', src: 'img/retrato-iara.webp', alt: '', width: 256, height: 256 }), L('Palavras do caso', 'Words in this case'), h('span', { class: 'nota-n' }, ` · ${lista.length}`)), corpo);
     if (!matchMedia('(max-width: 1020px)').matches) { caixa.open = true; etiquetas.append(caixa); return; }
     // no celular a barra recolhida fica no pé da folha, como na arte aprovada (a folha é montada logo depois desta chamada)
     caixa.classList.add('no-pe');
     // a pergunta e as alternativas vêm primeiro; as palavras do caso ficam logo depois delas, antes da certeza e do retorno
     queueMicrotask(() => { if (!F.corpo.isConnected) return; const antes = F.corpo.querySelector('.certeza'); if (antes) { antes.before(caixa); return; } let ap = F.corpo.querySelector('.lab-metas') || F.corpo.querySelector('h1'); if (ap && ap.parentElement.classList.contains('enunciado-com')) ap = ap.parentElement; if (ap) ap.after(caixa); else F.corpo.append(caixa); });
   };
-  // no celular a Capybara aparece só de cabeça e ombros, sentada na barra de botões; tocar nela abre o recado
-  const cabeca = h('button', { type: 'button', class: 'capy-cabeca', 'aria-label': L('Ouvir a Otter', 'Hear Otter') }, h('img', { src: 'img/retrato-otter.webp', alt: '', width: '256', height: '256' }));
+  // no celular a Otter aparece só de cabeça e ombros, sentada na barra de botões; tocar nela abre o recado
+  const cabeca = h('button', { type: 'button', class: 'otter-cabeca', 'aria-label': L('Ouvir a Otter', 'Hear Otter') }, h('img', { src: 'img/retrato-otter.webp', alt: '', width: '256', height: '256' }));
   const base = h('div', { class: 'lado-base' }, balao, vivo.el, cabeca);
   // no computador, a lista "O que fazer" do laboratório sobe para a coluna do lado: o aparelho cabe inteiro na primeira tela
   const ladoMetas = h('div', { class: 'lado-metas' });
@@ -93,17 +93,17 @@ export function telaMissao(C, raiz, id) {
     h('span', { class: 'kk' }, nb(t('mundo', { n: String(mundo.numero).padStart(2, '0') })), h('span', { class: 'kk-nome' }, nb(` · ${nomeMundo(mundo.numero)}`))), ' ',
     h('span', { class: 'kk-sep', 'aria-hidden': 'true' }, '· '), h('span', { class: 'kk' }, nb(`${L('missão', 'mission')} ${posNoMundo}${mi.desafio ? ` · ${t('desafioAto')}` : ''}`)),
     comTitulo ? h('span', { class: 'kk-tit' }, h('span', { class: 'kk-sep', 'aria-hidden': 'true' }, ' · '), tx(mi.titulo)) : null);
-  // calmo = fala de abertura: no celular ela não cobre o aparelho; fica guardada e a Capybara mostra um sinal de recado (tocar abre)
+  // calmo = fala de abertura: no celular ela não cobre o aparelho; fica guardada e a Otter mostra um sinal de recado (tocar abre)
   const dizer = (txt, calmo) => {
     base.classList.remove('sem-fala'); limpar(balao).append(typeof txt === 'string' ? h('p', {}, txt) : rico(txt));
     if (calmo === 'sempre' || (calmo && empilhado.matches)) { clearTimeout(recolher); base.classList.add('recolhido', 'tem-recado'); anunciar(balao.textContent); return; }
     base.classList.remove('tem-recado'); mostrarBalao();
   };
   const calar = () => { limpar(balao); base.classList.add('sem-fala'); };
-  // no celular a Capybara fica presa embaixo; ao rolar a página o balão recolhe para não cobrir o texto,
+  // no celular a Otter fica presa embaixo; ao rolar a página o balão recolhe para não cobrir o texto,
   // e volta quando ele tem algo novo a dizer (ou quando você toca nele)
   let rolagem = scrollY, rolandoSozinho = 0;
-  // no celular o balão fica por cima da página: fala o tempo de ler e recolhe sozinho (tocar na Capybara mostra de novo)
+  // no celular o balão fica por cima da página: fala o tempo de ler e recolhe sozinho (tocar na Otter mostra de novo)
   const celular = matchMedia('(max-width: 760px)');
   const empilhado = matchMedia('(max-width: 1020px)');
   let recolher = null;
@@ -150,7 +150,7 @@ export function telaMissao(C, raiz, id) {
       // no celular a coluna do lado fica embaixo: lá as palavras do caso também aparecem dentro da folha
       mi.termos?.length ? h('section', { class: 'termos so-cel' }, h('h2', {}, t('termos')),
         h('dl', {}, mi.termos.map(x => h('div', { class: 'termo' }, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))) : null);
-    // no computador as palavras do caso ficam na coluna do lado, como nas perguntas, e a Capybara aponta para elas
+    // no computador as palavras do caso ficam na coluna do lado, como nas perguntas, e a Otter aponta para elas
     const largo = !matchMedia('(max-width: 1020px)').matches;
     notaTermos(largo);
     dizer(retomou && passo === 0 ? t('retomando') : largo && mi.termos?.length ? L('As palavras novas do caso estão aqui em cima. Quando terminar de ler, comece.', 'The case\'s new words are up here. When you finish reading, start.') : L('Quando terminar de ler, comece.', 'When you finish reading, start.'), true);
@@ -170,9 +170,9 @@ export function telaMissao(C, raiz, id) {
     const certezaEl = (ex.tipo !== 'lab') ? h('fieldset', { class: 'certeza' }, h('legend', {}, t('certeza')),
       ...[1, 2, 3].map(n => { const idc = `cz-${n}`; const r = h('input', { type: 'radio', name: 'certeza', id: idc, value: String(n), class: 'visualmente-oculto', onchange: () => { certeza = n; } }); return h('label', { for: idc, class: 'cz' }, r, h('span', {}, t(`certeza${n}`))); })) : null;
     limpar(F.corpo).append(
-      // uma faixa do lugar pintado no alto da folha (no computador) e, quando a pergunta fala do Seu Tonho ou da Jaci, o retrato de quem é
+      // uma faixa do lugar pintado no alto da folha (no computador) e, quando a pergunta fala do Davi ou da Mestra Iara, o retrato de quem é
       // a faixa do lugar não fica vazia: quem está no caso (o Davi com a prancheta ou a Mestra Iara) aparece ali, no próprio lugar
-      (() => { const txe = tx(ex.enunciado); const q = /Iara|Jaci/.test(txe) && !/Davi|Tonho/.test(txe) ? 'iara' : 'davi';
+      (() => { const txe = tx(ex.enunciado); const q = /Iara/.test(txe) && !/Davi/.test(txe) ? 'iara' : 'davi';
         const [w, ht] = q === 'iara' ? [420, 307] : [300, 281];
         return h('figure', { class: `faixa-cena com-${q}`, 'aria-hidden': 'true' },
           h('img', { class: 'faixa-lugar', src: `img/lugar-${String(mundo.numero).padStart(2, '0')}.webp`, alt: '', width: 1200, height: 480 }),
@@ -258,7 +258,7 @@ export function telaMissao(C, raiz, id) {
     }
   }
 
-  // no celular, o retorno e a Capybara ficam abaixo da pergunta: rola até eles, acima do piso de botões
+  // no celular, o retorno e a Otter ficam abaixo da pergunta: rola até eles, acima do piso de botões
   function mostrarRetorno(el) {
     rolandoSozinho = Date.now() + 900;
     el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -287,7 +287,7 @@ export function telaMissao(C, raiz, id) {
     const idx = C.ordem.indexOf(id);
     const prox = C.ordem[idx + 1];
     const projetoAberto = !prox && C.projeto;
-    // o lugar do mundo na vila de Igará: aceso quando as três missões estão feitas, com a Capybara comemorando
+    // o lugar do mundo no porto de Luma: aceso quando as três missões estão feitas, com a Otter comemorando
     const feitasMundo = mundo.missoes.filter(m => E.estado().missoes[m]?.concluida).length;
     const mundoFeito = feitasMundo === mundo.missoes.length;
     const faltamMundo = mundo.missoes.length - feitasMundo;

@@ -1,6 +1,6 @@
 // Joga o Otter.ops inteiro pela interface, no Chromium: as 36 missões em ordem (com cada tipo de exercício; os
 // laboratórios de aparelhos simulados recebem a solução do conteúdo), erra de propósito para ver o retorno, usa as dicas,
-// confere o mapa da vila, o caderno, os selos, a revisão, o "Já sei um pouco", o projeto final e o certificado; também PT/EN e celular. Uso: node testes/jogo.mjs http://localhost:8765/
+// confere a carta do porto, o caderno, os selos, a revisão, o "Já sei um pouco", o projeto final e o certificado; também PT/EN e celular. Uso: node testes/jogo.mjs http://localhost:8765/
 import { createRequire } from 'module';
 import { C, CHAVE, jogarMissao, fazerProjeto, responder, botao } from './ajudante.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -38,7 +38,7 @@ ok(await p.locator('.retorno.aviso').count() === 1, 'verificar sem escolher avis
 await responder(p, m1.etapas[0], false);
 await botao(p, 'Verificar').click();
 ok(await p.locator('.retorno.nao').count() === 1, 'resposta errada mostra o retorno de erro');
-ok((await p.locator('.balao').textContent()).length > 10, 'a Capybara dá a primeira dica sozinha depois do erro');
+ok((await p.locator('.balao').textContent()).length > 10, 'a Otter dá a primeira dica sozinha depois do erro');
 await p.locator('.piso-botoes .btn').first().click();
 await p.locator('.piso-botoes .btn').first().click();
 ok(await p.locator('.balao .balao-tit').count() === 1, 'a última dica mostra o raciocínio');

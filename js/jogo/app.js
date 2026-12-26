@@ -1,4 +1,4 @@
-// Otter.ops: abertura do jogo, rotas e telas da vila de Igará (início no telecentro, mapa da vila, mundo, caderno, selos).
+// Otter.ops: abertura do jogo, rotas e telas do porto de Luma (início na maquete do porto, carta do porto, mundo, caderno, selos).
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado
 import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo } from './i18n.js';
 import { h, rico, anunciar, limpar, rodape } from './ui.js';
@@ -74,14 +74,14 @@ function montarTopo() {
       botaoConta())));
 }
 
-// ---------- início: o telecentro com a Capybara, o placar, o mapa de Igará e a estante ----------
+// ---------- início: a maquete do porto com a Otter, o placar, a carta do porto e a estante ----------
 function telaInicio() {
   const st = E.estado();
   const prox = proximaMissao(C);
   const nv = E.nivel();
   const novo = !Object.keys(st.missoes).length;
   const proxDef = prox && C.missoes[prox];
-  // a entrada é o próprio telecentro: o bilhete com o título fica no quadro, a Capybara no tapete; o mapa vem logo abaixo
+  // a entrada é a maquete do porto: o bilhete com o título fica ao lado, a Otter no cais; a carta vem logo abaixo
   const vivo = capyVivo({ classe: 'no-tapete' });
   setTimeout(() => vivo.reagir(novo ? null : 'feliz'), 600);
   const entrada = h('section', { class: 'entrada', 'aria-labelledby': 'titulo' },
@@ -128,9 +128,9 @@ function telaInicio() {
       h('p', { class: 'small' }, meta ? t('metaDias', { a: Math.min(E.diasNaSemana(), meta), b: meta }) : L('Nenhuma meta escolhida ainda.', 'No goal chosen yet.')))));
   const dev = itensDevidos(C).length;
   const conq = calcularConquistas(C, st);
-  // a estante do telecentro: lombadas de caderno, cada uma um atalho
+  // a estante do escritório do porto: lombadas de caderno, cada uma um atalho
   const pasta = (href, ic, rot, sub) => h('li', {}, h('a', { class: 'pasta', href }, h('span', { class: 'pasta-obj' }, h('img', { src: `img/obj-${ic}.webp`, alt: '', width: '320', height: '320', loading: 'lazy', decoding: 'async' })), h('span', { class: 'pasta-tx' }, h('b', {}, rot), h('small', {}, sub))));
-  const arquivo = h('nav', { class: 'arquivo', 'aria-label': t('gavetas') }, h('img', { class: 'arquivo-jaci', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 405, loading: 'lazy' }), h('ul', {},
+  const arquivo = h('nav', { class: 'arquivo', 'aria-label': t('gavetas') }, h('img', { class: 'arquivo-iara', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 405, loading: 'lazy' }), h('ul', {},
     pasta('#/revisao', 'revisao', t('revisao'), dev ? t('revisaoTx', { n: dev }) : t('revisaoNada')),
     pasta('#/diario', 'caderno', t('diario'), t('diarioTx', { n: totalFeitas(C) })),
     pasta('#/conquistas', 'selos', t('conquistas'), t('conquistasTx', { a: conq.filter(c => c.ganha).length, b: conq.length })),
@@ -142,7 +142,7 @@ function telaInicio() {
   limpar(raiz).append(h('div', { class: 'casa' }, entrada, mapaVila(), totalFeitas(C) === 0 ? placarNovo : placar, arquivo, rodape()));
 }
 
-// ---------- o mapa de Igará: cada mundo é um lugar da vila, ligado ao próximo pela trilha ----------
+// ---------- a carta do porto de Luma: cada mundo é um lugar do cais, ligado ao próximo pela rota ----------
 // posições em % da pintura (ferramentas/arte/mapa.py, posicoes()): computador 1600 × 1648, celular 800 × 1648.
 // Quatro faixas de terra, uma por parte, com os lugares na ordem de leitura; entre as faixas a rota vai de barca.
 const LUGARES = {
@@ -171,7 +171,7 @@ function mapaVila() {
     return li;
   });
   const partes = C.atos.map((a, k) => h('li', { class: `parte parte-${k + 1}` }, h('b', {}, t('ato', { n: k + 1 })), ' ', tx(a.nome)));
-  // o projeto final é a feira na praça: aparece embaixo do mapa, com a trilha que sai do lugar 12
+  // o projeto final é a inauguração do cais novo: aparece embaixo da carta, com a rota que sai do lugar 12
   const faltam = C.ordem.length - totalFeitas(C);
   const projeto = C.projeto ? h('div', { class: `feira${tudo ? '' : ' travado'}${projetoFeito ? ' completo' : ''}` },
     h('img', { class: 'feira-fig', src: 'img/davi-feliz.webp', alt: '', width: 300, height: 281 }),
@@ -191,7 +191,7 @@ function mapaVila() {
     projeto);
 }
 
-// ---------- um mundo: o lugar da vila, com as três missões ----------
+// ---------- um mundo: o lugar do porto, com as três missões ----------
 function telaMundo(n) {
   const m = C.mundos[n - 1];
   if (!m || !mundoLiberado(C, m)) { location.hash = '#/'; return; }

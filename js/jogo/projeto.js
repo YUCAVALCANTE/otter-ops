@@ -1,5 +1,5 @@
-// Otter.ops: projeto final. Um dia digital em Igará: o Seu Tonho ajuda a Dona Cida a se inscrever na feira,
-// passo a passo, com quatro laboratórios nos aparelhos e seis decisões; no fim, a Jaci dá a nota (de 0 a 100, nas quatro
+// Otter.ops: projeto final. "O atendimento do porto, antes e depois": o porto de Luma planeja e melhora o balcão,
+// passo a passo, com quatro laboratórios nos aparelhos e seis decisões; no fim, a Mestra Iara dá a nota (de 0 a 100, nas quatro
 // dimensões da rubrica) com o comentário de cada passo. Os laboratórios são essenciais: sem eles, não há aprovação.
 // Aprovado com a nota mínima, entra em missoes['projeto-final'] = { concluida, nota } (o banco confere no certificado).
 import { t, tx, L, nomeMundo } from './i18n.js';
@@ -76,7 +76,7 @@ export function telaProjeto(C, raiz) {
       h('p', { class: 'fim-xp' }, L(`Nota: ${nota} de 100 (mínimo ${P.minimo})`, `Score: ${nota} out of 100 (minimum ${P.minimo})`)),
       essenciais ? null : h('p', { class: 'retorno aviso' }, L('Os quatro laboratórios são essenciais e algum ainda não foi cumprido: sem eles, o projeto não é aprovado.', 'All four labs are essential and one is not met yet: without them, the project isn\'t approved.')),
       avisoNovas(novas),
-      // o parecer é a ficha da bibliotecária: papel pautado, uma linha por decisão, e o carimbo da Jaci no canto
+      // o parecer é a ficha da capitã do porto: papel pautado, uma linha por decisão, e o carimbo da Mestra Iara no canto
       h('section', { class: `ficha-parecer${aprovado ? ' aprovado' : ''}`, 'aria-label': L('Parecer da Mestra Iara', 'Captain Iara\'s assessment') },
         h('header', { class: 'fp-cab' }, h('img', { src: 'img/retrato-iara.webp', alt: '', width: 256, height: 256 }),
           h('div', {}, h('p', { class: 'fp-rot' }, L('Capitania do Porto de Luma · Ficha de parecer', 'Luma Harbour Office · Assessment card')), h('p', { class: 'fp-quem' }, L('Avaliadora: Mestra Iara, capitã do porto', 'Assessor: Captain Iara, harbour master')))),
@@ -96,7 +96,10 @@ export function telaProjeto(C, raiz) {
 
 // Em que mundo se aprende o que cada passo do dia pede (na ordem das decisões do projeto)
 // cada passo do dia usa missões de mundos certos; juntos, os 10 passos passam pelos 12 mundos
-const MISSOES_DO_PASSO = [['m03b', 'm03c'], ['m05b', 'm10a'], ['m02a', 'm02b'], ['m01a', 'm04c'], ['m04b'], ['m06a', 'm07c'], ['m09c', 'm10b'], ['m08b', 'm08c'], ['m08a'], ['m11c', 'm12b']];
+// passos de ferramentas/projeto_final.py, na mesma ordem: 1 mapa como é → como será, 2 ler o mapa novo, 3 cronograma,
+// 4 fornecedor atrasado, 5 riscos, 6 farmácia do posto, 7 indicadores antes e depois, 8 bônus da descarga,
+// 9 por que não só mais um atendente, 10 parágrafo final do relatório
+const MISSOES_DO_PASSO = [['m07a', 'm07b'], ['m07b', 'm08a'], ['m03a', 'm03b'], ['m03c', 'm02c'], ['m05a', 'm05b', 'm05c'], ['m10a', 'm08c', 'm06c'], ['m12b', 'm09a'], ['m12b', 'm12c'], ['m10c', 'm04a'], ['m12c', 'm11b', 'm01a']];
 const mundoDe = id => Number(id.slice(1, 3));
 // um mundo que aparece em dois passos ganha o número da missão, para os dois não parecerem repetidos
 const REPETIDOS = (() => { const c = {}; MISSOES_DO_PASSO.forEach(ms => new Set(ms.map(mundoDe)).forEach(n => { c[n] = (c[n] || 0) + 1; })); return c; })();
@@ -114,7 +117,7 @@ function rotuloPasso(C, ms) {
     ok ? h('span', { class: 'visualmente-oculto' }, L(', feito', ', done')) : null); };
   return [h('span', { class: 'fp-rot' }, porMundo.length === 1 ? L('Mundo', 'World') : L('Mundos', 'Worlds')), ...porMundo.map(etiqueta)];
 }
-// Projeto ainda travado: a feira ainda montando, quanto falta e o que vai ser feito (sem abrir as decisões)
+// Projeto ainda travado: o cais novo ainda em obra (a classe "feira" vem do motor), quanto falta e o que vai ser feito (sem abrir as decisões)
 function feiraFechada(C, raiz) {
   const P = C.projeto;
   const feitas = totalFeitas(C), total = C.ordem.length, faltam = total - feitas;

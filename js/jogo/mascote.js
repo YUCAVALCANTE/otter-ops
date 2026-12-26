@@ -30,20 +30,20 @@ export function capyVivo({ classe = '' } = {}) {
   };
 }
 
-// Base da Capybara nas telas de foco sem a lógica da missão (diagnóstico, revisão, projeto). No celular e no tablet ela
+// Base da Otter nas telas de foco sem a lógica da missão (diagnóstico, revisão, projeto). No celular e no tablet ela
 // senta na barra de botões, só a cabeça: o balão fica recolhido com um sinal de recado e abre ao tocar, para nunca cobrir
 // os botões. O balão é role="status", então o leitor de tela ouve a fala mesmo recolhida.
-// a Jaci conduz o projeto final: tamanduá pintada, de pé no palco; feliz quando aprova
+// a Mestra Iara conduz o projeto final: pelicano recortado, de pé no palco; feliz quando aprova
 export function iaraViva() {
-  const el = h('div', { class: 'jaci-viva', 'aria-hidden': 'true' },
+  const el = h('div', { class: 'iara-viva', 'aria-hidden': 'true' },
     h('img', { class: 'jv-corpo', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 307 }),
     h('img', { class: 'jv-feliz', src: 'img/iara-feliz.webp', alt: '', width: 420, height: 307 }));
   return { el, reagir(tipo) { el.classList.toggle('feliz', tipo === 'feliz'); } };
 }
 
 export function baseGuia(balao, vivo, quem = 'otter') {
-  const jaci = quem === 'iara';
-  const cabeca = h('button', { type: 'button', class: 'capy-cabeca', 'aria-label': jaci ? L('Ouvir a Mestra Iara', 'Hear Captain Iara') : L('Ouvir a Otter', 'Hear Otter') }, h('img', { src: jaci ? 'img/retrato-iara.webp' : 'img/retrato-otter.webp', alt: '', width: '256', height: '256' }));
+  const iara = quem === 'iara';
+  const cabeca = h('button', { type: 'button', class: 'otter-cabeca', 'aria-label': iara ? L('Ouvir a Mestra Iara', 'Hear Captain Iara') : L('Ouvir a Otter', 'Hear Otter') }, h('img', { src: iara ? 'img/retrato-iara.webp' : 'img/retrato-otter.webp', alt: '', width: '256', height: '256' }));
   const base = h('div', { class: 'lado-base' }, balao, vivo.el, cabeca);
   const empilhado = matchMedia('(max-width: 1020px)');
   const recolher = () => { if (empilhado.matches && balao.textContent.trim()) base.classList.add('recolhido', 'tem-recado'); };

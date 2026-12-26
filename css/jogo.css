@@ -91,7 +91,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .seg button { min-height: 40px; padding: 0 14px; border: 2px solid var(--lapis); border-radius: 999px; background: var(--creme); font: 700 .95rem var(--sans); color: var(--tinta); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--salvia-esc); color: #fff; }
 
-/* ---------- topo: a faixa de cima do telecentro ---------- */
+/* ---------- topo: a faixa de cima do porto ---------- */
 .topo { position: relative; z-index: 5; background: var(--grao) 0 0 / 384px, var(--folha); border-bottom: 2px solid var(--lapis); }
 .topo-in { max-width: var(--largura); margin: 0 auto; padding: 10px 28px; display: flex; align-items: center; gap: 16px; }
 .voltar-cf { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 14px; border: 2px solid var(--lapis); border-radius: 999px; background: var(--creme); color: var(--tinta); font: 700 .92rem var(--sans); text-decoration: none; flex: none; }
@@ -109,7 +109,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 
 /* ---------- início ---------- */
 .casa { max-width: var(--largura); margin: 0 auto; padding: 24px 28px 0; }
-/* a entrada é o próprio telecentro: o bilhete com o título ao lado da pintura, a Capybara no tapete */
+/* a entrada é a maquete do porto: o bilhete com o título ao lado da cena, a Otter no cais */
 .entrada { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 0; }
 .entrada-cena { grid-column: 2; grid-row: 1; position: relative; display: block; border: 2px solid var(--lapis); border-radius: 26px 30px 24px 28px / 28px 24px 30px 26px; overflow: hidden; box-shadow: var(--sombra); }
 .entrada-cena img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
@@ -140,7 +140,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .meta > span { display: block; font-weight: 700; margin-bottom: 6px; }
 .meta .small { margin: 6px 0 0; color: var(--suave); }
 
-/* o mapa de Igará: a pintura da vila com os lugares clicáveis por cima, nas posições do desenho */
+/* o mapa do porto de Luma: a carta com os lugares clicáveis por cima, nas posições do desenho */
 .mapa-sec { margin-top: 44px; position: relative; }
 .sub-curto { display: none; }
 .mapa { position: relative; container-type: inline-size; margin-top: 14px; border: 2px solid var(--lapis); border-radius: 28px 32px 26px 30px / 30px 26px 32px 28px; overflow: hidden; box-shadow: var(--sombra); }
@@ -187,9 +187,9 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .feira.travado .feira-fig { filter: saturate(.5); opacity: .85; }
 .feira > .btn, .feira > .link-seta { flex: none; margin-top: 10px; }
 
-/* a estante do telecentro: atalhos como lombadas de caderno em pé */
+/* a estante do escritório do porto: atalhos como lombadas de caderno em pé */
 .arquivo { margin: 48px 0 0; }
-/* a estante do telecentro: cinco objetos pintados numa tábua; cada um é um atalho */
+/* a estante do escritório do porto: cinco objetos numa tábua; cada um é um atalho */
 .arquivo ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .pasta { display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; color: var(--tinta); padding: 0 8px; }
 .pasta-obj { position: relative; isolation: isolate; display: block; width: 100%; padding: 0 10% 0; }
@@ -214,8 +214,6 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .mundo-cena { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
 .mundo-lugar { grid-area: 1 / 1; width: 100%; height: auto; aspect-ratio: 5 / 2; object-fit: cover; border: 2px solid var(--lapis); border-radius: 24px 28px 22px 26px / 26px 22px 28px 24px; box-shadow: var(--sombra); }
 .mundo-fig { grid-area: 1 / 1; justify-self: end; align-self: end; width: 26%; height: auto; margin: 0 4% 2.5% 0; pointer-events: none; }
-.mundo-fig.tonho { width: 15%; margin-bottom: 2%; }
-.mundo-fig.jaci { width: 36%; margin-bottom: 3%; }
 .mundo-bilhete { grid-area: 1 / 1; align-self: end; justify-self: start; position: relative; width: min(560px, 58%); margin: 0 0 -46px 28px; padding: 22px 28px 20px;
   background: var(--grao) 0 0 / 384px, var(--folha); border: 2px solid var(--lapis); border-radius: 8px 14px 10px 16px / 14px 8px 16px 10px; box-shadow: var(--sombra); transform: rotate(-.8deg); }
 .mundo-bilhete::before { content: ""; position: absolute; top: -12px; left: 50%; width: 96px; height: 26px; margin-left: -48px; background: rgba(226, 168, 75, .6); border: 1px solid rgba(90, 58, 38, .2); transform: rotate(2deg); }
@@ -273,7 +271,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .dica-mundo > ul li:first-child { margin-top: 12px; }
 .vazio { display: flex; gap: 18px; align-items: center; padding: 22px 26px; margin-top: 18px; }
 .vazio img { border-radius: 50%; border: 2px solid var(--lapis); }
-.chao-capy { display: flex; justify-content: center; margin-top: 28px; }
+.chao-otter { display: flex; justify-content: center; margin-top: 28px; }
 .selos-cab { display: flex; justify-content: space-between; gap: 20px; align-items: flex-end; flex-wrap: wrap; }
 .selos-conta { display: flex; flex-direction: column; align-items: center; margin: 0; }
 .selos-conta b { font: 800 2rem var(--titulo); }
@@ -318,11 +316,11 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .ato-seta { font: 800 1.6rem var(--titulo); color: var(--terra-txt); }
 /* sem botões embaixo (escolha da parte), a barra de baixo não aparece vazia */
 .piso:has(.piso-botoes:empty) { display: none; }
-/* no celular a Capybara mora na barra de baixo: sem barra, ela não fica boiando por cima das placas */
+/* no celular a Otter mora na barra de baixo: sem barra, ela não fica boiando por cima das placas */
 @media (max-width: 760px) { .foco:has(.piso-botoes:empty) .lado-base { display: none; } }
 @media (max-width: 520px) { .ato-placa { grid-template-columns: minmax(0, 1fr) auto; } .ato-vinhetas { grid-column: 1 / -1; } }
 
-/* ---------- a Capybara viva: três poses empilhadas ---------- */
+/* ---------- a Otter viva: poses empilhadas (a classe capy-vivo vem do motor e é usada também em lab.css) ---------- */
 .capy-vivo { position: relative; width: 100%; max-width: 240px; aspect-ratio: 615 / 450; }
 .capy-vivo.cp-esperando { visibility: hidden; }
 .cp-respira { position: absolute; inset: 0; animation: respira 3.8s ease-in-out infinite; transform-origin: 50% 90%; }
@@ -336,7 +334,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 @keyframes pula { 0% { transform: translateY(0); } 40% { transform: translateY(-4%); } 100% { transform: translateY(0); } }
 .capy-vivo.no-chao { max-width: 220px; }
 
-/* ---------- tela focada (missão, revisão, teste, projeto): o caderno aberto na mesa do telecentro ---------- */
+/* ---------- tela focada (missão, revisão, teste, projeto): o caderno aberto na mesa do escritório do porto ---------- */
 body.em-foco { background: var(--grao) 0 0 / 384px, #ead9bf; }
 body.em-foco .topo { display: none; }
 .foco { min-height: 100dvh; display: flex; flex-direction: column; position: relative; z-index: 1; }
@@ -401,12 +399,6 @@ body.em-foco .topo { display: none; }
 .fala-lamina p { margin: 0 0 8px; }
 .fala-lamina p:last-child { margin-bottom: 0; }
 .fala-quem { font-weight: 700; font-size: .9rem; color: var(--salvia-txt); }
-.fala-tonho .fala-lamina { background-color: var(--terra-cl); }
-.fala-tonho .fala-corpo { background: var(--terra-cl); }
-.fala-tonho .fala-quem { color: var(--terra-txt); }
-.fala-jaci .fala-lamina { background-color: var(--ocre-cl); }
-.fala-jaci .fala-corpo { background: var(--ocre-cl); }
-.fala-jaci .fala-quem { color: #7a5208; }
 .ideia { margin: 0 0 6px; }
 .lista-ideia { padding-left: 22px; }
 .lista-ideia li { margin-bottom: 6px; }
@@ -537,12 +529,12 @@ body.em-foco .topo { display: none; }
 @keyframes carimba { 0% { opacity: 0; transform: scale(1.8) rotate(10deg); } 60% { opacity: 1; transform: scale(.92) rotate(-2deg); } 100% { transform: scale(1) rotate(0); } }
 html.sem-movimento .novas-lista .carimbo { animation: none; }
 @media (prefers-reduced-motion: reduce) { .novas-lista .carimbo { animation: none; } }
-/* a Jaci no palco do projeto final */
-.jaci-viva { position: relative; width: 100%; max-width: 300px; aspect-ratio: 1035 / 372; }
-.jaci-viva img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .25s; }
-.jaci-viva .jv-feliz { opacity: 0; } .jaci-viva.feliz .jv-feliz { opacity: 1; } .jaci-viva.feliz .jv-corpo { opacity: 0; }
-@media (max-width: 1020px) { .lado-base .jaci-viva { display: none; } }
-/* parecer: a ficha da bibliotecária, pautada, com margem vermelha e o carimbo da Jaci */
+/* a Mestra Iara no palco do projeto final */
+.iara-viva { position: relative; width: 100%; max-width: 300px; aspect-ratio: 1035 / 372; }
+.iara-viva img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .25s; }
+.iara-viva .jv-feliz { opacity: 0; } .iara-viva.feliz .jv-feliz { opacity: 1; } .iara-viva.feliz .jv-corpo { opacity: 0; }
+@media (max-width: 1020px) { .lado-base .iara-viva { display: none; } }
+/* parecer: a ficha da capitã, pautada, com margem vermelha e o carimbo da Mestra Iara */
 .ficha-parecer { position: relative; margin: 16px 0; padding: 18px 22px 22px 58px; border: 2px solid var(--lapis); border-radius: 4px 10px 8px 4px; box-shadow: var(--sombra);
   background: linear-gradient(90deg, transparent 40px, rgba(166, 73, 42, .45) 40px 42px, transparent 42px), repeating-linear-gradient(transparent 0 29px, rgba(46, 111, 134, .2) 29px 30px), var(--grao) 0 0 / 384px, #fdf9ef; }
 .ficha-parecer::before { content: ""; position: absolute; top: 12px; left: 14px; width: 14px; height: 14px; border-radius: 50%; background: var(--papel); border: 2px solid var(--lapis); }
@@ -615,7 +607,7 @@ dialog { color: var(--tinta); }
 .cert-selos .kicker { flex-basis: 100%; }
 .cert-validacao { display: flex; gap: 14px; align-items: center; justify-content: center; text-align: left; margin: 6px 0; }
 .cert-validacao p { margin: 0; }
-/* antes de ganhar: o papel esmaecido, o selo de cera dizendo o que falta e a Jaci ao lado, esperando para carimbar */
+/* antes de ganhar: o papel esmaecido, o selo de cera dizendo o que falta e a Mestra Iara ao lado, esperando para carimbar */
 .cert-bloqueado { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 30%; align-items: end; gap: 0; margin: 18px 0 8px; }
 .cb-papel { position: relative; }
 .cb-fundo { display: block; width: 100%; height: auto; opacity: .5; filter: grayscale(.35); }
@@ -625,7 +617,7 @@ dialog { color: var(--tinta); }
 .cb-selo { position: absolute; right: 9%; bottom: 8%; width: clamp(110px, 24%, 170px); aspect-ratio: 1; display: grid; place-items: center; transform: rotate(-9deg); }
 .cb-selo img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .75; filter: grayscale(.2); }
 .cb-selo b { position: relative; max-width: 74%; text-align: center; font: 800 clamp(.9rem, 1.7vw, 1.05rem)/1.15 var(--titulo); color: #fff8ee; text-shadow: 0 1px 0 rgba(90, 30, 10, .6); }
-.cb-jaci { width: 100%; height: auto; margin-left: -6%; transform: scaleX(-1); }
+.cb-iara { width: 100%; height: auto; margin-left: -6%; transform: scaleX(-1); }
 .cert-marca { font-weight: 700; color: var(--terra-txt); margin: 8px 0 0; }
 .cert-texto { font-size: 1.06rem; max-width: 62ch; margin: 12px auto; }
 .cert-nome { font: 800 1.6rem var(--titulo); }
@@ -712,8 +704,6 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
   .volume { padding: 14px 14px 0; }
   .mundo-lugar { aspect-ratio: 4 / 3; object-position: 50% 50%; }
   .mundo-fig { width: 40%; margin: 0 3% 21% 0; }
-  .mundo-fig.tonho { width: 24%; margin-bottom: 20%; }
-  .mundo-fig.jaci { width: 60%; margin-bottom: 21%; }
   .mundo-bilhete { grid-area: auto; width: auto; margin: -70px 8px 0; padding: 20px 18px; transform: rotate(-.5deg); }
   .mundo-missoes { margin-top: 10px; }
   .cap { grid-template-columns: 52px minmax(0, 1fr); gap: 12px; }
@@ -755,7 +745,7 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
   .cert-temas { display: none; }
   .cert-selo-cera { width: 64px; right: 4%; bottom: 2%; }
   .cert-bloqueado { grid-template-columns: 1fr; }
-  .cb-jaci { width: 58%; justify-self: end; margin: -10% 0 0; }
+  .cb-iara { width: 58%; justify-self: end; margin: -10% 0 0; }
   .cert-validacao { flex-direction: column; text-align: center; }
   .cert-labs { grid-template-columns: 1fr; }
   .rodape { padding: 22px 16px 34px; }
@@ -779,7 +769,7 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
   .placar dl { flex-wrap: wrap; }
 }
 
-/* ---------- celular e tablet: a Capybara fica num canto, pequena; a fala de abertura vira um recado que se abre ao tocar ---------- */
+/* ---------- celular e tablet: a Otter fica num canto, pequena; a fala de abertura vira um recado que se abre ao tocar ---------- */
 @media (max-width: 1020px) {
   .palco { padding-bottom: 130px; }
   .lado-base .capy-vivo { max-width: 96px; }
@@ -799,7 +789,7 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
 @media (max-width: 760px) {
   .lg-placa { max-width: 31cqw; padding: 3px 8px 3px 3px; gap: 4px; border-radius: 16px; }
 }
-/* celular e tablet: a Capybara senta na própria barra de botões, à esquerda; nada de cobrir a pergunta ou o aparelho */
+/* celular e tablet: a Otter senta na própria barra de botões, à esquerda; nada de cobrir a pergunta ou o aparelho */
 @media (max-width: 1020px) {
   .lado-base { left: 10px; right: auto; bottom: calc(6px + env(safe-area-inset-bottom)); z-index: 21; align-items: flex-start; }
   .lado-base .capy-vivo, body:has(.lab) .lado-base .capy-vivo { max-width: 74px; }
@@ -808,12 +798,12 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
   .piso-botoes { padding-left: 78px; }
   .palco { padding-bottom: 40px; }
 }
-/* computador: a coluna do lado acompanha a rolagem, então a Capybara nunca fica atrás da barra de botões */
-.capy-cabeca { display: none; }
+/* computador: a coluna do lado acompanha a rolagem, então a Otter nunca fica atrás da barra de botões */
+.otter-cabeca { display: none; }
 @media (min-width: 1021px) {
-  /* a coluna cabe entre o topo e a barra de botões (piso de ~78 px): balão rola por dentro e a Capybara encolhe com a altura da tela */
+  /* a coluna cabe entre o topo e a barra de botões (piso de ~78 px): balão rola por dentro e a Otter encolhe com a altura da tela */
   .foco-lado { position: sticky; top: 84px; align-self: start; max-height: calc(100dvh - 84px - 104px); }
-  /* os cartões (palavras, metas) encolhem e rolam por dentro; a Capybara e o balão ficam sempre à vista, menores em tela baixa */
+  /* os cartões (palavras, metas) encolhem e rolam por dentro; a Otter e o balão ficam sempre à vista, menores em tela baixa */
   .foco-lado > :not(.lado-base) { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
   .foco-lado > :not(.lado-base) > * { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
   .foco-lado > .lado-base { flex: none; position: static; margin-top: 0; }
@@ -823,12 +813,12 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
 /* celular e tablet: só a cabeça e os ombros, sentada na barra; o balão "…" pulsa quando há recado */
 @media (max-width: 1020px) {
   .lado-base .capy-vivo, body:has(.lab) .lado-base .capy-vivo { display: none; }
-  .capy-cabeca { display: block; position: relative; width: 74px; height: 74px; padding: 0; border: 0; background: none; cursor: pointer; margin: 0 0 0 2px; }
-  .capy-cabeca img { width: 100%; height: 100%; display: block; }
+  .otter-cabeca { display: block; position: relative; width: 74px; height: 74px; padding: 0; border: 0; background: none; cursor: pointer; margin: 0 0 0 2px; }
+  .otter-cabeca img { width: 100%; height: 100%; display: block; }
   .lado-base { left: 6px; bottom: calc(4px + env(safe-area-inset-bottom)); }
-  .lado-base.recolhido.tem-recado .capy-cabeca::after { content: ""; position: absolute; top: -10px; right: -12px; width: 34px; height: 28px;
+  .lado-base.recolhido.tem-recado .otter-cabeca::after { content: ""; position: absolute; top: -10px; right: -12px; width: 34px; height: 28px;
     background: var(--creme); border: 2px solid var(--lapis); border-radius: 50% 50% 50% 8px; box-shadow: 0 2px 0 var(--lapis); animation: recado 1.6s ease-in-out 3; }
-  .lado-base.recolhido.tem-recado .capy-cabeca::before { content: "…"; position: absolute; z-index: 1; top: -15px; right: -2px; font: 700 1.25rem var(--sans); color: var(--terra-txt); }
+  .lado-base.recolhido.tem-recado .otter-cabeca::before { content: "…"; position: absolute; z-index: 1; top: -15px; right: -2px; font: 700 1.25rem var(--sans); color: var(--terra-txt); }
   .lado-base .capy-vivo::after, .lado-base .capy-vivo::before { display: none; }
   .piso-botoes { padding-left: 76px; flex-wrap: nowrap; }
 }
@@ -869,10 +859,10 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
 .nota-pal > summary::after { content: ""; position: absolute; right: 14px; top: 50%; width: 10px; height: 10px; margin-top: -8px; border-right: 2.5px solid var(--terra-txt); border-bottom: 2.5px solid var(--terra-txt); transform: rotate(45deg); transition: transform .2s; }
 .nota-pal[open] > summary::after { transform: rotate(225deg); margin-top: -2px; }
 @media (max-width: 1020px) {
-  .capy-cabeca { width: 60px; height: 60px; }
+  .otter-cabeca { width: 60px; height: 60px; }
   .lado-base { bottom: calc(5px + env(safe-area-inset-bottom)); }
-  .lado-base.recolhido.tem-recado .capy-cabeca::after { top: 0; right: -10px; width: 26px; height: 22px; }
-  .lado-base.recolhido.tem-recado .capy-cabeca::before { top: -6px; right: -3px; font-size: 1rem; }
+  .lado-base.recolhido.tem-recado .otter-cabeca::after { top: 0; right: -10px; width: 26px; height: 22px; }
+  .lado-base.recolhido.tem-recado .otter-cabeca::before { top: -6px; right: -3px; font-size: 1rem; }
   .piso-botoes { padding-left: 70px; gap: 8px; }
   .piso-botoes .btn { padding: 0 12px; }
 }
@@ -883,7 +873,7 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
 .faixa-lugar { display: block; width: calc(100% + 100px); max-width: none; height: 120px; object-fit: cover; object-position: 50% 62%; margin: -34px -38px 20px -62px; border-bottom: 2px solid var(--lapis); border-radius: 6px 12px 0 0; }
 .enunciado-com { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; align-items: start; }
 .enunciado-retrato { width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--lapis); box-shadow: 0 2px 0 var(--lapis); margin-top: 6px; }
-.nota-jaci { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--lapis); vertical-align: middle; margin: -4px 8px -4px -4px; }
+.nota-iara { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--lapis); vertical-align: middle; margin: -4px 8px -4px -4px; }
 @media (max-width: 760px) {
   .faixa-lugar { display: none; }
   .enunciado-com { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; }
@@ -899,16 +889,15 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
 .lado-base .capy-vivo { filter: drop-shadow(0 8px 4px rgba(59, 42, 31, .22)); }
 .faixa-lugar { height: 140px; object-position: 50% 58%; }
 @media (max-width: 1020px) {
-  .capy-cabeca { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--lapis); background: var(--creme); overflow: visible; box-shadow: 0 2px 0 var(--lapis); margin-bottom: 4px; }
-  .capy-cabeca img { border-radius: 50%; }
-  .lado-base.recolhido.tem-recado .capy-cabeca::after { right: -22px; top: -8px; }
-  .lado-base.recolhido.tem-recado .capy-cabeca::before { right: -15px; top: -14px; }
+  .otter-cabeca { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--lapis); background: var(--creme); overflow: visible; box-shadow: 0 2px 0 var(--lapis); margin-bottom: 4px; }
+  .otter-cabeca img { border-radius: 50%; }
+  .lado-base.recolhido.tem-recado .otter-cabeca::after { right: -22px; top: -8px; }
+  .lado-base.recolhido.tem-recado .otter-cabeca::before { right: -15px; top: -14px; }
   .piso-botoes { padding-left: 78px; }
 }
 @media (max-width: 760px) {
   .mundo-bilhete { margin: 12px 0 0; transform: none; }
   .mundo-fig { margin-bottom: 3%; }
-  .mundo-fig.tonho, .mundo-fig.jaci { margin-bottom: 3%; }
 }
 @media (min-width: 1021px) { body:has(.lado-metas .lab-metas) .lado-base .capy-vivo { max-width: 140px; } }
 /* rodada 5 */
@@ -921,21 +910,17 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
 .mundo-bilhete { grid-area: auto; justify-self: stretch; width: auto; max-width: 820px; margin: -26px 28px 0; transform: rotate(-.4deg); }
 .mundo-missoes { margin-top: 26px; }
 .mundo-fig { width: 20%; margin: 0 2.5% 2% 0; }
-.mundo-fig.tonho { width: 11%; }
-.mundo-fig.jaci { width: 27%; }
 @media (max-width: 760px) {
   .mundo-lugar { aspect-ratio: 5 / 2; }
   .mundo-fig { width: 22%; margin: 0 2% 2% 0; }
-  .mundo-fig.tonho { width: 12%; margin-bottom: 2%; }
-  .mundo-fig.jaci { width: 30%; margin-bottom: 2%; }
   .mundo-bilhete { margin: -14px 6px 0; }
 }
 .cap-tx { background-color: #845838; }
-.nota-jaci { width: 42px; height: 42px; margin: -8px 8px -8px -6px; }
+.nota-iara { width: 42px; height: 42px; margin: -8px 8px -8px -6px; }
 .entrada > .capy-vivo { margin-bottom: 6%; }
 .arquivo { position: relative; }
-.arquivo-jaci { display: block; width: 260px; height: auto; margin: 0 0 -6px auto; }
-@media (max-width: 760px) { .arquivo-jaci { width: 200px; margin: 0 auto -4px; } }
+.arquivo-iara { display: block; width: 260px; height: auto; margin: 0 0 -6px auto; }
+@media (max-width: 760px) { .arquivo-iara { width: 200px; margin: 0 auto -4px; } }
 .placar-novo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; max-width: 1060px; margin: 30px auto 0; padding: 12px 20px; color: var(--suave);
   background: var(--grao) 0 0 / 384px, repeating-linear-gradient(transparent 0 31px, rgba(63, 107, 76, .22) 31px 33px), #fbf6ea; border: 2px solid var(--lapis); border-left: 10px solid var(--salvia-esc); border-radius: 6px 12px 8px 14px; }
 .placar-novo img { width: 36px; height: 36px; transform: rotate(-8deg); }
@@ -944,24 +929,24 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
   .faixa-lugar { display: block; height: 64px; margin: -24px -18px 14px -30px; width: calc(100% + 48px); }
 }
 .faixa-lugar { object-position: 50% 45%; }
-/* celular e tablet: a caixa da Capybara (balão + bicho) não pode engolir o toque nos botões da barra ao lado */
+/* celular e tablet: a caixa da Otter (balão + bicho) não pode engolir o toque nos botões da barra ao lado */
 @media (max-width: 1020px) {
   .lado-base { pointer-events: none; }
   .lado-base > * { pointer-events: auto; }
 }
-/* telas estreitas no laboratório: três botões ao lado da Capybara. "Recomeçar" continua escrito (letra e folga menores);
-   para a Dica não sumir, quem encolhe é a cabeça da Capybara na barra */
+/* telas estreitas no laboratório: três botões ao lado da Otter. "Recomeçar" continua escrito (letra e folga menores);
+   para a Dica não sumir, quem encolhe é a cabeça da Otter na barra */
 @media (max-width: 400px) {
   .piso-botoes { gap: 6px; padding-left: 60px; }
   .piso-botoes .btn { flex: 1 1 auto; min-width: 0; padding: 0 8px; font-size: .9rem; }
   .piso-botoes .lab-recomecar { flex: 0 1 auto; }
-  .capy-cabeca { width: 56px; height: 56px; }
+  .otter-cabeca { width: 56px; height: 56px; }
 }
 @media (max-width: 340px) {
   .piso-dentro { padding-left: 8px; padding-right: 8px; }
   .piso-botoes { gap: 4px; padding-left: 50px; }
   .piso-botoes .btn { padding: 0 6px; letter-spacing: -.01em; }
-  .capy-cabeca { width: 48px; height: 48px; }
+  .otter-cabeca { width: 48px; height: 48px; }
 }
 
 /* =====================================================================================================
@@ -1144,7 +1129,7 @@ html.sem-movimento .cp-pisca { animation: none; }
 .foco-corpo h2 { color: var(--marinho); }
 .kicker-missao { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .kicker-missao::before { content: ""; flex: none; width: 24px; height: 24px; background: url(../img/alfinete-azul.webp) center / 38px no-repeat; }
-.enunciado-retrato, .fala-corpo, .fp-cab img, .nota-jaci { border: 0; box-shadow: none; background: none; }
+.enunciado-retrato, .fala-corpo, .fp-cab img, .nota-iara { border: 0; box-shadow: none; background: none; }
 
 /* alternativas: etiquetas de carga presas por barbante (a marcada vira papel amarelo com o alfinete azul) */
 .fichas { gap: 14px; padding-left: 18px; filter: drop-shadow(2px 3px 0 rgba(23, 32, 46, .2)) drop-shadow(3px 6px 6px rgba(23, 32, 46, .14)); }
@@ -1219,7 +1204,7 @@ html.sem-movimento .cp-pisca { animation: none; }
 .lado-base .capy-vivo { filter: drop-shadow(0 4px 3px rgba(23, 32, 46, .2)); margin-bottom: 14px; }
 .fala-lamina { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--creme); box-shadow: var(--sombra-baixa); }
 .fala-lamina::before { display: none; }
-.fala-quem, .fala-tonho .fala-quem, .fala-jaci .fala-quem { color: var(--marinho); }
+.fala-quem, .fala-davi .fala-quem, .fala-iara .fala-quem { color: var(--marinho); }
 .fala-davi .fala-lamina { background: var(--papel-amarelo), #f7e2a6; }
 .fala-iara .fala-lamina { background: var(--papel-creme), #d3e1ee; background-blend-mode: multiply; }
 
@@ -1233,9 +1218,9 @@ dialog::backdrop, .sair-dialogo::backdrop, .ajustes::backdrop { background: rgba
 
 /* celular: só a cabeça da Otter, num medalhão na barra azul */
 @media (max-width: 1020px) {
-  .capy-cabeca { border: 0 !important; background: var(--papel-creme), var(--creme) !important; box-shadow: 0 0 0 3px var(--amarelo), 0 3px 6px rgba(0, 0, 0, .4) !important; }
-  .lado-base.recolhido.tem-recado .capy-cabeca::after { border: 0; background: var(--papel-amarelo), var(--amarelo); box-shadow: 1px 2px 2px rgba(0, 0, 0, .35); }
-  .lado-base.recolhido.tem-recado .capy-cabeca::before { color: var(--marinho); }
+  .otter-cabeca { border: 0 !important; background: var(--papel-creme), var(--creme) !important; box-shadow: 0 0 0 3px var(--amarelo), 0 3px 6px rgba(0, 0, 0, .4) !important; }
+  .lado-base.recolhido.tem-recado .otter-cabeca::after { border: 0; background: var(--papel-amarelo), var(--amarelo); box-shadow: 1px 2px 2px rgba(0, 0, 0, .35); }
+  .lado-base.recolhido.tem-recado .otter-cabeca::before { color: var(--marinho); }
 }
 
 /* ---------- fim de missão: o lugar ganho como um carimbo; o Davi comemorando ---------- */
@@ -1253,7 +1238,7 @@ dialog::backdrop, .sair-dialogo::backdrop, .ajustes::backdrop { background: rgba
 .novas { border: 0; border-radius: var(--canto); background: var(--papel-amarelo), var(--ocre-cl); box-shadow: var(--sombra); }
 
 /* projeto final: a ficha de avaliação da capitania, com o carimbo da Mestra Iara */
-.jaci-viva { aspect-ratio: 420 / 307; max-width: 240px; }
+.iara-viva { aspect-ratio: 420 / 307; max-width: 240px; }
 .ficha-parecer { border: 0; border-radius: var(--canto); box-shadow: var(--sombra);
   background: repeating-linear-gradient(transparent 0 29px, rgba(79, 127, 174, .25) 29px 30px), var(--papel-creme), var(--folha); padding-left: 32px; }
 .ficha-parecer::before { width: 34px; height: 34px; left: 50%; top: -14px; margin-left: -17px; border: 0; border-radius: 0; background: url(../img/alfinete-azul.webp) center / 34px no-repeat; }
@@ -1268,7 +1253,7 @@ dialog::backdrop, .sair-dialogo::backdrop, .ajustes::backdrop { background: rgba
 .certificado { filter: drop-shadow(3px 6px 0 rgba(23, 32, 46, .14)) drop-shadow(6px 14px 14px rgba(23, 32, 46, .25)); }
 .cert-marca { color: var(--marinho); }
 .cert-campo input { border: 0; border-radius: 2px; background: var(--papel-creme), #fbf6e8; box-shadow: inset 0 2px 3px rgba(23, 32, 46, .25); }
-.cb-jaci { transform: none; }
+.cb-iara { transform: none; }
 .cb-selo b { color: #1b2a40; text-shadow: none; }
 
 /* início no celular: a Otter fica dentro da maquete, no canto do cais */
@@ -1581,7 +1566,7 @@ html.sem-movimento .confete i { animation: none; top: var(--y); transform: rotat
 @media (min-width: 1021px) {
   .lado-base > .balao { order: 0; }
   .lado-base > .capy-vivo { order: 2; }
-  .lado-base > .capy-cabeca { order: 3; }
+  .lado-base > .otter-cabeca { order: 3; }
   .lado-base::before { content: ""; order: 1; align-self: flex-end; width: 28px; height: 20px; margin: -17px 30% 0 0; position: relative; z-index: 3;
     background: var(--papel-creme), var(--creme); clip-path: polygon(0 0, 100% 0, 75% 100%); filter: drop-shadow(1px 2px 1px rgba(23, 32, 46, .25)); }
   .lado-base.sem-fala::before, .lado-base.recolhido::before, .lado-base:has(.balao:empty)::before { display: none; }
