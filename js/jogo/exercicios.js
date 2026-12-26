@@ -68,7 +68,7 @@ function limparVeredito(lista) { lista.querySelectorAll('.ficha').forEach(f => f
 // ---------- tipos ----------
 const TIPOS = {
   escolha(ex) {
-    const { lista, inputs } = fichas('radio', ex.opcoes, novoId('esc'), tx(ex.enunciado).replace(/`|\*\*/g, ''));
+    const { lista, inputs } = fichas('radio', ex.opcoes, novoId('esc'), tx(ex.enunciado).replace(/`|\*/g, ''));
     return {
       el: lista, focar: () => inputs[0],
       conferir() {
@@ -82,7 +82,7 @@ const TIPOS = {
     };
   },
   multipla(ex) {
-    const { lista, inputs } = fichas('checkbox', ex.opcoes, novoId('mul'), tx(ex.enunciado).replace(/`|\*\*/g, ''));
+    const { lista, inputs } = fichas('checkbox', ex.opcoes, novoId('mul'), tx(ex.enunciado).replace(/`|\*/g, ''));
     return {
       el: h('div', {}, h('p', { class: 'instrucao' }, L('Marque todas as que valem.', 'Mark every one that applies.')), lista), focar: () => inputs[0],
       conferir() {
@@ -124,7 +124,7 @@ const TIPOS = {
           if (err) { const c = ex.categorias.find(k => k.id === esc[i]); g.fs.querySelector('legend').append(h('span', { class: 'cl-aviso' }, h('span', { 'aria-hidden': 'true' }, '✕ '), c ? L(`não é ${curtoGrupo(c).toLowerCase()}`, `not ${curtoGrupo(c).toLowerCase()}`) : L('classificação errada', 'wrong group'))); }
         });
         if (!erradas.length) return { ok: true };
-        const nomes = erradas.map(g => `“${tx(g.it.texto).replace(/\*\*/g, '')}”`).join(erradas.length > 2 ? '; ' : L(' e ', ' and '));
+        const nomes = erradas.map(g => `“${tx(g.it.texto).replace(/\*/g, '')}”`).join(erradas.length > 2 ? '; ' : L(' e ', ' and '));
         return { ok: false, quase: erradas.length === 1, msg: L(`${erradas.length > 1 ? `${erradas.length} itens estão com a classificação errada` : 'Um item está com a classificação errada'} (marcado${erradas.length > 1 ? 's' : ''} com ✕): ${nomes}.`, `${erradas.length > 1 ? `${erradas.length} items are` : 'One item is'} in the wrong group (marked with ✕): ${nomes}.`), detalhe: `erradas ${erradas.length}` };
       },
       travar() { grupos.forEach(g => { g.fs.classList.remove('errado'); g.fs.querySelector('.cl-aviso')?.remove(); g.radios.forEach(x => { x.r.disabled = true; }); }); },

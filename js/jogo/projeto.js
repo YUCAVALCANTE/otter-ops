@@ -25,7 +25,7 @@ export function telaProjeto(C, raiz) {
   const antes = idsGanhas(C, E.estado());
   let i = -1;
   function abertura() {
-    F.progresso(0);
+    F.progresso(0, { atual: 0, total: P.decisoes.length });
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, tx(P.titulo)),
       fala('iara', rico(P.cenario)),
       // como funciona, sem muro de texto: os dez passos em fichas (os laboratórios carimbados) e as três regras da nota
@@ -42,7 +42,7 @@ export function telaProjeto(C, raiz) {
     { F.corpo.querySelector('h1').focus({ preventScroll: true }); scrollTo({ top: 0 }); }
   }
   function decisao() {
-    F.progresso((i + 1) / (P.decisoes.length + 1));
+    F.progresso(i / P.decisoes.length, { atual: i + 1, total: P.decisoes.length });
     const d = P.decisoes[i];
     const x = d.lab ? montarExercicio(d.lab) : montarExercicio({ tipo: 'escolha', enunciado: d.enunciado, opcoes: d.opcoes });
     const aviso = h('p', { class: 'retorno aviso', hidden: true, role: 'status' });
@@ -65,7 +65,7 @@ export function telaProjeto(C, raiz) {
     { F.corpo.querySelector('h1').focus({ preventScroll: true }); scrollTo({ top: 0 }); }
   }
   function parecer() {
-    F.progresso(1);
+    F.progresso(1, { atual: P.decisoes.length, total: P.decisoes.length, fim: true, concluido: L('Projeto entregue', 'Project delivered') });
     const pontos = (d, k) => (d.lab ? (escolhas[k].lab ? d.pontos : 0) : d.opcoes[escolhas[k]].pontos);
     const maximo = d => (d.lab ? d.pontos : Math.max(...d.opcoes.map(x => x.pontos)));
     const nota = P.decisoes.reduce((s, d, k) => s + pontos(d, k), 0);

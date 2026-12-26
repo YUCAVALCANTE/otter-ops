@@ -53,12 +53,18 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
       caixa.setAttribute('aria-valuenow', String(Math.round(p * 100)));
       if (passos && passos.total) {
         // régua dividida em passos: os feitos e o atual em tijolo, o atual sublinhado
-        const { atual, total, fim } = passos;
+        // atual 0 = ainda na abertura (o projeto final): o barbante com as contas vazias e o rótulo "10 passos"
+        const { atual, total, fim, concluido } = passos;
         caixa.classList.add('por-passos');
         caixa.classList.toggle('concluida', !!fim);
-        const palavra = fim ? L('Missão concluída', 'Mission complete') : L('Passo', 'Step');
-        rotulo.replaceChildren(h('span', { class: 'fb-palavra' }, `${palavra}${fim ? ' · ' : ' '}`), `${fim ? '✓\u00a0' : ''}${atual}/${total}`);
-        caixa.setAttribute('aria-valuetext', fim ? `${palavra}, ${total}/${total}` : `${palavra} ${atual} ${L('de', 'of')} ${total}`);
+        const palavra = fim ? (concluido || L('Missão concluída', 'Mission complete')) : L('Passo', 'Step');
+        if (!fim && atual === 0) {
+          rotulo.replaceChildren(`${total}\u00a0${L('passos', 'steps')}`);
+          caixa.setAttribute('aria-valuetext', `${total} ${L('passos', 'steps')}, ${L('nenhum feito', 'none done')}`);
+        } else {
+          rotulo.replaceChildren(h('span', { class: 'fb-palavra' }, `${palavra}${fim ? ' · ' : ' '}`), `${fim ? '✓\u00a0' : ''}${atual}/${total}`);
+          caixa.setAttribute('aria-valuetext', fim ? `${palavra}, ${total}/${total}` : `${palavra} ${atual} ${L('de', 'of')} ${total}`);
+        }
         trilho.replaceChildren(...Array.from({ length: total }, (_, k) => h('span', { class: `fb-passo${fim || k + 1 < atual ? ' feito' : k + 1 === atual ? ' atual' : ''}` }, String(k + 1))));
         return;
       }

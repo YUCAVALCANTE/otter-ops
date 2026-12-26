@@ -227,14 +227,13 @@ def svg_gantt(tarefas, deps, prazo, pref, largura=700, so_id=False, rotulo=""):
             s.append(f'<rect class="rd-folga-barra" x="{X(q["fc"]):.1f}" y="{y + 10}" width="{X(q["ft"]) - X(q["fc"]):.1f}" height="6"/>')
         s.append(f'<rect class="rd-barra{" critica" if crit else ""}" x="{X(q["ic"]):.1f}" y="{y + 5}" width="{max(X(q["fc"]) - X(q["ic"]), 2):.1f}" height="16" rx="1"/>')
     yb = T + len(ids) * LIN
+    # quando o fim cai no prazo, um rótulo só ("prazo e fim: dia 50"), sem pedaço solto de outra cor
     s.append(f'<line class="rd-prazo" x1="{X(prazo):.1f}" y1="{T - 6}" x2="{X(prazo):.1f}" y2="{yb + 6}"/>'
-             f'<text class="rd-prazo-t" x="{X(prazo) - 4:.1f}" y="{yb + 22}" text-anchor="end">prazo: dia {prazo}</text>')
+             f'<text class="rd-prazo-t" x="{X(prazo) - 4:.1f}" y="{yb + 22}" text-anchor="end">{"prazo e fim" if fim == prazo else "prazo"}: dia {prazo}</text>')
     # a linha do fim desce até a segunda linha de rótulos quando não coincide com o prazo
     if fim != prazo:
         s.append(f'<line class="rd-fim" x1="{X(fim):.1f}" y1="{T - 6}" x2="{X(fim):.1f}" y2="{yb + 26}"/>'
                  f'<text class="rd-fim-t" x="{min(X(fim) + 4, largura - 2) if fim < prazo else X(fim):.1f}" y="{yb + 38}" text-anchor="{"start" if fim < prazo else "end"}">fim: dia {fim}</text>')
-    else:
-        s.append(f'<text class="rd-fim-t" x="{X(fim) + 4:.1f}" y="{yb + 22}">= fim</text>')
     s.append("</svg>")
     return "".join(s)
 

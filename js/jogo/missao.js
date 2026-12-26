@@ -314,7 +314,7 @@ export function telaMissao(C, raiz, id) {
     // a festa no próprio lugar: o lugar do mundo com papel picado caindo, o Davi comemorando e, quando o lugar acende,
     // a Mestra Iara também vem ver (a Otter comemora na coluna do lado, como sempre)
     const papelPicado = () => h('span', { class: 'confete', 'aria-hidden': 'true' }, Array.from({ length: 14 }, () => h('i')));
-    const cenaFim = () => h('figure', { class: `fim-cena${mundoFeito ? ' acesa' : ''}`, 'aria-hidden': 'true' },
+    const cenaFim = () => h('figure', { class: `fim-cena lugar-${nn}${mundoFeito ? ' acesa' : ''}`, 'aria-hidden': 'true' },
       h('img', { class: 'fc-lugar', src: `img/lugar-${nn}.webp`, alt: '', width: 1200, height: 480 }),
       papelPicado(),
       mundoFeito ? h('img', { class: 'fc-iara', src: 'img/iara-feliz.webp', alt: '', width: 420, height: 307 }) : null,

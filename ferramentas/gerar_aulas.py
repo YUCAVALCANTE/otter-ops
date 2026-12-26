@@ -28,6 +28,7 @@ def e(s):
 
 def rico(s):
     s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", e(s))
+    s = re.sub(r"(?<![\w*])\*([^*\s][^*]*?)\*(?![\w*])", r"<em>\1</em>", s)
     return re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
 
 
@@ -106,8 +107,8 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{r}css/jogo.css?v=23">
-<link rel="stylesheet" href="{r}css/aula.css?v=9">
+<link rel="stylesheet" href="{r}css/jogo.css?v=24">
+<link rel="stylesheet" href="{r}css/aula.css?v=10">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
 </script>

@@ -547,7 +547,7 @@ def _pena(bx, by, tx, ty, larg, cor, borda=None):
     return p(suave(pts), cor, f' stroke="{mix(cor, SEPIA, .35)}" stroke-width=".9"') + raque
 
 
-def _asa_iara(G, aberta=False, escura=False):
+def _asa_iara(G, aberta=False, escura=False, leque=0):
     """Asa dobrada em camadas de papel: as rêmiges primárias (as mais escuras e compridas) por baixo, as secundárias,
     as coberteiras grandes e, por cima, o ombro liso cinza-prateado. Cada fileira é uma folha com a própria sombra."""
     s = []
@@ -557,11 +557,11 @@ def _asa_iara(G, aberta=False, escura=False):
     cob = mix(CINZA, PARDO, .35)
     omb = mix(CINZA, CARTA, .25)
     if escura:   # a asa de lá, na sombra do corpo
-        prim, sec, cob, omb = (mix(c, SEPIA, .3) for c in (prim, sec, cob, omb))
-    # primárias: 4 penas compridas que passam da cauda
-    s.append(camada("".join(_pena(*G([(260 - k * 6, 440 + k * 6 + ab)])[0], *G([(60 + k * 16, 462 + k * 7 + ab)])[0], 16, mix(prim, SEPIA, k * .05)) for k in range(5)), 2))
+        prim, sec, cob, omb = (mix(c, SEPIA, .42) for c in (prim, sec, cob, omb))
+    # primárias: 4 penas compridas que passam da cauda (leque > 0: a asa aberta, as pontas se separam em leque)
+    s.append(camada("".join(_pena(*G([(260 - k * 6, 440 + k * 6 + ab)])[0], *G([(60 + k * 16 + k * leque * .3, 462 + k * (7 + leque) - leque * 2 + ab)])[0], 16, mix(prim, SEPIA, k * .05)) for k in range(5)), 2))
     # secundárias: 6 penas largas em leque
-    s.append(camada("".join(_pena(*G([(320 - k * 8, 426 + k * 5 + ab)])[0], *G([(130 + k * 16, 446 + k * 7 + ab)])[0], 18, mix(sec, prim, (k % 2) * .12)) for k in range(7)), 2))
+    s.append(camada("".join(_pena(*G([(320 - k * 8, 426 + k * 5 + ab)])[0], *G([(130 + k * 16, 446 + k * (7 + leque * .6) + ab)])[0], 18, mix(sec, prim, (k % 2) * .12)) for k in range(7)), 2))
     # coberteiras grandes: fileira mais curta e mais clara, a borda de cada pena aparece
     s.append(camada("".join(_pena(*G([(340 - k * 8, 410 + k * 4 + ab)])[0], *G([(206 + k * 14, 428 + k * 6 + ab)])[0], 16, mix(cob, sec, .08 + (k % 2) * .14)) for k in range(7)), 3))
     # ombro (coberteiras pequenas): folha lisa cinza-prateada
@@ -590,9 +590,14 @@ def iara(pose="corpo"):
     D = suave(corpo)
     s.append(camada(_pelo(D, 0, 384, 0, 520, base=PARDO, amp=2.2, sd=72, cores=[mix(PARDO, CARTA, .15), PARDO, mix(PARDO_ESC, PARDO, .3)]), 2, extra=' class="tronco"'))
     if feliz:
-        # asas meio abertas de alegria: a de lá aparece por cima das costas, a de cá levantada a partir do ombro
-        s.insert(2, f'<g transform="rotate(38 330 410) translate(-6 -4)">{_asa_iara(G, escura=True)}</g>')
-        s.append(f'<g transform="rotate(22 336 410)">{_asa_iara(G)}</g>')
+        # asas abertas de alegria, uma de cada lado do corpo: a de lá (mais escura e menor) sai do ombro de lá, por trás das
+        # costas, e sobe para trás; a de cá sai do ombro de cá, que aparece redondo por cima do corpo, e abre em leque
+        # para trás, quase na horizontal. As duas não saem mais do mesmo ponto nem se empilham.
+        s.insert(2, f'<g transform="translate(306 402) rotate(80) scale(.74) translate(-338 -414)">{_asa_iara(G, escura=True, leque=8)}</g>')
+        s.append(f'<g transform="translate(330 430) rotate(30) translate(-338 -414)">{_asa_iara(G, aberta=True, leque=9)}</g>')
+        omb = mix(CINZA, CARTA, .25)
+        ombro = suave([(300, 418), (318, 402), (346, 400), (366, 412), (366, 436), (346, 450), (316, 450), (298, 436)])
+        s.append(camada(p(franja(ombro, 1.4, 7, 77), omb) + f'<path d="M306 440 Q330 452 360 438" stroke="{mix(omb, PARDO_ESC, .45)}" stroke-width="1.6" fill="none" opacity=".7"/>', 3, extra=' class="asa"'))
     else:
         s.append(_asa_iara(G))
     # pescoço grosso dobrado em S; a cabeça fica baixa, perto dos ombros

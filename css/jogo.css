@@ -1502,7 +1502,9 @@ html.sem-movimento .confete i { animation: none; top: var(--y); transform: rotat
 @media (max-width: 860px) { .cad-otter { grid-template-columns: 150px minmax(0, 1fr); } .cad-otter img { width: 180px; margin: -24px -20px -4px -14px; } }
 
 /* itens 29 a 31: certificado */
-.cert-campo input { border: 2px solid var(--marinho) !important; background: #fffaf0 !important; box-shadow: inset 0 2px 3px rgba(23, 32, 46, .15) !important; font-size: 1.08rem; min-height: 50px; }
+/* r10 item 10: o campo do nome no papel creme dos campos do laboratório, com o vinco por dentro e a borda marinho */
+.cert-campo input { border: 2px solid var(--marinho); border-radius: 2px; background: var(--papel-creme), #fbf6e8; box-shadow: inset 0 2px 3px rgba(23, 32, 46, .3), inset 0 -2px 0 rgba(30, 53, 83, .5), 0 2px 0 rgba(58, 42, 31, .18);
+  color: var(--marinho); font: 700 1.08rem var(--sans); min-height: 50px; padding: 0 14px; }
 .cert-campo input:focus { outline: 3px solid var(--amarelo); outline-offset: 2px; }
 .certificado { padding: 7.5% 15% 8%; }
 .cert-tripulacao { display: flex; justify-content: center; gap: 10px; margin: 0 0 6px; }
@@ -1962,3 +1964,11 @@ html.sem-movimento .fim-cena .confete i { animation: none; }
    Davi e a Mestra Iara, onde nenhum dos 12 lugares tem letreiro */
 .fim-cena.acesa .fc-placa { left: 22%; right: auto; top: auto; bottom: 8%; transform: rotate(-2deg); }
 @media (max-width: 760px) { .fim-cena.acesa .fc-placa { left: 21%; bottom: 7%; } }
+
+/* r10 item 11: no Mundo 10 a placa "SENHA 047" fica no alto, à direita, onde a Mestra Iara comemora: ela (e o Davi, na
+   mesma escala) ficam um pouco menores, com a cabeça e o bico abaixo da placa, sem cobrir o número */
+.fim-cena.lugar-10.acesa .fc-iara { height: 66%; right: 3%; }
+.fim .fim-cena.lugar-10.acesa .fc-davi { height: calc(66% / 3.54); }
+@media (max-width: 760px) {
+  .fim-cena.lugar-10.acesa .fc-iara { height: 56%; right: 0; }
+}

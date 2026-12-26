@@ -33,17 +33,18 @@ export const limpar = el => {
   return { append: (...k) => { el.append(...k.flat(Infinity).filter(x => x != null && x !== false)); return el; } };
 };
 
-// Texto do conteúdo com **destaque** e `código` (nada de HTML vindo do JSON)
+// Texto do conteúdo com **destaque**, *itálico* e `código` (nada de HTML vindo do JSON)
 export function rico(o, tag = 'p', attrs = {}) {
   const el = h(tag, attrs);
   let colar = null; // código seguido de pontuação: os dois ficam juntos, sem a vírgula órfã no começo da linha
-  String(tx(o)).split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach(p => {
+  String(tx(o)).split(/(\*\*[^*]+\*\*|(?<![\w*])\*[^*\s][^*]*\*(?![\w*])|`[^`]+`)/).forEach(p => {
     if (colar && p) {
       const m = p.match(/^[,.;:!?)\]]+/);
       if (m) { colar.append(m[0]); colar.classList.add('com-pont'); p = p.slice(m[0].length); }
     }
     colar = null;
     if (/^\*\*[^*]+\*\*$/.test(p)) el.append(h('strong', {}, p.slice(2, -2)));
+    else if (/^\*[^*\s][^*]*\*$/.test(p)) el.append(h('em', {}, p.slice(1, -1)));
     else if (/^`[^`]+`$/.test(p)) { colar = h('span', { class: 'sem-quebra' }, h('code', {}, p.slice(1, -1))); el.append(colar); }
     else if (p) el.append(p);
   });

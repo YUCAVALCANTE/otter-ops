@@ -209,3 +209,11 @@
   .aula-cena { padding: 7px 7px 12px; }
   .aula-cena.cena-porto { aspect-ratio: 16 / 10; }
 }
+/* r10 item 6: no índice das aulas o recorte do porto termina na água logo abaixo da balsa e da boia (antes do barquinho
+   de papel), e o cartão de título não sobe mais sobre a cena: nenhum objeto fica fatiado pela borda */
+.aula-cena.cena-porto { box-sizing: content-box; width: calc(100% - 20px); aspect-ratio: 1600 / 828; }
+.aula-cena.cena-porto + .aula-topo { margin-top: 22px; }
+@media (max-width: 760px) {
+  .aula-cena.cena-porto { width: calc(100% - 14px); aspect-ratio: 1600 / 828; }
+  .aula-cena.cena-porto + .aula-topo { margin-top: 18px; }
+}
