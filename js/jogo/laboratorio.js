@@ -133,8 +133,10 @@ function garantirDefs() {
     tex('lab-pap-ceu', '#9bbbd8', 'img/grao.webp', 256), tex('lab-pap-sepia', '#8f6c49', 'img/grao.webp', 256))));
 }
 // eixos riscados à mão: a linha de baixo e a da esquerda, em lápis
+// Itens 25 e 26 (rodada 5): os eixos são retos, finos e em lápis claro, exatamente no zero. Tremidos e escuros, eles
+// pareciam mais uma série de dados colada no zero, sem nome na legenda.
 const eixosMao = (x0, y0, x1, y1) => s('g', { class: 'eixo-mao', 'aria-hidden': 'true' },
-  s('path', { d: tracoMao([[x0, y0 - 2], [x0 + 0.6, y1]], 0.7) }), s('path', { d: tracoMao([[x0 - 2, y1], [x1, y1 - 0.8]], 0.7) }));
+  s('path', { d: `M${x0},${y0 - 2} V${y1}` }), s('path', { d: `M${x0},${y1} H${x1}` }));
 // rótulos de gráfico que nunca caem em cima de ponto, curva ou outro rótulo: tenta as posições na ordem e fica com a
 // primeira livre (ou, se nenhuma estiver, com a que bate em menos coisas). A caixa ocupada entra nos obstáculos.
 const caixaTx = (x, y, t, anc = 'start', fs = fsEixo()) => { const w = String(t).length * fs * 0.62, x0 = anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x; return { x0, y0: y - fs * 0.9, x1: x0 + w, y1: y + fs * 0.3 }; };
@@ -278,7 +280,12 @@ export function laboratorio(ex) {
     h('div', { class: 'lab-otter' }, ['pensa', 'feliz'].map(pose)),
     quem ? h('div', { class: `lab-par lab-${quem}` }, ['corpo', 'feliz'].map(n => h('img', { class: `lab-par-${n}`, src: `img/${quem}-${n}.webp`, alt: '', width: quem === 'davi' ? 300 : 420, height: quem === 'davi' ? 281 : 405, decoding: 'async' }))) : null);
   const placar = h('p', { class: 'lab-fala-placar' });
-  const fala = h('div', { class: 'lab-fala' }, rico(praToque(ex.ajuda) || L(...(FALAS[ex.aparelho] || FALAS.padrao)), 'p', { class: 'lab-fala-tx' }), placar);
+  // Item 22 (rodada 5): no celular o recado da Otter vem recolhido num balão de uma linha (tocar abre o texto inteiro),
+  // para o aparelho aparecer na primeira tela; no computador ele fica aberto, como antes
+  const txFala = praToque(ex.ajuda) || L(...(FALAS[ex.aparelho] || FALAS.padrao));
+  const fala = matchMedia('(max-width: 600px)').matches
+    ? h('details', { class: 'lab-fala recolhe' }, h('summary', { class: 'lab-fala-cab' }, rico(txFala, 'span', { class: 'lab-fala-tx' })), placar)
+    : h('div', { class: 'lab-fala' }, rico(txFala, 'p', { class: 'lab-fala-tx' }), placar);
   const bancada = h('div', { class: 'lab-bancada' }, bichos, fala);
   const raiz = h('div', { class: `lab lab-de-${ex.aparelho}` }, metas, bancada, tela, recado);
   let avisou = false;
@@ -338,6 +345,7 @@ export function laboratorio(ex) {
     if (ativo) tela.querySelector(`[data-k="${CSS.escape(ativo)}"]`)?.focus({ preventScroll: true });
     pintarMetas();
     colarReais();
+    if (raiz.isConnected) ui.medirLargura?.();
   }
   desenhar();
   // Ao abrir a etapa, o aparelho tem de aparecer na primeira tela. O CSS já encolhe o que vem antes dele; se ainda assim
@@ -360,6 +368,39 @@ export function laboratorio(ex) {
     scrollBy({ top: desce, behavior: calmo ? 'auto' : 'smooth' });
   };
   requestAnimationFrame(() => requestAnimationFrame(() => mostrarAparelho()));
+  // Item 21 (rodada 5): no computador o laboratório usa a largura toda. A folha passa por baixo da coluna do lado
+  // (bilhetes "Palavras do caso" e "O que fazer"); a prancha ganha um recorte em L no canto de cima à direita, onde
+  // os bilhetes ficam, e abaixo deles o aparelho se abre na largura inteira. O tamanho do recorte sai da posição medida
+  // dos bilhetes (variáveis no .palco; o CSS em lab.css só liga isso quando há um laboratório na folha).
+  const largo = matchMedia('(min-width: 1021px)');
+  const medirLargura = () => {
+    const palco = raiz.closest('.palco'), pr = tela.querySelector('.lab-prancha'), lado = palco?.querySelector(':scope > .foco-lado');
+    if (!palco || !pr || !lado) return;
+    if (!largo.matches) { ['--lab-recuo', '--lab-recuo-h'].forEach(v => palco.style.removeProperty(v)); return; }
+    const ql = lado.getBoundingClientRect(), qp = pr.getBoundingClientRect();
+    const w = Math.max(0, Math.round(qp.right - ql.left + 20)), hh = Math.max(0, Math.round(ql.bottom - qp.top + 20));
+    palco.style.setProperty('--lab-recuo', `${w}px`); palco.style.setProperty('--lab-recuo-h', `${hh}px`);
+    // uma peça alta que começa perto do fim do recorte ficaria estreita do começo ao fim: ela desce para logo abaixo
+    // dos bilhetes e se abre na largura toda (troca um vão pequeno, de até 150 px, por uma peça inteira larga)
+    const filhos = [...pr.children].filter(c => !c.classList.contains('lab-prancha-tit'));
+    filhos.forEach(c => c.classList.remove('lab-limpa'));
+    const fimRecorte = qp.top + hh;
+    for (const c of filhos) {
+      const q = c.getBoundingClientRect();
+      if (q.bottom <= fimRecorte) continue;
+      if (q.top < fimRecorte && q.height > 160 && fimRecorte - q.top < Math.min(150, q.height * 0.45)) c.classList.add('lab-limpa');
+      break;
+    }
+  };
+  ui.medirLargura = medirLargura;
+  const esperarPalco = (n = 0) => {
+    if (!raiz.isConnected) { if (n < 60) requestAnimationFrame(() => esperarPalco(n + 1)); return; }
+    medirLargura();
+    const lado = raiz.closest('.palco')?.querySelector(':scope > .foco-lado');
+    if (lado && typeof ResizeObserver !== 'undefined') { const ob = new ResizeObserver(() => { if (!raiz.isConnected) { ob.disconnect(); return; } medirLargura(); }); ob.observe(lado); ob.observe(raiz); }
+    largo.addEventListener?.('change', medirLargura);
+  };
+  requestAnimationFrame(() => esperarPalco());
   return {
     el: raiz, recomecar,
     focar: () => tela.querySelector('button, input, select, textarea'),
@@ -591,6 +632,126 @@ function APARELHO_EAP(e, disparar, ex, ui) {
 // =================================================================== rede
 const TIPOS_DEP = () => ([['TI', L('término → início (TI)', 'finish → start (FS)')], ['II', L('início → início (II)', 'start → start (SS)')], ['TT', L('término → término (TT)', 'finish → finish (FF)')], ['IT', L('início → término (IT)', 'start → finish (SF)')]]);
 const siglaDep = t => L(t, { TI: 'FS', II: 'SS', TT: 'FF', IT: 'SF' }[t] || t);
+// o tipo escrito por extenso (lista de ligações, nome acessível das setas)
+const tipoDepTx = t => ({ TI: L('termina → inicia', 'finish → start'), II: L('inicia → inicia', 'start → start'), TT: L('termina → termina', 'finish → finish'), IT: L('inicia → termina', 'start → finish') }[t] || t);
+const defTx = d => (d ? L(`${d > 0 ? '+' : '−'}${Math.abs(d)} ${Math.abs(d) === 1 ? 'dia' : 'dias'}`, `${d > 0 ? '+' : '−'}${Math.abs(d)} ${Math.abs(d) === 1 ? 'day' : 'days'}`) : '');
+// a chave das siglas, escrita uma vez embaixo do diagrama e da lista de ligações
+const chaveSiglas = () => h('p', { class: 'rede-siglas' }, h('strong', {}, L('Tipos de ligação: ', 'Link types: ')),
+  ['TI', 'II', 'TT', 'IT'].map((t, i) => h('span', {}, i ? ' · ' : '', h('b', {}, siglaDep(t)), ` = ${tipoDepTx(t)}`)),
+  L('. Seta sem etiqueta: TI, sem espera. “+2” = espera de 2 dias; “−2” = antecipação.', '. Arrow with no tag: FS, no wait. “+2” = 2 days of wait; “−2” = lead.'));
+
+// ---------- diagrama de rede (atividade no nó) ----------
+// Cada tarefa é um cartão de papel com a chave clássica: em cima início cedo · duração · fim cedo, no meio o nome,
+// embaixo início tarde · folga · fim tarde. As camadas descem pela ordem das dependências (a tarefa fica uma camada
+// abaixo da mais funda das que vêm antes); ligação que pula camadas passa por um vão reservado nas camadas do meio,
+// para o barbante nunca atravessar um cartão. Os cartões são HTML (botões de verdade, letra do tamanho da página);
+// os barbantes são um SVG por baixo, redesenhado a partir da posição medida dos cartões.
+function diagramaRede(e, r, { verCriticas, verFolgas, nova, tocar, rotNo, ligavel, unidade }) {
+  const ts = r.tarefas, ids = ts.map(t => t.id), deps = r.deps.filter(d => ids.includes(d.de) && ids.includes(d.para));
+  const camada = {};
+  for (const id of r.ordem) camada[id] = Math.max(0, ...deps.filter(d => d.para === id).map(d => (camada[d.de] ?? 0) + 1));
+  const nC = Math.max(0, ...Object.values(camada)) + 1;
+  // nós de passagem (vãos) para as ligações longas
+  const cam = Array.from({ length: nC }, () => []);
+  ids.forEach(id => cam[camada[id]].push(id));
+  const sobe = {}, desce = {}; // vizinhos de cada nó (reais e vãos) para ordenar as camadas
+  const liga = (a, b) => { (desce[a] = desce[a] || []).push(b); (sobe[b] = sobe[b] || []).push(a); };
+  const caminhos = deps.map((d, k) => {
+    const pts = [d.de];
+    for (let c = camada[d.de] + 1; c < camada[d.para]; c++) { const v = `~${k}~${c}`; cam[c].push(v); pts.push(v); }
+    pts.push(d.para);
+    for (let i = 1; i < pts.length; i++) liga(pts[i - 1], pts[i]);
+    return { d, pts };
+  });
+  // ordem dentro da camada: média da posição dos vizinhos (algumas passadas para baixo e para cima)
+  const pos = () => { const p = {}; cam.forEach(l => l.forEach((v, i) => { p[v] = i - (l.length - 1) / 2; })); return p; };
+  for (let it = 0; it < 4; it++) {
+    for (const [lista, viz] of [[cam.slice(1), sobe], [cam.slice(0, -1).reverse(), desce]]) for (const l of lista) {
+      const p = pos(), chave = v => { const n = viz[v] || []; return n.length ? n.reduce((s0, u) => s0 + p[u], 0) / n.length : p[v]; };
+      const k0 = Object.fromEntries(l.map(v => [v, chave(v)]));
+      l.sort((a, b) => k0[a] - k0[b]);
+    }
+  }
+  const crit = id => verCriticas && r.criticas.includes(id);
+  // a ligação é crítica quando as duas pontas são críticas e ela é a que segura a data (sem folga entre elas)
+  const apertada = d => { const t = d.tipo || 'TI', def = d.def || 0; const de = t === 'TI' || t === 'TT' ? r.EF[d.de] : r.ES[d.de], para = t === 'TI' || t === 'II' ? r.ES[d.para] : r.EF[d.para]; return Math.abs(de + def - para) < 1e-9; };
+  const fioCrit = d => crit(d.de) && crit(d.para) && apertada(d);
+  const dU = unidade === L('dias', 'days') ? L('d', 'd') : unidade;
+  const no = t => {
+    const c = crit(t.id), marco = !t.dur && !t.tirada;
+    const cls = `rede-no${c ? ' critica' : ''}${marco ? ' marco' : ''}${t.tirada ? ' tirada' : ''}${nova.de === t.id ? ' origem' : ''}${nova.para === t.id ? ' destino' : ''}${nova.de && nova.de !== t.id && !nova.para ? ' alvo' : ''}`;
+    const nome = h('span', { class: 'rede-no-nome' }, t.id !== tx(t.nome) ? h('b', { class: 'rede-no-id' }, t.id) : null, tx(t.nome), t.tirada ? L(' (cortada)', ' (cut)') : '');
+    const cel = (rot, v, x = '') => h('span', { class: `rede-no-cel ${x}` }, vo(`, ${rot} `), v);
+    const cedo = h('span', { class: 'rede-no-cedo' }, cel(L('início cedo', 'early start'), fmt(r.ES[t.id])), cel(L('dura', 'takes'), `${fmt(t.dur)} ${dU}`, 'dur'), cel(L('fim cedo', 'early finish'), fmt(r.EF[t.id])));
+    const tarde = verFolgas ? h('span', { class: 'rede-no-tarde' }, cel(L('início tarde', 'late start'), fmt(r.LS[t.id])), cel('', L(`folga ${fmt(r.TF[t.id])}`, `float ${fmt(r.TF[t.id])}`), `folga${r.TF[t.id] > 0 ? ' tem' : ''}`), cel(L('fim tarde', 'late finish'), fmt(r.LF[t.id]))) : null;
+    const filhos = [nome, cedo, tarde, c ? vo(L(', no caminho crítico', ', on the critical path')) : null];
+    return ligavel ? h('button', { type: 'button', class: cls, 'data-k': `liga-${t.id}`, 'data-no': t.id, 'aria-pressed': nova.de === t.id || nova.para === t.id ? 'true' : 'false', onclick: () => tocar(t.id) }, ...filhos, vo(rotNo(t)))
+      : h('div', { class: cls, 'data-no': t.id }, ...filhos);
+  };
+  const porId = Object.fromEntries(ts.map(t => [t.id, t]));
+  const camadas = h('div', { class: 'rede-camadas' }, cam.map(l => h('div', { class: 'rede-camada' }, l.map(v => (porId[v] ? no(porId[v]) : h('span', { class: 'rede-vao', 'data-vao': v, 'aria-hidden': 'true' }))))));
+  const svgId = nid('rd');
+  const fios = s('svg', { class: 'rede-fios', 'aria-hidden': 'true', focusable: 'false' });
+  const etiquetas = h('div', { class: 'rede-fios-tx', 'aria-hidden': 'true' });
+  const caixa = h('div', { class: 'rede-diagrama' }, fios, etiquetas, camadas);
+  const rolagem = h('div', { class: 'rede-rolagem' }, caixa);
+  // desenha os barbantes a partir das posições medidas (e de novo a cada mudança de tamanho)
+  const desenharFios = () => {
+    if (!caixa.isConnected) return;
+    const base = caixa.getBoundingClientRect(), W = caixa.scrollWidth, H = caixa.scrollHeight;
+    if (!base.width) return;
+    const ponto = (v, lado) => {
+      const el = caixa.querySelector(porId[v] ? `[data-no="${CSS.escape(v)}"]` : `[data-vao="${CSS.escape(v)}"]`); if (!el) return null;
+      const q = el.getBoundingClientRect(); return [q.left + q.width / 2 - base.left, (lado === 'cima' ? q.top : q.bottom) - base.top];
+    };
+    fios.setAttribute('viewBox', `0 0 ${W} ${H}`); fios.setAttribute('width', W); fios.setAttribute('height', H);
+    const ponta = (id, cls) => s('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse', markerUnits: 'strokeWidth' }, s('path', { d: 'M0,0 L10,5 L0,10 z', class: cls }));
+    const filhos = [s('defs', {}, ponta(`${svgId}-p`, 'rede-ponta'), ponta(`${svgId}-pc`, 'rede-ponta critica'))];
+    const tags = [];
+    for (const { d, pts } of caminhos) {
+      const ps = [];
+      pts.forEach((v, i) => { if (i) ps.push(ponto(v, 'cima')); if (i < pts.length - 1) ps.push(ponto(v, 'baixo')); });
+      if (ps.some(p0 => !p0)) continue;
+      let dd = `M${ps[0][0].toFixed(1)},${ps[0][1].toFixed(1)}`;
+      for (let i = 1; i < ps.length; i++) {
+        const [x0, y0] = ps[i - 1], [x1, y1] = ps[i];
+        if (i % 2 === 0) { dd += ` L${x1.toFixed(1)},${y1.toFixed(1)}`; continue; } // dentro do vão: reto para baixo
+        const m = (y0 + y1) / 2; dd += ` C${x0.toFixed(1)},${m.toFixed(1)} ${x1.toFixed(1)},${m.toFixed(1)} ${x1.toFixed(1)},${(y1 - 1).toFixed(1)}`;
+      }
+      const c = fioCrit(d);
+      filhos.push(s('path', { d: dd, class: `rede-fio${c ? ' critica' : ''}`, 'marker-end': `url(#${svgId}-${c ? 'pc' : 'p'})` }));
+      if ((d.tipo || 'TI') !== 'TI' || d.def) {
+        const [x0, y0] = ps[0], [x1, y1] = ps[1];
+        tags.push(estilo(h('span', { class: `rede-fio-tag${c ? ' critica' : ''}` }, `${siglaDep(d.tipo || 'TI')}${d.def ? ` ${d.def > 0 ? '+' : '−'}${Math.abs(d.def)}` : ''}`), { left: `${((x0 + x1) / 2).toFixed(1)}px`, top: `${((y0 + y1) / 2).toFixed(1)}px` }));
+      }
+    }
+    fios.replaceChildren(...filhos); etiquetas.replaceChildren(...tags);
+    // só vira região rolável (com Tab) quando o diagrama não cabe na largura
+    if (rolagem.scrollWidth > rolagem.clientWidth + 2) { rolagem.setAttribute('tabindex', '0'); rolagem.setAttribute('role', 'region'); rolagem.setAttribute('aria-label', L('Diagrama de rede (role para os lados)', 'Network diagram (scroll sideways)')); }
+    else { rolagem.removeAttribute('tabindex'); rolagem.removeAttribute('role'); rolagem.removeAttribute('aria-label'); }
+  };
+  if (typeof ResizeObserver !== 'undefined') { const ob = new ResizeObserver(() => { if (!caixa.isConnected) { ob.disconnect(); return; } desenharFios(); }); ob.observe(caixa); }
+  const esperar = (n = 0) => { if (caixa.isConnected) { desenharFios(); document.fonts?.ready?.then(desenharFios); } else if (n < 60) requestAnimationFrame(() => esperar(n + 1)); };
+  requestAnimationFrame(() => esperar());
+  // a chave do cartão, desenhada como um cartão de exemplo
+  const chave = h('div', { class: 'rede-chave', 'aria-hidden': 'true' },
+    h('span', { class: 'rede-no exemplo' }, h('span', { class: 'rede-no-nome' }, L('tarefa', 'task')),
+      h('span', { class: 'rede-no-cedo' }, h('span', { class: 'rede-no-cel' }, L('início cedo', 'early start')), h('span', { class: 'rede-no-cel dur' }, L('duração', 'duration')), h('span', { class: 'rede-no-cel' }, L('fim cedo', 'early finish'))),
+      verFolgas ? h('span', { class: 'rede-no-tarde' }, h('span', { class: 'rede-no-cel' }, L('início tarde', 'late start')), h('span', { class: 'rede-no-cel folga' }, L('folga', 'float')), h('span', { class: 'rede-no-cel' }, L('fim tarde', 'late finish'))) : null));
+  const rotFig = L(`Diagrama de rede com ${ts.length} tarefas e ${deps.length} ligações: `, `Network diagram with ${ts.length} tasks and ${deps.length} links: `)
+    + deps.map(d => `${tx(porId[d.de]?.nome)} → ${tx(porId[d.para]?.nome)} (${tipoDepTx(d.tipo || 'TI')}${d.def ? `, ${defTx(d.def)}` : ''})`).join('; ');
+  const fig = h('figure', { class: 'lab-fig rede-fig' }, h('figcaption', {}, L('Diagrama de rede (atividade no nó)', 'Network diagram (activity on node)')),
+    h('div', { class: 'lab-carta' }, vo(rotFig), rolagem),
+    h('div', { class: 'rede-leg' }, chave,
+      h('ul', { class: 'lab-legenda' },
+        verCriticas ? h('li', {}, h('i', { class: 'leg-critica', 'aria-hidden': 'true' }), L('caminho crítico (folga 0: atrasou, o fim atrasa)', 'critical path (float 0: if it slips, the finish slips)')) : null,
+        h('li', {}, h('i', { class: 'leg-fio', 'aria-hidden': 'true' }), L('seta = “só depois de”', 'arrow = “only after”')),
+        verFolgas ? h('li', {}, h('i', { class: 'leg-folga', 'aria-hidden': 'true' }), L(`folga: quantos ${unidade} a tarefa pode atrasar sem mudar o fim`, `float: how many ${unidade} the task can slip without moving the finish`)) : null)),
+    chaveSiglas());
+  // com três ou mais cartões numa camada, o diagrama precisa da largura toda (o Gantt desce para baixo dele)
+  fig.largo = Math.max(...cam.map(l => l.filter(v => porId[v]).length)) >= 3;
+  return fig;
+}
 function APARELHO_REDE(e, disparar, ex, ui) {
   const r = M.calcular.rede(e);
   const nomeT = id => tx(e.tarefas.find(t => t.id === id)?.nome) || id;
@@ -600,7 +761,7 @@ function APARELHO_REDE(e, disparar, ex, ui) {
   const verFolgas = mostra(ex, 'folgas');
   const escalaFim = Math.max(r.fim, e.prazo || 0, ...e.tarefas.map(t => r.LF[t.id] || 0)) || 1;
   // a régua vai sempre um pouco além do fim do projeto (e do prazo): nenhuma barra, folga ou marco encosta na borda
-  const passoR = escalaFim > 120 ? 20 : escalaFim > 60 ? 10 : 5;
+  const passoR = escalaFim > 120 ? 20 : escalaFim > 60 || (estreito() && escalaFim > 30) ? 10 : 5; // no celular, de 10 em 10 (as marcas não se encostam)
   const escala = Math.ceil((escalaFim + passoR * 0.25) / passoR) * passoR;
   const pc = v => `${(v / escala) * 100}%`;
   // Item 11: ligação nova sem formulário. Toca-se na barra da tarefa que vem antes (origem) e depois na da que depende
@@ -609,7 +770,7 @@ function APARELHO_REDE(e, disparar, ex, ui) {
   const nova = ui.nova;
   const ligarPelaBarra = pode(ex, 'ligar');
   const tocarBarra = id => {
-    if (!nova.de) { nova.de = id; ui.redesenhar(`liga-${id}`); anunciar(L(`Origem: ${nomeT(id)}. Agora toque na barra da tarefa que depende dela.`, `From: ${nomeT(id)}. Now tap the bar of the task that depends on it.`)); return; }
+    if (!nova.de) { nova.de = id; ui.redesenhar(`liga-${id}`); anunciar(L(`Origem: ${nomeT(id)}. Agora toque no cartão da tarefa que depende dela.`, `From: ${nomeT(id)}. Now tap the card of the task that depends on it.`)); return; }
     if (nova.de === id) { nova.de = null; nova.para = null; ui.redesenhar(`liga-${id}`); anunciar(L('Ligação nova desfeita.', 'New link cleared.')); return; }
     nova.para = id; ui.redesenhar(`nova-tipo-${nova.tipo}`);
     requestAnimationFrame(() => document.querySelector('[data-k="nova-ok"]')?.scrollIntoView({ block: 'nearest' }));
@@ -620,8 +781,8 @@ function APARELHO_REDE(e, disparar, ex, ui) {
   const limpaNova = () => { nova.de = null; nova.para = null; nova.def = 0; nova.defAnt = 0; };
   const compositor = ligarPelaBarra ? h('div', { class: `rede-nova${nova.para ? ' pronta' : ''}`, role: 'group', 'aria-label': L('Ligação nova', 'New link') },
     h('p', { class: 'rede-passo' }, h('span', { class: 'rede-passo-n', 'aria-hidden': 'true' }, nova.para ? '3' : nova.de ? '2' : '1'),
-      h('span', {}, !nova.de ? L('Ligação nova: toque na barra da tarefa que vem antes.', 'New link: tap the bar of the task that comes first.')
-        : !nova.para ? [L('Agora toque na barra da tarefa que depende de ', 'Now tap the bar of the task that depends on '), h('strong', {}, nomeT(nova.de)), '.']
+      h('span', {}, !nova.de ? L('Ligação nova: no diagrama, toque no cartão da tarefa que vem antes (ou Tab até ele e Enter).', 'New link: in the diagram, tap the card of the task that comes first (or Tab to it and press Enter).')
+        : !nova.para ? [L('Agora toque no cartão da tarefa que depende de ', 'Now tap the card of the task that depends on '), h('strong', {}, nomeT(nova.de)), '.']
           : [h('strong', {}, nomeT(nova.de)), ' → ', h('strong', {}, nomeT(nova.para)), L(': escolha o tipo e ligue.', ': choose the type and link.')])),
     nova.para ? carimbos(L('Tipo de dependência', 'Dependency type'), TIPOS_DEP(), nova.tipo, v => { nova.tipo = v; ui.redesenhar(`nova-tipo-${v}`); }, 'nova-tipo') : null,
     nova.para ? h('div', { class: 'rede-defasagem' }, contador(L('Defasagem', 'Lag'), nova.def, v => { nova.def = v; ui.redesenhar(`nova-def-${v > nova.defAnt ? 'mais' : 'menos'}`); nova.defAnt = v; }, 'nova-def',
@@ -639,15 +800,12 @@ function APARELHO_REDE(e, disparar, ex, ui) {
       verFolgas && r.TF[t.id] > 0 ? estilo(h('span', { class: 'gantt-folga' }), { left: pc(r.EF[t.id]), width: pc(r.TF[t.id]) }) : null,
       t.dur > 0 ? estilo(h('span', { class: `gantt-barra${crit ? ' critica' : ''}${t.tirada ? ' tirada' : ''}` }), { left: pc(r.ES[t.id]), width: pc(t.dur) })
         : estilo(h('span', { class: 'gantt-marco' }), { left: pc(r.ES[t.id]) }));
-    const info = [`${L('dura', 'takes')} ${nUn(t.dur, unidade)}`, `${L('início', 'start')} ${fmt(r.ES[t.id])} · ${L('fim', 'finish')} ${fmt(r.EF[t.id])}`,
-      verFolgas ? `${L('folga total', 'total float')} ${fmt(r.TF[t.id])} · ${L('livre', 'free')} ${fmt(r.FF[t.id])}` : null].filter(Boolean);
+    // item 24 (rodada 5): a linha do Gantt diz só o essencial; as datas cedo e tarde estão no diagrama e na tabela
+    const info = [nUn(t.dur, unidade), verFolgas ? L(`folga ${fmt(r.TF[t.id])}`, `float ${fmt(r.TF[t.id])}`) : null].filter(Boolean);
     return h('li', { class: `gantt-linha${crit ? ' critica' : ''}` },
       h('div', { class: 'gantt-rot' }, h('span', { class: 'gantt-nome' }, t.id !== tx(t.nome) ? h('b', { class: 'gantt-id' }, t.id) : null, tx(t.nome), t.tirada ? L(' (cortada)', ' (cut)') : ''),
         h('span', { class: 'gantt-info' }, info.join(' · ')), crit ? h('span', { class: 'visualmente-oculto' }, L(', no caminho crítico', ', on the critical path')) : null),
-      ligarPelaBarra ? h('button', { type: 'button', class: `gantt-trilho gantt-tocar${nova.de === t.id ? ' origem' : ''}${nova.para === t.id ? ' destino' : ''}${nova.de && nova.de !== t.id && !nova.para ? ' alvo' : ''}`,
-        'data-k': `liga-${t.id}`, 'aria-pressed': nova.de === t.id || nova.para === t.id ? 'true' : 'false', onclick: () => tocarBarra(t.id) },
-        estilo(barra, { '--passo': pc(passoR) }), vo(rotBarra(t)))
-        : h('div', { class: 'gantt-trilho' }, estilo(barra, { '--passo': pc(passoR) })),
+      h('div', { class: 'gantt-trilho' }, estilo(barra, { '--passo': pc(passoR) })),
       h('div', { class: 'gantt-acoes' },
         max && pode(ex, 'comprimir') ? btn(L(`Comprimir 1 ${unidade.replace(/s$/, '')} (${rs(t.comprimir.custoDia)})`, `Crash 1 ${unidade.replace(/s$/, '')} (${rs(t.comprimir.custoDia)})`), () => disparar({ a: 'comprimir', id: t.id, dias: 1 }), { class: 'mini', disabled: comp >= max || null, 'data-k': `comp-${t.id}`, 'aria-label': `${L('Comprimir 1 dia', 'Crash 1 day')}: ${tx(t.nome)} (${comp}/${max})` }) : null,
         comp && pode(ex, 'descomprimir') ? btn(L(`Desfazer −${comp}`, `Undo −${comp}`), () => disparar({ a: 'descomprimir', id: t.id }), { class: 'mini', 'data-k': `desc-${t.id}`, 'aria-label': `${L('Desfazer compressão', 'Undo crashing')}: ${tx(t.nome)}` }) : null,
@@ -657,17 +815,19 @@ function APARELHO_REDE(e, disparar, ex, ui) {
   const regua = h('div', { class: 'gantt-regua', 'aria-hidden': 'true' },
     h('div', { class: 'gantt-marcas' }, Array.from({ length: Math.floor(escala / passoR) + 1 }, (_, i) => estilo(h('span', { class: i === 0 ? 'zero' : (i * passoR) / escala > 0.97 ? 'fim' : '' }, String(i * passoR)), { left: pc(i * passoR) }))),
     e.prazo ? h('div', { class: 'gantt-prazo-linha' }, estilo(h('span', { class: `prazo${e.prazo / escala > 0.6 ? ' a-esquerda' : ''}` }, L(`prazo: ${nUn(e.prazo, unidade)}`, `deadline: ${nUn(e.prazo, unidade)}`)), { left: pc(e.prazo) })) : null);
+  const diagrama = diagramaRede(e, r, { verCriticas, verFolgas, nova, tocar: tocarBarra, rotNo: rotBarra, ligavel: ligarPelaBarra, unidade });
   const gantt = h('figure', { class: 'lab-fig gantt' }, h('figcaption', {}, L(`Cronograma (Gantt), em ${unidade}`, `Schedule (Gantt), in ${unidade}`)),
-    compositor, h('div', { class: 'lab-carta' }, regua, h('ul', { class: 'gantt-lista' }, linhas)),
+    h('div', { class: 'lab-carta' }, regua, h('ul', { class: 'gantt-lista' }, linhas)),
     h('ul', { class: 'lab-legenda' }, verCriticas ? h('li', {}, h('i', { class: 'leg-critica', 'aria-hidden': 'true' }), L('caminho crítico', 'critical path')) : null,
       verFolgas ? h('li', {}, h('i', { class: 'leg-folga', 'aria-hidden': 'true' }), L('folga', 'float')) : null, e.prazo ? h('li', {}, h('i', { class: 'leg-prazo', 'aria-hidden': 'true' }), L('prazo', 'deadline')) : null),
     tabelaAlt(L('Datas de cada tarefa', 'Dates of each task'), [L('Tarefa', 'Task'), L('Duração', 'Duration'), L('Início cedo', 'Early start'), L('Fim cedo', 'Early finish'), L('Início tarde', 'Late start'), L('Fim tarde', 'Late finish'), ...(verFolgas ? [L('Folga total', 'Total float'), L('Folga livre', 'Free float')] : []), ...(verCriticas ? [L('Crítica', 'Critical')] : [])],
       r.tarefas.map(t => [tx(t.nome), fmt(t.dur), fmt(r.ES[t.id]), fmt(r.EF[t.id]), fmt(r.LS[t.id]), fmt(r.LF[t.id]), ...(verFolgas ? [fmt(r.TF[t.id]), fmt(r.FF[t.id])] : []), ...(verCriticas ? [r.criticas.includes(t.id) ? L('sim', 'yes') : L('não', 'no')] : [])])));
 
-  // ligações
+  // ligações: o tipo escrito por extenso (a sigla vem entre parênteses e a chave fica logo acima da lista)
   const ligacoes = h('details', { class: 'lab-gaveta', 'data-k': 'gav-deps', open: (pode(ex, 'ligar') && (ex.permite || usaMeta(ex, 'ligado', 'depsCertas'))) || null },
     h('summary', {}, L(`Ligações entre tarefas (${e.deps.length})`, `Links between tasks (${e.deps.length})`)),
-    h('ul', { class: 'rede-deps' }, e.deps.map(d => h('li', {}, h('span', {}, `${nomeT(d.de)} → ${nomeT(d.para)}`, h('small', {}, ` ${siglaDep(d.tipo)}${d.def ? ` ${d.def > 0 ? '+' : ''}${d.def}` : ''}`)),
+    h('ul', { class: 'rede-deps' }, e.deps.map(d => h('li', {}, h('span', { class: 'rede-dep-tx' }, h('span', { class: 'rede-dep-de' }, `${nomeT(d.de)} → ${nomeT(d.para)}`),
+      h('small', {}, `${tipoDepTx(d.tipo)} (${siglaDep(d.tipo)})${d.def ? `, ${defTx(d.def)}` : ''}`)),
       pode(ex, 'paralelizar') && d.tipo === 'TI' && (ex.permite || usaMeta(ex, 'fimAte')) ? btn(L('Paralelizar', 'Fast-track'), () => { ui.par = `${d.de}>${d.para}`; ui.redesenhar(`par-def-${d.de}-${d.para}`); }, { class: 'mini', 'data-k': `par-${d.de}-${d.para}`, 'aria-label': `${L('Paralelizar', 'Fast-track')}: ${nomeT(d.de)} → ${nomeT(d.para)}` }) : null,
       ui.par === `${d.de}>${d.para}` ? h('div', { class: 'rede-par' }, contador(L('Começar quantos dias depois do início?', 'Start how many days after the start?'), ui.parDef ?? 0, v => { ui.parDef = v; ui.redesenhar(`par-def-${d.de}-${d.para}-${v > (ui.parAnt ?? 0) ? 'mais' : 'menos'}`); ui.parAnt = v; }, `par-def-${d.de}-${d.para}`, { min: 0, max: Math.max(1, (e.tarefas.find(t => t.id === d.de)?.dur || 10)), mostrar: diasTx }),
         btn(L('Paralelizar assim', 'Fast-track like this'), () => { const def = ui.parDef ?? 0; ui.par = null; ui.parDef = null; disparar({ a: 'paralelizar', de: d.de, para: d.para, def }); }, { class: 'mini forte', 'data-k': `par-ok-${d.de}-${d.para}` })) : null,
@@ -700,7 +860,7 @@ function APARELHO_REDE(e, disparar, ex, ui) {
       custos ? [L('Custo total', 'Total cost'), rs(r.custo), 'forte'] : null,
       custos && e.orcamento != null ? [L('Orçamento', 'Budget'), rs(e.orcamento)] : null,
     ]),
-    gantt, ligacoes, opcoes, registro);
+    compositor, h('div', { class: `rede-mesa${diagrama.largo ? ' empilha' : ''}` }, diagrama, gantt), ligacoes, opcoes, registro);
 }
 
 // =================================================================== recursos
@@ -709,7 +869,7 @@ function APARELHO_RECURSOS(e, disparar, ex, ui) {
   const unidade = un(e, L('dias', 'days'));
   const nomeP = id => tx(e.pessoas.find(p => p.id === id)?.nome) || '—';
   const nDias = Math.max(e.dias, r.fim);
-  const W = estreito() ? largSvg(320, 133) : 290, H = 124, ml = 28, mr = 4, mt = 8, mb = 20;
+  const W = estreito() ? largSvg(320, 133) : 290, H = 136, ml = 28, mr = 4, mt = 22, mb = 20;
   const pessoas = e.pessoas.map(p => {
     const util = p.cap * e.foco, carga = r.carga[p.id];
     const maxY = Math.max(p.cap, ...carga) || 1;
@@ -722,7 +882,8 @@ function APARELHO_RECURSOS(e, disparar, ex, ui) {
         (d === 1 || d % 5 === 0) ? s('text', { x: ml + (d - 0.5) * bw, y: H - 5, class: 'eixo-tx', 'text-anchor': 'middle' }, String(d)) : null);
     });
     const rot = L(`Carga de ${tx(p.nome)} por dia, em horas; capacidade útil ${fmt(util)} h`, `${tx(p.nome)}'s load per day, in hours; usable capacity ${fmt(util)} h`);
-    const svg = svgFig(rot, W, H, eixosMao(ml, mt, W - mr, H - mb), s('line', { x1: ml, x2: W - mr, y1: y(util), y2: y(util), class: 'rec-cap' }), s('text', { x: ml - 4, y: y(util) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(util)), barras);
+    // item 27 (rodada 5): o eixo diz a unidade (h/dia) e a faixa de ausência tem nome na legenda da seção
+    const svg = svgFig(rot, W, H, s('text', { x: 0, y: 12, class: 'eixo-tx eixo-un' }, L('h/dia', 'h/day')), eixosMao(ml, mt, W - mr, H - mb), s('line', { x1: ml, x2: W - mr, y1: y(util), y2: y(util), class: 'rec-cap' }), s('text', { x: ml - 4, y: y(util) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(util)), barras);
     const tarefas = e.tarefas.filter(t => t.pessoa === p.id);
     // a ficha da pessoa respira: nome e capacidade no alto, o que sabe e as tarefas em selinhos, o gráfico no meio
     return papel(p.id, { class: `rec-pessoa${r.sobre[p.id].length ? ' sobre' : ''}` },
@@ -756,7 +917,12 @@ function APARELHO_RECURSOS(e, disparar, ex, ui) {
       [L('Pessoas sobrecarregadas', 'People overloaded'), String(Object.values(r.sobre).filter(l => l.length).length), Object.values(r.sobre).some(l => l.length) ? 'ruim' : 'bom'],
       e.foco !== 1 ? [L('Fator de foco', 'Focus factor'), pct(e.foco)] : null,
     ]),
-    h('div', { class: 'rec-mesa' }, secao(L('Carga de cada pessoa', 'Each person\'s load'), h('div', { class: 'rec-pessoas' }, pessoas)), secao(L('Tarefas', 'Tasks'), tarefas)));
+    h('div', { class: 'rec-mesa' }, secao(L('Carga de cada pessoa', 'Each person\'s load'),
+      h('ul', { class: 'lab-legenda rec-legenda' }, h('li', {}, h('i', { class: 'leg-rec-barra', 'aria-hidden': 'true' }), L('horas de trabalho no dia', 'hours of work that day')),
+        h('li', {}, h('i', { class: 'leg-rec-sobre', 'aria-hidden': 'true' }), L('passou da capacidade (sobrecarga)', 'over capacity (overload)')),
+        h('li', {}, h('i', { class: 'leg-rec-cap', 'aria-hidden': 'true' }), L('capacidade útil (h/dia)', 'usable capacity (h/day)')),
+        e.pessoas.some(p => (p.ausente || []).length) ? h('li', {}, h('i', { class: 'leg-rec-ausente', 'aria-hidden': 'true' }), L('ausente (não pode trabalhar)', 'away (can\'t work)')) : null),
+      h('div', { class: 'rec-pessoas' }, pessoas)), secao(L('Tarefas', 'Tasks'), tarefas)));
 }
 
 // =================================================================== riscos
@@ -801,10 +967,12 @@ function APARELHO_RISCOS(e, disparar, ex, ui) {
       h('div', { class: 'rk-matriz', role: 'group', 'aria-label': L('Matriz de riscos', 'Risk matrix') }, casas),
       h('div', { class: 'rk-num-x', 'aria-hidden': 'true' }, Array.from({ length: n }, (_, i) => h('span', {}, String(i + 1)))),
       h('p', { class: 'rk-eixo-x' }, L('Impacto →', 'Impact →'))),
-    semCasa.length ? h('p', { class: 'rk-fila' }, h('span', { class: 'rk-fila-rot' }, L('Ainda sem casa:', 'Not placed yet:')), semCasa.map(alfinete),
+    // item 29 (rodada 5): os alfinetes sem casa ficam todos numa linha só; a legenda começa pelo texto e mostra o exemplo depois
+    semCasa.length ? h('p', { class: 'rk-fila' }, h('span', { class: 'rk-fila-rot' }, L('Ainda sem casa:', 'Not placed yet:')), h('span', { class: 'rk-fila-pinos' }, semCasa.map(alfinete)),
       vo(semCasa.map(x => `${num0(x.id)}. ${tx(x.texto)}`).join('; '))) : null,
-    h('p', { class: 'lab-ajuda' }, h('span', { class: 'rk-chave', 'aria-hidden': 'true' }, h('span', { class: 'rk-alfinete t-risco' }, '1')),
-      L(' cada alfinete é o item de mesmo número no registro. Letra no canto: A = zona alta, M = média, B = baixa.', ' each pin is the item with the same number in the register. Corner letter: H = high zone, M = medium, L = low.')));
+    h('p', { class: 'lab-ajuda rk-leg' }, L('Cada alfinete numerado é o item de mesmo número no registro (exemplo: ', 'Each numbered pin is the item with the same number in the register (example: '),
+      h('span', { class: 'rk-chave', 'aria-hidden': 'true' }, h('span', { class: 'rk-alfinete t-risco' }, '1')), vo(L('alfinete 1', 'pin 1')),
+      L(' = item 1). Letra no canto da casa: A = zona alta, M = média, B = baixa.', ' = item 1). Corner letter: H = high zone, M = medium, L = low.')));
   const donos = e.donos ? e.donos.map(d => tx(d)) : DONOS_PADRAO;
   const itens = h('ol', { class: 'rk-itens' }, e.itens.map((x, k) => {
     const tipo = R.tipoDe(x), v = R.vme(x), v0 = R.vme(x, false);
@@ -922,15 +1090,56 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
       const nA = aoLado && !ehTarefa(a) ? linhasDe(a).length : 0;
       const fimNome = nA ? centro(a)[1] + ((nA - 1) * (lh - 1)) / 2 + fs * 0.35 + 7 : -Infinity;
       const x1 = xDe(a), x2 = xDe(b), y0 = baixoDe(a), y1 = x1 !== x2 ? Math.max(y0, fimNome) : y0, y2 = cimaDe(b) - 2, meio = (y1 + y2) / 2;
-      setas.push(s('path', { d: `M${x1},${y0}${y1 > y0 ? ` L${x1},${y1}` : ''} C${x1},${meio} ${x2},${meio} ${x2},${y2}`, class: `bp-seta${a.raia !== b.raia ? ' passagem' : ''}`, 'marker-end': 'url(#bp-ponta)' }));
+      // ramos de um paralelo (abrindo ou juntando): saem e entram pelo lado do losango em ângulo reto, um barbante
+      // para cada ramo, sem correrem um por cima do outro
+      const gyDe = x => (aoLado ? centro(x)[1] : topo[linhaDe[x.id]] + 16);
+      let d0;
+      // o tronco horizontal passa abaixo do nome do losango que abre e acima do nome do que junta
+      if (a.tipo === 'gateway_paralelo' && para.length > 1) { const yh = Math.min(y2 - 10, Math.max(baixoDe(a), aoLado ? gyDe(a) + 16 : baixoDe(a)) + 6); d0 = `M${x1},${aoLado ? gyDe(a) + 12 : baixoDe(a)} V${yh} H${x2} V${y2}`; }
+      else if (b.tipo === 'gateway_paralelo' && de.length > 1) { const yj = cimaDe(b) - 10; d0 = `M${x1},${baixoDe(a)} V${yj} H${x2} V${cimaDe(b) - 2}`; }
+      else d0 = `M${x1},${y0}${y1 > y0 ? ` L${x1},${y1}` : ''} C${x1},${meio} ${x2},${meio} ${x2},${y2}`;
+      setas.push(s('path', { d: d0, class: `bp-seta${a.raia !== b.raia ? ' passagem' : ''}`, 'marker-end': 'url(#bp-ponta)' }));
     }
   }
+  // Item 28 (rodada 5): os gateways com os ramos de verdade. A decisão (×) diz "sim" na seta que segue e tem o ramo
+  // "não", que volta para a tarefa de antes (pedir o que falta e refazer). O paralelo (+) abre os ramos que estão lado a
+  // lado e a junção os recebe. O que o mapa ainda tem de errado (decisão sem nada antes, paralelo que abre um caminho só,
+  // paralelo que abre e não fecha) aparece escrito acima do desenho, como "mapa como está agora".
+  const GUIA = 40; // calha à esquerda das raias, por onde passa o ramo "não"
+  const fxDe = x => (aoLado && !ehTarefa(x) ? centro(x)[0] - faixa / 2 + 26 : centro(x)[0]);
+  const ramos = [], avisosBp = [];
+  let nParalelo = 0;
+  ativas.forEach((x, i) => {
+    if (x.tipo === 'gateway_exclusivo') {
+      const antes = ativas.slice(0, i).reverse().find(ehTarefa);
+      // "sim" em cada seta que sai da decisão
+      const prox = ativas.filter(y => linhaDe[y.id] === linhaDe[x.id] + 1);
+      if (prox.length) { const gx = fxDe(x), y0 = baixoDe(x); ramos.push(s('text', { x: gx - 6, y: y0 + 13, class: 'bp-ramo', 'text-anchor': 'end', 'font-size': fs - 1 }, L('sim', 'yes'))); }
+      if (!antes) { avisosBp.push(L(`A decisão “${nomeE(x.id)}” não tem uma tarefa antes dela para decidir.`, `The decision “${nomeE(x.id)}” has no task before it to decide on.`)); return; }
+      const [gx, gyc] = [fxDe(x), aoLado ? centro(x)[1] : topo[linhaDe[x.id]] + 16];
+      const [tcx, tcy] = centro(antes), tl = tcx - (faixa - 8) / 2;
+      const sai = Math.min(gx - 46, tl - 12, -GUIA + 12);
+      ramos.push(s('path', { d: `M${gx - 12},${gyc} H${sai} V${tcy} H${tl - 2}`, class: 'bp-seta bp-nao', 'marker-end': 'url(#bp-ponta)' }),
+        s('text', { x: (gx - 12 + sai) / 2, y: gyc - 6, class: 'bp-ramo nao', 'text-anchor': 'middle', 'font-size': fs - 1 }, L('não', 'no')));
+    }
+    if (x.tipo === 'gateway_paralelo') {
+      const abre = nParalelo++ % 2 === 0, r0 = linhaDe[x.id];
+      const vizinhos = ativas.filter(y => linhaDe[y.id] === r0 + (abre ? 1 : -1)).length;
+      if (vizinhos < 2) avisosBp.push(abre ? L(`“${nomeE(x.id)}” abre um caminho só: as tarefas que correm juntas ficam lado a lado logo depois dele.`, `“${nomeE(x.id)}” opens a single path: the tasks that run together sit side by side right after it.`)
+        : L(`“${nomeE(x.id)}” recebe um caminho só: a junção espera os ramos que a divisão abriu.`, `“${nomeE(x.id)}” receives a single path: the join waits for the branches the split opened.`));
+    }
+  });
+  if (nParalelo % 2) avisosBp.push(L('Um gateway paralelo abre os ramos e nenhum outro os fecha.', 'A parallel gateway opens branches and none closes them.'));
   const faixas = raias.map((r0, k) => s('g', {}, vertical ? s('rect', { x: 2 + faixa * k, y: 0, width: faixa, height: H, class: `bp-raia r${k % 2}` }) : s('rect', { x: 0, y: 2 + faixa * k, width: W, height: faixa, class: `bp-raia r${k % 2}` }),
     vertical ? s('text', { x: 2 + faixa * k + faixa / 2, y: 6 + fs, class: 'bp-raia-tx', 'font-size': fs, 'text-anchor': 'middle' }, quebra(tx(r0.nome), maxCar, 2).map((l, i) => s('tspan', { x: 2 + faixa * k + faixa / 2, dy: i ? lh : 0 }, l))) : s('text', { x: 10, y: 2 + faixa * k + faixa / 2 + 5, class: 'bp-raia-tx' }, quebra(tx(r0.nome), 11).map((l, i) => s('tspan', { x: 10, dy: i ? 15 : 0 }, l)))));
   const rotDiag = L(`Mapa do processo com ${raias.length} raias e ${ativas.length} etapas, na ordem: `, `Process map with ${raias.length} lanes and ${ativas.length} steps, in order: `) + ativas.map(x => `${nomeE(x.id)} (${tx(raias[posR(x.raia)]?.nome)})`).join(', ');
   const diagrama = h('figure', { class: `lab-fig bp-fig${vertical ? ' vertical' : ''}` }, h('figcaption', {}, L('Mapa do processo (raias)', 'Process map (swimlanes)')),
-    h('div', { class: 'lab-carta' }, svgFig(rotDiag, W, H, s('defs', {}, s('marker', { id: 'bp-ponta', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, s('path', { d: 'M0,0 L10,5 L0,10 z', class: 'bp-ponta' }))), faixas, setas, formas)),
-    h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-passagem', 'aria-hidden': 'true' }), L('passagem de bastão (troca de raia)', 'handoff (lane change)'))));
+    avisosBp.length ? h('div', { class: 'bp-avisos' }, h('p', {}, h('strong', {}, L('Mapa como está agora, ainda com erros de desenho:', 'The map as it is now, still with drawing errors:'))), h('ul', {}, avisosBp.map(t => h('li', {}, t)))) : null,
+    h('div', { class: 'lab-carta' }, svgFig(rotDiag + (avisosBp.length ? `. ${L('Erros', 'Errors')}: ${avisosBp.join(' ')}` : ''), W + GUIA, H, s('defs', {}, s('marker', { id: 'bp-ponta', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, s('path', { d: 'M0,0 L10,5 L0,10 z', class: 'bp-ponta' }))),
+      s('g', { transform: `translate(${GUIA} 0)` }, faixas, setas, ramos, formas))),
+    h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-passagem', 'aria-hidden': 'true' }), L('passagem de bastão (troca de raia)', 'handoff (lane change)')),
+      ativas.some(x => x.tipo === 'gateway_exclusivo') ? h('li', {}, h('i', { class: 'leg-gw', 'aria-hidden': 'true' }, '×'), L('decisão: segue um caminho só (sim ou não)', 'decision: only one path goes on (yes or no)')) : null,
+      ativas.some(x => x.tipo === 'gateway_paralelo') ? h('li', {}, h('i', { class: 'leg-gw', 'aria-hidden': 'true' }, '+'), L('paralelo: abre todos os ramos; na junção, espera todos', 'parallel: opens every branch; at the join, waits for all')) : null));
   // linha do tempo do fluxo de valor: espera em cima, trabalho embaixo, uma coluna por etapa
   const blocos = c.blocos;
   const totalT = Math.max(1, c.lead);
@@ -989,7 +1198,8 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
       ativas.some(x => x.ca != null) ? [L('Pedidos com retrabalho em algum ponto', 'Orders reworked somewhere'), pct(c.retrabalho)] : null,
       e.loteCfg ? [L('Lote', 'Batch'), String(e.lote)] : null,
     ]),
-    diagrama, linhaTempo, lote, mudancas, secao(L('Etapas', 'Steps'), lista));
+    // no computador a lista de etapas e as mudanças ficam ao lado do mapa (item 21)
+    h('div', { class: 'bp-mesa' }, diagrama, h('div', { class: 'bp-controles' }, lote, mudancas, secao(L('Etapas', 'Steps'), lista))), linhaTempo);
 }
 
 // =================================================================== controle
@@ -1163,7 +1373,7 @@ function APARELHO_LINHA(e, disparar, ex, ui) {
     numeros(L('A linha agora', 'The line now'), [
       [L('Vazão', 'Throughput'), `${fmt(c.vazao)} ${u}`, 'forte'],
       [L('Demanda', 'Demand'), `${fmt(e.demanda)} ${u}`],
-      c.foraDeRegime ? [L('Estoque na frente do gargalo', 'Stock in front of the bottleneck'), L(`fora de regime: cresce ${fmt(c.crescimento)} por hora (${fmt(c.estoque)} em ${e.horas} h)`, `out of steady state: grows ${fmt(c.crescimento)} per hour (${fmt(c.estoque)} in ${e.horas} h)`), 'ruim largo']
+      c.foraDeRegime ? [L('Estoque na frente do gargalo', 'Stock in front of the bottleneck'), L(`instável: o estoque cresce ${fmt(c.crescimento)} por hora (${fmt(c.estoque)} num turno de ${e.horas} h)`, `unstable: the stock grows ${fmt(c.crescimento)} per hour (${fmt(c.estoque)} in an ${e.horas}-hour shift)`), 'ruim largo']
         : [L('Estoque na frente do gargalo', 'Stock in front of the bottleneck'), L('não cresce', 'not growing'), 'bom'],
       c.foraDeRegime ? [L('Espera do último item do dia', 'Wait of the day\'s last item'), L(`${fmt(c.esperaUltimo)} h`, `${fmt(c.esperaUltimo)} h`)] : null,
       [L('Gasto com melhorias', 'Spent on improvements'), rs(c.custo)],
@@ -1223,6 +1433,9 @@ function APARELHO_FILA(e, disparar, ex, ui) {
         const t0 = L(`agora: ${pct(r.rho)}, instável →`, `now: ${pct(r.rho)}, unstable →`);
         const pos = rotuloLivre([{ x: mc.l + 8, y: mc.t + 14 }, { x: xc(0.6), y: mc.t + 14, anc: 'middle' }, { x: xc(0.75), y: mc.t + 30, anc: 'end' }], t0, obstC, limC);
         return rotuloEl(pos, t0, 'alerta'); })())),
+    // item 26 (rodada 5): cada traço do gráfico tem nome
+    h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-fila-curva', 'aria-hidden': 'true' }), L(`espera média na fila com ${e.c} ${e.c === 1 ? 'atendente' : 'atendentes'}`, `average queue wait with ${e.c} ${e.c === 1 ? 'server' : 'servers'}`)),
+      r.estavel ? h('li', {}, h('i', { class: 'leg-fila-agora', 'aria-hidden': 'true' }), L('agora (a ocupação de hoje)', 'now (today\'s utilisation)')) : null),
     tabelaAlt(rotC, [L('Ocupação', 'Utilisation'), L('Espera média (min)', 'Average wait (min)')], pts.filter((_, i) => i % 10 === 0 || i === pts.length - 1).map(([a, b]) => [pct(a), fmt(b, 1)])));
   const melhorias = e.melhorias.length && pode(ex, 'aplicar') ? secao(L('Melhorias possíveis', 'Possible improvements'), h('ul', { class: 'lab-cartoes' }, e.melhorias.map(mh => { const on = e.aplicadas.includes(mh.id);
     return papel(mh.id, { tag: 'li', class: on ? 'feito' : '' }, h('p', { class: 'qd-texto' }, tx(mh.nome)),
@@ -1244,6 +1457,7 @@ function APARELHO_FILA(e, disparar, ex, ui) {
         h('div', { class: 'lab-carta' }, svgFig(rotS, Ws, Hs, eixosMao(ms.l, ms.t, Ws - ms.r, Hs - ms.b), eixoQ.marcas.map(v => s('g', {}, v ? s('line', { x1: ms.l, x2: Ws - ms.r, y1: esc(v, 0, mx, Hs - ms.b, ms.t), y2: esc(v, 0, mx, Hs - ms.b, ms.t), class: 'eixo-grade' }) : null, s('text', { x: ms.l - 4, y: esc(v, 0, mx, Hs - ms.b, ms.t) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, String(v)))),
           q.amostras.map((a, i) => s('rect', { x: ms.l + i * bw + 0.5, y: esc(a.fila, 0, mx, Hs - ms.b, ms.t), width: Math.max(1, bw - 1), height: Hs - ms.b - esc(a.fila, 0, mx, Hs - ms.b, ms.t), class: 'fila-barra' })),
           q.amostras.filter(a => a.min % 120 === 0).map(a => s('text', { x: ms.l + (a.min / 15) * bw, y: Hs - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, `${a.min / 60}h`)))),
+        h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-fila-barra', 'aria-hidden': 'true' }), L('pessoas na fila, a cada 15 minutos', 'people queuing, every 15 minutes'))),
         tabelaAlt(rotS, [L('Minuto', 'Minute'), L('Na fila', 'Queuing')], q.amostras.map(a => [String(a.min), String(a.fila)])));
     }
     sim = secao(L('Um dia sorteado', 'A random day'), h('div', { class: 'lab-acoes' }, btn(q ? L('Sortear outro dia igual', 'Run the same day again') : L('Simular o dia', 'Simulate the day'), () => disparar({ a: 'simular' }), { class: 'forte', 'data-k': 'simular' })),
@@ -1289,7 +1503,10 @@ function APARELHO_PAINEL(e, disparar, ex, ui) {
           pode(ex, 'preencher') ? campoNum(L(...NOMES_CAMPO[cp]), v != null ? fmt(v, 4) : '', val => disparar({ a: 'preencher', campo: cp, v: lerNum(val) }), `cp-${cp}`, { largura: 'medio' }) : h('p', {}, L(...NOMES_CAMPO[cp])),
           v != null ? h('p', { class: ok ? 'lab-ok pn-confere' : 'lab-erro-tx pn-refaz' }, ok ? L('Confere', 'Checks out') : L('Ainda não confere: refaça a conta.', 'Doesn\'t check out yet: redo the sum.')) : null); }))));
     if (e.periodos.length) {
-      const n = e.periodos.length, eixoV = marcasBonitas(0, Math.max(1, e.ont || 0, ...e.periodos.flatMap(p => [p.vp, p.va, p.cr].filter(v => typeof v === 'number'))) * 1.02, { maxInt: 5 }), maxV = eixoV.max;
+      // item 25 (rodada 5): a escala vai até as curvas (não até o ONT); o ONT acima delas vira uma marca escrita no alto, à direita
+      const maxSerie = Math.max(1, ...e.periodos.flatMap(p => [p.vp, p.va, p.cr].filter(v => typeof v === 'number')));
+      const ontDentro = e.ont && e.ont <= maxSerie * 1.25;
+      const n = e.periodos.length, eixoV = marcasBonitas(0, Math.max(maxSerie, ontDentro ? e.ont : 0) * 1.04, { maxInt: 5 }), maxV = eixoV.max;
       const rotV = v => (v ? fmt(v / 1000, Math.max(0, eixoV.casas - 3)) + L(' mil', 'k') : '0');
       const W = largSvg(580), H = 210, m = { l: Math.max(40, Math.ceil(Math.max(...eixoV.marcas.map(v => medeTx(rotV(v), fsDesenho()))) + 10)), r: 12, t: 12, b: 28 };
       const x = i => esc(i, 0, n - 1 || 1, m.l, W - m.r), y = v => esc(v, 0, maxV, H - m.b, m.t);
@@ -1298,8 +1515,12 @@ function APARELHO_PAINEL(e, disparar, ex, ui) {
       curva = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Curva S (acumulado)', 'S-curve (cumulative)')),
         h('div', { class: 'lab-carta' }, svgFig(rot, W, H, eixosMao(m.l, m.t, W - m.r, H - m.b), eixoV.marcas.map(v => s('g', {}, s('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: 'eixo-grade' }), s('text', { x: m.l - 5, y: y(v) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, rotV(v)))),
           e.periodos.map((p, i) => s('text', { x: x(i), y: H - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, tx(p.rot) || String(i + 1))),
-          e.ont ? s('line', { x1: m.l, x2: W - m.r, y1: y(e.ont), y2: y(e.ont), class: 'pn-ont' }) : null, serie('vp', 'vp'), serie('va', 'va'), serie('cr', 'cr'))),
-        h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-vp', 'aria-hidden': 'true' }), L('VP', 'PV')), h('li', {}, h('i', { class: 'leg-va', 'aria-hidden': 'true' }), L('VA', 'EV')), h('li', {}, h('i', { class: 'leg-cr', 'aria-hidden': 'true' }), L('CR', 'AC')), e.ont ? h('li', {}, h('i', { class: 'leg-ont', 'aria-hidden': 'true' }), L('ONT', 'BAC')) : null),
+          ontDentro ? s('line', { x1: m.l, x2: W - m.r, y1: y(e.ont), y2: y(e.ont), class: 'pn-ont' }) : null,
+          ontDentro ? s('text', { x: W - m.r - 4, y: y(e.ont) - 6, class: 'eixo-tx rot pn-ont-tx', 'text-anchor': 'end' }, L(`ONT ${rotV(e.ont)}`, `BAC ${rotV(e.ont)}`)) : null,
+          e.ont && !ontDentro ? s('text', { x: W - m.r - 4, y: m.t + 12, class: 'eixo-tx rot pn-ont-tx', 'text-anchor': 'end' }, L(`↑ ONT: ${rotV(e.ont)} (acima)`, `↑ BAC: ${rotV(e.ont)} (above)`)) : null,
+          serie('vp', 'vp'), serie('va', 'va'), serie('cr', 'cr'))),
+        h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-vp', 'aria-hidden': 'true' }), L('VP · valor planejado', 'PV · planned value')), h('li', {}, h('i', { class: 'leg-va', 'aria-hidden': 'true' }), L('VA · valor agregado', 'EV · earned value')), h('li', {}, h('i', { class: 'leg-cr', 'aria-hidden': 'true' }), L('CR · custo real', 'AC · actual cost')),
+          e.ont ? h('li', {}, ontDentro ? h('i', { class: 'leg-ont', 'aria-hidden': 'true' }) : null, ontDentro ? L('ONT · orçamento no término', 'BAC · budget at completion') : L(`ONT · orçamento no término: ${rs(e.ont)}, acima do topo do gráfico`, `BAC · budget at completion: ${rs(e.ont)}, above the top of the chart`)) : null),
         tabelaAlt(rot, [L('Período', 'Period'), L('VP', 'PV'), L('VA', 'EV'), L('CR', 'AC')], e.periodos.map((p, i) => [tx(p.rot) || String(i + 1), rs(p.vp), p.va != null ? rs(p.va) : '—', p.cr != null ? rs(p.cr) : '—'])));
     }
   }
