@@ -275,9 +275,10 @@ painel = lab(
       "In month 4 of the refit: PV R$ 120,000, EV R$ 100,000, AC R$ 125,000, BAC R$ 300,000. Work out the indices and the estimate at completion."),
     "painel",
     {"modo": "evm", "ont": 300000, "formula_ent": "idc", "campos": ["vc", "vpr", "idc", "idp", "ent", "vnt"],
-     "periodos": [{"rot": L("m1", "m1"), "vp": 20000, "va": 18000, "cr": 20000}, {"rot": L("m2", "m2"), "vp": 45000, "va": 40000, "cr": 48000},
-                  {"rot": L("m3", "m3"), "vp": 80000, "va": 70000, "cr": 88000}, {"rot": L("m4", "m4"), "vp": 120000, "va": 100000, "cr": 125000},
-                  {"rot": L("m5", "m5"), "vp": 165000}, {"rot": L("m6", "m6"), "vp": 210000}, {"rot": L("m7", "m7"), "vp": 255000}, {"rot": L("m8", "m8"), "vp": 300000}]},
+     # curva S (lento, rápido, lento); o mês 4 é a data de status
+     "periodos": [{"rot": L("m1", "m1"), "vp": 10000, "va": 8000, "cr": 10000}, {"rot": L("m2", "m2"), "vp": 35000, "va": 29000, "cr": 37000},
+                  {"rot": L("m3", "m3"), "vp": 70000, "va": 58000, "cr": 73000}, {"rot": L("m4", "m4"), "vp": 120000, "va": 100000, "cr": 125000},
+                  {"rot": L("m5", "m5"), "vp": 190000}, {"rot": L("m6", "m6"), "vp": 250000}, {"rot": L("m7", "m7"), "vp": 285000}, {"rot": L("m8", "m8"), "vp": 300000}]},
     [meta(L("IDC certo", "CPI right"), ["campoCerto", "idc"]), meta(L("IDP certo", "SPI right"), ["campoCerto", "idp"]),
      meta(L("ENT certo", "EAC right"), ["campoCerto", "ent"]), meta(L("Todos os campos certos", "All fields right"), ["todosCertos"])],
     [{"a": "preencher", "campo": "vc", "v": -25000}, {"a": "preencher", "campo": "vpr", "v": -20000}, {"a": "preencher", "campo": "idc", "v": 0.8},

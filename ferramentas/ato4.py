@@ -590,7 +590,8 @@ M.append(missao("m11c", 11, L("Pedido de mudança: comitê ou backlog?", "Change
 
 # ======================= Mundo 12 · Deliver =======================
 # implantação do salão: ONT R$ 120.000 em 12 semanas; VP acumulado da linha de base (curva S), em R$ mil
-VP_SEMANAS = [5, 12, 22, 34, 47, 60, 73, 85, 96, 106, 114, 120]
+# linha de base em forma de S (lento, rápido, lento): metade do orçamento na semana 6, o meio do prazo
+VP_SEMANAS = [2, 6, 13, 24, 40, 60, 80, 96, 107, 114, 118, 120]
 
 M.append(missao("m12a", 12, L("O painel não mente: valor agregado", "The dashboard doesn't lie: earned value"), "otter",
   L("Semana 6 de 12 da implantação do salão. O relatório do Davi diz: “gastamos R$ 64.000 de R$ 120.000, praticamente metade, no meio do prazo: estamos no ritmo!”. A Otter mediu o que está pronto de verdade: 40% do trabalho, pela regra combinada de cada pacote. A linha de base previa R$ 60.000 de trabalho feito até hoje. A Mestra Iara quer saber quanto o salão vai custar no fim e se a inauguração continua de pé.",
@@ -625,8 +626,10 @@ M.append(missao("m12a", 12, L("O painel não mente: valor agregado", "The dashbo
      "painel",
      {"modo": "evm", "vp": 60000, "va": 48000, "cr": 64000, "ont": 120000, "formula_ent": "idc",
       "campos": ["vc", "vpr", "idc", "idp", "ent", "ept", "vnt", "idpt"],
-      "periodos": [{"vp": 5000, "va": 4000, "cr": 5000}, {"vp": 12000, "va": 10000, "cr": 13000}, {"vp": 22000, "va": 18000, "cr": 24000},
-                   {"vp": 34000, "va": 27000, "cr": 36000}, {"vp": 47000, "va": 37000, "cr": 49000}, {"vp": 60000, "va": 48000, "cr": 64000}]},
+      # semanas 1 a 6 com o medido; 7 a 12 só com o plano (a curva S inteira da linha de base, igual à tabela VP_SEMANAS)
+      "periodos": [{"vp": 2000, "va": 1500, "cr": 2000}, {"vp": 6000, "va": 4500, "cr": 6000}, {"vp": 13000, "va": 10000, "cr": 14000},
+                   {"vp": 24000, "va": 19000, "cr": 26000}, {"vp": 40000, "va": 32000, "cr": 43000}, {"vp": 60000, "va": 48000, "cr": 64000}]
+                  + [{"vp": v * 1000} for v in VP_SEMANAS[6:]]},
      [meta(L("**IDC** certo", "Correct **CPI**"), ["campoCerto", "idc"]),
       meta(L("**IDP** certo", "Correct **SPI**"), ["campoCerto", "idp"]),
       meta(L("**ENT** certa", "Correct **EAC**"), ["campoCerto", "ent"]),
@@ -656,9 +659,9 @@ M.append(missao("m12a", 12, L("O painel não mente: valor agregado", "The dashbo
      [L("Primeiro o trabalho que falta: ONT − VA.", "First the remaining work: BAC − EV."), L("Divida pelo produto dos índices e some ao CR.", "Divide by the product of the indices and add AC.")],
      unidade="R$", tolerancia=1),
    numero(L("Pela curva S da linha de base (tabela), em que ponto do plano o VP acumulado alcançava os R$ 48.000 de VA de hoje? Interpole entre as semanas e responda em semanas, com duas casas decimais.", "On the baseline S-curve (table), at what point in the plan did cumulative PV reach today's R$ 48,000 of EV? Interpolate between weeks and answer in weeks, to two decimal places."),
-     5.08,
-     L("O VP chega a R$ 47 mil na semana 5 e a R$ 60 mil na semana 6. Faltava R$ 1 mil de R$ 13 mil: CA = 5 + 1 ÷ 13 ≈ **5,08 semanas**. Então IDP(t) = 5,08 ÷ 6 ≈ 0,85: o projeto está cerca de 0,9 semana atrasado. Por que isso importa? Se o salão terminar na semana 14, no fim o IDP em reais vai dar 1,00 (VA = VP = ONT), parecendo “em dia”, enquanto o IDP(t) vai mostrar 12 ÷ 14 ≈ 0,86.",
-       "PV reaches R$ 47k in week 5 and R$ 60k in week 6. R$ 1k of R$ 13k was missing: ES = 5 + 1 ÷ 13 ≈ **5.08 weeks**. So SPI(t) = 5.08 ÷ 6 ≈ 0.85: the project is about 0.9 weeks behind. Why does it matter? If the hall finishes in week 14, at the end the money-based SPI will read 1.00 (EV = PV = BAC), looking “on time”, while SPI(t) will show 12 ÷ 14 ≈ 0.86."),
+     5.4,
+     L("O VP chega a R$ 40 mil na semana 5 e a R$ 60 mil na semana 6. Faltavam R$ 8 mil de R$ 20 mil: CA = 5 + 8 ÷ 20 = **5,40 semanas**. Então IDP(t) = 5,4 ÷ 6 = 0,90: o projeto está cerca de 0,6 semana atrasado. Por que isso importa? Se o salão terminar na semana 14, no fim o IDP em reais vai dar 1,00 (VA = VP = ONT), parecendo “em dia”, enquanto o IDP(t) vai mostrar 12 ÷ 14 ≈ 0,86.",
+       "PV reaches R$ 40k in week 5 and R$ 60k in week 6. R$ 8k of R$ 20k was missing: ES = 5 + 8 ÷ 20 = **5.40 weeks**. So SPI(t) = 5.4 ÷ 6 = 0.90: the project is about 0.6 weeks behind. Why does it matter? If the hall finishes in week 14, at the end the money-based SPI will read 1.00 (EV = PV = BAC), looking “on time”, while SPI(t) will show 12 ÷ 14 ≈ 0.86."),
      [L("Ache as duas semanas entre as quais o VP passa por R$ 48 mil.", "Find the two weeks between which PV passes R$ 48k."), L("Semana inteira + (VA − VP da semana anterior) ÷ (aumento do VP naquela semana).", "Whole week + (EV − previous week's PV) ÷ (PV increase that week).")],
      contexto=tabela([L("Semana", "Week"), L("VP acumulado (R$ mil)", "Cumulative PV (R$ k)")], [[str(i + 1), str(v)] for i, v in enumerate(VP_SEMANAS)]),
      unidade=L("semanas", "weeks"), tolerancia=0.01)],

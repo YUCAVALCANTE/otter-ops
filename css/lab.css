@@ -204,6 +204,12 @@
 .lab-sanfona-cab:hover .lab-sanfona-tit { text-decoration: underline; text-decoration-color: var(--amarelo); text-decoration-thickness: 3px; text-underline-offset: 3px; }
 .lab-sanfona-corpo { display: grid; gap: 14px; padding: 0 14px 16px; border-top: 2px dashed rgba(30, 53, 83, .28); padding-top: 12px; margin: 0 4px; }
 .lab-sanfona-corpo > .lab-ajuda:first-child { margin-top: 0; }
+/* rodada 8, item 4: controles que ficam à vista com a linha fechada (▲ ▼ das etapas), ao lado do cabeçalho */
+.lab-sanfona.com-lado { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.lab-sanfona.com-lado > .lab-sanfona-cab { grid-column: 1; grid-row: 1; }
+.lab-sanfona.com-lado > .lab-sanfona-lado { grid-column: 2; grid-row: 1; align-self: center; padding: 16px 12px 8px 0; }
+.lab-sanfona.com-lado > .lab-sanfona-corpo { grid-column: 1 / -1; }
+.lab-sanfona.com-lado .lab-sanfona-cab { padding-right: 6px; }
 .lab-selo { display: inline-block; padding: 2px 8px; font: 700 .8rem/1.4 var(--sans); color: var(--marinho); background: rgba(79, 127, 174, .16); border-radius: 1px; }
 .lab-selo.on { background: var(--marinho); color: var(--creme); }
 .lab-selo.carimbado { background: var(--lab-papel-am); color: #1b2a40; box-shadow: inset 0 0 0 1.5px var(--marinho); text-transform: uppercase; letter-spacing: .05em; font-family: var(--titulo); }
@@ -970,8 +976,11 @@ button.rede-no:hover { background: var(--papel-creme), #fbf6e8; transform: trans
   .lab-fala.recolhe > summary::-webkit-details-marker { display: none; }
   .lab-fala.recolhe > summary::after { content: ""; position: absolute; right: 12px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2.5px solid var(--marinho); border-bottom: 2.5px solid var(--marinho); transform: rotate(45deg); }
   .lab-fala.recolhe[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
-  .lab-fala.recolhe > summary .lab-fala-tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
-  .lab-fala.recolhe[open] > summary .lab-fala-tx { white-space: normal; }
+  /* rodada 8, item 5: recolhido mostra só um rótulo curto e inteiro; aberto, a frase completa vem embaixo dele */
+  .lab-fala.recolhe > summary .lab-fala-rot { min-width: 0; font: 800 .95rem/1.25 var(--titulo); color: var(--marinho); }
+  .lab-fala.recolhe > .lab-fala-tx, .lab-fala.recolhe[open] > .lab-fala-placar { margin: 0; padding: 10px 12px 4px; font-size: .92rem; background: var(--lab-papel); box-shadow: var(--sombra-baixa); }
+  .lab-fala.recolhe > .lab-fala-tx { margin-top: 6px; border-radius: var(--canto) var(--canto) 0 0; }
+  .lab-fala.recolhe[open] > .lab-fala-placar { padding: 2px 12px 10px; font-size: .88rem; border-radius: 0 0 var(--canto) var(--canto); clip-path: inset(0 -8px -8px -8px); }
   .lab-fala.recolhe > .lab-fala-placar { margin: 6px 0 0 12px; font-size: .88rem; }
   .lab-fala.recolhe:not([open]) > .lab-fala-placar { display: none; }
   .lab-bancada:has(.lab-fala.recolhe) { display: block; margin: 0 0 -6px; }
@@ -1186,7 +1195,7 @@ button.rede-no:hover { background: var(--papel-creme), #fbf6e8; transform: trans
 .lab-svg .ctl-base, .ctl-base { fill: none; stroke: #b07a12; stroke-width: 2; opacity: 1; stroke-linejoin: round; }
 .lab-legenda i.leg-base { position: relative; height: 7px !important; background: none !important; border: 2px solid #b07a12 !important; border-top: 0 !important; border-radius: 0; }
 /* item 2, processo: no celular o mapa numa janela baixa, com "Ver o mapa inteiro" por cima da borda de baixo */
-.bp-fig.recolhida .lab-carta { position: relative; max-height: 150px; overflow: hidden; }
+.bp-fig.recolhida .lab-carta { position: relative; max-height: 92px; overflow: hidden; }
 .bp-fig.recolhida .lab-carta::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: linear-gradient(rgba(248, 242, 226, 0), rgba(248, 242, 226, .95)); pointer-events: none; }
 .bp-fig .bp-mapa-btn { display: flex; margin: 8px auto 0; }
 .bp-fig.recolhida .bp-mapa-btn { position: relative; z-index: 2; margin-top: -48px; }
@@ -1196,3 +1205,13 @@ button.rede-no:hover { background: var(--papel-creme), #fbf6e8; transform: trans
 .rec-carga-tarefa > .rec-rot { margin: 0; font: 700 .86rem/1.3 var(--sans); color: var(--marinho); }
 .rec-carga-tarefa .lab-carta { margin: 0; }
 .lab-prancha > .lab-numeros.lousa + .lab-fig { margin-top: 22px; }
+/* rodada 8, item 2: no celular o cartão da estação é baixo: o nome e "É o gargalo" na mesma linha, os números embaixo,
+   para a primeira estação aparecer inteira (com o botão) na primeira tela */
+@media (max-width: 760px) {
+  .lin-estacao, .lin-estacao:not(:has(.lin-melhorias)) { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding-top: 14px; }
+  .lin-estacao > .qd-texto { grid-column: 1; grid-row: 1; align-self: center; margin: 0; }
+  .lin-estacao > .lab-btn, .lin-estacao:not(:has(.lin-melhorias)) > .lab-btn { grid-column: 2; grid-row: 1; align-self: center; justify-self: end; }
+  .lin-estacao > .lab-ajuda { grid-column: 1 / -1; margin: 0; }
+  .lin-estacao > .lin-melhorias { grid-column: 1 / -1; grid-row: auto; }
+  .lin-estacoes { gap: 16px; }
+}

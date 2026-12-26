@@ -3,7 +3,7 @@
 // arrastar (pegar um cartão é tocar nele e depois tocar em "Pôr aqui", ou escolher o destino numa lista).
 // Os gráficos são SVG desenhados aqui, sempre com uma tabela dos mesmos números ao lado (para leitor de tela e para quem
 // prefere ler os números). A página tem CSP sem estilo em linha: posições e giros vão por el.style.setProperty.
-import { tx, L, praToque } from './i18n.js';
+import { tx, L, praToque, ehToque } from './i18n.js';
 import { h, s, rico, anunciar } from './ui.js';
 import * as M from './lab-modelos.js';
 
@@ -243,6 +243,16 @@ const MSGS = {
   numeroInvalido: ['Escreva um número (ex.: 0,92 ou 12500).', 'Type a number (e.g. 0.92 or 12500).'],
 };
 const msgTx = k => (MSGS[k] ? L(...MSGS[k]) : '');
+// rodada 8, item 5: a instrução segue o jeito de mexer. No toque (pointer: coarse) some o caminho pelo teclado
+// ("ou Tab e Enter"); com mouse e teclado, "toque num cartão" vira "clique num cartão" e a dica de teclado fica.
+const praEntrada = o => {
+  if (o == null || o === '') return o;
+  if (ehToque()) return String(praToque(o)).replace(/\s*\((?:ou )?Tab (?:e|até) [^)]*\)/g, '').replace(/\s*\((?:or )?Tab (?:and|to) [^)]*\)/g, '');
+  return tx(o).replace(/\b([Tt])oque (?=(?:num|numa|no|na|em)\b)/g, (m, t0) => (t0 === 'T' ? 'Clique ' : 'clique '))
+    .replace(/\b([Tt])ap (?=(?:a|an|the|on)\b)/g, (m, t0) => (t0 === 'T' ? 'Click ' : 'click '));
+};
+// rótulo curto e completo do recado recolhido no celular: instrução ("Como fazer") ou dados do caso (números, réguas)
+const rotuloFala = t => (/\d/.test(t) ? L('Dados do caso', 'Case data') : L('Como fazer', 'How to do it'));
 // o recado da Otter na bancada quando o laboratório não traz uma ajuda própria
 const FALAS = {
   quadro: ['Toque num cartão (ou Tab e Enter) para pegá-lo e depois em “Pôr aqui” na coluna certa. Errou? É só pegar de novo.', 'Tap a card (or Tab and Enter) to pick it up, then “Put here” on the right column. Wrong? Just pick it up again.'],
@@ -282,9 +292,10 @@ export function laboratorio(ex) {
   const placar = h('p', { class: 'lab-fala-placar' });
   // Item 22 (rodada 5): no celular o recado da Otter vem recolhido num balão de uma linha (tocar abre o texto inteiro),
   // para o aparelho aparecer na primeira tela; no computador ele fica aberto, como antes
-  const txFala = praToque(ex.ajuda) || L(...(FALAS[ex.aparelho] || FALAS.padrao));
+  const txFala = praEntrada(ex.ajuda) || praEntrada(L(...(FALAS[ex.aparelho] || FALAS.padrao)));
+  // rodada 8, item 5: recolhido, o balão mostra um rótulo curto e inteiro; a frase completa aparece ao abrir
   const fala = matchMedia('(max-width: 600px)').matches
-    ? h('details', { class: 'lab-fala recolhe' }, h('summary', { class: 'lab-fala-cab' }, rico(txFala, 'span', { class: 'lab-fala-tx' })), placar)
+    ? h('details', { class: 'lab-fala recolhe' }, h('summary', { class: 'lab-fala-cab' }, h('span', { class: 'lab-fala-rot' }, rotuloFala(tx(txFala)))), rico(txFala, 'p', { class: 'lab-fala-tx' }), placar)
     : h('div', { class: 'lab-fala' }, rico(txFala, 'p', { class: 'lab-fala-tx' }), placar);
   const bancada = h('div', { class: 'lab-bancada' }, bichos, fala);
   const raiz = h('div', { class: `lab lab-de-${ex.aparelho}` }, metas, bancada, tela, recado);
@@ -457,15 +468,17 @@ const prancha = (titulo, ...corpo) => h('div', { class: 'lab-prancha' }, h('h2',
 const secao = (titulo, ...corpo) => h('section', { class: 'lab-secao' }, titulo ? h('h3', {}, titulo) : null, ...corpo);
 // linha que abre e fecha (uma aberta de cada vez): o cabeçalho de papel mostra o resumo; aberta, traz as fichas e carimbos.
 // Assim o registro de riscos e as etapas do processo cabem no celular sem virar uma parede de campos.
-function sanfona(ui, grupo, id, { cls = '', cab, resumo, corpo, aberta0 = null }) {
+// `lado`: controles que ficam à vista mesmo com a linha fechada (fora do botão do cabeçalho, ao lado dele)
+function sanfona(ui, grupo, id, { cls = '', cab, resumo, corpo, aberta0 = null, lado = null }) {
   ui.aberto = ui.aberto || {};
   if (!(grupo in ui.aberto)) ui.aberto[grupo] = aberta0;
   const on = ui.aberto[grupo] === id;
   const idc = `sf-${grupo}-${id}-corpo`;
-  return papel(id, { tag: 'li', class: `lab-sanfona ${cls}${on ? ' aberta' : ''}` },
+  return papel(id, { tag: 'li', class: `lab-sanfona ${cls}${on ? ' aberta' : ''}${lado ? ' com-lado' : ''}` },
     h('button', { type: 'button', class: 'lab-sanfona-cab', 'aria-expanded': String(on), 'aria-controls': on ? idc : null, 'data-k': `sf-${grupo}-${id}`,
       onclick: () => { ui.aberto[grupo] = on ? null : id; ui.redesenhar(`sf-${grupo}-${id}`); } },
       h('span', { class: 'lab-sanfona-tit' }, cab), resumo && resumo.length ? h('span', { class: 'lab-sanfona-resumo' }, resumo) : null, h('span', { class: 'lab-sanfona-seta', 'aria-hidden': 'true' })),
+    lado ? h('div', { class: 'lab-sanfona-lado' }, lado) : null,
     on ? h('div', { class: 'lab-sanfona-corpo', id: idc }, corpo()) : null);
 }
 const selo = (tx0, cls = '') => h('span', { class: `lab-selo ${cls}` }, tx0);
@@ -802,7 +815,7 @@ function APARELHO_REDE(e, disparar, ex, ui) {
   const nova = ui.nova;
   const ligarPelaBarra = pode(ex, 'ligar');
   const tocarBarra = id => {
-    if (!nova.de) { nova.de = id; ui.redesenhar(`liga-${id}`); anunciar(L(`Origem: ${nomeT(id)}. Agora toque no cartão da tarefa que depende dela.`, `From: ${nomeT(id)}. Now tap the card of the task that depends on it.`)); return; }
+    if (!nova.de) { nova.de = id; ui.redesenhar(`liga-${id}`); anunciar(praEntrada(L(`Origem: ${nomeT(id)}. Agora toque no cartão da tarefa que depende dela.`, `From: ${nomeT(id)}. Now tap the card of the task that depends on it.`))); return; }
     if (nova.de === id) { nova.de = null; nova.para = null; ui.redesenhar(`liga-${id}`); anunciar(L('Ligação nova desfeita.', 'New link cleared.')); return; }
     nova.para = id; ui.redesenhar(`nova-tipo-${nova.tipo}`);
     requestAnimationFrame(() => document.querySelector('[data-k="nova-ok"]')?.scrollIntoView({ block: 'nearest' }));
@@ -813,8 +826,8 @@ function APARELHO_REDE(e, disparar, ex, ui) {
   const limpaNova = () => { nova.de = null; nova.para = null; nova.def = 0; nova.defAnt = 0; };
   const compositor = ligarPelaBarra ? h('div', { class: `rede-nova${nova.para ? ' pronta' : ''}`, role: 'group', 'aria-label': L('Ligação nova', 'New link') },
     h('p', { class: 'rede-passo' }, h('span', { class: 'rede-passo-n', 'aria-hidden': 'true' }, nova.para ? '3' : nova.de ? '2' : '1'),
-      h('span', {}, !nova.de ? L('Ligação nova: no diagrama, toque no cartão da tarefa que vem antes (ou Tab até ele e Enter).', 'New link: in the diagram, tap the card of the task that comes first (or Tab to it and press Enter).')
-        : !nova.para ? [L('Agora toque no cartão da tarefa que depende de ', 'Now tap the card of the task that depends on '), h('strong', {}, nomeT(nova.de)), '.']
+      h('span', {}, !nova.de ? praEntrada(L('Ligação nova: no diagrama, toque no cartão da tarefa que vem antes (ou Tab até ele e Enter).', 'New link: in the diagram, tap the card of the task that comes first (or Tab to it and press Enter).'))
+        : !nova.para ? [praEntrada(L('Agora toque no cartão da tarefa que depende de ', 'Now tap the card of the task that depends on ')), h('strong', {}, nomeT(nova.de)), '.']
           : [h('strong', {}, nomeT(nova.de)), ' → ', h('strong', {}, nomeT(nova.para)), L(': escolha o tipo e ligue.', ': choose the type and link.')])),
     nova.para ? carimbos(L('Tipo de dependência', 'Dependency type'), TIPOS_DEP(), nova.tipo, v => { nova.tipo = v; ui.redesenhar(`nova-tipo-${v}`); }, 'nova-tipo') : null,
     nova.para ? h('div', { class: 'rede-defasagem' }, contador(L('Defasagem', 'Lag'), nova.def, v => { nova.def = v; ui.redesenhar(`nova-def-${v > nova.defAnt ? 'mais' : 'menos'}`); nova.defAnt = v; }, 'nova-def',
@@ -1009,6 +1022,7 @@ function campoTexto(rot, valor, fn, k, ui) {
   setTimeout(() => inp.isConnected && inp.focus(), 0);
   return h('div', { class: 'lab-campo lab-bilhete aberto' }, h('label', { for: id }, rot), h('span', { class: 'lab-num-linha' }, inp, btn([L('Guardar', 'Save'), vo(`: ${rot}`)], salvar, { class: 'mini forte', 'data-k': `${k}-ok` })));
 }
+const umaColuna = () => matchMedia('(max-width: 900px)').matches;
 const NOME_ZONA = () => ({ alta: L('alta', 'high'), media: L('média', 'medium'), baixa: L('baixa', 'low') });
 function APARELHO_RISCOS(e, disparar, ex, ui) {
   const R = M.helpers.RISCOS, c = M.calcular.riscos(e);
@@ -1083,7 +1097,11 @@ function APARELHO_RISCOS(e, disparar, ex, ui) {
     lado.length ? (matchMedia('(min-width: 1021px)').matches
       // no computador o painel de exposição fica embaixo da matriz (as duas colunas terminam perto uma da outra)
       ? h('div', { class: 'rk-mesa' }, h('div', { class: 'rk-lado' }, matriz, ...lado), h('div', { class: 'rk-lado' }, registro))
-      : h('div', { class: 'rk-mesa' }, matriz, h('div', { class: 'rk-lado' }, registro, ...lado))) : h('div', { class: 'rk-mesa com-registro' }, matriz, registro));
+      // rodada 8, item 3: no celular (uma coluna só) o registro, com o primeiro risco aberto, vem antes da matriz, para os
+      // botões de probabilidade e impacto aparecerem na primeira tela; a matriz mostra o resultado logo depois
+      : umaColuna() ? h('div', { class: 'rk-mesa' }, registro, matriz, ...lado)
+        : h('div', { class: 'rk-mesa' }, matriz, h('div', { class: 'rk-lado' }, registro, ...lado)))
+      : h('div', { class: 'rk-mesa com-registro' }, ...(umaColuna() ? [registro, matriz] : [matriz, registro])));
 }
 
 // =================================================================== processo
@@ -1269,15 +1287,16 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
     const x = P.etapa(e, id), fora = e.removidas.includes(id), k = ordemAtiva.indexOf(id);
     const ordenavel = !fora && pode(ex, 'ordenar') && (ex.permite || e.ordemCerta);
     const nomeTudo = nomeE(id) + e.juntadas.filter(([a0]) => a0 === id).map(([, y]) => ` + ${nomeE(y)}`).join('');
-    return sanfona(ui, 'bp', id, { cls: `bp-item${fora ? ' fora' : ''}`, aberta0: estreito() ? null : e.ordem[0],
+    // rodada 8, item 4: ▲ ▼ ficam no cabeçalho da etapa, à vista com a linha fechada (no celular a etapa começa fechada)
+    const mover = ordenavel ? sobeDesce(nomeE(id), `ord-${id}`, k, ordemAtiva.length, d => disparar({ a: 'ordenar', ordem: trocar(ordemAtiva, k, d) }, { foco: `ord-${id}-${d < 0 ? 'sobe' : 'desce'}` })) : null;
+    return sanfona(ui, 'bp', id, { cls: `bp-item${fora ? ' fora' : ''}`, aberta0: estreito() ? null : e.ordem[0], lado: mover,
       cab: [h('span', { class: 'bp-n', 'aria-hidden': 'true' }, fora ? '–' : String(k + 1)), nomeTudo, fora ? L(' (tirada)', ' (removed)') : ''],
       resumo: [selo(`${L('espera', 'wait')} ${fmt(P.espera(e, x))} · ${L('trabalho', 'work')} ${fmt(x.tp || 0)} ${unidade}`),
         e.classes[id] ? selo(nomeCls[e.classes[id]], `carimbado c-${e.classes[id]}`) : null,
         pode(ex, 'mudarRaia') && (ex.permite || usaMeta(ex, 'passagensAte')) ? selo(tx(raias[posR(x.raia)]?.nome)) : null].filter(Boolean),
       corpo: () => [
         h('p', { class: 'lab-ajuda' }, `${L('raia', 'lane')}: ${tx(raias[posR(x.raia)]?.nome) || '—'}${x.ca != null ? ` · %C&A ${pct(x.ca)}` : ''}${x.estoque != null ? ` · ${L('estoque', 'stock')} ${fmt(x.estoque)}` : ''}`),
-        ordenavel ? h('div', { class: 'bp-ordem' }, h('span', { class: 'lab-escolha-rot' }, L(`Posição ${k + 1} de ${ordemAtiva.length}`, `Position ${k + 1} of ${ordemAtiva.length}`)),
-          sobeDesce(nomeE(id), `ord-${id}`, k, ordemAtiva.length, d => disparar({ a: 'ordenar', ordem: trocar(ordemAtiva, k, d) }, { foco: `ord-${id}-${d < 0 ? 'sobe' : 'desce'}` }))) : null,
+        ordenavel ? h('p', { class: 'bp-ordem lab-escolha-rot' }, L(`Posição ${k + 1} de ${ordemAtiva.length}: use ▲ ▼ ao lado do nome para mudar.`, `Position ${k + 1} of ${ordemAtiva.length}: use ▲ ▼ next to the name to change it.`)) : null,
         pode(ex, 'classificar') && x.tipo_certo ? carimbos(L('Esta etapa…', 'This step…'), TIPOS_ETAPA(), e.classes[id] || null, v => v && disparar({ a: 'classificar', id, tipo: v }), `cls-${id}`) : null,
         pode(ex, 'mudarRaia') && (ex.permite || usaMeta(ex, 'passagensAte')) ? fichas(L('Quem faz (raia)', 'Who does it (lane)'), raias.map(r0 => [r0.id, tx(r0.nome)]), x.raia, v => disparar({ a: 'mudarRaia', id, raia: v }), `raia-${id}`) : null,
         e.podeRemover.includes(id) && pode(ex, fora ? 'restaurar' : 'remover') ? h('div', { class: 'lab-acoes' }, btn(fora ? L('Pôr de volta', 'Put back') : L('Tirar do processo', 'Remove from process'), () => disparar({ a: fora ? 'restaurar' : 'remover', id }, { foco: `rem-${id}` }), { 'data-k': `rem-${id}`, class: `mini${fora ? '' : ' perigo'}`, 'aria-label': `${fora ? L('Pôr de volta', 'Put back') : L('Tirar do processo', 'Remove from process')}: ${nomeE(id)}` })) : null,
@@ -1503,8 +1522,10 @@ function APARELHO_LINHA(e, disparar, ex, ui) {
       [L('Gasto com melhorias', 'Spent on improvements'), rs(c.custo)],
       e.orcamento != null ? [L('Orçamento', 'Budget'), rs(e.orcamento), c.custo > e.orcamento ? 'ruim' : ''] : null,
     ], { cls: 'lin-numeros' });
+  // rodada 8, item 2: a lista de estações (onde se marca o gargalo e se fazem as melhorias) vem logo depois do resumo,
+  // na primeira tela; o gráfico de capacidade × demanda vem depois dela e mostra o efeito de cada escolha
   return prancha(L('Linha com gargalo', 'Line with a bottleneck'),
-    ...(matchMedia('(min-width: 1021px)').matches ? [numerosLin, grafico] : [grafico, numerosLin]), secao(L('Estações, em ordem', 'Stations, in order'), estacoes), tambor, sim);
+    numerosLin, secao(L('Estações, em ordem', 'Stations, in order'), estacoes), grafico, tambor, sim);
 }
 
 // =================================================================== fila
