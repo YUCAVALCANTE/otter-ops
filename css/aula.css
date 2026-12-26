@@ -1,4 +1,4 @@
-/* Otter.ops: páginas estáticas das aulas e o 404, no mesmo papel do jogo (guache, lápis, fita adesiva). */
+/* Otter.ops: páginas estáticas das aulas e o 404, no mesmo material do jogo (carta náutica, papelão, papel recortado). */
 .aula-in { max-width: 900px; margin: 0 auto; padding: 18px 28px 0; }
 .trilha { font-size: 1rem; color: var(--suave); margin: 10px 0 18px; }
 .trilha a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -51,3 +51,9 @@
   .caso-fala { grid-template-columns: 52px minmax(0, 1fr); }
   .caso-retrato { width: 52px; height: 52px; }
 }
+/* exercício da aula: a pergunta de revisão da missão, com a resposta comentada num bloco que abre */
+.exercicio-aula { margin-top: 18px; padding: 14px 18px; background: var(--papel-creme), var(--creme); box-shadow: var(--sombra-baixa); border-radius: 2px 4px 2px 3px; }
+.exercicio-aula h3 { margin-top: 0; }
+.alternativas { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.alternativas .letra { font-weight: 700; color: var(--marinho); }
+.resposta-aula summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--marinho); }

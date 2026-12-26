@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Indicadores e retrospectiva: aula grátis com exercícios</title>
+<meta name="description" content="Aula grátis do Otter.ops, mundo 12: Medir antes e depois e conduzir uma retrospectiva útil. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.">
+<link rel="canonical" href="https://yucavalcante.com/otter-ops/aulas/12/">
+<meta name="theme-color" content="#efe5cb">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="preload" href="../../fontes/fraunces-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fontes/atkinson-luma-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="article">
+<meta property="og:title" content="Indicadores e retrospectiva: aula grátis com exercícios">
+<meta property="og:description" content="Aula grátis do Otter.ops, mundo 12: Medir antes e depois e conduzir uma retrospectiva útil. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.">
+<meta property="og:url" content="https://yucavalcante.com/otter-ops/aulas/12/">
+<meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=17">
+<link rel="stylesheet" href="../../css/aula.css?v=5">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Indicadores e retrospectiva",
+  "description": "Aula grátis do Otter.ops, mundo 12: Medir antes e depois e conduzir uma retrospectiva útil. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.",
+  "url": "https://yucavalcante.com/otter-ops/aulas/12/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "VP, VA e CR",
+   "IDC e IDP",
+   "ENT, EPT, VNT e IDPT",
+   "Cronograma agregado",
+   "Indicador antecedente",
+   "Indicador consequente",
+   "Métrica de vaidade",
+   "Lei de Goodhart",
+   "Retrospectiva sem culpados",
+   "Registro de lições aprendidas",
+   "Passagem para a operação",
+   "Realização de benefícios"
+  ],
+  "image": "https://yucavalcante.com/otter-ops/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Otter.ops · Curso de gestão de projetos e processos grátis",
+   "url": "https://yucavalcante.com/otter-ops/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Otter.ops",
+    "item": "https://yucavalcante.com/otter-ops/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/otter-ops/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Indicadores e retrospectiva",
+    "item": "https://yucavalcante.com/otter-ops/aulas/12/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+    <a class="marca" href="../../">Otter<b>.ops</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn couro mini" lang="en" href="../../ementa/?lang=en" aria-label="English: course syllabus">English</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 12</nav>
+  <img class="aula-cena" src="../../img/lugar-12.webp" alt="" width="1200" height="480">
+  <header class="aula-topo">
+    <p class="kicker">Aula grátis · Mundo 12 · Entrega</p>
+    <h1>Indicadores e retrospectiva</h1>
+    <p class="sub">Ao final, você sabe medir antes e depois e conduzir uma retrospectiva útil.</p>
+    <p><a class="btn ouro" href="../../#/mundo/12">Jogar esta aula</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 12.1</p>
+      <h2 id="c0">O painel não mente: valor agregado</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-otter.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Otter, a coordenadora do porto</span> Semana 6 de 12 da implantação do salão. O relatório do Davi diz: “gastamos R$ 64.000 de R$ 120.000, praticamente metade, no meio do prazo: estamos no ritmo!”. A Otter mediu o que está pronto de verdade: 40% do trabalho, pela regra combinada de cada pacote. A linha de base previa R$ 60.000 de trabalho feito até hoje. A Mestra Iara quer saber quanto o salão vai custar no fim e se a inauguração continua de pé.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>Gasto não é progresso. O <strong>gerenciamento do valor agregado</strong> cruza três números na mesma data:</p>
+      <ul class="lista-ideia"><li><strong>VP</strong> (valor planejado): quanto trabalho, em reais do orçamento, deveria estar pronto. Acumulado, desenha a <strong>curva S</strong>.</li><li><strong>VA</strong> (valor agregado): quanto trabalho <strong>está</strong> pronto, medido por regra objetiva (0/100, 50/50, marcos), em reais do orçamento: % concluído × <strong>ONT</strong> (orçamento no término).</li><li><strong>CR</strong> (custo real): quanto foi gasto.</li></ul>
+      <p>Daí saem as variações e os índices: <strong>VC</strong> = VA − CR e <strong>IDC</strong> = VA ÷ CR (custo); <strong>VPR</strong> = VA − VP e <strong>IDP</strong> = VA ÷ VP (prazo). Índice abaixo de 1 é ruim.</p>
+      <p>A <strong>ENT</strong> (estimativa no término) tem três fórmulas, e escolher é julgar a causa do desvio:</p>
+      <ul class="lista-ideia"><li><strong>ONT ÷ IDC</strong>: o desempenho de custo até aqui vai continuar.</li><li><strong>CR + (ONT − VA)</strong>: o desvio foi <strong>atípico</strong> (um evento isolado), e o resto sai pelo orçado.</li><li><strong>CR + (ONT − VA) ÷ (IDC × IDP)</strong>: a data é fixa e recuperar o prazo vai custar.</li></ul>
+      <p>Depois: <strong>EPT</strong> = ENT − CR (quanto falta gastar), <strong>VNT</strong> = ONT − ENT (a variação no término) e <strong>IDPT</strong> = (ONT − VA) ÷ (ONT − CR), a eficiência necessária no trabalho restante para fechar no orçamento. IDPT bem acima do IDC histórico é sinal de que o orçamento não vai ser cumprido.</p>
+      <p>Um defeito do IDP em reais: no fim, todo projeto tem VA = VP = ONT, então o <strong>IDP tende a 1</strong> mesmo com meses de atraso. O <strong>cronograma agregado</strong> (earned schedule) mede em tempo: <strong>CA</strong> é o momento em que a linha de base previa o VA de hoje, e <strong>IDP(t)</strong> = CA ÷ tempo decorrido, que continua mostrando o atraso até o fim.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>VP, VA e CR</dt><dd>Valor planejado, valor agregado (trabalho pronto, em reais do orçamento) e custo real, na mesma data.</dd></div>
+          <div><dt>IDC e IDP</dt><dd>VA ÷ CR e VA ÷ VP: eficiência de custo e de prazo; abaixo de 1 é ruim.</dd></div>
+          <div><dt>ENT, EPT, VNT e IDPT</dt><dd>Estimativa no término, para terminar, variação no término e índice de desempenho para término.</dd></div>
+          <div><dt>Cronograma agregado</dt><dd>Momento em que a linha de base previa o VA atual; IDP(t) = esse momento ÷ tempo decorrido.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Gasto não é progresso: compare <strong>VA</strong> com <strong>VP</strong> e com <strong>CR</strong>. Escolha a fórmula da <strong>ENT</strong> pela causa do desvio, use o <strong>IDPT</strong> para testar promessas e o <strong>cronograma agregado</strong> para medir atraso até o fim.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>Por que o IDP calculado em reais não serve para medir atraso perto do fim do projeto?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Porque o IDP só considera o custo real e ignora o trabalho que foi efetivamente entregue até aquela data</li><li><span class="letra">B)</span> Porque no fim o VA iguala o VP (os dois chegam ao ONT), e o IDP tende a 1 mesmo com o projeto atrasado</li><li><span class="letra">C)</span> Porque o IDP muda de fórmula na segunda metade do projeto, quando passa a dividir o VP pelo VA</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Isso: por isso existe o cronograma agregado, medido em tempo. Depois da data final planejada, o VP fica parado no ONT e o VA vai alcançá-lo: o IDP volta a 1 sem o atraso ter sumido.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">The dashboard doesn&#x27;t lie: earned value. Spending isn&#x27;t progress: compare <strong>EV</strong> with <strong>PV</strong> and with <strong>AC</strong>. Choose the <strong>EAC</strong> formula by the cause of the variance, use <strong>TCPI</strong> to test promises and <strong>earned schedule</strong> to measure delay to the end.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 12.2</p>
+      <h2 id="c1">Indicadores que ajudam a decidir</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-davi.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Davi, assistente de projetos</span> O salão novo já funciona há dois meses em operação assistida, e a inauguração oficial é daqui a duas semanas. Para a reunião com a Associação, o Davi montou um painel: “recorde de 2.000 seguidores na página do porto, 41.000 senhas emitidas desde o começo da operação assistida e o tempo médio de atendimento caiu para 2,8 minutos, abaixo da meta de 3 que pusemos no mural!”. A Rosa, baixinho, comenta que tem passageiro voltando duas vezes ao balcão para resolver a mesma coisa. E a Associação diz que as reclamações subiram: eram 30 por semana, agora são 36.</p>
+      </div>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-iara.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Mestra Iara, capitã do porto</span> Na reunião eu falo pela Prefeitura, que patrocina o salão. Quero ver o que melhorou para quem espera na fila, não quantos seguidores a página ganhou.</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>Um indicador só vale se ajudar alguém a <strong>decidir</strong> alguma coisa. Três tipos:</p>
+      <ul class="lista-ideia"><li><strong>Consequente</strong> (de resultado): mostra o que já aconteceu e o que importa para quem é atendido. Espera na fila, reclamações por 1.000 passageiros, % resolvido no primeiro atendimento.</li><li><strong>Antecedente</strong> (de tendência): muda <strong>antes</strong> do resultado e dá tempo de agir. % de pedidos pré-preenchidos no aplicativo, minutos de pausa descoberta no gargalo, fila às 8h30.</li><li><strong>Vaidade</strong>: sobe sempre ou não muda nenhuma decisão. Totais acumulados, seguidores, número de reuniões feitas.</li></ul>
+      <p>A <strong>lei de Goodhart</strong>: quando uma medida vira meta, deixa de ser uma boa medida. Meta de “tempo médio de atendimento ≤ 3 min” ensina a encerrar o atendimento antes de resolver, e o passageiro volta: o tempo cai, a espera e as reclamações sobem. Defesas:</p>
+      <ul class="lista-ideia"><li><strong>Pares que se equilibram</strong>: tempo de atendimento junto com % resolvido no primeiro atendimento.</li><li><strong>Meta no sistema, não na pessoa</strong>: ranking individual de velocidade empurra o problema para o próximo guichê.</li><li><strong>Olhar a distribuição</strong>, não só a média.</li></ul>
+      <p>Comparar <strong>antes e depois</strong> exige cuidado:</p>
+      <ul class="lista-ideia"><li><strong>Mesma definição e mesma coleta</strong> (espera da senha até a chamada, nos dois períodos).</li><li><strong>Períodos comparáveis</strong>: alta temporada com alta temporada.</li><li><strong>Normalizar pelo volume</strong>: com mais passageiros, compare taxas, não totais.</li><li><strong>Variação</strong>: uma mudança só é real se sair da variação comum no gráfico de controle, não por dois pontos soltos.</li></ul>
+      <p>Todo indicador do painel precisa de <strong>dono</strong>, <strong>fórmula</strong>, <strong>frequência</strong> e o <strong>limite que dispara uma ação</strong>.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Indicador antecedente</dt><dd>Muda antes do resultado e dá tempo de agir.</dd></div>
+          <div><dt>Indicador consequente</dt><dd>Mede o resultado que já aconteceu e que importa para quem é atendido.</dd></div>
+          <div><dt>Métrica de vaidade</dt><dd>Número que impressiona, mas sobe sempre ou não muda nenhuma decisão.</dd></div>
+          <div><dt>Lei de Goodhart</dt><dd>Quando uma medida vira meta, deixa de ser boa medida.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Painel bom junta <strong>resultado</strong> e <strong>tendência</strong>, tira a <strong>vaidade</strong>, protege-se de <strong>Goodhart</strong> com pares e metas no sistema, e compara antes/depois com <strong>mesma régua, taxas e variação</strong>.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>Qual destes é um indicador antecedente da espera no salão?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Reclamações por 1.000 passageiros no mês que passou</li><li><span class="letra">B)</span> % de pedidos que chegam pré-preenchidos pelo aplicativo</li><li><span class="letra">C)</span> Total de senhas emitidas desde que o salão começou a funcionar</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Isso: se cair, o atendimento fica mais longo e a espera sobe depois. Antecedente muda antes do resultado e dá tempo de agir.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Indicators that help decide. A good dashboard combines <strong>outcome</strong> and <strong>trend</strong>, drops <strong>vanity</strong>, guards against <strong>Goodhart</strong> with pairs and system targets, and compares before/after with <strong>the same ruler, rates and variation</strong>.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 12.3</p>
+      <h2 id="c2">Mirante: fechar sem culpados e entregar à operação</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-iara.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Mestra Iara, capitã do porto</span> Dia da inauguração oficial, no mirante. O salão funciona, mas o sistema de senhas chegou 9 dias atrasado e o projeto fechou em R$ 136.000, contra R$ 120.000 do orçamento. O Davi preparou um slide chamado “Culpados”, com o fornecedor e o Leo, que demorou a aprender o sistema. A Mestra Iara apaga o slide com a asa: “Hoje eu assino o aceite em nome da Prefeitura, que patrocina o projeto. Antes, três perguntas: o que aprendemos que serve para o próximo? Quem cuida disto amanhã? E quem garante que daqui a seis meses a espera continua baixa?”.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>Fechar um projeto tem quatro partes, e cada uma tem dono.</p>
+      <p><strong>Retrospectiva sem culpados</strong>. A diretriz primária: todos fizeram o melhor trabalho possível com o que sabiam, as habilidades, os recursos e a situação que tinham. Isso não é passar a mão: é perguntar <strong>por que o sistema permitiu</strong> em vez de <strong>quem errou</strong>. O caminho é fato observável → causa no sistema (processo, informação, incentivo) → <strong>ação pequena com dono e prazo</strong>. Culpa esconde informação: no próximo projeto, as pessoas escondem os erros, e você perde justamente os sinais que precisava ver.</p>
+      <p><strong>Lições aprendidas ao longo do projeto</strong>, não só no fim. O registro de lições é vivo, atualizado em cada marco, e usado no próprio projeto (o atraso do fornecedor podia ter mudado o segundo contrato). Uma lição boa tem contexto, o que aconteceu, o efeito e uma recomendação para quem. No encerramento, vai para o repositório da organização.</p>
+      <p><strong>Encerramento</strong>: aceite formal das entregas pelo patrocinador, contratos encerrados (pagamentos, retenções, garantias), equipe liberada e reconhecida, documentos arquivados, relatório final comparando escopo, prazo e custo com a linha de base.</p>
+      <p><strong>Passagem para a operação</strong>: dono do processo nomeado, procedimento padrão, treinamento de quem não participou (o turno da noite), suporte e garantia, e indicadores com dono e limite de ação no gráfico de controle.</p>
+      <p>E o que fica <strong>depois</strong> do projeto: a <strong>realização de benefícios</strong>. O caso de negócio prometeu espera menor e um atendente a menos de contratação; isso se mede em datas combinadas (3, 6 e 12 meses), pelo <strong>dono do benefício</strong> na operação. A limitação honesta: no dia do encerramento dá para provar <strong>entregas</strong>, não <strong>benefícios</strong>.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Retrospectiva sem culpados</dt><dd>Análise que busca causas no sistema e ações com dono, não culpados.</dd></div>
+          <div><dt>Registro de lições aprendidas</dt><dd>Registro vivo, atualizado em cada marco e usado no próprio projeto; no fim, vai para o repositório.</dd></div>
+          <div><dt>Passagem para a operação</dt><dd>Entregar o resultado a um dono do processo, com procedimento, treinamento, suporte e indicadores.</dd></div>
+          <div><dt>Realização de benefícios</dt><dd>Medir, depois do projeto, se os benefícios do caso de negócio aconteceram, pelo dono do benefício.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Feche <strong>sem culpados</strong>: fato, causa no sistema, ação com dono. Registre lições <strong>ao longo</strong> do projeto, entregue à operação com <strong>dono, procedimento e indicadores</strong>, e meça os <strong>benefícios depois</strong>, com quem fica.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>Por que registrar lições aprendidas ao longo do projeto, e não só na reunião final?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Porque assim a reunião final fica mais curta e a equipe pode ser liberada mais cedo para outros trabalhos</li><li><span class="letra">B)</span> Porque a lição ainda pode mudar o próprio projeto, e no fim os detalhes já se perderam</li><li><span class="letra">C)</span> Porque a norma exige um documento de lições por fase, e sem ele o projeto não pode ser encerrado</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Isso: o atraso do fornecedor podia ter mudado o segundo contrato. Lição usada a tempo vale mais que lição bem escrita no fim.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Lookout: closing without blame and handing over to operations. Close <strong>without blame</strong>: fact, cause in the system, action with an owner. Log lessons <strong>throughout</strong> the project, hand over to operations with an <strong>owner, procedure and indicators</strong>, and measure <strong>benefits later</strong>, with whoever stays.</p></details>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../11/">‹ Mundo 11</a> <a href="../../#/projeto">Projeto final ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O porto de Luma, seus personagens, empresas e números são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/otter-ops/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/otter-ops">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

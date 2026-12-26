@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Desperdícios e fluxo: aula grátis com exercícios</title>
+<meta name="description" content="Aula grátis do Otter.ops, mundo 08: Reconhecer desperdícios e melhorar o fluxo de trabalho. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.">
+<link rel="canonical" href="https://yucavalcante.com/otter-ops/aulas/08/">
+<meta name="theme-color" content="#efe5cb">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="preload" href="../../fontes/fraunces-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fontes/atkinson-luma-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="article">
+<meta property="og:title" content="Desperdícios e fluxo: aula grátis com exercícios">
+<meta property="og:description" content="Aula grátis do Otter.ops, mundo 08: Reconhecer desperdícios e melhorar o fluxo de trabalho. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.">
+<meta property="og:url" content="https://yucavalcante.com/otter-ops/aulas/08/">
+<meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=17">
+<link rel="stylesheet" href="../../css/aula.css?v=5">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Desperdícios e fluxo",
+  "description": "Aula grátis do Otter.ops, mundo 08: Reconhecer desperdícios e melhorar o fluxo de trabalho. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.",
+  "url": "https://yucavalcante.com/otter-ops/aulas/08/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Muda",
+   "Mura",
+   "Muri",
+   "Superprocessamento",
+   "Takt",
+   "Tempo de ciclo (Lean)",
+   "Fluxo unitário",
+   "Heijunka",
+   "Gemba",
+   "Poka-yoke",
+   "Trabalho padronizado",
+   "A3"
+  ],
+  "image": "https://yucavalcante.com/otter-ops/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Otter.ops · Curso de gestão de projetos e processos grátis",
+   "url": "https://yucavalcante.com/otter-ops/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Otter.ops",
+    "item": "https://yucavalcante.com/otter-ops/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/otter-ops/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Desperdícios e fluxo",
+    "item": "https://yucavalcante.com/otter-ops/aulas/08/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+    <a class="marca" href="../../">Otter<b>.ops</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn couro mini" lang="en" href="../../ementa/?lang=en" aria-label="English: course syllabus">English</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 08</nav>
+  <img class="aula-cena" src="../../img/lugar-08.webp" alt="" width="1200" height="480">
+  <header class="aula-topo">
+    <p class="kicker">Aula grátis · Mundo 08 · Espera</p>
+    <h1>Desperdícios e fluxo</h1>
+    <p class="sub">Ao final, você sabe reconhecer desperdícios e melhorar o fluxo de trabalho.</p>
+    <p><a class="btn ouro" href="../../#/mundo/8">Jogar esta aula</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 08.1</p>
+      <h2 id="c0">Oito desperdícios no armazém</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-otter.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Otter, a coordenadora do porto</span> O Davi quer contratar mais um atendente para o Armazém (R$ 3.800 por mês): “vive lotado”. A Otter passa uma manhã lá com uma prancheta. O Leo andou 2,3 km procurando cargas sem endereço de prateleira. Cada pedido gera três vias impressas, e duas vão para uma caixa que ninguém abre. Às 9h não há ninguém no balcão; às 16h, fila na porta. A Rosa fez 11 horas extras na semana.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>O Lean olha o trabalho <strong>do ponto de vista do cliente</strong> e procura três inimigos, os <strong>3M</strong>:</p>
+      <ul class="lista-ideia"><li><strong>Muda</strong> (desperdício): atividade que consome tempo e não acrescenta nada para o cliente. Em serviço, oito formas:</li></ul>
+      <p>  - <strong>Transporte</strong>: mover a coisa ou o documento (a pasta que vai e volta da balança).</p>
+      <p>  - <strong>Estoque</strong>: trabalho parado (pilhas, caixas de entrada, pedidos aguardando lote).</p>
+      <p>  - <strong>Movimentação</strong>: pessoas andando, procurando, alcançando.</p>
+      <p>  - <strong>Espera</strong>: gente esperando o trabalho, ou trabalho esperando gente.</p>
+      <p>  - <strong>Superprocessamento</strong>: fazer mais do que o cliente precisa (três vias, dupla assinatura sem risco).</p>
+      <p>  - <strong>Superprodução</strong>: fazer antes ou mais do que foi pedido (boleto emitido antes da pesagem e depois cancelado).</p>
+      <p>  - <strong>Defeitos</strong>: erro, correção, devolução.</p>
+      <p>  - <strong>Talento não aproveitado</strong>: quem faz sabe onde dói e não é ouvido.</p>
+      <ul class="lista-ideia"><li><strong>Mura</strong> (irregularidade): carga desigual no tempo ou no tipo. Manhã vazia e tarde lotada.</li><li><strong>Muri</strong> (sobrecarga): pessoas ou equipamentos acima do limite razoável, como a hora extra da Rosa ou a balança que trava no pico.</li></ul>
+      <p>Os três andam juntos: a <strong>mura</strong> cria picos, o pico gera <strong>muri</strong>, e a sobrecarga produz <strong>muda</strong> (erro, fila, retrabalho). Cortar muda sem atacar a mura devolve o problema no próximo pico.</p>
+      <p>Cuidado com a etapa <strong>necessária sem valor</strong>: a conferência de lacre exigida pela segurança portuária não é desperdício para apagar, é custo para simplificar. E contratar alguém para dar conta de desperdício só paga o desperdício com mais salário.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Muda</dt><dd>Desperdício: consome tempo e recursos sem acrescentar nada para o cliente.</dd></div>
+          <div><dt>Mura</dt><dd>Irregularidade: carga desigual ao longo do tempo ou entre tipos de pedido.</dd></div>
+          <div><dt>Muri</dt><dd>Sobrecarga de pessoas ou equipamentos além do limite razoável.</dd></div>
+          <div><dt>Superprocessamento</dt><dd>Fazer mais do que o cliente precisa: vias, assinaturas, formatações sem uso.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Desperdício se vê <strong>com os olhos do cliente</strong>. <strong>Muda, mura e muri</strong> andam juntos: nivele a chegada antes de culpar ou contratar. Necessária sem valor se simplifica; não se apaga sem mudar a regra.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>O que é mura?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Sobrecarga de pessoas e equipamentos além do limite razoável</li><li><span class="letra">B)</span> Irregularidade da carga ao longo do tempo ou entre tipos de pedido</li><li><span class="letra">C)</span> Qualquer atividade que o cliente não pagaria, como redigitar e procurar</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Isso: picos e vales, mistura desigual. Mura é irregularidade; muri é sobrecarga; muda é desperdício.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Eight wastes in the warehouse. Waste is seen <strong>through the customer&#x27;s eyes</strong>. <strong>Muda, mura and muri</strong> go together: level arrivals before blaming or hiring. Necessary non-value is simplified; it isn&#x27;t deleted without changing the rule.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 08.2</p>
+      <h2 id="c1">Takt, lote e fluxo</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-davi.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Davi, assistente de projetos</span> O Davi tem um plano para o pico: “se todo mundo acelerar quando a fila crescer, damos conta”. A Otter prefere uma conta. O balcão abre 8 horas, com 60 minutos de pausas e reunião, e recebe 140 pedidos por dia. A conferência leva 4 minutos por pedido e o Caio leva os pedidos ao financeiro em pilhas de 10. E a Cooperativa de Pescadores traz 60% das cargas da semana na segunda de manhã.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>Quatro tempos que todo mundo confunde:</p>
+      <ul class="lista-ideia"><li><strong>Takt</strong> = tempo disponível ÷ demanda. É o <strong>ritmo do cliente</strong>: de quanto em quanto tempo, em média, chega um pedido. Não é velocidade de ninguém.</li><li><strong>Tempo de ciclo</strong> (no Lean): de quanto em quanto tempo uma estação <strong>entrega</strong> um pedido. Com duas pessoas de 4 minutos cada, sai um pedido a cada 2 minutos.</li><li><strong>Tempo de processo</strong> (de toque): quanto trabalho um pedido recebe. Os 4 minutos.</li><li><strong>Lead time</strong>: do pedido à entrega, com todas as esperas.</li></ul>
+      <p>A regra do fluxo: <strong>cada estação com tempo de ciclo abaixo do takt</strong>, com folga. Se uma estação passa do takt, a fila antes dela cresce o dia todo, e “acelerar no pico” não é plano: é muri. Atenção: no Kanban, “tempo de ciclo” costuma significar do início ao fim de um item. Confira a definição antes de comparar números de equipes diferentes.</p>
+      <p><strong>Lotes</strong>: num lote de n pedidos, o último espera os outros n − 1 chegarem e depois espera o lote inteiro ser processado. O <strong>fluxo unitário</strong> (um pedido de cada vez) encurta o lead time e mostra o defeito no primeiro pedido, não no décimo. Lote só se justifica pelo custo de <strong>preparação</strong> (setup), como a caminhada até o financeiro; e a saída Lean é baixar o setup, não aumentar o lote.</p>
+      <p><strong>Heijunka</strong> é nivelar <strong>volume e mix</strong>: em vez de receber 60% na segunda, oferecer janelas de agendamento distribuídas na semana e intercalar tipos (pescado, carga seca, passageiros com bagagem) para o takt ficar estável. Nem tudo nivela: pescado não espera. Nivele o que é flexível e reserve capacidade para o que não é.</p>
+      <p>O takt também é a base do <strong>trabalho padronizado</strong>, que vem na próxima missão.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Takt</dt><dd>Tempo disponível dividido pela demanda: o ritmo em que o cliente pede.</dd></div>
+          <div><dt>Tempo de ciclo (Lean)</dt><dd>Intervalo entre duas entregas seguidas de uma estação.</dd></div>
+          <div><dt>Fluxo unitário</dt><dd>Trabalhar e passar um pedido de cada vez, sem formar lote.</dd></div>
+          <div><dt>Heijunka</dt><dd>Nivelamento de volume e de mix da demanda ao longo do tempo.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> <strong>Takt</strong> é o ritmo do cliente: toda estação com <strong>tempo de ciclo</strong> abaixo dele, <strong>lotes</strong> do menor tamanho que o setup permite e chegada nivelada (<strong>heijunka</strong>). Acelerar no pico não é plano.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>Com a nova linha de balsas, a demanda sobe de 140 para 168 pedidos por dia, com os mesmos 420 minutos. O que acontece com o takt?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Cai de 3,0 para 2,5 min: toda estação precisa entregar um pedido a cada 2,5 min ou menos</li><li><span class="letra">B)</span> Sobe de 3,0 para 3,6 min, porque cada pedido passa a ter mais tempo de atendimento</li><li><span class="letra">C)</span> Continua em 3,0 min, porque o takt depende só do tempo de trabalho de cada atendente</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Isso: 420 ÷ 168 = 2,5. Takt = tempo disponível ÷ demanda: 420 ÷ 168 = 2,5 min. A estação com ciclo de 2,9 min, que bastava, passa a formar fila.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Takt, batch and flow. <strong>Takt</strong> is the customer&#x27;s rhythm: every station with <strong>cycle time</strong> below it, <strong>batches</strong> as small as setup allows and levelled arrivals (<strong>heijunka</strong>). Speeding up at the peak isn&#x27;t a plan.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 08.3</p>
+      <h2 id="c2">Lean não é cortar gente</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-otter.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Otter, a coordenadora do porto</span> Depois das primeiras melhorias, 18% dos 140 pedidos do dia ainda voltam por erro de cadastro: CNPJ errado, peso em branco. Cada devolução custa 8 minutos de retrabalho e 35 de espera para o cliente. O Davi já fez as contas da economia e quer dispensar o Leo. A Otter leva a equipe inteira ao balcão às 16h, no pico, e pergunta: “se a primeira melhoria custar o emprego de alguém, quem vai nos contar onde está a próxima?”.</p>
+      </div>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-davi.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Davi, assistente de projetos</span> Somando as vias que cortamos e as devoluções que vão sumir, sobra quase uma pessoa. Dispensamos o Leo e economizamos R$ 3.800 por mês!</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>Lean é um sistema de <strong>melhoria contínua com respeito pelas pessoas</strong>. Sem o segundo pedaço, o primeiro para: quem perde o colega na primeira rodada esconde o problema na segunda. A capacidade liberada vai para o crescimento (a nova linha de balsas vem aí), para a próxima melhoria ou para tirar a hora extra, não para o corte.</p>
+      <p>As ferramentas, na ordem em que aparecem:</p>
+      <ul class="lista-ideia"><li><strong>Gemba</strong>: o lugar onde o trabalho acontece. Problema se entende vendo, no horário em que dói, com quem faz.</li><li><strong>5 porquês</strong>: perguntar “por quê?” até chegar a uma causa no <strong>processo</strong>. Não é uma cadeia única: cada porquê pode abrir dois ou três ramos, e cada ramo se confirma com dado. Se a resposta final é uma pessoa (“a Bia é desatenta”), a análise parou cedo: por que o processo deixa o erro passar?</li><li><strong>Poka-yoke</strong> (à prova de erro): de <strong>controle</strong>, que impede o erro (o portal não aceita CNPJ com dígito inválido), ou de <strong>alerta</strong>, que avisa na hora (peso declarado 10% diferente do pesado). Cartaz e treinamento não são à prova de erro: dependem de atenção.</li><li><strong>PDCA</strong>: planejar com hipótese e meta mensurável, fazer em pequena escala, checar com dado, agir (padronizar o que deu certo ou ajustar).</li><li><strong>A3</strong>: o PDCA numa folha, nesta sequência: contexto, situação atual com dado, meta, análise de causa, contramedidas, plano e acompanhamento. Solução que aparece antes da causa é palpite.</li><li><strong>Kaizen</strong>: melhoria pequena, frequente, feita por quem faz o trabalho.</li><li><strong>Trabalho padronizado</strong>: o melhor jeito conhecido <strong>hoje</strong>, escrito por quem faz: sequência, tempo de cada passo comparado ao takt e o estoque mínimo entre etapas. Não é engessar. Sem padrão não dá para saber se uma mudança melhorou, e por isso o padrão é o ponto de partida do próximo kaizen.</li></ul>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Gemba</dt><dd>O lugar real onde o trabalho acontece; é lá que o problema se entende.</dd></div>
+          <div><dt>Poka-yoke</dt><dd>Dispositivo ou regra que impede o erro (controle) ou o denuncia na hora (alerta).</dd></div>
+          <div><dt>Trabalho padronizado</dt><dd>O melhor jeito conhecido hoje, com sequência, tempo e estoque mínimo; base para melhorar.</dd></div>
+          <div><dt>A3</dt><dd>Uma folha que conduz o PDCA: situação atual com dado, causa, contramedidas e acompanhamento.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Melhoria contínua mora no <strong>gemba</strong>, segue o <strong>PDCA</strong> e cabe num <strong>A3</strong>. Procure causas em <strong>árvore</strong> até o processo, blinde com <strong>poka-yoke</strong>, <strong>padronize</strong> o que funcionou e reinvista a capacidade liberada, sem cortar quem melhorou.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>Por que o trabalho padronizado vem antes do próximo kaizen?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Porque, sem um jeito padrão de referência, não dá para saber se uma mudança melhorou ou só variou</li><li><span class="letra">B)</span> Porque o padrão congela o processo e impede que alguém mude o jeito de trabalhar sem autorização</li><li><span class="letra">C)</span> Porque o padrão é escrito pela gerência e serve para cobrar produtividade individual da equipe</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Isso: o padrão é a linha de base da melhoria. Sem padrão, cada um faz de um jeito e qualquer resultado pode ser variação. Com padrão, a mudança se testa contra uma referência.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Lean isn&#x27;t cutting people. Continuous improvement lives in the <strong>gemba</strong>, follows <strong>PDCA</strong> and fits on an <strong>A3</strong>. Look for causes as a <strong>tree</strong> down to the process, guard with <strong>poka-yoke</strong>, <strong>standardise</strong> what worked and reinvest freed capacity, without cutting those who improved.</p></details>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../07/">‹ Mundo 07</a> <a href="../09/">Mundo 09 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O porto de Luma, seus personagens, empresas e números são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/otter-ops/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/otter-ops">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

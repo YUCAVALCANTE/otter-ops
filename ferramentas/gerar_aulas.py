@@ -2,7 +2,8 @@
 """Gera as páginas estáticas das aulas do Otter.ops (SEO e leitura sem JavaScript).
 
 aulas/index.html lista os 12 mundos; aulas/NN/index.html traz, para cada mundo, as três missões com o caso,
-a ideia central, as palavras do caso e a regra que vai para o caderno, mais o convite para praticar no jogo.
+a ideia central, as palavras do caso, a regra que vai para o caderno e um exercício com a resposta comentada
+(a pergunta de revisão da missão), mais o botão para jogar a aula.
 O conteúdo vem de conteudo/jogo.json (gerado por ferramentas/gerar_conteudo.py).
 
     python3 ferramentas/gerar_aulas.py             # grava aulas/ e imprime as URLs para o sitemap
@@ -34,7 +35,7 @@ def aparte_html(mi):
     if not a:
         return ""
     return (f'<div class="caso-fala">\n        <img class="caso-retrato" src="../../img/retrato-{e(a["quem"])}.webp" alt="" width="88" height="88">\n'
-            f'        <p class="caso"><span class="caso-quem">{QUEM.get(a["quem"], "Capybara")}</span> {rico(a["texto"]["pt"])}</p>\n      </div>')
+            f'        <p class="caso"><span class="caso-quem">{QUEM.get(a["quem"], "Otter")}</span> {rico(a["texto"]["pt"])}</p>\n      </div>')
 
 
 def blocos_html(s):
@@ -64,7 +65,7 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <title>{e(titulo)}</title>
 <meta name="description" content="{e(descricao)}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#f3efe4">
+<meta name="theme-color" content="#efe5cb">
 <link rel="icon" href="{r}img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{r}img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="preload" href="{r}fontes/fraunces-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -76,8 +77,8 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <meta property="og:image" content="{URL}img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{r}css/jogo.css?v=16">
-<link rel="stylesheet" href="{r}css/aula.css?v=4">
+<link rel="stylesheet" href="{r}css/jogo.css?v=17">
+<link rel="stylesheet" href="{r}css/aula.css?v=5">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")}
 </script>
@@ -88,7 +89,7 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <header class="topo">
   <div class="topo-in">
     <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
-    <a class="marca" href="{r}">Capybara<b>.digital</b></a>
+    <a class="marca" href="{r}">Otter<b>.ops</b></a>
     <nav class="topo-acoes" aria-label="Atalhos"><a class="btn couro mini" lang="en" href="{r}ementa/?lang=en" aria-label="English: course syllabus">English</a><a class="btn ouro mini" href="{r}">Jogar</a></nav>
   </div>
 </header>
@@ -96,7 +97,7 @@ def cabeca(titulo, descricao, url, nivel, ld):
 
 
 RODAPE = '''<footer class="rodape">
-  <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. A vila de Igará, seus moradores, sites e endereços são fictícios, feitos para ensinar.</p>
+  <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O porto de Luma, seus personagens, empresas e números são fictícios, feitos para ensinar.</p>
   <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/otter-ops/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/otter-ops">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
 </footer>
 </body>
@@ -105,20 +106,36 @@ RODAPE = '''<footer class="rodape">
 
 
 def curso():
-    return {"@type": "Course", "name": "Otter.ops · Curso de informática básica grátis", "url": URL,
+    return {"@type": "Course", "name": "Otter.ops · Curso de gestão de projetos e processos grátis", "url": URL,
             "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"}}
 
 
-NOME_MUNDO = ["Começar", "Arquivos", "Internet", "E-mail", "Documentos", "Planilhas",
-              "Nuvem", "Senhas", "Serviços", "Golpes", "Checar", "IA"]
-QUEM = {"capybara": "Capybara, a guia", "tonho": "Seu Tonho, aprendiz", "jaci": "Jaci, a bibliotecária"}
+NOME_MUNDO = [m.get("nome_pt", m["nome"]) for m in json.loads((RAIZ / "conteudo/site.json").read_text(encoding="utf-8"))["mundos"]]
+QUEM = {"otter": "Otter, a coordenadora do porto", "davi": "Davi, assistente de projetos", "iara": "Mestra Iara, capitã do porto"}
+LETRAS = "ABCDEF"
+
+
+def exercicio_html(mi, k):
+    """A pergunta de revisão da missão, legível sem JavaScript: alternativas em lista e a resposta comentada num bloco que abre."""
+    ex = (mi.get("revisao") or [None])[0]
+    if not ex or ex.get("tipo") != "escolha":
+        return ""
+    ops = "".join(f'<li><span class="letra">{LETRAS[i]})</span> {rico(o["texto"]["pt"])}</li>' for i, o in enumerate(ex["opcoes"]))
+    certa = next(i for i, o in enumerate(ex["opcoes"]) if o["certa"])
+    porque = ex["opcoes"][certa].get("porque", {}).get("pt", "")
+    return f'''<div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>{rico(ex["enunciado"]["pt"])}</p>
+        <ol class="alternativas">{ops}</ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: {LETRAS[certa]}.</strong> {rico(porque)} {rico(ex["explica"]["pt"])}</p></details>
+      </div>'''
 
 
 def pagina_mundo(C, m):
     n = m["numero"]
     url = f"{URL}aulas/{n:02d}/"
-    titulo = f'{m["tema"]["pt"]}: aula aberta de informática básica · Otter.ops'
-    desc = f'Mundo {n:02d} do Otter.ops: {m["sabe"]["pt"]} Três situações da vila de Igará, com a ideia, as palavras do caso e a regra de cada uma.'
+    titulo = f'{m["tema"]["pt"]}: aula grátis com exercícios'
+    desc = f'Aula grátis do Otter.ops, mundo {n:02d}: {m["sabe"]["pt"]} Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.'
     termos = [plano(t["t"]["pt"] if isinstance(t["t"], dict) else t["t"]) for mid in m["missoes"] for t in C["missoes"][mid].get("termos", [])]
     ld = [{"@context": "https://schema.org", "@type": "LearningResource", "name": plano(m["tema"]["pt"]), "description": desc, "url": url,
            "inLanguage": "pt-BR", "isAccessibleForFree": True, "learningResourceType": ["Lesson", "Game"], "educationalLevel": "Iniciante",
@@ -136,14 +153,15 @@ def pagina_mundo(C, m):
       <p class="kicker">Missão {n:02d}.{k + 1}</p>
       <h2 id="c{k}">{e(mi["titulo"]["pt"])}</h2>
       <div class="caso-fala">
-        <img class="caso-retrato" src="../../img/retrato-{e(mi.get("quem") or "capybara")}.webp" alt="" width="88" height="88">
-        <p class="caso"><span class="caso-quem">{QUEM.get(mi.get("quem"), "Capybara")}</span> {rico(mi["abertura"]["pt"])}</p>
+        <img class="caso-retrato" src="../../img/retrato-{e(mi.get("quem") or "otter")}.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">{QUEM.get(mi.get("quem"), "Otter")}</span> {rico(mi["abertura"]["pt"])}</p>
       </div>
       {aparte_html(mi)}
       <h3>A ideia</h3>
       {blocos_html(mi["ideia"]["pt"])}
       {f'<h3>Palavras do caso</h3>{chr(10)}        <dl class="termos">{chr(10)}{ts}{chr(10)}        </dl>' if ts else ""}
       <p class="regra-aula"><span>Para o caderno:</span> {rico(mi["regra"]["pt"])}</p>
+      {exercicio_html(mi, k)}
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">{e(mi["titulo"]["en"])}. {rico(mi["regra"]["en"])}</p></details>
     </section>''')
     ant = f'<a href="../{n - 1:02d}/">‹ Mundo {n - 1:02d}</a>' if n > 1 else '<span></span>'
@@ -152,10 +170,10 @@ def pagina_mundo(C, m):
   <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo {n:02d}</nav>
   <img class="aula-cena" src="../../img/lugar-{n:02d}.webp" alt="" width="1200" height="480">
   <header class="aula-topo">
-    <p class="kicker">Aula aberta · Mundo {n:02d} · {NOME_MUNDO[n - 1]}</p>
+    <p class="kicker">Aula grátis · Mundo {n:02d} · {NOME_MUNDO[n - 1]}</p>
     <h1>{e(m["tema"]["pt"])}</h1>
     <p class="sub">Ao final, você sabe {e(m["sabe"]["pt"])[0].lower()}{e(m["sabe"]["pt"])[1:]}</p>
-    <p><a class="btn ouro" href="../../#/mundo/{n}">Praticar este mundo jogando</a></p>
+    <p><a class="btn ouro" href="../../#/mundo/{n}">Jogar esta aula</a></p>
   </header>
 {chr(10).join(blocos)}
   <nav class="vizinhos" aria-label="Outros mundos">{ant} {prox}</nav>
@@ -165,8 +183,8 @@ def pagina_mundo(C, m):
 
 def pagina_indice(C):
     url = URL + "aulas/"
-    titulo = "Aulas abertas de informática básica · Otter.ops"
-    desc = "As 12 aulas do Otter.ops para ler sem instalar nada: ligar o computador e usar mouse, toque e teclado; pastas e arquivos; navegar com segurança; e-mail e anexos; documentos; planilhas; nuvem e cópia de segurança; senhas e verificação em duas etapas; serviços públicos digitais; golpes; checar informações; e usar assistentes de IA com cuidado."
+    titulo = "Aulas grátis de gestão de projetos e processos · Otter.ops"
+    desc = "As 12 aulas do Otter.ops para ler sem instalar nada: escopo, EAP e estimativas, caminho crítico, equipes, riscos, Scrum e Kanban, mapa do processo, Lean, variação, gargalos e filas, mudança com as pessoas e indicadores."
     ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": titulo, "url": url, "itemListElement": [
         {"@type": "ListItem", "position": m["numero"], "url": f'{URL}aulas/{m["numero"]:02d}/', "name": plano(m["tema"]["pt"])} for m in C["mundos"]]}]
     atos = []
@@ -178,9 +196,9 @@ def pagina_indice(C):
   <nav class="trilha" aria-label="Você está em"><a href="../">Otter.ops</a> › Aulas</nav>
   <img class="aula-cena" src="../img/cena-fundo.webp" alt="" width="1600" height="1000">
   <header class="aula-topo">
-    <p class="kicker">Curso aberto · 12 mundos · 36 situações</p>
-    <h1>Aulas de informática básica</h1>
-    <p class="sub">{e(desc)} Cada aula resume o que o jogo ensina; para praticar com casos, dicas e revisão, jogue.</p>
+    <p class="kicker">Curso grátis · 12 mundos · 36 missões</p>
+    <h1>Aulas de gestão de projetos e processos</h1>
+    <p class="sub">{e(desc)} Cada aula resume o que o jogo ensina e traz exercícios com resposta comentada; para praticar no laboratório, com dicas e revisão, jogue.</p>
     <p><a class="btn ouro" href="../">Jogar o Otter.ops</a> <a class="btn couro" href="../ementa/">Ver a ementa</a></p>
   </header>
 {chr(10).join(atos)}

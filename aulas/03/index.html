@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Dependências e caminho crítico: aula grátis com exercícios</title>
+<meta name="description" content="Aula grátis do Otter.ops, mundo 03: Montar um cronograma e encontrar o caminho crítico. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.">
+<link rel="canonical" href="https://yucavalcante.com/otter-ops/aulas/03/">
+<meta name="theme-color" content="#efe5cb">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="preload" href="../../fontes/fraunces-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fontes/atkinson-luma-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="article">
+<meta property="og:title" content="Dependências e caminho crítico: aula grátis com exercícios">
+<meta property="og:description" content="Aula grátis do Otter.ops, mundo 03: Montar um cronograma e encontrar o caminho crítico. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.">
+<meta property="og:url" content="https://yucavalcante.com/otter-ops/aulas/03/">
+<meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=17">
+<link rel="stylesheet" href="../../css/aula.css?v=5">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Dependências e caminho crítico",
+  "description": "Aula grátis do Otter.ops, mundo 03: Montar um cronograma e encontrar o caminho crítico. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.",
+  "url": "https://yucavalcante.com/otter-ops/aulas/03/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "TI, II, TT, IT",
+   "Defasagem e antecipação",
+   "Marco",
+   "Dependência arbitrária",
+   "Caminho crítico",
+   "Folga total",
+   "Folga livre",
+   "Ida e volta",
+   "Compressão (crashing)",
+   "Paralelismo (fast tracking)",
+   "Custo indireto",
+   "Valor esperado"
+  ],
+  "image": "https://yucavalcante.com/otter-ops/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Otter.ops · Curso de gestão de projetos e processos grátis",
+   "url": "https://yucavalcante.com/otter-ops/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Otter.ops",
+    "item": "https://yucavalcante.com/otter-ops/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/otter-ops/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Dependências e caminho crítico",
+    "item": "https://yucavalcante.com/otter-ops/aulas/03/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+    <a class="marca" href="../../">Otter<b>.ops</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><a class="btn couro mini" lang="en" href="../../ementa/?lang=en" aria-label="English: course syllabus">English</a><a class="btn ouro mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 03</nav>
+  <img class="aula-cena" src="../../img/lugar-03.webp" alt="" width="1200" height="480">
+  <header class="aula-topo">
+    <p class="kicker">Aula grátis · Mundo 03 · Prazos</p>
+    <h1>Dependências e caminho crítico</h1>
+    <p class="sub">Ao final, você sabe montar um cronograma e encontrar o caminho crítico.</p>
+    <p><a class="btn ouro" href="../../#/mundo/3">Jogar esta aula</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 03.1</p>
+      <h2 id="c0">Quem espera por quem</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-davi.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Davi, assistente de projetos</span> Davi montou o cronograma da laje do Cais 3 em fila indiana: cada tarefa começa quando a anterior termina, 26 dias no total. Parece prudente, mas está errado nos dois sentidos. A Turma do Concreto avisou que o concreto precisa de 7 dias de cura antes da desforma, e o Davi pôs a desforma no dia seguinte à concretagem. Ao mesmo tempo, a demolição pode começar 2 dias depois do início do escoramento, sem esperar ele acabar. A Otter resumiu: “o plano está lento onde dava para sobrepor e rápido onde o concreto não deixa”.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>O cronograma em rede (método do diagrama de precedência) põe as tarefas em caixas e as <strong>dependências</strong> em setas. São quatro tipos:</p>
+      <ul class="lista-ideia"><li><strong>Término-início (TI)</strong>: B só começa quando A termina. O mais comum: concretar depois de demolir.</li><li><strong>Início-início (II)</strong>: B só começa depois que A começa. Demolir pode começar quando o escoramento já começou.</li><li><strong>Término-término (TT)</strong>: B só termina depois que A termina. A inspeção elétrica só pode acabar depois que os cabos acabarem.</li><li><strong>Início-término (IT)</strong>: B só termina depois que A começa. Raro: o cais velho só para de operar quando a balsa provisória começa a operar.</li></ul>
+      <p>A <strong>defasagem</strong> (espera) é um tempo obrigatório entre as duas pontas da seta, sem trabalho e sem recurso: os 7 dias de cura são TI com defasagem de +7. Uma <strong>antecipação</strong> é defasagem negativa: TI com −2 permite começar o pavimento 2 dias antes do fim da montagem.</p>
+      <p>Nem toda seta é igual em força:</p>
+      <ul class="lista-ideia"><li><strong>Obrigatória</strong>: vem da física ou do contrato (não se monta viga sem estaca).</li><li><strong>Arbitrária</strong> (preferencial): é costume ou boa prática; pode ser revista quando é preciso ganhar tempo.</li><li><strong>Externa</strong>: depende de alguém de fora (licença ambiental, entrega do Estaleiro).</li></ul>
+      <p><strong>Marcos</strong> são eventos de duração zero (ordem de serviço, laje liberada): não consomem tempo, mas marcam compromissos e pontos de controle. <strong>Restrições de data</strong> vêm de fora: “não iniciar antes de 10/03” (a licença só sai então), “terminar até 30/11” (inauguração marcada). Use poucas: cada restrição força datas e pode esconder a folga real que a rede calcularia.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>TI, II, TT, IT</dt><dd>Tipos de dependência: término-início, início-início, término-término e início-término.</dd></div>
+          <div><dt>Defasagem e antecipação</dt><dd>Defasagem: espera obrigatória sem trabalho entre tarefas (como a cura). Antecipação: defasagem negativa, sobreposição.</dd></div>
+          <div><dt>Marco</dt><dd>Evento de duração zero que marca um compromisso ou ponto de controle.</dd></div>
+          <div><dt>Dependência arbitrária</dt><dd>Sequência escolhida por costume ou boa prática, não por necessidade; pode ser revista.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Cada seta tem <strong>tipo</strong> (TI, II, TT, IT) e pode ter <strong>defasagem</strong> ou <strong>antecipação</strong>. Respeite as obrigatórias, desconfie das arbitrárias e use <strong>marcos</strong> para compromissos.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>Por que os 7 dias de cura do concreto entram como defasagem, e não como uma tarefa da Turma do Concreto?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Porque defasagem não aparece no caminho crítico e, assim, a cura não atrasa o fim da obra</li><li><span class="letra">B)</span> Porque durante a cura ninguém trabalha nem é alocado: é só tempo que precisa passar antes da desforma</li><li><span class="letra">C)</span> Porque o software de cronograma não aceita tarefas com mais de 5 dias seguidos sem nenhum recurso alocado</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Isso: defasagem é espera sem recurso. Como tarefa, ela prenderia a Turma do Concreto à toa. <strong>Defasagem</strong> representa tempo que precisa passar sem trabalho (cura, secagem, prazo legal). Pode, sim, estar no caminho crítico.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Who waits for whom. Every arrow has a <strong>type</strong> (FS, SS, FF, SF) and may have a <strong>lag</strong> or <strong>lead</strong>. Respect the mandatory ones, question the discretionary ones and use <strong>milestones</strong> for commitments.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 03.2</p>
+      <h2 id="c1">O caminho que não pode atrasar</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-otter.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Otter, a coordenadora do porto</span> A rede completa do Cais 3 tem oito tarefas e termina no dia 50, exatamente no prazo da inauguração. Hoje cedo o Estaleiro Maré Alta avisou que as vigas vão levar 27 dias em vez de 20. Davi entrou em pânico (“atrasou uma semana inteira!”) e já quer pagar hora extra para a turma das estacas. A Otter pediu calma: “antes de gastar um real, descubra se as vigas estavam no caminho crítico, quanta folga elas tinham, e se aquela seta da encomenda precisa mesmo estar ali”.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>O <strong>método do caminho crítico</strong> faz duas passadas pela rede:</p>
+      <ul class="lista-ideia"><li><strong>Ida</strong>: para cada tarefa, o <strong>início cedo</strong> é o maior <strong>fim cedo</strong> entre os predecessores (todos precisam ter terminado), e fim cedo = início cedo + duração. O maior fim cedo é o fim do projeto.</li><li><strong>Volta</strong>: partindo do fim do projeto, o <strong>fim tarde</strong> de cada tarefa é o menor <strong>início tarde</strong> entre os sucessores, e início tarde = fim tarde − duração.</li></ul>
+      <p>Com as duas passadas:</p>
+      <ul class="lista-ideia"><li><strong>Folga total</strong> = início tarde − início cedo: quanto a tarefa pode atrasar <strong>sem atrasar o projeto</strong>.</li><li><strong>Folga livre</strong> = início cedo do sucessor − fim cedo da tarefa: quanto ela pode atrasar <strong>sem atrasar ninguém</strong>. É sempre menor ou igual à folga total.</li><li><strong>Caminho crítico</strong>: a sequência de tarefas com folga total mínima (zero, quando a volta parte do fim cedo). Qualquer atraso nele atrasa o projeto, dia por dia. Pode haver mais de um.</li></ul>
+      <p>O que o profissional sabe e o iniciante esquece:</p>
+      <ul class="lista-ideia"><li>A folga é do <strong>caminho</strong>, não da tarefa: se a primeira tarefa de uma cadeia gasta a folga, as seguintes ficam sem.</li><li>O caminho crítico <strong>muda</strong> quando as durações mudam. Atraso maior que a folga transforma um caminho folgado em crítico, e o antigo crítico ganha folga. Recalcule a cada notícia.</li><li>Caminhos <strong>quase críticos</strong> (folga de 1 ou 2 dias) merecem quase a mesma atenção.</li><li>Quanto mais caminhos <strong>convergem</strong> numa tarefa, maior a chance de ela começar tarde: basta um deles atrasar.</li><li>Antes de comprar tempo, procure tempo de graça: uma <strong>dependência arbitrária</strong> desfeita pode encurtar o caminho sem custo.</li></ul>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Caminho crítico</dt><dd>Sequência de tarefas com folga total mínima; define o fim do projeto.</dd></div>
+          <div><dt>Folga total</dt><dd>Quanto uma tarefa pode atrasar sem atrasar o fim do projeto: início tarde − início cedo.</dd></div>
+          <div><dt>Folga livre</dt><dd>Quanto uma tarefa pode atrasar sem atrasar o início cedo de nenhum sucessor.</dd></div>
+          <div><dt>Ida e volta</dt><dd>Ida calcula inícios e fins cedo; volta calcula os tardios. A diferença é a folga.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> O <strong>caminho crítico</strong> é o de folga total mínima, e ele <strong>muda</strong> quando as durações mudam: recalcule a cada notícia, procure tempo de graça nas setas arbitrárias e só então pense em gastar.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>Por que pagar hora extra numa tarefa fora do caminho crítico não adianta o fim do projeto?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Porque hora extra sempre gera retrabalho, e o retrabalho acaba consumindo todo o tempo que seria ganho</li><li><span class="letra">B)</span> Porque o fim é definido pelo caminho sem folga; encurtar uma tarefa que já tem folga só aumenta essa folga</li><li><span class="letra">C)</span> Porque tarefas fora do caminho crítico não podem ser aceleradas por regra de contrato com as empreiteiras</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Isso: a tarefa folgada termina antes e fica esperando do mesmo jeito. O dinheiro vira folga, não prazo. Só encurta o projeto quem está no caminho crítico. E, ao encurtá-lo, confira se outro caminho virou crítico.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">The path that can&#x27;t slip. The <strong>critical path</strong> is the one with minimum total float, and it <strong>moves</strong> when durations change: recalculate with every piece of news, look for free time in discretionary arrows and only then think about spending.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 03.3</p>
+      <h2 id="c2">O guindaste atrasou</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-iara.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Mestra Iara, capitã do porto</span> Dia 15 da obra. A empresa do guindaste avisou que a máquina das estacas chega com 6 dias de atraso: a cravação passa de 15 para 21 dias, e o fim, do dia 50 para o 56. O contrato com a Prefeitura cobra multa de R$ 5.000 por dia depois do dia 50, e cada dia a mais de canteiro custa R$ 2.000 de custo indireto (vigilância, aluguel de contêineres, energia, encarregado). Davi já ligou para todas as turmas pedindo hora extra “em tudo”. A Mestra Iara reuniu a equipe no Canteiro do Cais 3: “cada real gasto precisa salvar mais do que custa. Quero a conta, quero o caminho crítico, e quero que me digam o que vocês não conseguem garantir”.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>Recuperar prazo tem nome geral: <strong>compressão de cronograma</strong>. São duas técnicas e duas saídas honestas.</p>
+      <ul class="lista-ideia"><li><strong>Compressão</strong> (*crashing*): pôr mais recurso numa tarefa <strong>crítica</strong> (turno extra, segundo equipamento). Custa dinheiro. Compare o <strong>custo por dia</strong> com o que <strong>um dia de atraso</strong> custa: multa + custo indireto. Comprima do mais barato para o mais caro, um dia de cada vez, e <strong>recalcule o caminho crítico</strong> a cada passo: ele pode mudar, e comprimir tarefa que ganhou folga é dinheiro jogado fora. Toda tarefa tem um limite: depois de certo ponto, mais gente atrapalha.</li><li><strong>Paralelismo</strong> (*fast tracking*): sobrepor tarefas que eram em sequência (TI vira II com defasagem). Custa pouco em dinheiro, mas compra <strong>risco</strong>: retrabalho, se a tarefa de cima mudar depois que a de baixo começou. Avalie pelo <strong>valor esperado</strong> (probabilidade × custo, incluindo o tempo perdido) e pelo <strong>pior caso</strong>.</li><li><strong>Corte de escopo</strong>: entregar menos, só com aprovação do patrocinador e <strong>registro formal</strong> da mudança na linha de base. Nunca o que afeta segurança ou um critério de aceite obrigatório.</li><li><strong>Aceitar o atraso</strong>: quando recuperar o próximo dia custa mais do que pagar por ele, aceitar e comunicar cedo é a decisão certa. Nem todo atraso compensa recuperar.</li></ul>
+      <p>O <strong>custo indireto</strong> é o que corre todo dia enquanto o projeto existe, mesmo sem multa: por isso um dia ganho vale mais do que parece. E o <strong>custo direto</strong> de cada compressão sobe à medida que se espreme a tarefa: os primeiros dias costumam ser os mais baratos.</p>
+      <p>Por fim, a pergunta da Mestra Iara não é retórica: todo plano de recuperação tem uma <strong>limitação</strong> que precisa ser dita em voz alta, antes de virar surpresa.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Compressão (crashing)</dt><dd>Acrescentar recurso a uma tarefa crítica para encurtá-la, pagando por dia ganho.</dd></div>
+          <div><dt>Paralelismo (fast tracking)</dt><dd>Sobrepor tarefas que eram em sequência; ganha tempo em troca de risco de retrabalho.</dd></div>
+          <div><dt>Custo indireto</dt><dd>Custo que corre por dia de projeto (canteiro, vigilância, supervisão), independente do trabalho feito.</dd></div>
+          <div><dt>Valor esperado</dt><dd>Média ponderada pelas probabilidades: soma de probabilidade × resultado de cada cenário.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Comprima <strong>só o caminho crítico</strong>, do mais barato para o mais caro, <strong>enquanto</strong> o dia custar menos que multa + indireto; paralelismo se avalia pelo valor esperado e pelo pior caso; o que não compensa, <strong>aceite ou corte com registro</strong>, e diga a limitação.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>Depois de comprimir as estacas em 3 dias, o que é obrigatório fazer antes da próxima compressão?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Comprimir as outras tarefas na mesma proporção, para manter o cronograma equilibrado entre as turmas</li><li><span class="letra">B)</span> Recalcular o caminho crítico, porque ele pode ter mudado e a próxima tarefa pode ter ganhado folga</li><li><span class="letra">C)</span> Pedir ao patrocinador nova aprovação do termo de abertura, já que o cronograma foi alterado</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Isso: cada compressão muda a rede. Comprimir sem recalcular é como pagar por folga. Uma compressão de cada vez, recalculando o caminho crítico entre elas.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">The crane is late. Crash <strong>only the critical path</strong>, cheapest first, <strong>while</strong> a day costs less than penalty + indirect; judge fast tracking by expected value and worst case; what isn&#x27;t worth it, <strong>accept or cut with a record</strong>, and state the limitation.</p></details>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../02/">‹ Mundo 02</a> <a href="../04/">Mundo 04 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O porto de Luma, seus personagens, empresas e números são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/otter-ops/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/otter-ops">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>
