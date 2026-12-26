@@ -42,9 +42,9 @@ def B(x):
     return x if isinstance(x, dict) else L(x, x)
 
 
-# arte pintada em guache (img/*.webp), a mesma do jogo: cada desenho antigo vira o retrato correspondente
-PINTURA = {"p-capybara": ("retrato-otter", 256, 256), "p-aprendiz": ("retrato-davi", 256, 256), "p-mentora": ("retrato-iara", 256, 256)}
-CORPO = {"p-capybara": ("capybara-corpo", 615, 450), "p-aprendiz": ("davi-corpo", 510, 729), "p-mentora": ("iara-corpo", 1035, 372)}
+# arte do jogo (img/*.webp), em papel recortado: cada personagem tem o retrato e o corpo inteiro
+PINTURA = {"p-otter": ("retrato-otter", 256, 256), "p-aprendiz": ("retrato-davi", 256, 256), "p-mentora": ("retrato-iara", 256, 256)}
+CORPO = {"p-otter": ("otter-corpo", 560, 285), "p-aprendiz": ("davi-corpo", 300, 281), "p-mentora": ("iara-corpo", 420, 307)}
 
 
 def pintura(nome, cls="", corpo=False):
@@ -165,8 +165,8 @@ GUIA = C.get("guia", S["personagens"][0]["arte"])
 mapa_html = f'''
       <div class="mapa{" com-lugares" if LUGARES else ""}{" placa-embaixo" if M.get("placa") == "embaixo" else ""}{" mapa-celular" if MC else ""}" data-mapa>
         <div class="mapa-palco" style="--ar:{MW}/{MH}{f";--ar-cel:{MC['w']}/{MC['h']}" if MC else ""}">
-          <div class="mapa-arte" aria-hidden="true"><img src="../img/mapa-vila.webp" alt="" width="1600" height="1294"></div>{f"""
-          <div class="mapa-arte mapa-arte-cel" aria-hidden="true"><img src="../img/mapa-vila-cel.webp" alt="" width="800" height="1871" loading="lazy"></div>""" if MC else ""}
+          <div class="mapa-arte" aria-hidden="true"><img src="../img/mapa-porto.webp" alt="" width="1600" height="1648"></div>{f"""
+          <div class="mapa-arte mapa-arte-cel" aria-hidden="true"><img src="../img/mapa-porto-cel.webp" alt="" width="800" height="1648" loading="lazy"></div>""" if MC else ""}
           {trilha_svg}
           <ul class="atos-rot" aria-hidden="true">{atos_rot}</ul>
           <ol class="nos" aria-label="Mundos" data-aria-pt="Mundos" data-aria-en="Worlds">{nos_html}
@@ -377,7 +377,7 @@ princ_html = "".join(f'<li class="revela"><span class="pr-n" aria-hidden="true">
 course = {
     "@context": "https://schema.org", "@type": "Course", "name": S["seo"]["titulo"]["pt"],
     "description": S["seo"]["desc"]["pt"], "url": URL, "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": True,
-    "educationalLevel": S["nivel"], "teaches": S["seo"]["ensina"], "image": URL + "../img/capa.png",
+    "educationalLevel": S["nivel"], "teaches": S["seo"]["ensina"], "image": f"https://yucavalcante.com/{S['slug']}/img/og.jpg",
     "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"},
     "author": {"@type": "Person", "name": "Yury Cavalcante", "url": "https://yucavalcante.com/"},
     "offers": {"@type": "Offer", "price": 0, "priceCurrency": "BRL", "category": "Free"},
@@ -401,7 +401,7 @@ pagina = f'''<!doctype html>
 <meta property="og:title" content="{a(S["seo"]["titulo"]["pt"])}">
 <meta property="og:description" content="{a(S["seo"]["desc"]["pt"])}">
 <meta property="og:url" content="{URL}">
-<meta property="og:image" content="{URL}../img/capa.png">
+<meta property="og:image" content="https://yucavalcante.com/{S["slug"]}/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="pt_BR">
@@ -415,6 +415,7 @@ pagina = f'''<!doctype html>
 <script type="application/ld+json">
 {json.dumps(course, ensure_ascii=False, indent=1)}
 </script>
+<script src="/code-fauna/js/medicao.js" defer></script>
 </head>
 <body data-titulo-pt="{a(S["seo"]["titulo"]["pt"])}" data-titulo-en="{a(S["seo"]["titulo"]["en"])}" class="lado-{C["hero"].get("lado", "esquerda")}">
 <a class="skip" href="#principal">{T(L("Pular para o conteúdo", "Skip to content"))}</a>
@@ -443,7 +444,7 @@ pagina = f'''<!doctype html>
         </div>
         <ul class="stats">{stats_html}</ul>
       </div>
-      <div class="cena-arte" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset="../img/cena-fundo-cel.webp"><img class="cena-fundo" src="../img/cena-fundo.webp" alt="" width="1600" height="1000"></picture><img class="cena-capy" src="../img/otter-corpo.webp" alt="" width="615" height="450"></div>
+      <div class="cena-arte" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset="../img/cena-fundo-cel.webp"><img class="cena-fundo" src="../img/cena-fundo.webp" alt="" width="1600" height="1000"></picture><img class="cena-otter" src="../img/otter-corpo.webp" alt="" width="560" height="285"></div>
       {widget_html}
     </div>
   </section>
