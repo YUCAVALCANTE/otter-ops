@@ -71,8 +71,19 @@ function tracoMao(pts, amp = 0.85) {
   return out.map(([x0, y0], i) => `${i ? 'L' : 'M'}${x0.toFixed(1)},${y0.toFixed(1)}`).join(' ');
 }
 const A_MAO = /(^|\s)(ctl-|pn-|fila-curva|sim-|par-acum|par-80|lin-demanda|lin-ritmo|rec-cap)/;
+// Item 13: o texto dos eixos tem tamanho fixo NA TELA (14 px no computador, 13 px no celular), por mais que o gráfico
+// encolha ou estique com a viewBox. O CSS divide o tamanho pela escala do desenho (--esc-svg), medida aqui.
+// No celular a largura do desenho acompanha a da tela, para a escala ficar perto de 1 e o resto do gráfico respirar.
+const fsEixo = () => (estreito() ? 13 : 14);
+const largSvg = (larga, folga = 96) => (estreito() ? Math.round(Math.max(210, Math.min(340, (window.innerWidth || 390) - folga))) : larga);
+const medirSvg = svg => { const w = svg.getBoundingClientRect().width, vb = svg.viewBox?.baseVal; if (w && vb?.width) svg.style.setProperty('--esc-svg', (w / vb.width).toFixed(3)); };
+let obsSvg = null;
 const svgFig = (rotulo, w, hh, ...filhos) => {
   const svg = s('svg', { viewBox: `0 0 ${w} ${hh}`, class: 'lab-svg', role: 'img', 'aria-label': rotulo, preserveAspectRatio: 'xMidYMid meet' }, s('title', {}, rotulo), ...filhos);
+  if (typeof ResizeObserver !== 'undefined') {
+    obsSvg = obsSvg || new ResizeObserver(es => { for (const e0 of es) { if (!e0.target.isConnected) obsSvg.unobserve(e0.target); else medirSvg(e0.target); } });
+    obsSvg.observe(svg);
+  }
   // linhas e curvas dos dados viram traço à mão (a grade pontilhada fica reta, ao fundo)
   for (const el of svg.querySelectorAll('line, polyline')) {
     const cls = el.getAttribute('class') || '';
@@ -108,11 +119,11 @@ const eixosMao = (x0, y0, x1, y1) => s('g', { class: 'eixo-mao', 'aria-hidden': 
   s('path', { d: tracoMao([[x0, y0 - 2], [x0 + 0.6, y1]], 0.7) }), s('path', { d: tracoMao([[x0 - 2, y1], [x1, y1 - 0.8]], 0.7) }));
 // rótulos de gráfico que nunca caem em cima de ponto, curva ou outro rótulo: tenta as posições na ordem e fica com a
 // primeira livre (ou, se nenhuma estiver, com a que bate em menos coisas). A caixa ocupada entra nos obstáculos.
-const caixaTx = (x, y, t, anc = 'start', fs = 12) => { const w = String(t).length * fs * 0.62, x0 = anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x; return { x0, y0: y - fs * 0.9, x1: x0 + w, y1: y + fs * 0.3 }; };
+const caixaTx = (x, y, t, anc = 'start', fs = fsEixo()) => { const w = String(t).length * fs * 0.62, x0 = anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x; return { x0, y0: y - fs * 0.9, x1: x0 + w, y1: y + fs * 0.3 }; };
 const bate = (a, b, f = 2) => a.x0 < b.x1 + f && a.x1 > b.x0 - f && a.y0 < b.y1 + f && a.y1 > b.y0 - f;
 const caixasPontos = (pts, r = 6) => pts.map(([x, y]) => ({ x0: x - r, y0: y - r, x1: x + r, y1: y + r }));
 const caixasLinha = pts => { const cx = []; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 4)); for (let k = 0; k <= n; k++) { const x = ax + ((bx - ax) * k) / n, y = ay + ((by - ay) * k) / n; cx.push({ x0: x - 1.5, y0: y - 1.5, x1: x + 1.5, y1: y + 1.5 }); } } return cx; };
-function rotuloLivre(cands, t, obst, lim, fs = 12) {
+function rotuloLivre(cands, t, obst, lim, fs = fsEixo()) {
   let melhor = null, menor = Infinity;
   for (const c of cands) {
     const b = caixaTx(c.x, c.y, t, c.anc, fs);
@@ -311,6 +322,26 @@ export function laboratorio(ex) {
     colarReais();
   }
   desenhar();
+  // Ao abrir a etapa, o aparelho tem de aparecer na primeira tela. O CSS já encolhe o que vem antes dele; se ainda assim
+  // ele ficou abaixo da dobra (título longo, tela baixa), a página desce só o necessário, sem tirar o título de vista.
+  // O foco continua no título (o leitor de tela lê a tarefa primeiro); quem pediu menos movimento não vê animação.
+  const mostrarAparelho = (tentativa = 0) => {
+    if (!raiz.isConnected) { if (tentativa < 30) requestAnimationFrame(() => mostrarAparelho(tentativa + 1)); return; }
+    const corpo = raiz.closest('.foco-corpo'), t1 = corpo?.querySelector('h1');
+    if (!t1) return;
+    const piso = document.querySelector('.piso-botoes')?.getBoundingClientRect().top || innerHeight;
+    const cab = document.querySelector('.foco-topo');  // o cabeçalho só cobre o alto se ficar preso na tela
+    const topo = cab && /sticky|fixed/.test(getComputedStyle(cab).position) ? cab.getBoundingClientRect().bottom : 0;
+    const baixa = piso - topo < 600, q1 = t1.getBoundingClientRect();
+    const quer = baixa ? 130 : Math.min(matchMedia('(max-width: 760px)').matches ? 200 : 340, (piso - topo) * 0.45);
+    const falta = tela.getBoundingClientRect().top + quer - piso;
+    // em tela baixa (320 x 640) o alto do título pode subir, mas a última linha dele continua à vista
+    const desce = Math.min(falta, baixa ? q1.bottom - topo - 40 : q1.top - topo - 12);
+    if (desce < 8) return;
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('sem-movimento');
+    scrollBy({ top: desce, behavior: calmo ? 'auto' : 'smooth' });
+  };
+  requestAnimationFrame(() => requestAnimationFrame(() => mostrarAparelho()));
   return {
     el: raiz, recomecar,
     focar: () => tela.querySelector('button, input, select, textarea'),
@@ -445,7 +476,7 @@ function APARELHO_QUADRO(e, disparar, ex, ui) {
 }
 // diagrama de fluxo cumulativo: uma faixa por coluna, empilhadas de "Entregue" (embaixo) até a fila (em cima)
 function cfd(e) {
-  const W = estreito() ? 320 : 560, H = estreito() ? 190 : 210, m = { l: 34, r: 8, t: 10, b: 26 };
+  const W = largSvg(560), H = estreito() ? 190 : 210, m = { l: 34, r: 8, t: 10, b: 26 };
   const dias = [{ dia: 0, cols: e.inicioSim ? Object.fromEntries(e.colunas.map(c => [c.id, e.inicioSim.filter(x => x.col === c.id).length])) : {} }, ...e.historico];
   const cols = [...e.colunas].reverse();
   const total = Math.max(1, ...dias.map(d => cols.reduce((s0, c) => s0 + (d.cols[c.id] || 0), 0)));
@@ -554,6 +585,32 @@ function APARELHO_REDE(e, disparar, ex, ui) {
   const passoR = escalaFim > 120 ? 20 : escalaFim > 60 ? 10 : 5;
   const escala = Math.ceil((escalaFim + passoR * 0.25) / passoR) * passoR;
   const pc = v => `${(v / escala) * 100}%`;
+  // Item 11: ligação nova sem formulário. Toca-se na barra da tarefa que vem antes (origem) e depois na da que depende
+  // dela (destino); aí aparecem o carimbo do tipo e, à parte, a defasagem. Cada barra é um botão (Tab e Enter) com nome.
+  ui.nova = ui.nova && 'para' in ui.nova && ui.nova.v2 ? ui.nova : { v2: true, de: null, para: null, tipo: 'TI', def: 0, defAnt: 0 };
+  const nova = ui.nova;
+  const ligarPelaBarra = pode(ex, 'ligar');
+  const tocarBarra = id => {
+    if (!nova.de) { nova.de = id; ui.redesenhar(`liga-${id}`); anunciar(L(`Origem: ${nomeT(id)}. Agora toque na barra da tarefa que depende dela.`, `From: ${nomeT(id)}. Now tap the bar of the task that depends on it.`)); return; }
+    if (nova.de === id) { nova.de = null; nova.para = null; ui.redesenhar(`liga-${id}`); anunciar(L('Ligação nova desfeita.', 'New link cleared.')); return; }
+    nova.para = id; ui.redesenhar(`nova-tipo-${nova.tipo}`);
+    requestAnimationFrame(() => document.querySelector('[data-k="nova-ok"]')?.scrollIntoView({ block: 'nearest' }));
+  };
+  const rotBarra = t => nova.de === t.id ? L(`: origem da ligação nova (tocar de novo desfaz)`, `: start of the new link (tap again to clear)`)
+    : nova.para === t.id ? L(`: destino da ligação nova`, `: end of the new link`)
+    : nova.de ? L(`: ligar ${nomeT(nova.de)} → ${tx(t.nome)}`, `: link ${nomeT(nova.de)} → ${tx(t.nome)}`) : L(`: começar uma ligação a partir de ${tx(t.nome)}`, `: start a link from ${tx(t.nome)}`);
+  const limpaNova = () => { nova.de = null; nova.para = null; nova.def = 0; nova.defAnt = 0; };
+  const compositor = ligarPelaBarra ? h('div', { class: `rede-nova${nova.para ? ' pronta' : ''}`, role: 'group', 'aria-label': L('Ligação nova', 'New link') },
+    h('p', { class: 'rede-passo' }, h('span', { class: 'rede-passo-n', 'aria-hidden': 'true' }, nova.para ? '3' : nova.de ? '2' : '1'),
+      h('span', {}, !nova.de ? L('Ligação nova: toque na barra da tarefa que vem antes.', 'New link: tap the bar of the task that comes first.')
+        : !nova.para ? [L('Agora toque na barra da tarefa que depende de ', 'Now tap the bar of the task that depends on '), h('strong', {}, nomeT(nova.de)), '.']
+          : [h('strong', {}, nomeT(nova.de)), ' → ', h('strong', {}, nomeT(nova.para)), L(': escolha o tipo e ligue.', ': choose the type and link.')])),
+    nova.para ? carimbos(L('Tipo de dependência', 'Dependency type'), TIPOS_DEP(), nova.tipo, v => { nova.tipo = v; ui.redesenhar(`nova-tipo-${v}`); }, 'nova-tipo') : null,
+    nova.para ? h('div', { class: 'rede-defasagem' }, contador(L('Defasagem', 'Lag'), nova.def, v => { nova.def = v; ui.redesenhar(`nova-def-${v > nova.defAnt ? 'mais' : 'menos'}`); nova.defAnt = v; }, 'nova-def',
+      { min: -30, max: 30, mostrar: diasTx, ajuda: L('Dias de espera entre as duas; negativa = antecipação.', 'Days of wait between the two; negative = lead.') })) : null,
+    nova.de ? h('div', { class: 'rede-nova-botoes' },
+      nova.para ? btn(L(`Ligar ${nova.de} → ${nova.para}`, `Link ${nova.de} → ${nova.para}`), () => { const a = { a: 'ligar', de: nova.de, para: nova.para, tipo: nova.tipo, def: nova.def }; limpaNova(); disparar(a, { foco: `liga-${a.para}` }); }, { class: 'forte', 'data-k': 'nova-ok' }) : null,
+      btn(L('Cancelar', 'Cancel'), () => { const id = nova.de; limpaNova(); ui.redesenhar(`liga-${id}`); }, { class: 'mini', 'data-k': 'nova-cancelar', 'aria-label': L('Cancelar a ligação nova', 'Cancel the new link') })) : null) : null;
   // Gantt: uma linha por tarefa (nome em HTML, barra em SVG), com a folga em tracejado e a linha do prazo
   const linhas = r.tarefas.map(t => {
     const crit = verCriticas && r.criticas.includes(t.id);
@@ -569,7 +626,10 @@ function APARELHO_REDE(e, disparar, ex, ui) {
     return h('li', { class: `gantt-linha${crit ? ' critica' : ''}` },
       h('div', { class: 'gantt-rot' }, h('span', { class: 'gantt-nome' }, t.id !== tx(t.nome) ? h('b', { class: 'gantt-id' }, t.id) : null, tx(t.nome), t.tirada ? L(' (cortada)', ' (cut)') : ''),
         h('span', { class: 'gantt-info' }, info.join(' · ')), crit ? h('span', { class: 'visualmente-oculto' }, L(', no caminho crítico', ', on the critical path')) : null),
-      h('div', { class: 'gantt-trilho' }, estilo(barra, { '--passo': pc(passoR) })),
+      ligarPelaBarra ? h('button', { type: 'button', class: `gantt-trilho gantt-tocar${nova.de === t.id ? ' origem' : ''}${nova.para === t.id ? ' destino' : ''}${nova.de && nova.de !== t.id && !nova.para ? ' alvo' : ''}`,
+        'data-k': `liga-${t.id}`, 'aria-pressed': nova.de === t.id || nova.para === t.id ? 'true' : 'false', onclick: () => tocarBarra(t.id) },
+        estilo(barra, { '--passo': pc(passoR) }), vo(rotBarra(t)))
+        : h('div', { class: 'gantt-trilho' }, estilo(barra, { '--passo': pc(passoR) })),
       h('div', { class: 'gantt-acoes' },
         max && pode(ex, 'comprimir') ? btn(L(`Comprimir 1 ${unidade.replace(/s$/, '')} (${rs(t.comprimir.custoDia)})`, `Crash 1 ${unidade.replace(/s$/, '')} (${rs(t.comprimir.custoDia)})`), () => disparar({ a: 'comprimir', id: t.id, dias: 1 }), { class: 'mini', disabled: comp >= max || null, 'data-k': `comp-${t.id}`, 'aria-label': `${L('Comprimir 1 dia', 'Crash 1 day')}: ${tx(t.nome)} (${comp}/${max})` }) : null,
         comp && pode(ex, 'descomprimir') ? btn(L(`Desfazer −${comp}`, `Undo −${comp}`), () => disparar({ a: 'descomprimir', id: t.id }), { class: 'mini', 'data-k': `desc-${t.id}`, 'aria-label': `${L('Desfazer compressão', 'Undo crashing')}: ${tx(t.nome)}` }) : null,
@@ -580,29 +640,20 @@ function APARELHO_REDE(e, disparar, ex, ui) {
     h('div', { class: 'gantt-marcas' }, Array.from({ length: Math.floor(escala / passoR) + 1 }, (_, i) => estilo(h('span', { class: i === 0 ? 'zero' : (i * passoR) / escala > 0.97 ? 'fim' : '' }, String(i * passoR)), { left: pc(i * passoR) }))),
     e.prazo ? h('div', { class: 'gantt-prazo-linha' }, estilo(h('span', { class: `prazo${e.prazo / escala > 0.6 ? ' a-esquerda' : ''}` }, L(`prazo: ${nUn(e.prazo, unidade)}`, `deadline: ${nUn(e.prazo, unidade)}`)), { left: pc(e.prazo) })) : null);
   const gantt = h('figure', { class: 'lab-fig gantt' }, h('figcaption', {}, L(`Cronograma (Gantt), em ${unidade}`, `Schedule (Gantt), in ${unidade}`)),
-    h('div', { class: 'lab-carta' }, regua, h('ul', { class: 'gantt-lista' }, linhas)),
+    compositor, h('div', { class: 'lab-carta' }, regua, h('ul', { class: 'gantt-lista' }, linhas)),
     h('ul', { class: 'lab-legenda' }, verCriticas ? h('li', {}, h('i', { class: 'leg-critica', 'aria-hidden': 'true' }), L('caminho crítico', 'critical path')) : null,
       verFolgas ? h('li', {}, h('i', { class: 'leg-folga', 'aria-hidden': 'true' }), L('folga', 'float')) : null, e.prazo ? h('li', {}, h('i', { class: 'leg-prazo', 'aria-hidden': 'true' }), L('prazo', 'deadline')) : null),
     tabelaAlt(L('Datas de cada tarefa', 'Dates of each task'), [L('Tarefa', 'Task'), L('Duração', 'Duration'), L('Início cedo', 'Early start'), L('Fim cedo', 'Early finish'), L('Início tarde', 'Late start'), L('Fim tarde', 'Late finish'), ...(verFolgas ? [L('Folga total', 'Total float'), L('Folga livre', 'Free float')] : []), ...(verCriticas ? [L('Crítica', 'Critical')] : [])],
       r.tarefas.map(t => [tx(t.nome), fmt(t.dur), fmt(r.ES[t.id]), fmt(r.EF[t.id]), fmt(r.LS[t.id]), fmt(r.LF[t.id]), ...(verFolgas ? [fmt(r.TF[t.id]), fmt(r.FF[t.id])] : []), ...(verCriticas ? [r.criticas.includes(t.id) ? L('sim', 'yes') : L('não', 'no')] : [])])));
 
   // ligações
-  const opsT = e.tarefas.map(t => [t.id, `${t.id !== tx(t.nome) ? `${t.id} · ` : ''}${tx(t.nome)}`]);
-  ui.nova = ui.nova || { de: e.tarefas[0]?.id, para: e.tarefas[1]?.id, tipo: 'TI', def: 0, defAnt: 0 };
-  const nova = ui.nova;
   const ligacoes = h('details', { class: 'lab-gaveta', 'data-k': 'gav-deps', open: (pode(ex, 'ligar') && (ex.permite || usaMeta(ex, 'ligado', 'depsCertas'))) || null },
     h('summary', {}, L(`Ligações entre tarefas (${e.deps.length})`, `Links between tasks (${e.deps.length})`)),
     h('ul', { class: 'rede-deps' }, e.deps.map(d => h('li', {}, h('span', {}, `${nomeT(d.de)} → ${nomeT(d.para)}`, h('small', {}, ` ${siglaDep(d.tipo)}${d.def ? ` ${d.def > 0 ? '+' : ''}${d.def}` : ''}`)),
       pode(ex, 'paralelizar') && d.tipo === 'TI' && (ex.permite || usaMeta(ex, 'fimAte')) ? btn(L('Paralelizar', 'Fast-track'), () => { ui.par = `${d.de}>${d.para}`; ui.redesenhar(`par-def-${d.de}-${d.para}`); }, { class: 'mini', 'data-k': `par-${d.de}-${d.para}`, 'aria-label': `${L('Paralelizar', 'Fast-track')}: ${nomeT(d.de)} → ${nomeT(d.para)}` }) : null,
       ui.par === `${d.de}>${d.para}` ? h('div', { class: 'rede-par' }, contador(L('Começar quantos dias depois do início?', 'Start how many days after the start?'), ui.parDef ?? 0, v => { ui.parDef = v; ui.redesenhar(`par-def-${d.de}-${d.para}-${v > (ui.parAnt ?? 0) ? 'mais' : 'menos'}`); ui.parAnt = v; }, `par-def-${d.de}-${d.para}`, { min: 0, max: Math.max(1, (e.tarefas.find(t => t.id === d.de)?.dur || 10)), mostrar: diasTx }),
         btn(L('Paralelizar assim', 'Fast-track like this'), () => { const def = ui.parDef ?? 0; ui.par = null; ui.parDef = null; disparar({ a: 'paralelizar', de: d.de, para: d.para, def }); }, { class: 'mini forte', 'data-k': `par-ok-${d.de}-${d.para}` })) : null,
-      pode(ex, 'desligar') ? btn(L('Desligar', 'Unlink'), () => disparar({ a: 'desligar', de: d.de, para: d.para }), { class: 'mini', 'data-k': `desl-${d.de}-${d.para}`, 'aria-label': `${L('Desligar', 'Unlink')}: ${nomeT(d.de)} → ${nomeT(d.para)}` }) : null))),
-    pode(ex, 'ligar') ? h('details', { class: 'rede-nova', 'data-k': 'gav-nova', open: !estreito() || null }, h('summary', {}, L('Fazer uma ligação nova', 'Make a new link')),
-      fichas(L('Ligar de', 'Link from'), opsT, nova.de, v => { nova.de = v; ui.redesenhar(`nova-de-${v}`); }, 'nova-de', { cls: 'rede-tarefas' }),
-      fichas(L('para', 'to'), opsT.filter(([id]) => id !== nova.de), nova.para, v => { nova.para = v; ui.redesenhar(`nova-para-${v}`); }, 'nova-para', { cls: 'rede-tarefas' }),
-      carimbos(L('Tipo de dependência', 'Dependency type'), TIPOS_DEP(), nova.tipo, v => { nova.tipo = v; ui.redesenhar(`nova-tipo-${v}`); }, 'nova-tipo'),
-      contador(L('Defasagem (− antecipa)', 'Lag (− = lead)'), nova.def, v => { nova.def = v; ui.redesenhar(`nova-def-${v > nova.defAnt ? 'mais' : 'menos'}`); nova.defAnt = v; }, 'nova-def', { min: -30, max: 30, mostrar: diasTx }),
-      btn(nova.de && nova.para ? L(`Ligar ${nova.de} → ${nova.para}`, `Link ${nova.de} → ${nova.para}`) : L('Ligar', 'Link'), () => disparar({ a: 'ligar', de: nova.de, para: nova.para, tipo: nova.tipo, def: nova.def }), { class: 'forte', 'data-k': 'nova-ok' })) : null);
+      pode(ex, 'desligar') ? btn(L('Desligar', 'Unlink'), () => disparar({ a: 'desligar', de: d.de, para: d.para }), { class: 'mini', 'data-k': `desl-${d.de}-${d.para}`, 'aria-label': `${L('Desligar', 'Unlink')}: ${nomeT(d.de)} → ${nomeT(d.para)}` }) : null))));
 
   const eventos = e.eventos.length ? secao(L('Notícias do cais', 'News from the dock'), h('ul', { class: 'lab-cartoes' }, e.eventos.map(ev => papel(ev.id, { tag: 'li', class: `rede-evento${e.ocorridos.includes(ev.id) ? ' feito' : ''}` },
     h('p', {}, tx(ev.texto)),
@@ -640,7 +691,7 @@ function APARELHO_RECURSOS(e, disparar, ex, ui) {
   const unidade = un(e, L('dias', 'days'));
   const nomeP = id => tx(e.pessoas.find(p => p.id === id)?.nome) || '—';
   const nDias = Math.max(e.dias, r.fim);
-  const W = 320, H = 120, ml = 24, mr = 4, mt = 8, mb = 18;
+  const W = estreito() ? largSvg(320, 133) : 290, H = 124, ml = 28, mr = 4, mt = 8, mb = 20;
   const pessoas = e.pessoas.map(p => {
     const util = p.cap * e.foco, carga = r.carga[p.id];
     const maxY = Math.max(p.cap, ...carga) || 1;
@@ -718,15 +769,24 @@ function APARELHO_RISCOS(e, disparar, ex, ui) {
   for (let p = n; p >= 1; p--) for (let i = 1; i <= n; i++) {
     const z = M.zonaRisco(p, i, e.zonas);
     const aqui = e.itens.filter(x => R.pEf(x) === p && x.i === i);
-    casas.push(h('div', { class: `rk-casa z-${z}`, role: 'img', 'aria-label': `${L('probabilidade', 'probability')} ${p}, ${L('impacto', 'impact')} ${i}: ${L('zona', 'zone')} ${NOME_ZONA()[z]}${aqui.length ? `; ${aqui.map(x => tx(x.texto)).join('; ')}` : ''}` },
+    casas.push(h('div', { class: `rk-casa z-${z}`, role: 'img', 'aria-label': `${L('probabilidade', 'probability')} ${p}, ${L('impacto', 'impact')} ${i}: ${L('zona', 'zone')} ${NOME_ZONA()[z]}${aqui.length ? `; ${aqui.map(x => `${L('item', 'item')} ${num0(x.id)}: ${tx(x.texto)}`).join('; ')}` : ''}` },
       h('span', { class: 'rk-z', 'aria-hidden': 'true' }, NOME_ZONA()[z][0].toUpperCase()), aqui.map(x => h('span', { class: `rk-alfinete t-${R.tipoDe(x)}`, 'aria-hidden': 'true' }, String(num0(x.id))))));
   }
-  const matriz = h('figure', { class: 'lab-fig rk-fig' }, h('figcaption', {}, L('Matriz de probabilidade e impacto', 'Probability and impact matrix')),
+  // item 12: cada item avaliado é um alfinete com o MESMO número do registro, espetado na casa dele; os que ainda não têm
+  // probabilidade e impacto esperam numa fila embaixo da matriz, também numerados. Num laboratório em que nenhum item
+  // pode ganhar casa (só classificar ou só responder), a matriz não aparece: ela ficaria vazia com uma legenda que mente.
+  const semCasa = e.itens.filter(x => x.tipo !== 'problema' && R.tipoDe(x) !== 'problema' && !(R.pEf(x) && x.i));
+  const temMatriz = pode(ex, 'avaliar') || e.itens.some(x => x.i != null);
+  const alfinete = x => h('span', { class: `rk-alfinete t-${R.tipoDe(x)}`, 'aria-hidden': 'true' }, String(num0(x.id)));
+  const matriz = !temMatriz ? null : h('figure', { class: 'lab-fig rk-fig' }, h('figcaption', {}, L('Matriz de probabilidade e impacto', 'Probability and impact matrix')),
     h('div', { class: 'rk-matriz-moldura' }, h('p', { class: 'rk-eixo-y' }, L('Probabilidade →', 'Probability →')),
       h('div', { class: 'rk-matriz', role: 'group', 'aria-label': L('Matriz de riscos', 'Risk matrix') }, casas),
       h('div', { class: 'rk-num-x', 'aria-hidden': 'true' }, Array.from({ length: n }, (_, i) => h('span', {}, String(i + 1)))),
       h('p', { class: 'rk-eixo-x' }, L('Impacto →', 'Impact →'))),
-    h('p', { class: 'lab-ajuda' }, L('A = zona alta, M = média, B = baixa. Os números são os itens do registro.', 'H = high zone, M = medium, L = low. The numbers are the register items.')));
+    semCasa.length ? h('p', { class: 'rk-fila' }, h('span', { class: 'rk-fila-rot' }, L('Ainda sem casa:', 'Not placed yet:')), semCasa.map(alfinete),
+      vo(semCasa.map(x => `${num0(x.id)}. ${tx(x.texto)}`).join('; '))) : null,
+    h('p', { class: 'lab-ajuda' }, h('span', { class: 'rk-chave', 'aria-hidden': 'true' }, h('span', { class: 'rk-alfinete t-risco' }, '1')),
+      L(' cada alfinete é o item de mesmo número no registro. Letra no canto: A = zona alta, M = média, B = baixa.', ' each pin is the item with the same number in the register. Corner letter: H = high zone, M = medium, L = low.')));
   const donos = e.donos ? e.donos.map(d => tx(d)) : DONOS_PADRAO;
   const itens = h('ol', { class: 'rk-itens' }, e.itens.map((x, k) => {
     const tipo = R.tipoDe(x), v = R.vme(x), v0 = R.vme(x, false);
@@ -747,7 +807,7 @@ function APARELHO_RISCOS(e, disparar, ex, ui) {
         pode(ex, 'dono') && (ex.permite || usaMeta(ex, 'todosComDono')) ? fichas(L('Dono', 'Owner'), donos.map(d => [d, d]), x.dono || null, v1 => disparar({ a: 'dono', id: x.id, quem: v1 || null }), `dono-${x.id}`, { desmarca: true }) : null,
         pode(ex, 'gatilho') && ex.permite ? campoTexto(L('Gatilho (sinal de que vai acontecer)', 'Trigger (sign it\'s about to happen)'), x.gatilho, v1 => disparar({ a: 'gatilho', id: x.id, v: v1 }, { foco: `gat-${x.id}-abrir` }), `gat-${x.id}`, ui) : null,
         h('p', { class: 'rk-res' }, z ? `${L('Zona', 'Zone')} ${NOME_ZONA()[z]}` : (pode(ex, 'avaliar') ? L('Ainda não avaliado', 'Not assessed yet') : ''),
-          verVme && v != null && tipo !== 'problema' ? `${z ? ' · ' : ''}VME ${rs(v0)}${x.resposta && v !== v0 ? ` → ${rs(v)} ${L('com a resposta', 'with the response')}` : ''}` : ''),
+          verVme && v != null && tipo !== 'problema' ? `${z || pode(ex, 'avaliar') ? ' · ' : ''}VME ${rs(v0)}${x.resposta && v !== v0 ? ` → ${rs(v)} ${L('com a resposta', 'with the response')}` : ''}` : ''),
       ] });
   }));
   const lado = [verVme || e.orcamento != null ? numeros(L('Exposição', 'Exposure'), [
@@ -762,7 +822,9 @@ function APARELHO_RISCOS(e, disparar, ex, ui) {
       return alavanca(L('Reserva de contingência', 'Contingency reserve'), e.reserva, v => disparar({ a: 'reserva', v }), 'reserva', { max: mx, passo: passoRedondo(mx, ex, 'reservaEntre'), mostrar: rs }); })() : null].filter(Boolean);
   const registro = secao(L('Registro', 'Register'), itens);
   // sem painel de exposição, o registro sobe para o lado da matriz (nada de meia prancha vazia)
-  return prancha(L('Registro e matriz de riscos', 'Risk register and matrix'),
+  const titulo = matriz ? L('Registro e matriz de riscos', 'Risk register and matrix') : L('Registro de riscos', 'Risk register');
+  if (!matriz) return prancha(titulo, lado.length ? h('div', { class: 'rk-lado rk-lado-largo' }, lado) : null, registro);
+  return prancha(titulo,
     lado.length ? h('div', { class: 'rk-mesa' }, matriz, h('div', { class: 'rk-lado' }, lado)) : null,
     lado.length ? registro : h('div', { class: 'rk-mesa com-registro' }, matriz, registro));
 }
@@ -789,7 +851,7 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
     linhaDe[x.id] = outro != null && linhaDe[outro] != null ? linhaDe[outro] : nLinhas++;
   }
   // letra do diagrama: ~13 px na tela (o SVG é desenhado na largura em que vai aparecer)
-  const larguraMax = estreito() ? Math.max(220, Math.min(360, (window.innerWidth || 390) - 88)) : 660, fs = estreito() ? 13.5 : 14, lh = fs + 2;
+  const larguraMax = estreito() ? Math.max(220, Math.min(360, (window.innerWidth || 390) - 88)) : 660, fs = estreito() ? 14.5 : 14, lh = fs + 2;
   const faixa = Math.min(170, (larguraMax - 4) / nR);
   const maxCar = Math.max(7, Math.floor((faixa - 12) / (fs * 0.56)));
   const quebra = (t, max, nmax = 4) => { const pal = String(t).split(/\s+/); const ls = ['']; for (const p of pal) { if ((ls.at(-1) + ' ' + p).trim().length > max && ls.at(-1)) ls.push(p); else ls[ls.length - 1] = (ls.at(-1) + ' ' + p).trim(); } return ls.length > nmax ? [...ls.slice(0, nmax - 1), `${ls.slice(nmax - 1).join(' ').slice(0, max - 1)}…`] : ls; };
@@ -844,7 +906,7 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
   // linha do tempo do fluxo de valor: espera em cima, trabalho embaixo, uma coluna por etapa
   const blocos = c.blocos;
   const totalT = Math.max(1, c.lead);
-  const Wl = estreito() ? 320 : 600, Hl = 64;
+  const Wl = largSvg(600), Hl = 64;
   let xAc = 0; const inicioDe = {};
   const vsm = svgFig(L('Linha do tempo do fluxo de valor: espera e trabalho de cada etapa', 'Value stream timeline: wait and work of each step'), Wl, Hl,
     blocos.map(b => {
@@ -910,7 +972,7 @@ function APARELHO_CONTROLE(e, disparar, ex, ui) {
   const vals = c.valores, n = vals.length, por = e.por;
   const rotPt = i => tx(e.rotulos[i]) || L(`ponto ${i + 1}`, `point ${i + 1}`);
   const lsc = i => (Array.isArray(c.lsc) ? c.lsc[i] : c.lsc), lic = i => (Array.isArray(c.lic) ? c.lic[i] : c.lic);
-  const W = estreito() ? 330 : 620, H = estreito() ? 210 : 250, m = { l: 40, r: 10, t: 12, b: 26 };
+  const W = largSvg(620), H = estreito() ? 210 : 250, m = { l: 40, r: 10, t: 12, b: 26 };
   const cands = [...vals, ...(e.calculado ? [...vals.map((_, i) => lsc(i)), ...vals.map((_, i) => lic(i))] : []), e.espec?.lse, e.espec?.lie].filter(v => typeof v === 'number' && isFinite(v)).map(v => v * por);
   let yMin = Math.min(...cands), yMax = Math.max(...cands); const folga = (yMax - yMin) * 0.12 || 1; yMin = Math.max(e.naoNegativo || e.tipo !== 'i' ? 0 : -Infinity, yMin - folga); yMax += folga;
   const x = i => esc(i, 0, Math.max(1, n - 1), m.l, W - m.r), y = v => esc(v * por, yMin, yMax, H - m.b, m.t);
@@ -963,7 +1025,7 @@ function APARELHO_CONTROLE(e, disparar, ex, ui) {
     const ordem = e.ordemPareto.map(id => e.pareto.find(p => p.id === id));
     const peso = p => M.helpers.CONTROLE.pesoPareto(e, p);
     const total = ordem.reduce((t, p) => t + peso(p), 0) || 1;
-    const Wp = estreito() ? 330 : 560, Hp = 200, mp = { l: 40, r: 40, t: 12, b: 34 };
+    const Wp = largSvg(560), Hp = 200, mp = { l: 40, r: 40, t: 12, b: 34 };
     const bw = (Wp - mp.l - mp.r) / ordem.length;
     const maxV = Math.max(...ordem.map(peso)) || 1;
     let ac = 0;
@@ -1002,7 +1064,7 @@ function APARELHO_CONTROLE(e, disparar, ex, ui) {
 function APARELHO_LINHA(e, disparar, ex, ui) {
   const c = M.linhaCalc(e);
   const u = un(e, L('itens/h', 'items/h'));
-  const W = estreito() ? 330 : 600, linhaH = 34, m = { l: estreito() ? 96 : 130, r: 44, t: 8, b: 22 };
+  const W = largSvg(600), linhaH = 34, m = { l: estreito() ? 96 : 130, r: 44, t: 8, b: 22 };
   const H = m.t + m.b + linhaH * e.estacoes.length;
   const maxV = Math.max(e.demanda, ...c.est.map(s0 => s0.cap), e.ritmo || 0) * 1.1;
   const x = v => esc(v, 0, maxV, m.l, W - m.r);
@@ -1045,7 +1107,7 @@ function APARELHO_LINHA(e, disparar, ex, ui) {
     const r = e.sim;
     let grafSim = null;
     if (r) {
-      const Ws = estreito() ? 330 : 600, Hs = 170, ms = { l: 40, r: 10, t: 10, b: 40 };
+      const Ws = largSvg(600), Hs = 170, ms = { l: 40, r: 10, t: 10, b: 40 };
       const maxP = Math.max(1, r.horas.at(-1).produzido, e.horas * c.capGargalo);
       const xs = hh => esc(hh, 0, e.horas, ms.l, Ws - ms.r), ys = v => esc(v, 0, maxP, Hs - ms.b, ms.t);
       const linhaIdeal = s('line', { x1: xs(0), y1: ys(0), x2: xs(e.horas), y2: ys(e.horas * c.vazao), class: 'sim-ideal' });
@@ -1083,7 +1145,7 @@ function APARELHO_FILA(e, disparar, ex, ui) {
   const cont = h('div', { class: 'fila-contador' }, contador(L('Atendentes no balcão', 'Servers at the counter'), e.c, v => disparar({ a: 'atendentes', n: v }), 'at', { min: pode(ex, 'atendentes') ? 1 : e.c, max: pode(ex, 'atendentes') ? e.max : e.c, mostrar: v => L(`${v} ${v === 1 ? 'atendente' : 'atendentes'}`, `${v} ${v === 1 ? 'server' : 'servers'}`) }));
   // o balcão desenhado: atendentes atrás do balcão e a fila de gente recortada em papel (passageiros com mala,
   // estivadores de boné), em pé no tablado do cais, só para dar a ideia do tamanho da fila
-  const W = estreito() ? 320 : 560, H = estreito() ? 96 : 108, chao = H - 12, esc0 = estreito() ? 1 : 1.3, sp = estreito() ? 22 : 30;
+  const W = largSvg(560), H = estreito() ? 96 : 108, chao = H - 12, esc0 = estreito() ? 1 : 1.3, sp = estreito() ? 22 : 30;
   const xBalcao = W - 78, livre = instavel ? 30 : 16; // no instável, a seta e o aviso ficam no alto, acima das cabeças
   const cabe = Math.max(1, Math.floor((xBalcao - 14 - livre) / sp));
   const naFila = instavel ? cabe : Math.min(cabe, Math.round(r.lq));
@@ -1104,7 +1166,7 @@ function APARELHO_FILA(e, disparar, ex, ui) {
     instavel ? s('g', { class: 'fila-cresce' }, s('text', { x: 10, y: 16, class: 'eixo-tx alerta rot' }, L('a fila só cresce', 'it keeps growing')),
       s('path', { d: `M${estreito() ? 150 : 210},${H - 12 - 48 * esc0 - 6} L14,${H - 12 - 48 * esc0 - 6} m8,-6 l-8,6 l8,6`, class: 'fila-seta' })) : null);
   // curva de espera × ocupação (com c atendentes): por que 90% ocupado é perigoso
-  const Wc = estreito() ? 320 : 560, Hc = 190, mc = { l: 42, r: 12, t: 10, b: 30 };
+  const Wc = largSvg(560), Hc = 190, mc = { l: 42, r: 12, t: 10, b: 30 };
   const pts = [];
   for (let rho = 0.3; rho <= 0.97 + 1e-9; rho += 0.01) { const q = M.filaMMc({ lambda: rho * e.c * (60 / p.atendimentoMin), atendimentoMin: p.atendimentoMin, c: e.c }); if (q.estavel) pts.push([rho, q.wqMin]); }
   const maxW = Math.max(5, Math.min(60, pts.at(-1)?.[1] || 5));
@@ -1139,7 +1201,7 @@ function APARELHO_FILA(e, disparar, ex, ui) {
     const q = e.sim;
     let g = null;
     if (q) {
-      const Ws = estreito() ? 320 : 560, Hs = 140, ms = { l: 34, r: 8, t: 8, b: 24 }, mx = Math.max(4, q.filaMax);
+      const Ws = largSvg(560), Hs = 140, ms = { l: 34, r: 8, t: 8, b: 24 }, mx = Math.max(4, q.filaMax);
       const bw = (Ws - ms.l - ms.r) / q.amostras.length;
       const rotS = L(`Um dia sorteado: pessoas na fila a cada 15 minutos, durante ${e.horas} horas`, `A random day: people queuing every 15 minutes, over ${e.horas} hours`);
       g = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Fila ao longo do dia (simulado)', 'Queue through the day (simulated)')),
@@ -1191,7 +1253,7 @@ function APARELHO_PAINEL(e, disparar, ex, ui) {
           pode(ex, 'preencher') ? campoNum(L(...NOMES_CAMPO[cp]), v != null ? fmt(v, 4) : '', val => disparar({ a: 'preencher', campo: cp, v: lerNum(val) }), `cp-${cp}`, { largura: 'medio' }) : h('p', {}, L(...NOMES_CAMPO[cp])),
           v != null ? h('p', { class: ok ? 'lab-ok pn-confere' : 'lab-erro-tx pn-refaz' }, ok ? L('Confere', 'Checks out') : L('Ainda não confere: refaça a conta.', 'Doesn\'t check out yet: redo the sum.')) : null); }))));
     if (e.periodos.length) {
-      const W = estreito() ? 330 : 580, H = 210, m = { l: 56, r: 12, t: 12, b: 28 };
+      const W = largSvg(580), H = 210, m = { l: 56, r: 12, t: 12, b: 28 };
       const n = e.periodos.length, maxV = Math.max(e.ont || 0, ...e.periodos.flatMap(p => [p.vp, p.va, p.cr].filter(v => typeof v === 'number'))) * 1.05;
       const x = i => esc(i, 0, n - 1 || 1, m.l, W - m.r), y = v => esc(v, 0, maxV, H - m.b, m.t);
       const serie = (k, cls) => { const pts = e.periodos.map((p, i) => [i, p[k]]).filter(([, v]) => typeof v === 'number'); return pts.length ? s('polyline', { points: pts.map(([i, v]) => `${x(i)},${y(v)}`).join(' '), class: `pn-${cls}` }) : null; };

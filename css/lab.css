@@ -346,11 +346,6 @@
 .rede-deps li > .lab-btn + .lab-btn { grid-column: 2; }
 .rede-deps small { font-weight: 400; color: var(--lab-txt); }
 .rede-par { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; padding: 10px; background: var(--papel-amarelo), var(--lab-am-cl); border-radius: 1px; }
-.rede-nova > summary { min-height: 44px; display: flex; align-items: center; font: 800 1rem var(--titulo); color: var(--marinho); cursor: pointer; }
-.rede-nova[open] { display: grid; }
-.rede-nova { gap: 14px; margin-top: 12px; padding: 4px 12px 12px; border-radius: 1px; background: var(--papel-creme), var(--folha-2); box-shadow: inset 0 2px 4px rgba(23, 32, 46, .18); }
-.rede-nova > .lab-btn { justify-self: start; }
-.rede-tarefas .lab-ficha { font-size: .9rem; }
 .rede-risco { margin: 6px 0; font-size: .95rem; }
 .rede-opcao, .rede-evento { display: grid; gap: 8px; align-content: start; }
 
@@ -719,6 +714,8 @@
 .pn-planilha .lab-btn { min-width: 44px; padding: 0 10px; border: 2px solid var(--marinho); outline: 1px solid var(--marinho); outline-offset: -5px; border-radius: 3px; background: transparent;
   box-shadow: none; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; transform: rotate(-2deg); }
 .pn-planilha .lab-btn:active:not([disabled]) { transform: rotate(-2deg) translateY(1px); box-shadow: none; }
+/* A2: o carimbo "Conferir" tem contorno fino próprio; com foco do teclado ele ganha o mesmo anel do resto do laboratório */
+.pn-planilha .lab-btn:focus-visible { outline: 3px solid var(--marinho); outline-offset: 3px; box-shadow: 0 0 0 6px var(--amarelo); }
 .pn-confere { justify-self: end; display: inline-block; margin: 6px 0 0; padding: 2px 10px; border: 2.5px solid var(--lab-bom); border-radius: 3px; font: 800 .85rem var(--titulo); letter-spacing: .08em; text-transform: uppercase; color: var(--lab-bom); transform: rotate(-4deg); }
 .pn-refaz { margin: 6px 0 0; font-size: .92rem; }
 .pn-campo { display: grid; }
@@ -788,17 +785,80 @@
   .qd-pegar { padding: 12px 12px 10px; font-size: .95rem; }
 }
 
-/* ---------- itens 5, 29 e 32: a faixa do lugar no alto de uma missão com laboratório ---------- */
-/* a faixa mostra o quadro do lugar inteiro (sem cortar o alto) e o chão embaixo; quem está no caso fica em pé no chão */
-.foco-corpo:has(.lab) .faixa-cena .faixa-lugar { height: auto; aspect-ratio: 2.75 / 1; object-position: 50% 32%; }
-.foco-corpo:has(.lab) .faixa-cena .faixa-bicho { bottom: 6%; height: 66%; }
-.foco-corpo:has(.lab) .faixa-cena::after { content: ""; position: absolute; left: 5%; bottom: 4.5%; width: 17%; height: 5%; border-radius: 50%;
+/* ---------- itens 5, 29 e 32 (e A1 da rodada 4): a faixa do lugar no alto de uma missão com laboratório ---------- */
+/* No laboratório a faixa vira uma tira baixa do lugar (o cais, o chão e quem está no caso), para o aparelho aparecer
+   já na primeira tela; no celular ela sai (o Davi e a Mestra Iara já estão na bancada, ao lado do aparelho). */
+.foco-corpo:has(.lab) .faixa-cena { margin-bottom: 12px; }
+.foco-corpo:has(.lab) .faixa-cena .faixa-lugar { height: auto; aspect-ratio: 7 / 1; object-position: 50% 76%; }
+.foco-corpo:has(.lab) .faixa-cena .faixa-bicho { bottom: 7%; height: 84%; }
+.foco-corpo:has(.lab) .faixa-cena::after { content: ""; position: absolute; left: 5%; bottom: 4%; width: 15%; height: 9%; border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(23, 32, 46, .38), rgba(23, 32, 46, 0) 70%); pointer-events: none; }
-/* riscos: o Davi desce do farol e fica na ilha, entre o farol e o quadro, com a sombra no chão */
-.foco-corpo:has(.lab) .faixa-cena:has(img[src*="lugar-05"]) .faixa-bicho { left: 21%; bottom: 8%; height: 56%; }
-.foco-corpo:has(.lab) .faixa-cena:has(img[src*="lugar-05"])::after { left: 20.5%; bottom: 7%; width: 14%; }
+.foco-corpo:has(.lab) .faixa-cena:has(img[src*="lugar-05"]) .faixa-bicho { left: 21%; }
+.foco-corpo:has(.lab) .faixa-cena:has(img[src*="lugar-05"])::after { left: 20.5%; }
+/* quem está no caso já aparece na bancada: na tira fica só o lugar */
+.foco-corpo:has(.lab-bichos.com-davi, .lab-bichos.com-iara) .faixa-cena .faixa-bicho, .foco-corpo:has(.lab-bichos.com-davi, .lab-bichos.com-iara) .faixa-cena::after { display: none; }
+/* a bancada um pouco mais baixa no computador: a Otter continua inteira, e o aparelho sobe */
+@media (min-width: 601px) { .lab-otter { --alt-bicho: 140px; } .lab-iara { --alt-bicho: 140px; } .lab-davi { --alt-bicho: 90px; } .lab-fala { margin-bottom: 34px; } }
 @media (max-width: 760px) {
-  .foco-corpo:has(.lab) .faixa-cena .faixa-lugar { height: auto; aspect-ratio: 2.75 / 1; }
-  .foco-corpo:has(.lab) .faixa-cena .faixa-bicho { height: 64%; }
+  .foco-corpo:has(.lab) .faixa-cena { display: none; }
 }
 .contraste .lab-cartao::after, .contraste .rk-fig::before, .contraste .rk-fig::after { display: none; }
+
+/* ---------- A1 (rodada 4): no celular o aparelho aparece na primeira tela ---------- */
+@media (max-width: 760px) {
+  /* "O que fazer" e "Palavras do caso", fechados, dividem uma fileira; o que se abre ocupa a largura toda */
+  .lab:has(> .nota-pal) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
+  .lab > * { grid-column: 1 / -1; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > :is(.lab-metas, .nota-pal) { grid-column: auto; align-self: stretch; margin: 0; transform: none; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .lab-metas { padding: 12px 12px 6px; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .lab-metas > .lab-metas-tit { margin: 0; flex-wrap: wrap; font-size: .98rem; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .nota-pal { display: flex; flex-direction: column; justify-content: center; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .nota-pal > summary { min-height: 44px; padding: 10px 30px 10px 12px; display: block; line-height: 1.3; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .nota-pal > summary img { display: none; }
+}
+@media (max-width: 600px) {
+  /* o bilhete da Otter ocupa a largura toda e ela fica de pé no canto dele: o recado cabe em poucas linhas */
+  .lab-bancada { display: block; margin: 2px 0 -16px; }
+  .lab-fala { max-width: none; margin: 0 0 20px; padding: 10px 92px 10px 12px; transform: rotate(-.4deg); }
+  .lab-fala::before { display: none; }
+  .lab-bichos { position: absolute; right: -4px; bottom: 0; z-index: 2; }
+  .lab-otter { --alt-bicho: 100px; }
+}
+@media (max-width: 360px) { .lab-otter { --alt-bicho: 86px; } .lab-fala { padding-right: 78px; } }
+
+/* ---------- item 13 (rodada 4): eixos legíveis em todos os gráficos ---------- */
+/* o tamanho na tela é fixo (14 px no computador, 13 px no celular): o laboratorio.js mede a escala do desenho (--esc-svg) */
+.lab-svg { --fs-eixo: 14px; }
+.lab-svg .eixo-tx { font-size: clamp(11px, calc(var(--fs-eixo) / var(--esc-svg, 1)), 24px); }
+.gantt-regua { font-size: .875rem; }
+@media (max-width: 600px) { .lab-svg { --fs-eixo: 13px; } .gantt-regua { font-size: .8125rem; } }
+
+/* ---------- item 12 (rodada 4): os números dos itens na matriz de riscos ---------- */
+.rk-alfinete { width: 24px; height: 24px; font-size: .84rem; position: relative; z-index: 1; }
+.rk-casa { align-content: flex-end; justify-content: flex-end; }
+.rk-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; padding: 6px 10px; border: 1.5px dashed rgba(30, 53, 83, .45); border-radius: 2px; font-weight: 700; font-size: .92rem; color: var(--marinho); }
+.rk-fila-rot { margin-right: 2px; }
+.rk-chave { display: inline-block; vertical-align: -6px; }
+.rk-lado-largo { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+@media (max-width: 600px) { .rk-alfinete { width: 22px; height: 22px; font-size: .8rem; } .rk-casa { padding: 2px; gap: 1px; } }
+
+/* ---------- item 11 (rodada 4): ligar tarefas tocando nas barras do Gantt ---------- */
+/* o bilhete de passos fica acima do Gantt: 1 toque na que vem antes, 2 toque na que depende, 3 carimbe o tipo e ligue */
+.rede-nova { display: grid; gap: 12px; margin: 0 0 10px; padding: 10px 12px 12px; border-radius: 1px; background: var(--lab-papel); box-shadow: var(--sombra-baixa); }
+.rede-nova.pronta { background: var(--papel-amarelo), var(--lab-am-cl); }
+.rede-passo { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: .98rem; line-height: 1.35; color: var(--marinho); }
+.rede-passo-n { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--lab-papel-mar); color: var(--creme); font: 800 .9rem/1 var(--titulo); }
+.rede-nova > * { min-width: 0; }
+.rede-defasagem { padding-top: 12px; border-top: 1.5px dashed rgba(30, 53, 83, .4); }
+.rede-nova-botoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+/* a barra inteira é o botão: área de toque alta, sem aparência de campo */
+.gantt-tocar { display: block; width: 100%; min-height: 44px; margin: 0; padding: 8px 0; border: 0; border-radius: 3px; background: transparent; cursor: pointer; font: inherit; color: inherit; text-align: left; }
+.gantt-tocar:hover .gantt-faixa { background-color: rgba(239, 180, 47, .16); }
+.gantt-tocar.alvo .gantt-faixa { box-shadow: inset 0 0 0 2px rgba(30, 53, 83, .35); border-radius: 2px; }
+.gantt-tocar.alvo .gantt-faixa::after { content: "＋"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font: 800 1rem/1 var(--sans); color: var(--marinho); }
+.gantt-tocar.origem .gantt-faixa, .gantt-tocar.destino .gantt-faixa { background-color: rgba(239, 180, 47, .38); box-shadow: inset 0 0 0 2px var(--marinho); border-radius: 2px; }
+.gantt-tocar.origem .gantt-faixa::after, .gantt-tocar.destino .gantt-faixa::after { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); padding: 1px 6px; background: var(--lab-papel-mar); color: var(--creme); font: 800 .78rem/1.3 var(--sans); border-radius: 2px; }
+.gantt-tocar.origem .gantt-faixa::after { content: "de"; }
+.gantt-tocar.destino .gantt-faixa::after { content: "para"; }
+:lang(en) .gantt-tocar.origem .gantt-faixa::after { content: "from"; }
+:lang(en) .gantt-tocar.destino .gantt-faixa::after { content: "to"; }
