@@ -1,6 +1,6 @@
 // Auditoria de acessibilidade do Otter.ops: axe-core (WCAG 2.0, 2.1 e 2.2, A e AA, mais boas práticas) em todas
 // as telas (início, mundo, caderno, selos, certificado, revisão, diagnóstico, projeto final, cada tipo de pergunta e os
-// nove aparelhos simulados), no computador (1280 × 900), no iPhone 13 e em 320 px, em português e inglês; também confere
+// dez aparelhos de gestão simulados), no computador (1280 × 900), no iPhone 13 e em 320 px, em português e inglês; também confere
 // rolagem lateral, alvos de toque de pelo menos 24 px e o modo sem movimento. O jogo só entra com zero problemas.
 // Uso: node testes/acessibilidade.mjs http://localhost:8765/
 import fs from 'fs';
@@ -29,7 +29,7 @@ const aparelhos = new Set();
 for (const id of C.ordem) C.missoes[id].etapas.forEach((e, k) => {
   if (e.tipo === 'lab' && !aparelhos.has(e.aparelho)) { aparelhos.add(e.aparelho); alvos.push({ tipo: 'lab', nome: `aparelho ${e.aparelho}`, id, k }); }
 });
-if (aparelhos.size !== 9) { console.log(`✗ esperava 9 aparelhos simulados, achei ${aparelhos.size}`); process.exitCode = 1; }
+if (aparelhos.size !== 10) { console.log(`✗ esperava 10 aparelhos simulados, achei ${aparelhos.size}`); process.exitCode = 1; }
 const ULTIMA = C.ordem[C.ordem.length - 1];
 
 let problemas = 0;
