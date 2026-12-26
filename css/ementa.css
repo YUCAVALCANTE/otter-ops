@@ -1,0 +1,228 @@
+/* Otter.ops · ementa no mesmo traço do jogo: papel com grão, lápis marrom, guache e bilhetes presos com fita.
+   Carrega depois de css/estilo.css (estrutura comum das ementas da Code Fauna) e troca a identidade inteira:
+   fontes locais, paleta, cabeçalho do jogo, mapa pintado da vila e retratos das personagens. */
+@font-face { font-family: Fraunces; src: url(../fontes/fraunces-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: Fraunces; src: url(../fontes/fraunces-latin-800-normal.woff2) format('woff2'); font-weight: 700 800; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(../fontes/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2'); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(../fontes/atkinson-hyperlegible-latin-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(../fontes/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
+
+:root {
+  --papel: #f3efe4; --folha: #fbf8f0; --folha-2: #f1e9d8; --creme: #fffaf0;
+  --lapis: #5a3a26; --tinta: #3b2a1f; --suave: #6a5544;
+  --terra-esc: #a6492a; --terra-txt: #9a3f22; --terra-cl: #f2d6c9;
+  --salvia-esc: #3f6b4c; --salvia-cl: #dcebdc; --salvia-txt: #335a3f; --ocre-cl: #f6e3bb;
+  --grao: url(../img/grao.webp);
+  --sombra: 0 3px 0 rgba(90, 58, 38, .16), 0 10px 22px -12px rgba(90, 58, 38, .35);
+  --canto: 16px 20px 14px 18px / 18px 14px 20px 16px;
+  /* variáveis que css/estilo.css espera */
+  --fundo: var(--papel); --painel: var(--folha); --painel-2: var(--folha-2);
+  --destaque: var(--terra-esc); --destaque-txt: var(--terra-txt); --sobre-destaque: #fff8ee;
+  --segunda: var(--salvia-esc); --segunda-txt: var(--salvia-txt);
+  --linha: rgba(90, 58, 38, .22); --alerta: #a6341f; --rodape: var(--folha-2);
+  --titulo: Fraunces, Georgia, serif;
+  --fonte: Atkinson, 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: var(--fonte);
+  color-scheme: light;
+}
+html { font-size: 112.5%; background: var(--papel); }
+body { font: 400 1rem/1.6 var(--fonte); background: var(--grao) 0 0 / 384px 384px, var(--papel); }
+h1, h2, h3, h4 { font-family: var(--titulo); font-weight: 800; letter-spacing: -.01em; color: var(--tinta); }
+a { color: var(--terra-txt); }
+:focus-visible { outline: 3px solid var(--terra-esc); outline-offset: 3px; }
+
+/* ---------- cabeçalho: o mesmo do jogo (‹ Code Fauna, marca, PT/EN) ---------- */
+header.topo { position: sticky; top: 0; background: var(--grao) 0 0 / 384px, var(--folha); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 2px solid var(--lapis); }
+.topo-in { max-width: 1180px; padding: 10px 28px; gap: 16px; }
+.voltar-cf { gap: 2px; min-height: 40px; padding: 0 14px; border: 2px solid var(--lapis); background: var(--creme); font: 700 .92rem var(--fonte); }
+.voltar-cf:hover { background: var(--ocre-cl); border-color: var(--lapis); }
+.marca { gap: 0; font: 800 1.25rem var(--titulo); letter-spacing: -.01em; white-space: nowrap; min-height: 40px; }
+.marca b { color: var(--terra-esc); font-weight: 800; }
+.topo-acoes { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.topo-in .marca { margin-right: 0; }
+.lang { gap: 0; padding: 0; border: 2px solid var(--lapis); background: var(--creme); overflow: hidden; }
+.lang button { min-height: 38px; min-width: 44px; padding: 0 10px; border-radius: 0; font: 700 .9rem var(--fonte); color: var(--tinta); }
+.lang button[aria-pressed="true"] { background: var(--tinta); color: var(--creme); }
+
+/* ---------- botões e etiquetas do jogo ---------- */
+.btn { min-height: 48px; padding: 0 24px; gap: 8px; border: 2px solid var(--lapis); border-radius: 24px 28px 24px 28px / 24px 22px 26px 24px;
+  font: 700 1.02rem var(--fonte); color: var(--tinta); background: var(--grao) 0 0 / 384px, var(--creme); box-shadow: 0 3px 0 var(--lapis); transition: transform .15s; }
+.btn:hover { transform: translateY(-1px); }
+.btn.primario { background: var(--grao) 0 0 / 384px, var(--terra-esc); color: #fff8ee; box-shadow: 0 3px 0 var(--lapis); }
+.btn.primario:hover { background-color: #94401f; }
+.btn.contorno { background: var(--grao) 0 0 / 384px, var(--creme); box-shadow: 0 3px 0 var(--lapis); }
+.kicker, h2 small, .rotulo, .m-ato, .m-num, .m-bloco b, .sobre dt, .demo-tag { font: 700 .9rem var(--fonte); letter-spacing: .02em; text-transform: none; }
+.kicker { color: var(--terra-txt); margin: 0 0 6px; }
+h2 small, .rotulo { color: var(--terra-txt); margin-bottom: 8px; }
+h2 { font: 800 clamp(1.7rem, 3.6vw, 2.4rem)/1.15 var(--titulo); }
+
+/* ---------- topo: o telecentro pintado com o bilhete do título, como a entrada do jogo ---------- */
+.cena { min-height: 0; display: block; padding: 40px 0 96px; overflow: visible; }
+.cena-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0; align-items: center; }
+.cena-arte { position: relative; inset: auto; z-index: 0; grid-column: 2; grid-row: 1; border: 2px solid var(--lapis); border-radius: 26px 30px 24px 28px / 28px 24px 30px 26px; overflow: hidden; box-shadow: var(--sombra); }
+.cena-arte picture, .cena-fundo { display: block; width: 100%; }
+.cena-fundo { aspect-ratio: 16 / 10; object-fit: cover; height: auto; }
+.cena-capy { position: absolute; right: 16%; bottom: 3.5%; width: 26%; height: auto; }
+.hero-txt { grid-column: 1; grid-row: 1; z-index: 3; margin-right: -9%; padding: 30px 32px 28px; transform: rotate(-1deg);
+  background: var(--grao) 0 0 / 384px, var(--creme); border: 2px solid var(--lapis); border-radius: 10px 16px 12px 18px / 16px 10px 18px 12px;
+  box-shadow: var(--sombra); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.hero-txt::before { content: ""; position: absolute; top: -14px; left: 50%; width: 110px; height: 28px; transform: translateX(-50%) rotate(2deg); background: rgba(226, 168, 75, .55); border: 1px solid rgba(90, 58, 38, .25); }
+.hero-txt .kicker { margin-bottom: 8px; }
+.hero-txt .kicker a { border: 0; text-decoration: underline; text-underline-offset: 3px; }
+#titulo { font: 800 clamp(1.8rem, 3.4vw, 2.55rem)/1.05 var(--titulo); white-space: nowrap; margin: 2px 0 4px; }
+h1 span { color: var(--terra-esc); }
+.slogan { font: 600 1.15rem var(--titulo); color: var(--salvia-txt); margin: 0 0 12px; }
+.lead { font-size: 1.04rem; color: var(--suave); margin: 0 0 18px; }
+.stats { margin-top: 22px; gap: 10px 26px; padding-top: 14px; border-top: 2px dashed var(--linha); }
+.stats b { font: 800 1.35rem/1.1 var(--titulo); }
+.stats span { font-size: .9rem; }
+
+/* ---------- faixas de papel, com a borda ondulada do rio ---------- */
+.faixa { padding: 88px 0 96px; background: var(--grao) 0 0 / 384px, var(--faixa); }
+.faixa.f0 { --faixa: var(--papel); } .faixa.f1 { --faixa: var(--folha); } .faixa.f2 { --faixa: var(--folha-2); }
+.divisor { fill: var(--faixa); }
+.sobre-txt { font: 600 clamp(1.2rem, 2.3vw, 1.55rem)/1.45 var(--titulo); }
+.sobre dl > div { border-top: 2px dashed var(--linha); }
+.sobre dt { color: var(--salvia-txt); }
+
+/* ---------- mapa: a pintura da vila, com as placas dos lugares por cima (as mesmas posições do jogo) ---------- */
+.mapa { grid-template-columns: minmax(0, 1fr) 340px; gap: 22px 30px; }
+.mapa-palco { grid-column: 1; grid-row: 1 / span 2; }
+.mapa-dossie { grid-column: 2; grid-row: 1; }
+.placa { grid-column: 2; grid-row: 2; align-self: start; }
+.mapa-palco { container-type: inline-size; border: 2px solid var(--lapis); border-radius: 28px 32px 26px 30px / 30px 26px 32px 28px; box-shadow: var(--sombra); background: var(--folha-2); }
+.mapa-arte img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.trilha { display: none; }
+.ato-rot { top: 4%; transform: translateX(-50%); padding: 3px 12px; border: 2px solid var(--lapis); border-radius: 10px 14px 10px 14px; background: var(--grao) 0 0 / 384px, var(--creme); box-shadow: 0 2px 0 var(--lapis);
+  font: 700 .9rem/1.2 var(--fonte); letter-spacing: 0; text-transform: none; color: var(--suave); }
+.ato-rot b { color: var(--terra-txt); font-weight: 700; }
+.ato-nome { font: 800 .95rem var(--titulo); }
+.com-lugares .no-li { transform: translate(-50%, 1.2cqw); }
+.com-lugares .no { width: auto; min-width: 0; display: inline-flex; flex-direction: row; align-items: center; gap: 0; padding-top: 10cqw; margin-top: -10cqw; border-radius: 14px; color: var(--tinta); }
+.com-lugares .no-nome { position: static; transform: none; margin: 0; display: inline-flex; align-items: center; padding: 3px 12px 3px 40px; border: 2px solid var(--lapis); border-radius: 999px;
+  background: var(--grao) 0 0 / 384px, var(--creme); box-shadow: 0 2px 0 var(--lapis); font: 700 clamp(.9rem, 1.6cqw, 1.05rem) var(--fonte); white-space: nowrap; color: var(--tinta); }
+.com-lugares .no-n { position: absolute; left: 4px; top: auto; bottom: 5px; right: auto; min-width: 0; width: 1.75em; height: 1.75em; padding: 0; border-radius: 50%; background: var(--tinta); color: var(--creme); font: 700 .85rem var(--fonte); z-index: 1; }
+.com-lugares .no:hover { transform: none; } .com-lugares .no:hover .no-nome { transform: translateY(-2px) rotate(-1deg); }
+.com-lugares .no[aria-pressed="true"] { transform: none; }
+.com-lugares .no[aria-pressed="true"] .no-nome { background-color: var(--terra-esc); color: #fff8ee; box-shadow: 0 2px 0 var(--lapis); }
+.com-lugares .no[aria-pressed="true"] .no-n { background: var(--creme); color: var(--terra-txt); box-shadow: none; }
+.com-lugares .no[aria-pressed="true"]::before { content: ""; position: absolute; left: 50%; top: 0; width: 13cqw; height: 13cqw; transform: translate(-50%, -38%); border-radius: 50%; border: 3px dashed var(--terra-esc); pointer-events: none; }
+
+/* a placa do mundo é um bilhete preso com fita, com o selo do lugar */
+.placa { top: 90px; padding: 26px 24px 20px; transform: rotate(.6deg); background: var(--grao) 0 0 / 384px, var(--creme); border: 2px solid var(--lapis);
+  border-radius: 10px 16px 12px 18px / 16px 10px 18px 12px; box-shadow: var(--sombra); }
+.placa::before { content: ""; position: absolute; top: -14px; left: 50%; width: 96px; height: 26px; transform: translateX(-50%) rotate(-2deg); background: rgba(143, 183, 154, .6); border: 1px solid rgba(90, 58, 38, .25); }
+.m-icone { width: 84px; height: 84px; float: right; margin: -6px -4px 8px 12px; border-radius: 50%; border: 2px solid var(--lapis); background: var(--folha); }
+.m-ato { color: var(--salvia-txt); }
+.m-num { color: var(--suave); }
+.m-det h3 { font: 800 1.45rem/1.15 var(--titulo); }
+.m-comp { color: var(--terra-txt); clear: none; }
+.m-bloco { clear: both; }
+.m-bloco b { color: var(--suave); }
+.m-missoes { padding-left: 1.3em; margin: 4px 0 0; }
+.placa-nav .btn { min-height: 44px; font: 700 .95rem var(--fonte); border: 2px solid var(--lapis); background: var(--creme); }
+.placa-nav .btn.primario { background: var(--terra-esc); border-color: var(--lapis); color: #fff8ee; }
+.mapa-dossie { border: 0; }
+.md-aba { font: 700 .9rem var(--fonte); letter-spacing: 0; text-transform: none; }
+
+/* ---------- ciclo: cinco carimbos ligados por uma linha de lápis ---------- */
+.ciclo-linha path { stroke: var(--lapis); opacity: .55; stroke-width: 2.5; }
+.c-n { width: 54px; height: 54px; border-radius: 50% !important; border: 2px solid var(--lapis) !important; background: var(--grao) 0 0 / 384px, var(--terra-cl) !important;
+  color: var(--terra-txt) !important; font: 800 1.05rem var(--titulo) !important; box-shadow: 0 2px 0 var(--lapis); transform: rotate(-4deg); }
+.ciclo li:nth-child(even) .c-n { background-color: var(--salvia-cl) !important; color: var(--salvia-txt) !important; transform: rotate(5deg); }
+.ciclo b { font: 800 1.08rem var(--titulo); }
+
+/* ---------- missão para jogar: o celular de verdade, a Capybara pintada e o balão de papel ---------- */
+.demo-tag { display: inline-block; padding: 2px 12px; border: 2px solid var(--lapis); border-radius: 999px; background: var(--ocre-cl); color: var(--tinta); }
+.pg-celular { border-color: var(--tinta); background: var(--folha); }
+.pg-parte, .pg-op { font-family: var(--fonte); background: var(--creme); border: 2px solid var(--lapis); border-radius: 12px 16px 12px 16px / 14px 12px 16px 12px; box-shadow: 0 2px 0 rgba(90, 58, 38, .3); }
+.pg-guia { width: 132px; flex: none; }
+.pg-guia img, .pg-amigo img { width: 100%; height: auto; border-radius: 50%; border: 2px solid var(--lapis); background: var(--folha); box-shadow: var(--sombra); }
+.pg-amigo { width: 96px; }
+.pg-balao { background: var(--grao) 0 0 / 384px, var(--creme); border: 2px solid var(--lapis); border-radius: 22px 26px 22px 6px / 24px 22px 26px 6px; box-shadow: var(--sombra); }
+.pg-fim { background: var(--grao) 0 0 / 384px, var(--salvia-cl); border: 2px solid var(--lapis); border-radius: var(--canto); padding: 18px 20px; }
+.pg-mais summary { color: var(--salvia-txt); font-weight: 700; }
+
+/* ---------- personagens: os corpos pintados, em pé sobre uma sombra de guache ---------- */
+.pers { gap: 36px; align-items: end; }
+.pers li { padding-bottom: 0; }
+.p-rosto { width: auto; height: 190px; margin: 0 auto 10px; display: flex; align-items: flex-end; justify-content: center; filter: none; position: relative; }
+.p-rosto img { height: 100%; width: auto; max-width: 100%; object-fit: contain; position: relative; z-index: 1; }
+.p-rosto::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 70%; height: 18px; transform: translateX(-50%); border-radius: 50%; background: rgba(90, 58, 38, .14); }
+.pers h3 { font: 800 1.35rem var(--titulo); margin-top: 8px; }
+.p-papel { color: var(--terra-txt); font-weight: 700; }
+
+/* ---------- projeto: barras de lápis, etiquetas do jogo ---------- */
+.rubrica b { font: 800 1rem var(--titulo); }
+.r-barra { height: 12px; border: 2px solid var(--lapis); border-radius: 999px; background: var(--creme); overflow: hidden; }
+.r-barra i { background: var(--salvia-esc) !important; }
+.nota { border-left: 3px solid var(--terra-esc); }
+.final .mvp { border-left: 2px dashed var(--lapis) !important; }
+.chips li { font: 700 .9rem var(--fonte); background: var(--grao) 0 0 / 384px, var(--ocre-cl); color: var(--tinta); border: 1.5px solid var(--lapis); }
+
+/* ---------- princípios e convite ---------- */
+.pr-n { font: 800 2rem var(--titulo); color: var(--terra-esc); }
+.princ b { font: 800 1.1rem var(--titulo); }
+.enquanto { border-top: 0; margin-top: 56px; padding: 26px 30px; transform: rotate(-.5deg); background: var(--grao) 0 0 / 384px, var(--creme); border: 2px solid var(--lapis);
+  border-radius: 10px 16px 12px 18px / 16px 10px 18px 12px; box-shadow: var(--sombra); }
+.enquanto h3 { font: 800 1.45rem/1.2 var(--titulo); }
+
+/* ---------- rodapé ---------- */
+.rodape { background: var(--grao) 0 0 / 384px, var(--folha-2); }
+.rodape-guia { width: 96px; height: 96px; }
+.rodape-guia img { width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--lapis); background: var(--folha); }
+
+@media (prefers-reduced-motion: reduce) { .hero-txt, .placa, .enquanto { transform: none; } }
+
+@media (max-width: 1060px) {
+  .mapa { grid-template-columns: minmax(0, 1fr); }
+  .mapa-palco, .mapa-dossie, .placa { grid-column: 1; grid-row: auto; }
+  .placa { transform: none; }
+}
+@media (max-width: 880px) {
+  .cena { padding: 20px 0 80px; }
+  .cena::before { display: none; }
+  .cena-in { grid-template-columns: minmax(0, 1fr); }
+  .cena-arte { grid-column: 1; grid-row: 1; aspect-ratio: auto; border-radius: 22px; }
+  .cena-arte::after { display: none; }
+  .cena-fundo { aspect-ratio: 4 / 5; object-position: 50% 100%; }
+  .cena-capy { right: auto; left: 6%; bottom: 12%; width: 50%; transform: scaleX(-1); }
+  .hero-txt { grid-column: 1; grid-row: 2; margin: -48px 8px 0; padding: 24px 20px 22px; transform: rotate(-.6deg); }
+  .hero-txt::before { display: none; }
+  #titulo { white-space: normal; }
+  .hero-acoes .btn { width: 100%; }
+  /* mapa do celular: a pintura em pé, as placas nas mesmas posições do jogo */
+  .mapa-celular .mapa-palco { border-radius: 22px; }
+  .mapa-celular .mapa-arte-cel img { height: 100%; }
+  .mapa-celular .no-li { transform: translate(-50%, 2.6cqw); }
+  .mapa-celular .no { display: inline-flex; width: auto; padding-top: 18cqw; margin-top: -18cqw; }
+  .mapa-celular .no-nome { font-size: .9rem; padding: 2px 8px 2px 30px; background-color: var(--creme); letter-spacing: -.01em; }
+  .mapa-celular .no-n { position: absolute; left: 3px; top: auto; bottom: 4px; right: auto; width: 1.7em; height: 1.7em; font-size: .8rem; }
+  .mapa-celular .no[aria-pressed="true"]::before { width: 26cqw; height: 26cqw; }
+  .mapa-celular .atos-rot { display: none; }
+  .pers { grid-template-columns: 1fr; gap: 28px; }
+  .p-rosto { height: 160px; }
+  .final .mvp { border-left: 0 !important; border-top: 2px dashed var(--lapis) !important; padding-left: 0 !important; padding-top: 24px; }
+}
+@media (max-width: 560px) {
+  .topo-in { padding: 8px 14px; gap: 8px; }
+  .voltar-cf .vt { display: none; }
+  .voltar-cf { padding: 0 12px; }
+  .marca { font-size: 1.05rem; }
+  .pg-guia { width: 96px; }
+  .enquanto { padding: 22px 18px; }
+}
+@media (max-width: 360px) {
+  .topo-in { padding: 8px 10px; gap: 6px; }
+  .marca { font-size: .98rem; }
+  .lang button { min-width: 40px; padding: 0 6px; }
+}
+.p-papel { font: 700 .95rem/1.35 var(--fonte) !important; letter-spacing: 0 !important; text-transform: none !important; white-space: pre-line; }
+.rodape .marca img { margin-right: 8px; }
+#jornada { padding-bottom: 150px; }
+/* nada abaixo de 16 px na ementa: rodapé de licença, pesos da rubrica, números dos lugares e rótulos da linha da missão */
+.licenca { font-size: .9rem; }
+.r-peso { font-size: .9rem; }
+.demo-linha h4 { font-size: .9rem; }
+.com-lugares .no-n { font-size: .9rem; }
+@media (max-width: 760px) { .mapa-celular .no-n { font-size: .9rem; width: 1.8em; height: 1.8em; } }

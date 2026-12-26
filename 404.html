@@ -3,18 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Página não encontrada · Otter.ops</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3efe4">
 <link rel="icon" href="/otter-ops/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/otter-ops/css/estilo.css">
-<link rel="stylesheet" href="/otter-ops/css/tema.css">
+<link rel="icon" href="/otter-ops/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="stylesheet" href="/otter-ops/css/jogo.css?v=16">
+<link rel="stylesheet" href="/otter-ops/css/aula.css?v=4">
+<script src="/otter-ops/js/pagina-404.js" defer></script>
+<script src="/code-fauna/js/medicao.js" defer></script>
 </head>
-<body>
-<main class="wrap" style="min-height:100vh;display:grid;place-content:center;gap:12px;max-width:40rem">
-  <p class="kicker">404 · Gestão de projetos e operações</p>
-  <h1 style="font-size:clamp(2.2rem,7vw,3.4rem)">Este caminho não existe.</h1>
-  <p class="lead">O endereço não leva a lugar nenhum. Volte para a ementa do Otter.ops.<br><span lang="en">This address leads nowhere. Go back to the Otter.ops syllabus.</span></p>
-  <p><a class="btn primario" href="/otter-ops/">Voltar ao Otter.ops</a></p>
+<body class="aula pagina-404">
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+    <a class="marca" href="/otter-ops/">Capybara<b>.digital</b></a>
+  </div>
+</header>
+<main id="aula" class="aula-in fora">
+  <img class="fora-cena" src="/otter-ops/img/sem-saida.webp" alt="" width="1200" height="600">
+  <div class="aula-topo fora-bilhete" data-l="pt">
+    <p class="kicker">404 · Endereço sem lugar</p>
+    <h1>Este caminho não leva a nenhum lugar de Igará.</h1>
+    <p class="sub">Pode ter sido um erro de digitação no endereço. A Capybara sabe o caminho de volta.</p>
+    <p class="fora-botoes"><a class="btn ouro" href="/otter-ops/">Voltar ao Otter.ops</a> <a class="btn couro" href="/otter-ops/aulas/">Ver as aulas</a></p>
+  </div>
+  <div class="aula-topo fora-bilhete" data-l="en" lang="en" hidden>
+    <p class="kicker">404 · Address with no place</p>
+    <h1>This road doesn't lead to any place in Igará.</h1>
+    <p class="sub">There may be a typo in the address. Capybara knows the way back.</p>
+    <p class="fora-botoes"><a class="btn ouro" href="/otter-ops/">Back to Otter.ops</a> <a class="btn couro" href="/otter-ops/aulas/">See the lessons</a></p>
+  </div>
 </main>
+<footer class="rodape">
+  <p class="links" data-l="pt"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+  <p class="links" data-l="en" lang="en" hidden><a href="/code-fauna/">All Code Fauna games</a> <a href="/code-fauna/privacidade/">Privacy</a> <a href="/code-fauna/termos/">Terms of use</a></p>
+</footer>
 </body>
 </html>

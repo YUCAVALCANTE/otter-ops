@@ -39,6 +39,10 @@ header.topo { position: sticky; top: 0; z-index: 10; background: color-mix(in sr
 .lang { display: flex; gap: 2px; border: 1px solid var(--linha); border-radius: 999px; padding: 3px; }
 .lang button { font: 600 .82rem var(--fonte); background: none; color: var(--suave); border: 0; border-radius: 999px; min-width: 36px; min-height: 30px; padding: 0 10px; cursor: pointer; }
 .lang button[aria-pressed="true"] { background: var(--tinta); color: var(--fundo); }
+.lang .l-l, .ajuste-tx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ajuste { position: relative; flex: none; }
+.btn-topo { white-space: nowrap; display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border-radius: 999px; background: var(--destaque-txt); color: var(--fundo); font: 700 .9rem var(--fonte); text-decoration: none; }
+.btn-topo:hover, .btn-topo:focus-visible { background: var(--tinta); }
 
 /* ---------- Cena do topo: o cenário ocupa a tela, o texto fica por cima ---------- */
 .cena { position: relative; min-height: min(92vh, 860px); display: flex; align-items: center; padding: 72px 0 140px; overflow: hidden; isolation: isolate; }
@@ -294,8 +298,6 @@ h2 small { display: block; font: 600 .86rem var(--mono); letter-spacing: .16em; 
 .licenca { font-size: .82rem; }
 
 /* ---------- Revelar ao rolar ---------- */
-.com-revela .revela { opacity: 0; transform: translateY(18px); transition: opacity .7s ease var(--d, 0ms), transform .7s ease var(--d, 0ms); }
-.com-revela .revela.visivel { opacity: 1; transform: none; }
 
 /* ---------- Movimento ---------- */
 [data-movimento="parado"] *, [data-movimento="parado"] *::before, [data-movimento="parado"] *::after { animation-play-state: paused !important; transition: none !important; }
@@ -389,6 +391,12 @@ h2 small { display: block; font: 600 .86rem var(--mono); letter-spacing: .16em; 
 }
 @media (max-width: 360px) {
   .marca img { display: none; }
+  .wrap, .topo-in { padding-left: 12px; padding-right: 12px; }
+  .topo-in { gap: 6px; }
+  .ajustes { gap: 5px; flex: none; }
+  .lang button { min-width: 30px; padding: 0 6px; }
+  .ajuste { width: 34px; height: 34px; }
+  .btn-topo { padding: 0 12px; }
   .stats { gap: 12px 22px; }
 }
 
