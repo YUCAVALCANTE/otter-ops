@@ -325,7 +325,7 @@ def html(svg_txt, fundo="transparent"):
             f"@font-face{{font-family:Fraunces;font-weight:600;src:url('file://{FONTES}/fraunces-latin-600-normal.woff2')}}"
             f"@font-face{{font-family:Fraunces;font-weight:800;src:url('file://{FONTES}/fraunces-latin-800-normal.woff2')}}"
             f"@font-face{{font-family:'Courier Prime';font-weight:700;src:url('file://{FONTES}/courier-prime-latin-700-normal.woff2')}}"
-            f"@font-face{{font-family:Atkinson;font-weight:700;src:url('file://{FONTES}/atkinson-hyperlegible-latin-700-normal.woff2')}}"
+            f"@font-face{{font-family:Atkinson;font-weight:700;src:url('file://{FONTES}/atkinson-luma-700-normal.woff2')}}"
             f"html,body{{margin:0;background:{fundo};overflow:hidden}} svg{{display:block}}</style></head><body>"
             + svg_txt + "</body></html>")
 

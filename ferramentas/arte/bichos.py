@@ -1,331 +1,539 @@
-"""Os três bichos do porto de Luma, recortados em papel em camadas (cada peça do corpo é uma folha com sombra
-sobre a de trás). Sem contorno: a anatomia aparece pelo recorte, pelas camadas e pela luz.
+"""Os três bichos do porto de Luma, recortados em papel em camadas (cada peça é uma folha com sombra sobre a de trás).
+Sem contorno: a anatomia aparece pelo recorte, pelas camadas e pela luz (luz de cima e da esquerda: o dorso tem uma tira
+mais clara, a barriga uma folha mais escura por baixo). As marcas do pelo e da plumagem são folhas recortadas na forma
+do corpo (clipPath), coladas por cima.
 
-- Otter: lontra-neotropical (Lontra longicaudis). Corpo longo e cilíndrico, cabeça larga e achatada, focinho curto e
-  largo com a almofada do nariz preta e nua, orelhas pequenas e redondas, pescoço tão grosso quanto a cabeça,
-  pernas curtas (as de trás mais longas), pés de cinco dedos com membrana até a ponta, cauda grossa na base e
-  cônica até a ponta; dorso marrom-escuro, lábio e garganta creme-prateados.
-- Davi: filhote de marreca-ananaí (Amazonetta brasiliensis). Penugem marrom-escura por cima, face e peito amarelados
-  com a faixa escura do olho, bico curto cinza-escuro, pés e dedos com membrana; asa curta de filhote.
-- Mestra Iara: pelicano-pardo (Pelecanus occidentalis). Corpo cinza-pardo com as penas das costas debruadas de claro,
-  cabeça branca com a coroa amarelada, nuca e pescoço castanho-escuros (plumagem de reprodução), bico comprido e
-  achatado com o gancho na ponta, bolsa gular escura sob o bico, pernas curtas e pretas com os quatro dedos unidos.
+Referências de anatomia (fotos e fichas consultadas): Wikipedia/Animal Diversity Web/Otter Specialist Group (Lontra
+longicaudis), Wikipedia e Animal Diversity Web (Pelecanus occidentalis), EcoRegistros e Wikipedia (Amazonetta brasiliensis).
+
+- Otter: lontra-neotropical (Lontra longicaudis). Corpo baixo, comprido, cilíndrico e contínuo (sem corcunda, sem crina),
+  pescoço tão grosso quanto a cabeça, cabeça larga e achatada, focinho rombudo com a almofada do nariz nua e escura,
+  bigodes, orelhas pequenas e baixas, lábios e garganta creme-prateados bem marcados, patas curtas com membrana até a
+  ponta dos dedos, cauda grossa na base afinando em cone. Traço de personagem: colete de operações azul-marinho com a
+  faixa amarela e o apito amarelo no cordão.
+- Davi: filhote de marreca-ananaí (Amazonetta brasiliensis). Penugem marrom-escura em cima, face e peito amarelo-palha,
+  sobrancelha clara, faixa escura no olho e mancha na bochecha, manchas claras no dorso e na asa, bico LARGO e chato de
+  pato (com a unha na ponta), pés palmados grandes de filhote, cauda curtinha empinada. Segura a prancheta.
+- Mestra Iara: pelicano-pardo (Pelecanus occidentalis), plumagem de reprodução. Corpo pesado e inclinado, pescoço grosso
+  dobrado em S (nuca castanho-escura, faixa branca na frente), cabeça branca com a coroa amarelada, bico longo e reto
+  (≈ o comprimento do pescoço) com o gancho vermelho na ponta e a bolsa gular escura por baixo, pernas curtas e grossas,
+  pés grandes com os quatro dedos unidos pela membrana. Traço de personagem: o lenço azul-marinho de capitã do porto.
+
+ESCALA: quanto cada desenho vale em unidades da lontra (para as cenas porem os três na mesma escala: o filhote bem menor
+que a lontra; o pelicano em pé com pouco mais que o dobro da altura dela, menor que qualquer prédio).
 Cada função devolve (svg, viewbox).
 """
-from material import (franja, camada, fino, guache, p, mix, alfinete, MARINHO, AZUL, AMARELO, KRAFT, CARTA, SEPIA,
+import math
+from material import (franja, camada, fino, p, mix, MARINHO, AZUL, AMARELO, KRAFT, CARTA, SEPIA,
                       LONTRA, LONTRA_ESC, LONTRA_CLARA, KRAFT_ESC, KRAFT_CLARO, CINZA, CINZA_ESC, CREME, AMARELO_ESC,
                       AZUL_ESC, AZUL_CLARO)
 
+ESCALA = {"otter": 1.0, "davi": .5, "iara": .92}
 SOMBRA_CHAO = '<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="#17202e" opacity=".22" filter="url(#sombra)"/>'
+OLHO_FECHADO = False  # pose de piscar: o mesmo desenho com o olho fechado
+
+LUZ = mix(LONTRA, KRAFT_CLARO, .14)        # tira de luz no dorso
+SOMBRA_PELO = mix(LONTRA, SEPIA, .45)     # barriga e lado de baixo
+_cid = [0]
 
 
-OLHO_FECHADO = False  # para a pose de piscar (mesmo desenho, só o olho vira uma linha curva)
+def _novo_id(pref):
+    _cid[0] += 1
+    return f"{pref}{_cid[0]}"
 
 
-def olho(cx, cy, r, cor=SEPIA, brilho=True, cls="olho"):
-    if OLHO_FECHADO:
-        return (f'<g class="{cls}"><path d="M{cx - r * 1.05:.1f} {cy - r * .1:.1f} Q{cx} {cy + r * .75:.1f} {cx + r * 1.05:.1f} {cy - r * .1:.1f}" '
-                f'fill="none" stroke="{cor}" stroke-width="{r * .5:.1f}" stroke-linecap="round"/></g>')
-    s = f'<g class="{cls}"><ellipse cx="{cx}" cy="{cy}" rx="{r}" ry="{r * .9:.1f}" fill="{cor}"/>'
+def suave(pts, fechado=True, t=1 / 6):
+    """Curva lisa (Catmull-Rom) pelos pontos. Ponto com terceiro valor 0 vira canto vivo."""
+    P = [(q[0], q[1]) for q in pts]
+    canto = [len(q) > 2 and q[2] == 0 for q in pts]
+    n = len(P)
+    d = f"M{P[0][0]:.1f} {P[0][1]:.1f}"
+    rng = range(n) if fechado else range(n - 1)
+    for i in rng:
+        p0 = P[i - 1] if (fechado or i > 0) else P[i]
+        p1, p2 = P[i], P[(i + 1) % n]
+        p3 = P[(i + 2) % n] if (fechado or i + 2 < n) else p2
+        k1 = 0 if canto[i] else t
+        k2 = 0 if canto[(i + 1) % n] else t
+        c1 = (p1[0] + (p2[0] - p0[0]) * k1, p1[1] + (p2[1] - p0[1]) * k1)
+        c2 = (p2[0] - (p3[0] - p1[0]) * k2, p2[1] - (p3[1] - p1[1]) * k2)
+        d += f" C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {p2[0]:.1f} {p2[1]:.1f}"
+    return d + ("Z" if fechado else "")
+
+
+def mover(pts, dx=0, dy=0):
+    return [(q[0] + dx, q[1] + dy) + tuple(q[2:]) for q in pts]
+
+
+def girar(pts, ang, cx, cy):
+    a = math.radians(ang); c, s = math.cos(a), math.sin(a)
+    return [(cx + (q[0] - cx) * c - (q[1] - cy) * s, cy + (q[0] - cx) * s + (q[1] - cy) * c) + tuple(q[2:]) for q in pts]
+
+
+def recortado(clip_d, conteudo, alt=2, extra=""):
+    """Folha colada por cima, recortada na forma da peça de baixo (marcas do pelo, colete, lenço)."""
+    cid = _novo_id("rc")
+    return f'<clipPath id="{cid}"><path d="{clip_d}"/></clipPath>' + camada(f'<g clip-path="url(#{cid})">{conteudo}</g>', alt, extra=extra)
+
+
+def olho(cx, cy, r, cor=SEPIA, brilho=True, cls="olho", feliz=False, preocupado=False):
+    if OLHO_FECHADO or feliz:
+        k = -1 if feliz else 1   # feliz: arco para cima (olho sorrindo); piscando: arco para baixo
+        return (f'<g class="{cls}"><path d="M{cx - r * 1.1:.1f} {cy + r * .2 * k:.1f} Q{cx} {cy - r * .9 * k:.1f} {cx + r * 1.1:.1f} {cy + r * .2 * k:.1f}" '
+                f'fill="none" stroke="{cor}" stroke-width="{r * .55:.1f}" stroke-linecap="round"/></g>')
+    s = f'<g class="{cls}"><ellipse cx="{cx}" cy="{cy}" rx="{r}" ry="{r * .92:.1f}" fill="{cor}"/>'
     if brilho:
-        s += f'<circle cx="{cx - r * .3:.1f}" cy="{cy - r * .32:.1f}" r="{r * .3:.1f}" fill="#fffaf0"/>'
+        s += f'<circle cx="{cx - r * .3 + (r * .25 if preocupado else 0):.1f}" cy="{cy - r * .34:.1f}" r="{r * .32:.1f}" fill="#fffaf0"/>'
     return s + "</g>"
 
 
+def faixa(d, cor, larg, extra=""):
+    return f'<path d="{d}" fill="none" stroke="{cor}" stroke-width="{larg}" stroke-linecap="round" stroke-linejoin="round"{extra}/>'
+
+
 # ================================================================ OTTER (lontra-neotropical)
-def _lontra_cabeca(boca_aberta=False):
-    """Cabeça de perfil virada para a direita, origem livre (coordenadas do desenho em pé)."""
+# silhueta de corpo + pescoço + cabeça + cauda numa peça só; o terceiro valor de cada ponto é o peso da cabeça
+# (1 = cabeça, 0 = corpo) para baixar, erguer ou virar a cabeça sem emenda
+_CORPO = [
+    (652, 296, 1), (648, 282, 1), (630, 270, 1), (602, 260, 1), (570, 257, 1), (542, 262, .85), (508, 272, .45),
+    (464, 279, .1), (410, 280, 0), (350, 278, 0), (292, 276, 0), (244, 282, 0), (206, 296, 0), (160, 318, 0),
+    (108, 342, 0), (60, 364, 0), (18, 382, 0), (4, 389, 0), (14, 393, 0), (56, 384, 0), (110, 370, 0), (166, 360, 0),
+    (214, 356, 0), (244, 368, 0), (300, 374, 0), (380, 374, 0), (440, 370, .05), (494, 360, .3), (536, 344, .6),
+    (574, 330, .9), (604, 325, 1), (630, 318, 1), (646, 308, 1),
+]
+_NARIZ = [(636, 282), (649, 285), (656, 295), (651, 304), (639, 302), (634, 292)]
+
+
+def _cab(pts, dx, dy, rot=0, piv=(500, 300)):
+    """Aplica o deslocamento (e o giro) da cabeça pelo peso de cada ponto."""
+    out = []
+    for q in pts:
+        w = q[2] if len(q) > 2 else 1
+        x, y = q[0], q[1]
+        if rot:
+            a = math.radians(rot * w); c, s = math.cos(a), math.sin(a)
+            x, y = piv[0] + (x - piv[0]) * c - (y - piv[1]) * s, piv[1] + (x - piv[0]) * s + (y - piv[1]) * c
+        out.append((x + dx * w, y + dy * w))
+    return out
+
+
+def _pe_lontra(x, y, comp=40, cor=LONTRA, lado=1):
+    """Pé palmado visto de lado: leque baixo, membrana até a ponta, dedos marcados e as garrinhas."""
+    d = suave([(x - 6 * lado, y - 12), (x + comp * .45 * lado, y - 10), (x + comp * lado, y - 4), (x + (comp + 3) * lado, y),
+               (x + comp * lado, y + 2, 0), (x - 8 * lado, y + 2, 0), (x - 10 * lado, y - 5)])
+    dedos = "".join(f'<path d="M{x + comp * (.42 + k * .16) * lado:.1f} {y - 9 + k * 1.6:.1f} l{7 * lado} {6 - k}" stroke="{mix(cor, SEPIA, .55)}" stroke-width="1.2" fill="none" opacity=".75"/>' for k in range(4))
+    garras = "".join(f'<path d="M{x + comp * (.55 + k * .15) * lado:.1f} {y + 1.5} l{3.5 * lado} 1.5" stroke="{SEPIA}" stroke-width="1.5" stroke-linecap="round"/>' for k in range(4))
+    return p(d, cor) + dedos + garras
+
+
+def _perna(pts, pe, cor, alt, sd):
+    return camada(p(franja(suave(pts), 1.6, 6, sd), cor) + _pe_lontra(*pe, cor=cor), alt)
+
+
+def _cabeca_detalhes(T, boca=False, olhos="normal", ouvido=True):
+    """Nariz, olho, orelha, boca e bigodes da cabeça de perfil; T transforma um ponto (x, y) do desenho base."""
     s = []
-    cabeca = ("M462 152 C478 124 518 110 556 113 C586 116 606 126 619 138 C628 146 631 156 625 164 "
-              "C613 173 592 177 572 177 C548 181 520 187 498 191 C480 188 466 172 462 152Z")
-    coroa = "M470 140 C492 118 528 110 560 114 C584 117 600 124 612 134 C590 128 566 126 540 129 C515 132 490 140 470 152Z"
-    labio = ("M625 160 C612 173 590 179 570 179 C552 182 534 186 516 190 C530 196 552 196 572 192 "
-             "C590 189 606 184 614 178 C620 174 625 168 625 160Z")
-    if boca_aberta:
-        labio = ("M625 160 C612 171 590 175 570 176 C556 177 545 179 535 182 C552 190 575 194 598 190 "
-                 "C612 186 622 176 625 160Z")
-    s.append(camada(p(cabeca, LONTRA) + p(coroa, LONTRA_ESC, ' opacity=".75"'), 3))
-    s.append(camada(p(labio, LONTRA_CLARA), 3))
-    if boca_aberta:
-        s.append(fino(p("M600 178 C590 186 570 190 548 186 C566 182 584 180 600 178Z", mix(SEPIA, "#b0453a", .35))))
-    # orelha pequena e redonda, baixa e para trás
-    s.append(fino(p("M496 132 C494 120 506 112 516 116 C524 120 522 132 514 136 C506 139 498 138 496 132Z", LONTRA_ESC)
-                  + p("M501 130 C501 122 509 118 514 121 C518 125 515 131 509 133Z", SEPIA, ' opacity=".7"')))
-    # nariz: almofada preta e nua na ponta do focinho
-    s.append(fino(p("M612 141 C622 136 632 142 631 151 C630 158 621 159 615 155 C609 151 607 145 612 141Z", SEPIA)
-                  + '<ellipse cx="619" cy="143" rx="4" ry="2" fill="#fffaf0" opacity=".45"/>'))
-    s.append(fino(olho(566, 135, 6.2)))
-    # bigodes: fios de linha creme saindo do focinho
+    nar = [T(*q) for q in _NARIZ]
+    s.append(fino(p(suave(nar), mix(SEPIA, "#000000", .2)) + f'<ellipse cx="{T(641, 288)[0]:.1f}" cy="{T(641, 288)[1]:.1f}" rx="4" ry="2" fill="#fffaf0" opacity=".4"/>'))
+    if ouvido:
+        ox, oy = T(546, 271)
+        s.append(fino(f'<ellipse cx="{ox:.1f}" cy="{oy:.1f}" rx="9" ry="6.5" fill="{LONTRA_ESC}"/><ellipse cx="{ox + 1:.1f}" cy="{oy + 1:.1f}" rx="5" ry="3.4" fill="{SEPIA}" opacity=".55"/>'))
+    ex, ey = T(598, 283)
+    s.append(fino(olho(round(ex, 1), round(ey, 1), 4.8, feliz=(olhos == "feliz"), preocupado=(olhos == "preocupado"))))
+    if olhos == "preocupado":
+        a, b = T(589, 274), T(606, 278)
+        s.append(fino(f'<path d="M{a[0]:.1f} {a[1] + 3:.1f} L{b[0]:.1f} {b[1] - 3:.1f}" stroke="{LONTRA_CLARA}" stroke-width="2.4" stroke-linecap="round"/>'))
+    if boca:
+        q = [T(*c) for c in ((641, 305), (626, 312), (606, 316), (618, 324), (636, 318))]
+        s.append(fino(p(suave(q), mix(SEPIA, "#b0453a", .4)) + p(suave([T(632, 316), T(620, 320), T(630, 321)]), mix("#c97a6a", CARTA, .2))))
+    else:
+        a, b = T(641, 305), T(614, 311)
+        s.append(fino(f'<path d="M{a[0]:.1f} {a[1]:.1f} Q{(a[0] + b[0]) / 2:.1f} {b[1] + 1:.1f} {b[0]:.1f} {b[1]:.1f}" stroke="{SEPIA}" stroke-width="1.4" fill="none" opacity=".65"/>'))
+    # bigodes: fios de linha creme saindo do coxim (almofada) do focinho
     b = []
-    for (x0, y0, x1, y1, cx, cy) in ((598, 160, 662, 146, 632, 148), (600, 164, 666, 164, 634, 160), (598, 168, 658, 182, 630, 172),
-                                     (592, 166, 646, 192, 620, 180), (596, 158, 650, 130, 625, 140)):
-        b.append(f'<path d="M{x0} {y0} Q{cx} {cy} {x1} {y1}" stroke="{CREME}" stroke-width="1.5" fill="none" stroke-linecap="round"/>')
-    # vibrissas pretas pontuando o lábio
-    b += [f'<circle cx="{x}" cy="{y}" r="1.4" fill="{SEPIA}" opacity=".6"/>' for x, y in ((596, 160), (602, 163), (594, 167), (601, 168))]
+    for (x0, y0, x1, y1, cx, cy) in ((632, 297, 690, 280, 662, 284), (634, 300, 696, 298, 666, 296), (632, 303, 690, 316, 662, 308),
+                                     (628, 305, 676, 330, 652, 318), (630, 294, 678, 266, 654, 276)):
+        A, B, Cc = T(x0, y0), T(x1, y1), T(cx, cy)
+        b.append(f'<path d="M{A[0]:.1f} {A[1]:.1f} Q{Cc[0]:.1f} {Cc[1]:.1f} {B[0]:.1f} {B[1]:.1f}" stroke="{CREME}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".95"/>')
+    b += [f'<circle cx="{T(x, y)[0]:.1f}" cy="{T(x, y)[1]:.1f}" r="1.3" fill="{SEPIA}" opacity=".55"/>' for x, y in ((628, 296), (634, 299), (627, 301), (633, 303))]
     s.append(fino("".join(b)))
     return "".join(s)
 
 
-def _pe_palmado(x, y, comp=46, cor=LONTRA, lado=1):
-    """Pé com cinco dedos e membrana até a ponta (visto de lado: leque baixo com as garras)."""
-    c = cor
-    d = (f"M{x} {y - 14} C{x + 6 * lado} {y - 16} {x + comp * .55 * lado:.0f} {y - 10} {x + comp * lado} {y - 3} "
-         f"C{x + (comp + 4) * lado} {y} {x + comp * lado} {y + 2} {x + (comp - 6) * lado} {y + 2} L{x - 8 * lado} {y + 2} "
-         f"C{x - 12 * lado} {y - 2} {x - 8 * lado} {y - 12} {x} {y - 14}Z")
-    dedos = "".join(f'<path d="M{x + comp * (.38 + k * .15) * lado:.0f} {y - 8 + k * 1.5:.1f} l{8 * lado} {5 - k}" stroke="{mix(c, SEPIA, .6)}" stroke-width="1.3" fill="none" opacity=".7"/>' for k in range(4))
-    garras = "".join(f'<path d="M{x + comp * (.5 + k * .14) * lado:.0f} {y + 1} l{4 * lado} 2" stroke="{SEPIA}" stroke-width="1.6" stroke-linecap="round"/>' for k in range(4))
-    return p(d, c) + dedos + garras
+def _apito(x, y, ang=0):
+    """Apito amarelo de plástico pendurado no cordão."""
+    return camada(f'<g transform="rotate({ang} {x} {y})"><rect x="{x - 3}" y="{y - 5}" width="22" height="10" rx="4" fill="{AMARELO}"/>'
+                  f'<rect x="{x + 13}" y="{y - 5}" width="6" height="4" fill="{AMARELO_ESC}"/><circle cx="{x + 3}" cy="{y}" r="2.2" fill="{SEPIA}" opacity=".6"/>'
+                  f'<circle cx="{x - 4}" cy="{y}" r="3" fill="none" stroke="{KRAFT_ESC}" stroke-width="1.5"/></g>', 2)
 
 
-def _pelo(d, cor, alt=2, amp=3.2, seed=1, onde=None, extra=""):
-    """Peça de pelagem: o recorte em franja fina (picotes de tesoura) no lugar da borda lisa."""
-    return camada(p(franja(d, amp, 6.5, seed, onde), cor, extra), alt)
+def _colete(clip_d, x0, x1, y0, y1, faixa_x, bolso=None, incl=14):
+    """Colete de operações: folha azul-marinho recortada na forma do corpo (bordas inclinadas como um colete de verdade),
+    com a faixa refletiva amarela e o bolso."""
+    pol = f"M{x0 + incl} {y0} L{x1} {y0} L{x1 - incl} {y1} L{x0} {y1}Z"
+    cont = (f'<path d="{pol}" fill="{MARINHO}"/>'
+            f'<path d="M{faixa_x} {y0} l11 0 l{-incl * .5:.1f} {y1 - y0} l-11 0Z" fill="{AMARELO}"/>'
+            f'<path d="M{faixa_x + 3.5} {y0} l4 0 l{-incl * .5:.1f} {y1 - y0} l-4 0Z" fill="{mix(AMARELO, CARTA, .5)}"/>')
+    if bolso:
+        bx, by = bolso
+        cont += f'<rect x="{bx}" y="{by}" width="22" height="18" rx="2" fill="{AZUL_ESC}"/><rect x="{bx}" y="{by}" width="22" height="6" rx="2" fill="{mix(MARINHO, AZUL, .3)}"/>'
+    return recortado(clip_d, cont, 2, ' class="colete"')
 
 
 def otter(pose="corpo"):
-    """pose: corpo (em pé, alerta), feliz (de pé nas patas de trás, patas da frente para cima), pensa (sentada, pata no queixo)."""
+    """corpo: de quatro, alerta. aponta: de quatro, uma pata da frente esticada apontando, boca falando.
+    feliz: comemorando em pé nas patas de trás, braços para cima, boca aberta. pensa: sentada, pata no queixo.
+    preocupa: agachada, barriga no chão, cabeça baixa, sobrancelha franzida."""
     if pose == "feliz":
         return _otter_em_pe()
     if pose == "pensa":
         return _otter_sentada()
-    s = [SOMBRA_CHAO.format(cx=300, cy=322, rx=280, ry=12)]
-    chao = 320
+    if pose == "preocupa":
+        return _otter_sentada(preocupa=True)
+    chao = 400
+    aponta, preocupa = pose == "aponta", pose == "preocupa"
+    if preocupa:
+        hdx, hdy, hrot, bdy = 8, 26, 7, 12
+    elif aponta:
+        hdx, hdy, hrot, bdy = 4, -10, -6, 0
+    else:
+        hdx, hdy, hrot, bdy = 0, -4, -2, 0
+    corpo_pts = mover(_cab(_CORPO, hdx, hdy, hrot), 0, bdy)
+    # a cauda fica no chão mesmo com o corpo baixo
+    corpo_pts = [(x, y - bdy * max(0, (200 - x) / 200)) for x, y in corpo_pts]
+    T = lambda x, y: (lambda q: (q[0], q[1] + bdy))(_cab([(x, y, 1)], hdx, hdy, hrot)[0])
+    D = suave(corpo_pts)
+    s = [SOMBRA_CHAO.format(cx=320, cy=chao + 2, rx=300, ry=12)]
     # pernas do lado de lá (mais escuras, atrás do corpo)
-    pe = f"M412 226 C418 204 452 200 466 218 C474 232 468 256 464 274 C462 288 462 298 464 {chao - 12} L472 {chao - 8} L436 {chao - 8} C432 296 426 280 420 266 C412 254 408 240 412 226Z"
-    ph = f"M168 214 C176 186 226 180 246 202 C258 218 252 244 242 264 C236 278 234 292 236 {chao - 14} L242 {chao - 8} L206 {chao - 8} C202 294 194 280 182 268 C170 256 162 236 168 214Z"
-    s.append(f'<g transform="translate(26 0)">' + camada(p(pe, LONTRA_ESC) + _pe_palmado(452, chao - 2, 40, LONTRA_ESC), 1) + "</g>"
-             + f'<g transform="translate(22 0)">' + camada(p(ph, LONTRA_ESC) + _pe_palmado(222, chao - 2, 44, LONTRA_ESC), 1) + "</g>")
-    # corpo + cauda numa peça só (a cauda nasce do corpo, sem emenda); picotes de pelo no lombo e na barriga
-    corpo = ("M470 150 C430 128 360 112 290 116 C220 120 165 140 135 168 C100 198 56 240 14 270 "
-             "C9 274 14 279 23 276 C70 260 115 240 142 230 C172 240 212 248 262 248 C322 248 380 246 420 238 "
-             "C456 230 486 212 500 192 C505 176 495 160 470 150Z")
-    lombo = lambda x, y: 1.0 if (130 < x < 470) else .25
-    s.append(_pelo(corpo, LONTRA, 2, 2.4, 3, lombo, ' class="tronco"'))
-    # dorso mais escuro, cortado em franja por cima da peça do corpo
-    dorso = ("M468 150 C430 130 360 114 290 118 C220 122 166 142 137 170 C104 199 62 238 22 266 "
-             "C70 246 112 222 150 200 C200 178 270 166 340 164 C400 162 440 164 470 168Z")
-    s.append(_pelo(dorso, LONTRA_ESC, 2, 2.2, 5))
-    # peito e barriga claros (a garganta creme desce pelo peito)
-    peito = "M512 186 C496 212 460 232 420 240 C390 246 360 248 330 248 C370 238 410 224 440 206 C468 190 490 176 506 166Z"
-    s.append(_pelo(peito, LONTRA_CLARA, 2, 2.6, 7))
-    # pernas do lado de cá: ombro e coxa largos que somem no corpo, punho, pé palmado
-    pf = f"M386 232 C390 204 430 196 450 214 C462 228 458 250 452 270 C448 284 448 296 452 {chao - 12} L460 {chao - 6} L422 {chao - 6} C418 300 414 284 408 268 C400 254 384 250 386 232Z"
-    ph2 = f"M138 214 C146 182 202 174 226 196 C242 212 238 240 228 262 C222 276 220 290 222 {chao - 14} L230 {chao - 6} L192 {chao - 6} C188 296 180 280 166 266 C150 252 132 236 138 214Z"
-    s.append(_pelo(pf, LONTRA, 3, 2.4, 9) + _pelo(ph2, LONTRA, 3, 2.4, 11)
-             + camada(_pe_palmado(442, chao, 44) + _pe_palmado(210, chao, 48), 3, extra=' class="pernas"'))
-    s.append(f'<g class="cabeca">{_lontra_cabeca()}</g>')
-    return "".join(s), (0, 80, 680, 260)
+    pf = [(442, 330), (480, 334), (490, 362), (492, 388), (466, 392), (456, 364)]
+    ph = [(214, 318), (284, 318), (298, 346), (290, 386), (262, 390), (244, 362)]
+    if True:
+        s.append(_perna(mover(pf, -30, -2), (474 - 30, chao - 2, 34), LONTRA_ESC, 1, 3) + _perna(mover(ph, -28, -2), (272 - 28, chao - 2, 40), LONTRA_ESC, 1, 4))
+    # corpo inteiro (a cauda nasce do corpo, sem emenda), com picotes de pelo no lombo
+    lombo = lambda x, y: .9 if (y < 300 + bdy and 140 < x < 520) else .25
+    s.append(camada(p(franja(D, 2.0, 6.5, 5, lombo), LONTRA), 2, extra=' class="tronco"'))
+    # luz e sombra: tira clara ao longo do dorso; folha escura na barriga e por baixo da cauda
+    luz = (f'<path d="{suave(mover(corpo_pts[2:16], 0, 7) + mover(list(reversed(corpo_pts[2:16])), 0, 19), True)}" fill="{LUZ}"/>')
+    sombra = f'<path d="{suave([(150, 360 + bdy), (300, 356 + bdy), (440, 352 + bdy), (520, 334 + bdy), (560, 364 + bdy), (300, 384 + bdy), (30, 400)])}" fill="{SOMBRA_PELO}"/>'
+    s.append(recortado(D, sombra, 1))
+    # garganta e lábios creme-prateados, do lábio de cima até o peito
+    bib = [T(646, 301), T(626, 306), T(600, 307), T(572, 312), (540 + hdx * .6, 322 + bdy + hdy * .6), (500, 338 + bdy), (466, 356 + bdy), (520, 372 + bdy), (600, 340 + bdy), T(660, 320)]
+    s.append(recortado(D, p(suave(bib), LONTRA_CLARA), 2))
+    # colete por cima dos ombros, apito no cordão
+    s.append(_colete(D, 408, 506 + hdx * .4, 260, 400, 452, bolso=(470, 322 + bdy)))
+    a, b = T(520, 290), (514, 352 + bdy)
+    s.append(fino(f'<path d="M{a[0]:.1f} {a[1]:.1f} Q{a[0] + 18:.1f} {(a[1] + b[1]) / 2:.1f} {b[0]:.1f} {b[1]:.1f}" stroke="{CREME}" stroke-width="2" fill="none"/>'))
+    s.append(_apito(b[0], b[1] + 4, 70))
+    # pernas do lado de cá: ombro e coxa largos, pé palmado
+    if preocupa:
+        # agachada: patas da frente dobradas juntas debaixo do queixo
+        s.append(_perna(mover(pf, 30, 0), (504, chao, 36), LONTRA, 3, 7))
+        s.append(_perna(ph, (272, chao, 42), LONTRA, 3, 8))
+    else:
+        if aponta:
+            braco = [(440, 330), (480, 334), (530, 340), (572, 342), (584, 350), (574, 358), (528, 360), (486, 366), (452, 364)]
+            mao = [(570, 338), (594, 338), (608, 344), (600, 353), (584, 356), (572, 354)]
+            garras = "".join(f'<path d="M{x} {y} l4 0" stroke="{SEPIA}" stroke-width="1.5" stroke-linecap="round"/>' for x, y in ((606, 342), (607, 348)))
+            s.append(camada(p(franja(suave(braco), 1.6, 6, 7), LONTRA) + p(suave(mao), LONTRA) + garras, 3))
+        else:
+            s.append(_perna(pf, (474, chao, 36), LONTRA, 3, 7))
+        s.append(_perna(ph, (272, chao, 42), LONTRA, 3, 8))
+    s.append(f'<g class="cabeca">{_cabeca_detalhes(T, boca=aponta, olhos="preocupado" if preocupa else "normal")}</g>')
+    return "".join(s), (0, 236, 700, 172)
 
 
-def _cabeca_em_pe(tx, ty, rot, boca=False):
-    """A mesma cabeça da lontra posta no alto do tronco erguido."""
-    return f'<g class="cabeca"><g transform="translate({tx} {ty}) rotate({rot} 540 160)">{_lontra_cabeca(boca_aberta=boca)}</g></g>'
-
-
-def _tronco_erguido(dx=0, inclina=0):
-    """Tronco da lontra em pé: cilindro comprido, pescoço tão largo quanto a cabeça, quadril mais largo."""
-    tronco = ("M318 170 C334 204 338 250 334 300 C330 350 322 392 302 426 C288 450 262 464 234 462 "
-              "C204 458 186 432 182 398 C176 342 184 276 198 224 C206 192 220 166 240 152 C264 138 302 146 318 170Z")
-    dorso = ("M240 152 C220 166 206 192 198 224 C184 276 176 342 182 398 C186 432 204 458 234 462 "
-             "C214 440 206 400 206 350 C206 290 214 232 232 192 C242 172 254 158 272 148Z")
-    garganta = ("M324 180 C336 214 338 262 332 318 C326 362 316 398 298 424 C278 436 256 432 248 414 "
-                "C262 384 268 332 268 282 C268 238 274 204 290 180 C300 168 316 168 324 180Z")
-    g = f'<g transform="translate({dx} 0) rotate({inclina} 256 460)">'
-    g += _pelo(tronco, LONTRA, 2, 3.0, 21, None, ' class="tronco"') + _pelo(dorso, LONTRA_ESC, 2, 3.6, 22) + _pelo(garganta, LONTRA_CLARA, 2, 2.4, 23)
-    return g + "</g>"
+def _em_pe(ang=0, esc=1.0, abaixa=0):
+    """Silhueta em pé (tronco comprido, quadril largo, pescoço tão grosso quanto a cabeça) com a MESMA cabeça do desenho
+    de quatro, e a função T que leva um ponto da cabeça base para cá. Quadril no chão em (262, 392)."""
+    def T0(x, y):
+        X, Y = x - 648 + 372, y - 297 + 112 + abaixa
+        return X, 392 - (392 - Y) * esc
+    a = math.radians(ang); c, sn = math.cos(a), math.sin(a)
+    R = lambda q: (262 + (q[0] - 262) * c - (q[1] - 392) * sn, 392 + (q[0] - 262) * sn + (q[1] - 392) * c)
+    E = lambda q: (q[0], 392 - (392 - q[1]) * esc)
+    cima = [T0(*q[:2]) for q in _CORPO[:6]]
+    baixo = [T0(*q[:2]) for q in _CORPO[29:]]
+    costas = [E(q) for q in ((256, 112), (248, 150), (242, 200), (236, 260), (230, 320), (232, 366), (258, 392))]
+    frente = [E(q) for q in ((320, 390), (336, 350), (332, 290), (324, 230), (314, 180), (306, 150))]
+    pts = [R(q) for q in cima + costas + frente + baixo]
+    T = lambda x, y: R(T0(x, y))
+    return pts, T, lambda q: R(E(q))
 
 
 def _otter_em_pe():
-    """De pé nas patas de trás (a lontra 'periscópio'), patas da frente erguidas, boca aberta de alegria."""
-    s = [SOMBRA_CHAO.format(cx=230, cy=482, rx=170, ry=12)]
-    chao = 480
-    cauda = "M226 392 C186 418 128 450 60 468 C48 472 50 481 62 481 C132 481 208 472 268 446Z"
-    s.append(_pelo(cauda, LONTRA, 2, 2.6, 31))
-    s.append(camada(p(f"M266 384 C296 394 304 432 294 462 L300 {chao - 6} L264 {chao - 6} C264 452 252 422 250 398Z", LONTRA_ESC)
-                    + _pe_palmado(278, chao - 2, 40, LONTRA_ESC), 1))
-    s.append(_tronco_erguido())
-    s.append(_pelo(f"M222 366 C264 370 284 416 272 456 L276 {chao - 4} L234 {chao - 4} C236 444 220 414 206 392 C200 380 208 366 222 366Z", LONTRA, 3, 2.4, 33)
-             + camada(_pe_palmado(252, chao, 46), 3))
+    """Comemorando: em pé nas patas de trás (a lontra 'periscópio'), cauda de apoio no chão, braços para cima, boca aberta."""
+    chao = 400
+    s = [SOMBRA_CHAO.format(cx=230, cy=chao + 2, rx=200, ry=12)]
+    cauda = [(252, 360), (196, 378), (130, 391), (62, 397), (30, 399), (64, 403), (150, 403), (236, 399), (276, 388)]
+    s.append(camada(p(franja(suave(cauda), 1.6, 6, 31), LONTRA) + p(suave([(200, 392), (120, 399), (60, 401), (150, 402), (236, 399)]), SOMBRA_PELO, ' opacity=".8"'), 2))
+    s.append(camada(_pe_lontra(244, chao - 2, 40, LONTRA_ESC), 1))
+    pts, T, E = _em_pe()
+    D = suave(pts)
+    br2 = [(274, 200), (252, 166), (232, 128), (226, 112), (238, 108), (250, 124), (276, 162), (292, 194)]
+    mao2 = [(222, 114), (216, 100), (226, 92), (236, 96), (240, 108)]
+    s.append(camada(p(franja(suave(br2), 1.4, 6, 33), LONTRA_ESC) + p(suave(mao2), LONTRA_ESC), 1))
+    s.append(camada(p(franja(D, 1.8, 6.5, 32, lambda x, y: .2 if x > 300 else .9), LONTRA), 2, extra=' class="tronco"'))
+    luz = f'<path d="{suave([(300, 80), (266, 92), (254, 150), (246, 240), (240, 370), (254, 370), (262, 240), (270, 150), (284, 100), (320, 88)])}" fill="{LUZ}"/>'
+    sombra = f'<path d="{suave([(336, 260), (338, 392), (296, 400), (306, 330), (320, 260)])}" fill="{SOMBRA_PELO}"/>'
+    s.append(recortado(D, luz + sombra, 1))
+    bib = [T(652, 300), T(626, 306), T(600, 308), T(572, 314), (298, 150), (296, 190), (306, 236), (330, 262), (346, 250), (350, 120), (390, 112)]
+    s.append(recortado(D, p(suave(bib), LONTRA_CLARA), 2))
+    s.append(_colete(D, 226, 345, 172, 262, 302, bolso=(256, 214), incl=8))
+    s.append(fino(f'<path d="M268 116 Q262 150 306 176" stroke="{CREME}" stroke-width="2" fill="none"/>'))
+    s.append(_apito(306, 180, 80))
+    s.append(camada(p(franja(suave([(270, 356), (306, 352), (320, 372), (316, 394), (276, 396), (264, 378)]), 1.4, 6, 34), LONTRA), 3))
+    s.append(camada(_pe_lontra(286, chao, 46), 3))
+    br = [(296, 196), (330, 180), (370, 164), (392, 154), (402, 160), (396, 172), (366, 186), (318, 214)]
+    mao = [(392, 150), (404, 142), (414, 146), (418, 156), (410, 166), (396, 166)]
+    garras = "".join(f'<path d="M{x} {y} l{a} {b}" stroke="{SEPIA}" stroke-width="1.5" stroke-linecap="round"/>' for x, y, a, b in ((404, 142, 1, -4), (413, 145, 3, -3), (418, 154, 4, -1)))
+    s.append(camada(p(franja(suave(br), 1.4, 6, 35), LONTRA) + p(suave(mao), LONTRA) + garras, 3))
+    s.append(f'<g class="cabeca">{_cabeca_detalhes(T, boca=True, olhos="feliz")}</g>')
+    return "".join(s), (0, 60, 700, 348)
 
-    def braco(ox, oy, cor, alt, sd):
-        d = (f"M{ox} {oy} C{ox + 26} {oy - 6} {ox + 50} {oy - 30} {ox + 58} {oy - 62} C{ox + 62} {oy - 74} {ox + 56} {oy - 82} {ox + 46} {oy - 78} "
-             f"C{ox + 38} {oy - 58} {ox + 20} {oy - 42} {ox - 6} {oy - 28} C{ox - 14} {oy - 16} {ox - 8} {oy - 2} {ox} {oy}Z")
-        mao = (f"M{ox + 44} {oy - 72} C{ox + 42} {oy - 88} {ox + 52} {oy - 96} {ox + 58} {oy - 94} C{ox + 62} {oy - 100} {ox + 70} {oy - 98} {ox + 70} {oy - 90} "
-               f"C{ox + 76} {oy - 90} {ox + 78} {oy - 82} {ox + 72} {oy - 74} C{ox + 66} {oy - 66} {ox + 52} {oy - 62} {ox + 44} {oy - 72}Z")
-        garras = "".join(f'<path d="M{ox + gx} {oy + gy} l{dx} {dy}" stroke="{SEPIA}" stroke-width="1.6" stroke-linecap="round"/>'
-                         for gx, gy, dx, dy in ((56, -95, -1, -4), (64, -99, 0, -4), (71, -92, 2, -3), (76, -84, 3, -2)))
-        return _pelo(d, cor, alt, 2.0, sd) + camada(p(mao, cor) + garras, alt)
-    s.append(braco(300, 318, LONTRA_ESC, 2, 34))
-    s.append(_cabeca_em_pe(-238, -2, -8, boca=True))
-    s.append(braco(280, 332, LONTRA, 3, 35))
-    return "".join(s), (20, 50, 440, 450)
 
-
-def _otter_sentada():
-    """Sentada sobre a cauda, corpo um pouco curvado, uma pata no queixo e a cabeça inclinada: pensando."""
-    s = [SOMBRA_CHAO.format(cx=230, cy=482, rx=190, ry=12)]
-    chao = 480
-    cauda = "M214 428 C170 446 110 460 40 468 C28 470 28 480 40 481 C120 484 196 480 250 468Z"
-    s.append(_pelo(cauda, LONTRA, 2, 2.6, 41))
-    s.append(camada(p(f"M284 412 C314 420 326 448 320 {chao - 8} L274 {chao - 8} C266 452 266 432 266 418Z", LONTRA_ESC) + _pe_palmado(296, chao - 2, 42, LONTRA_ESC), 1))
-    s.append(_tronco_erguido(dx=4, inclina=4))
-    s.append(_pelo(f"M236 398 C280 400 302 432 296 {chao - 4} L248 {chao - 4} C240 452 226 432 218 416 C214 404 224 396 236 398Z", LONTRA, 3, 2.4, 43)
-             + camada(_pe_palmado(264, chao, 46), 3))
-    s.append(_cabeca_em_pe(-236, 14, 9))
-    # pata da frente dobrada até o queixo
-    braco = "M262 276 C294 280 318 258 328 230 C332 218 342 212 350 216 C358 220 356 232 348 240 C338 264 314 294 272 302 C260 302 254 284 262 276Z"
-    mao = "M340 218 C338 204 348 194 358 196 C368 196 374 206 370 216 C366 224 354 228 344 226Z"
-    garras = "".join(f'<path d="M{x} {y} l3 -3" stroke="{SEPIA}" stroke-width="1.6" stroke-linecap="round"/>' for x, y in ((358, 196), (366, 200), (370, 208)))
-    s.append(_pelo(braco, LONTRA, 4, 2.0, 44) + camada(p(mao, LONTRA) + garras, 4))
-    return "".join(s), (20, 60, 440, 440)
+def _otter_sentada(preocupa=False):
+    """pensa: sentada sobre o quadril, corpo inclinado para a frente, pata no queixo.
+    preocupa: sentada encolhida, cabeça baixa, sobrancelha franzida, as duas patas juntas na frente do peito."""
+    chao = 400
+    s = [SOMBRA_CHAO.format(cx=230, cy=chao + 2, rx=210, ry=12)]
+    cauda = [(240, 372), (180, 384), (110, 394), (40, 398), (20, 400), (50, 403), (140, 403), (230, 400), (270, 392)]
+    if preocupa:   # cauda enrolada para perto do corpo
+        cauda = [(240, 372), (200, 386), (160, 396), (130, 398), (120, 401), (140, 404), (200, 403), (250, 400), (276, 392)]
+    s.append(camada(p(franja(suave(cauda), 1.6, 6, 41), LONTRA), 2))
+    ang, esc, ab = (19, .74, 16) if preocupa else (13, .8, 4)
+    pts, T, E = _em_pe(ang, esc, abaixa=ab)
+    D = suave(pts)
+    s.append(camada(p(franja(D, 1.8, 6.5, 42, lambda x, y: .2 if x > 330 else .9), LONTRA), 2, extra=' class="tronco"'))
+    sombra = f'<path d="{suave([E(q) for q in ((336, 260), (338, 392), (296, 400), (306, 330), (320, 260))])}" fill="{SOMBRA_PELO}"/>'
+    s.append(recortado(D, sombra, 1))
+    bib = [T(652, 300), T(626, 306), T(600, 308), T(572, 314)] + [E(q) for q in ((298, 150), (296, 190), (306, 236), (330, 262), (360, 250), (360, 110))]
+    s.append(recortado(D, p(suave(bib), LONTRA_CLARA), 2))
+    s.append(_colete(D, 200, 420, E((300, 190))[1], E((300, 280))[1], E((300, 190))[0] + 10, bolso=None))
+    s.append(camada(p(franja(suave([(268, 354), (310, 350), (328, 372), (324, 394), (276, 396), (262, 378)]), 1.4, 6, 43), LONTRA), 3))
+    s.append(camada(_pe_lontra(300, chao, 44), 3))
+    ombro = E((300, 214))
+    if preocupa:
+        maos = E((338, 236))
+        braco = f"M{ombro[0]:.1f} {ombro[1]:.1f} Q{ombro[0] + 30:.1f} {ombro[1] + 26:.1f} {maos[0]:.1f} {maos[1]:.1f}"
+        s.append(camada(faixa(braco.replace(f"M{ombro[0]:.1f}", f"M{ombro[0] - 18:.1f}"), LONTRA_ESC, 15), 2))
+        s.append(camada(faixa(braco, LONTRA, 16) + p(suave([(maos[0] - 8, maos[1] - 6), (maos[0] + 8, maos[1] - 10), (maos[0] + 14, maos[1]), (maos[0] + 4, maos[1] + 9), (maos[0] - 8, maos[1] + 6)]), LONTRA), 3))
+    else:
+        q = T(606, 324)
+        cotovelo = (q[0] + 16, ombro[1] + 12)
+        braco = f"M{ombro[0]:.1f} {ombro[1]:.1f} Q{cotovelo[0]:.1f} {cotovelo[1]:.1f} {q[0] + 2:.1f} {q[1] + 10:.1f}"
+        mao = [(q[0] - 8, q[1] + 10), (q[0] - 4, q[1] - 2), (q[0] + 8, q[1] - 4), (q[0] + 14, q[1] + 6), (q[0] + 6, q[1] + 14)]
+        s.append(camada(faixa(braco, LONTRA, 16) + p(suave(mao), LONTRA), 3))
+    s.append(f'<g class="cabeca">{_cabeca_detalhes(T, olhos="preocupado" if preocupa else "normal")}</g>')
+    return "".join(s), (0, 60, 700, 348)
 
 
 def otter_cabeca():
-    """Cabeça e ombros, de perfil para a direita (para o celular e o retrato)."""
+    """Busto de perfil para a direita (retrato e celular): cabeça larga e achatada, focinho rombudo, garganta creme,
+    pescoço grosso, ombros com o colete e o apito."""
     s = []
-    ombro = "M380 340 C390 260 430 210 480 196 C520 186 560 196 590 220 C620 246 640 290 646 340Z"
-    s.append(_pelo(ombro, LONTRA, 2, 3, 51) + _pelo("M380 340 C390 260 430 210 480 196 C452 222 432 270 428 340Z", LONTRA_ESC, 2, 3, 52))
-    s.append(_pelo("M512 340 C516 290 536 250 566 226 C600 236 632 286 640 340Z", LONTRA_CLARA, 2, 2.4, 53))
-    s.append(f'<g class="cabeca"><g transform="translate(-10 40)">{_lontra_cabeca()}</g></g>')
-    return "".join(s), (370, 120, 310, 220)
+    T = lambda x, y: (x - 40, y - 150)
+    cima = [T(*q[:2]) for q in _CORPO[:7]]
+    baixo = [T(*q[:2]) for q in _CORPO[29:]]
+    busto = cima + [(430, 168), (404, 230), (388, 300), (382, 364, 0), (606, 364, 0), (592, 300), (566, 230), (546, 186)] + baixo
+    D = suave(busto)
+    s.append(camada(p(franja(D, 1.8, 6.5, 51, lambda x, y: .9 if y < 220 and x < 560 else .2), LONTRA), 2, extra=' class="tronco"'))
+    luz = f'<path d="{suave([T(600, 271), T(560, 270), (446, 140), (418, 200), (400, 300), (414, 300), (432, 200), (462, 150), T(570, 276)])}" fill="{LUZ}"/>'
+    s.append(recortado(D, luz, 1))
+    bib = [T(652, 300), T(626, 306), T(600, 307), T(572, 314), (520, 186), (528, 236), (556, 290), (600, 330), (640, 330), T(670, 320)]
+    s.append(recortado(D, p(suave(bib), LONTRA_CLARA), 2))
+    s.append(_colete(D, 300, 640, 300, 370, 470, bolso=(420, 330), incl=20))
+    s.append(fino(f'<path d="M466 134 Q450 210 510 252" stroke="{CREME}" stroke-width="2" fill="none"/>'))
+    s.append(_apito(510, 256, 70))
+    s.append(f'<g class="cabeca">{_cabeca_detalhes(T)}</g>')
+    return "".join(s), (370, 100, 310, 262)
 
 
 # ================================================================ DAVI (filhote de marreca-ananaí)
-def _prancheta(x, y, ang=-8, w=74, h=92):
+PENA = mix(KRAFT, SEPIA, .66)     # penugem marrom-escura
+PENA2 = mix(KRAFT, SEPIA, .5)
+FACE = mix(AMARELO, CARTA, .42)   # amarelo-palha
+FACE_ESC = mix(FACE, KRAFT, .45)
+PERNA_D = mix(MARINHO, SEPIA, .5)
+BICO_D = mix(mix(MARINHO, SEPIA, .4), CINZA, .3)
+
+
+def _prancheta(x, y, ang=-8, w=70, h=88):
     """A prancheta do Davi com o cronograma bonito demais (barras retas, tudo em dia)."""
-    barras = "".join(f'<rect x="{x + 12 + k * 7}" y="{y + 26 + k * 12}" width="{26}" height="6" fill="{[AZUL, AMARELO, AZUL, AMARELO, AZUL][k]}"/>' for k in range(5))
-    linhas = "".join(f'<line x1="{x + 8}" y1="{y + 23 + k * 12}" x2="{x + w - 8}" y2="{y + 23 + k * 12}" stroke="{AZUL_CLARO}" stroke-width=".8"/>' for k in range(6))
+    barras = "".join(f'<rect x="{x + 12 + k * 7}" y="{y + 26 + k * 11}" width="26" height="6" fill="{[AZUL, AMARELO, AZUL, AMARELO, AZUL][k]}"/>' for k in range(5))
+    linhas = "".join(f'<line x1="{x + 8}" y1="{y + 23 + k * 11}" x2="{x + w - 8}" y2="{y + 23 + k * 11}" stroke="{AZUL_CLARO}" stroke-width=".8"/>' for k in range(6))
     corpo = (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{KRAFT}"/>'
              f'<rect x="{x + 5}" y="{y + 10}" width="{w - 10}" height="{h - 15}" fill="{CREME}"/>' + linhas + barras
-             + f'<path d="M{x + w - 22} {y + h - 18} l5 5 l10 -12" stroke="{AZUL_ESC}" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
              + f'<rect x="{x + w / 2 - 14}" y="{y - 5}" width="28" height="12" rx="3" fill="{MARINHO}"/>')
     return f'<g transform="rotate({ang} {x + w / 2} {y + h / 2})">{camada(corpo, 3, "kra")}</g>'
 
 
+def _pe_pato(x, y, k=1.0, cor=PERNA_D):
+    """Pé palmado de pato visto de lado e um pouco de cima: três dedos abertos unidos pela membrana."""
+    d = suave([(x - 4, y - 6), (x + 10 * k, y - 8), (x + 30 * k, y - 4), (x + 36 * k, y + 1, 0), (x + 24 * k, y + 2), (x + 12 * k, y + 3, 0), (x - 8, y + 2, 0), (x - 10, y - 2)])
+    dedos = "".join(f'<path d="M{x + 4} {y - 4} L{x + a * k} {y + b}" stroke="{mix(cor, CARTA, .35)}" stroke-width="1.1" opacity=".7"/>' for a, b in ((33, 0), (22, 2), (12, 2)))
+    return p(d, cor) + dedos
+
+
 def davi(pose="corpo"):
-    """Filhote de marreca-ananaí em pé, de perfil para a direita: cabeça grande de filhote, corpo em ovo, penugem
-    em franja, faixa escura atravessando o olho, bico curto e chato, pés palmados; segura a prancheta."""
+    """Em pé, de perfil para a direita: cabeça grande de filhote, corpo em ovo de penugem, bico largo e chato,
+    pés palmados grandes, cauda curtinha empinada; segura a prancheta com a asa. feliz: asa para cima, bico aberto."""
     feliz = pose == "feliz"
-    s = [SOMBRA_CHAO.format(cx=200, cy=372, rx=110, ry=10)]
     chao = 370
-    PENA = mix(KRAFT, SEPIA, .62)    # penugem marrom-escura do dorso
-    PENA2 = mix(KRAFT, SEPIA, .45)
-    FACE = mix(AMARELO, CARTA, .4)   # face e peito amarelo-palha do filhote
-    PERNA = mix(MARINHO, SEPIA, .45) # pés escuros de filhote
-    pernas = (f'<path d="M188 318 L184 {chao - 8} M216 318 L222 {chao - 8}" stroke="{PERNA}" stroke-width="7" stroke-linecap="round" fill="none"/>'
-              + p(f"M168 {chao} C170 {chao - 10} 180 {chao - 12} 186 {chao - 10} C196 {chao - 12} 204 {chao - 6} 208 {chao}Z", PERNA)
-              + p(f"M208 {chao} C212 {chao - 10} 222 {chao - 12} 228 {chao - 10} C238 {chao - 12} 246 {chao - 6} 250 {chao}Z", PERNA)
-              + "".join(f'<path d="M{x} {chao} l{dx} -7" stroke="{mix(PERNA, CARTA, .3)}" stroke-width="1" opacity=".6"/>' for x, dx in ((178, 6), (192, 2), (220, 6), (234, 2))))
-    s.append(camada(pernas, 1))
-    # corpo em ovo, mais alto na frente, com o tufo da cauda atrás
-    corpo = ("M118 286 C110 252 132 226 170 220 C214 212 258 228 266 262 C274 300 248 330 204 332 "
-             "C166 334 126 318 118 286Z M126 270 C110 266 100 258 96 248 C110 248 124 252 134 258Z")
-    s.append(camada(p(franja(corpo, 4.2, 6, 61), PENA), 2, extra=' class="tronco"'))
-    # peito e barriga amarelo-palha
-    s.append(camada(p(franja("M266 262 C272 300 246 330 204 332 C178 334 158 324 146 308 C178 312 214 302 238 284 C252 272 260 262 266 262Z", 3.6, 6, 62), FACE), 2))
-    # manchas claras no dorso (o desenho típico do filhote de pato)
-    s.append(fino(p("M150 252 C158 244 170 244 174 252 C170 260 158 262 150 252Z", FACE, ' opacity=".9"')
-                  + p("M120 286 C126 280 136 280 138 288 C134 294 124 294 120 286Z", FACE, ' opacity=".9"')))
+    s = [SOMBRA_CHAO.format(cx=205, cy=chao + 2, rx=95, ry=9)]
+    # pernas curtas e grossas, pés palmados grandes
+    s.append(camada(faixa("M192 318 L188 360", PERNA_D, 9) + _pe_pato(184, chao - 1, .9, mix(PERNA_D, SEPIA, .3)), 1))
+    # corpo em ovo, mais alto na frente; a cauda curta empinada sai de trás
+    corpo = [(124, 286), (130, 256), (152, 236), (190, 226), (232, 232), (262, 254), (270, 290), (254, 320), (216, 334), (170, 332), (138, 316)]
+    cauda = [(132, 266), (118, 254), (112, 238), (120, 236), (132, 248), (146, 258)]
+    s.append(camada(p(franja(suave(cauda), 3.4, 5, 60), PENA), 2))
+    D = suave(corpo)
+    s.append(camada(p(franja(D, 3.8, 5.5, 61), PENA), 2, extra=' class="tronco"'))
+    # peito e barriga amarelo-palha; manchas claras do dorso; sombra da barriga
+    marcas = (p(suave([(272, 250), (276, 300), (240, 336), (190, 340), (168, 318), (210, 312), (240, 290), (250, 262)]), FACE)
+              + p(suave([(150, 314), (200, 330), (250, 326), (230, 350), (160, 350)]), mix(FACE_ESC, PENA, .2))
+              + p(suave([(146, 262), (156, 254), (166, 258), (160, 268)]), FACE) + p(suave([(132, 296), (142, 290), (150, 298), (140, 304)]), FACE))
+    s.append(recortado(D, marcas, 2))
+    s.append(camada(faixa("M222 322 L226 360", PERNA_D, 9) + _pe_pato(222, chao, 1.0), 2))
+    # asa curta de filhote com a mancha clara
     if feliz:
-        asa = "M174 266 C158 258 144 240 142 222 C158 226 178 242 198 256 C194 266 184 270 174 266Z"
+        asa = [(178, 262), (160, 236), (146, 206), (150, 198), (168, 214), (196, 246), (200, 268)]
     else:
-        asa = "M148 270 C162 252 196 248 222 262 C236 272 230 294 212 302 C190 310 160 300 148 270Z"
-    s.append(camada(p(franja(asa, 3.2, 6, 63), PENA2), 3))
-    # cabeça grande e redonda (proporção de filhote), coroa escura, face amarela
-    s.append('<g transform="translate(-6 30)">')
-    cab = "M198 176 C192 140 216 116 250 118 C284 120 304 146 298 178 C294 206 268 222 242 220 C216 218 202 200 198 176Z"
-    coroa = "M204 156 C206 130 228 116 252 118 C276 120 294 134 298 152 C284 145 266 142 248 143 C230 144 216 148 204 156Z"
-    nuca = "M200 166 C196 186 202 204 218 214 C214 196 214 180 222 166Z"
-    s.append(camada(p(franja(cab, 2.6, 5.5, 64), FACE) + p(franja(coroa, 2.6, 5.5, 65), PENA) + p(nuca, PENA), 3, extra=' class="cabeca-d"'))
-    # faixa escura do olho (do bico até a nuca) e mancha escura da bochecha
-    s.append(fino(p("M294 170 C284 168 274 167 264 168 C254 169 244 172 234 177 C246 176 256 175 266 174 C276 173 286 173 294 174Z", PENA)
-))
-    s.append(fino(olho(272, 166, 5.4, cls="olho")))
-    # bico curto e chato, cinza-escuro, com a unha clara na ponta
-    bico = "M294 168 C306 164 320 165 330 170 C335 173 333 178 326 178 C314 180 302 180 294 178Z"
-    s.append(camada(p(bico, mix(MARINHO, SEPIA, .5)) + '<path d="M298 174 L328 174" stroke="#0e141c" stroke-width="1" opacity=".5"/>'
-                    + p("M325 168 C331 168 335 172 333 176 C330 176 327 174 325 168Z", CINZA)
-                    + '<ellipse cx="306" cy="170" rx="2.4" ry="1.2" fill="#0e141c" opacity=".6"/>', 3))
-    s.append("</g>")
-    s.append(_prancheta(236, 244 if not feliz else 214, ang=-10 if not feliz else 12))
-    return "".join(s), (80, 120, 300, 270)
+        asa = [(156, 272), (176, 254), (210, 256), (232, 276), (222, 300), (190, 306), (164, 294)]
+    s.append(camada(p(franja(suave(asa), 2.6, 5, 63), PENA2) + p(suave([(asa[2][0] - 4, asa[2][1] + 6), (asa[2][0] + 8, asa[2][1] + 4), (asa[2][0] + 8, asa[2][1] + 14), (asa[2][0] - 2, asa[2][1] + 14)]), FACE, ' opacity=".9"'), 3))
+    # cabeça grande e redonda, sem "boné": a penugem escura do alto desce pela nuca e se desfaz em franja
+    hx, hy = (0, 10) if feliz else (-6, 16)
+    cab = mover([(204, 186), (210, 156), (236, 138), (266, 140), (290, 160), (294, 192), (280, 216), (252, 226), (222, 222), (206, 206)], hx, hy)
+    DC = suave(cab)
+    s.append(camada(p(franja(DC, 2.8, 5, 64), FACE), 3, extra=' class="cabeca-d"'))
+    alto = mover([(196, 210), (200, 160), (226, 136), (262, 134), (290, 150), (296, 166), (284, 168), (270, 164), (252, 168), (240, 182), (232, 200), (220, 222)], hx, hy)
+    olho_lin = mover([(298, 184), (280, 176), (262, 174), (246, 178), (232, 186), (226, 200), (244, 192), (262, 188), (282, 190)], hx, hy)
+    bochecha = mover([(248, 204), (262, 199), (271, 207), (258, 214)], hx, hy)
+    s.append(recortado(DC, p(franja(suave(alto), 3.4, 5, 65), PENA2) + p(franja(suave(olho_lin), 1.6, 5, 66), PENA), 3))
+    ox, oy = 266 + hx, 182 + hy
+    s.append(fino(olho(ox, oy, 5.2, feliz=feliz)))
+    # bico largo e chato de pato: dorso reto e comprido, ponta larga arredondada com a unha, mandíbula fina embaixo
+    bx, by = 288 + hx, 186 + hy
+    # perfil do bico: alto na base (12 de cada lado da linha da boca), dorso reto, ponta larga e redonda
+    if feliz:
+        sup = [(bx - 2, by - 11), (bx + 24, by - 10), (bx + 44, by - 8), (bx + 52, by - 2), (bx + 49, by + 4), (bx + 24, by + 2), (bx - 2, by + 5)]
+        inf = [(bx, by + 8), (bx + 24, by + 10), (bx + 42, by + 13), (bx + 38, by + 19), (bx + 14, by + 18), (bx - 2, by + 15)]
+        boca = f'<path d="M{bx + 2} {by + 5} L{bx + 40} {by + 9} L{bx + 2} {by + 13}Z" fill="{mix("#b0453a", SEPIA, .4)}"/>'
+    else:
+        sup = [(bx - 2, by - 11), (bx + 24, by - 10), (bx + 44, by - 8), (bx + 52, by - 1), (bx + 49, by + 6), (bx + 24, by + 6), (bx - 2, by + 8)]
+        inf = [(bx, by + 8), (bx + 24, by + 9), (bx + 44, by + 8), (bx + 40, by + 14), (bx + 16, by + 15), (bx - 2, by + 14)]
+        boca = ""
+    topo = [(bx, by - 11), (bx + 24, by - 10), (bx + 46, by - 7), (bx + 44, by - 3), (bx + 22, by - 5), (bx, by - 5)]
+    s.append(camada(boca + p(suave(inf), mix(BICO_D, CARTA, .15)) + p(suave(sup), BICO_D)
+                    + p(suave(topo), mix(BICO_D, CARTA, .3), ' opacity=".8"')
+                    + p(suave([(sup[3][0] - 6, sup[3][1] - 4), (sup[3][0] + 1, sup[3][1] - 1), (sup[3][0] - 2, sup[3][1] + 5), (sup[3][0] - 7, sup[3][1] + 3)]), mix(CINZA, CARTA, .3))
+                    + f'<ellipse cx="{bx + 12}" cy="{by - 3}" rx="2.6" ry="1.3" fill="#0e141c" opacity=".55"/>', 3))
+    s.append(_prancheta(240, 250 if not feliz else 236, ang=-10 if not feliz else 10))
+    return "".join(s), (90, 116, 280, 262)
 
 
 # ================================================================ MESTRA IARA (pelicano-pardo)
+PARDO = mix(CINZA, KRAFT, .32)
+PARDO_ESC = mix(CINZA_ESC, SEPIA, .4)
+NUCA = mix(KRAFT_ESC, SEPIA, .55)
+BICO_I = mix(CINZA, mix(KRAFT_CLARO, "#d9a090", .4), .5)
+BOLSA = mix(mix(SEPIA, KRAFT, .3), MARINHO, .15)
+PERNA_I = mix(SEPIA, MARINHO, .35)
+
+
+def _pe_pelicano(x, y, k=1.0, cor=PERNA_I):
+    """Pé grande totipalmado (os quatro dedos unidos pela membrana), visto de lado."""
+    d = suave([(x - 8, y - 12), (x + 20 * k, y - 14), (x + 52 * k, y - 6), (x + 60 * k, y + 1, 0), (x + 34 * k, y + 3), (x - 22, y + 3, 0), (x - 24, y - 3)])
+    dedos = "".join(f'<path d="M{x + 2} {y - 9} L{x + a * k} {y + 1}" stroke="{mix(cor, CARTA, .3)}" stroke-width="1.3" opacity=".6"/>' for a in (56, 40, 24))
+    return p(d, cor) + dedos
+
+
 def iara(pose="corpo"):
-    """Pelicano-pardo em pé de perfil, virado para a direita: corpo pesado e baixo, pescoço grosso em S,
-    bico comprido deitado sobre o peito (corpo) ou erguido de satisfação (feliz)."""
+    """Em pé de perfil, virada para a direita: corpo pesado inclinado, pescoço grosso dobrado em S, bico longo deitado
+    sobre o peito com a bolsa gular por baixo (corpo); feliz: cabeça erguida, bico na horizontal, olho sorrindo e uma asa
+    meio aberta, como quem aprova."""
     feliz = pose == "feliz"
-    s = [SOMBRA_CHAO.format(cx=240, cy=572, rx=190, ry=12)]
     chao = 570
-    PERNA = mix(SEPIA, MARINHO, .3)
-    PARDO = mix(CINZA, KRAFT, .3)
-    PARDO_ESC = mix(CINZA_ESC, SEPIA, .35)
-    NUCA = mix(KRAFT_ESC, SEPIA, .5)
-    BRANCO = CREME
-    COROA = mix(AMARELO, CARTA, .4)
-    BICO = mix(CINZA, KRAFT_CLARO, .5)
-    BOLSA = mix(SEPIA, MARINHO, .25)
-    # pernas curtas e grossas; pés grandes com os quatro dedos unidos pela membrana
-    pernas = (f'<path d="M222 500 L216 {chao - 12} M268 500 L276 {chao - 12}" stroke="{PERNA}" stroke-width="17" stroke-linecap="round" fill="none"/>'
-              + p(f"M176 {chao} C184 {chao - 18} 202 {chao - 20} 216 {chao - 16} C232 {chao - 20} 248 {chao - 12} 252 {chao}Z", PERNA)
-              + p(f"M240 {chao} C248 {chao - 18} 266 {chao - 20} 280 {chao - 16} C296 {chao - 20} 312 {chao - 12} 316 {chao}Z", PERNA)
-              + "".join(f'<path d="M{x} {chao} l{dx} -12" stroke="{mix(PERNA, CARTA, .3)}" stroke-width="1.2" opacity=".6"/>' for x, dx in ((196, 10), (214, 4), (232, -4), (262, 10), (280, 4), (298, -4))))
-    s.append(camada(pernas, 1))
+    s = [SOMBRA_CHAO.format(cx=250, cy=chao + 2, rx=170, ry=12)]
+    # pernas curtas e grossas, pés grandes
+    s.append(camada(faixa("M206 500 L202 552", PERNA_I, 22) + _pe_pelicano(200, chao - 2, .95, mix(PERNA_I, SEPIA, .4)), 1))
     # cauda curta escura
-    s.append(camada(p(franja("M110 430 C80 440 56 454 40 470 C66 472 96 464 124 452Z", 3, 8, 71), PARDO_ESC), 1))
-    # corpo pesado e comprido, peito para a frente
-    corpo = "M96 436 C104 386 166 352 240 348 C312 344 366 370 372 424 C378 470 340 508 268 512 C186 516 90 486 96 436Z"
-    s.append(camada(p(franja(corpo, 3.6, 8, 72), PARDO), 2, extra=' class="tronco"'))
-    # rêmiges escuras (primárias passando da cauda)
-    prim = "M150 450 C120 466 80 478 46 482 C80 492 140 492 200 478 C250 468 290 470 320 460 C280 488 200 500 140 486Z"
-    s.append(camada(p(franja(prim, 5, 14, 73), PARDO_ESC), 2))
-    # asa dobrada: coberteiras cinza-prateadas, cada pena com a borda clara
-    asa = "M120 410 C150 370 236 356 300 376 C334 388 346 418 326 446 C296 476 210 482 146 462 C116 452 106 430 120 410Z"
+    s.append(camada(p(franja(suave([(118, 432), (82, 446), (58, 462), (64, 470), (100, 462), (130, 452)]), 3, 8, 71), PARDO_ESC), 1))
+    # corpo pesado e inclinado (o peito mais alto)
+    corpo = girar([(100, 452), (120, 412), (172, 384), (244, 374), (316, 384), (356, 414), (364, 456), (342, 494), (288, 514), (214, 516), (142, 500), (106, 478)], -22, 236, 450)
+    D = suave(corpo)
+    s.append(camada(p(franja(D, 3, 8, 72), PARDO), 2, extra=' class="tronco"'))
+    s.append(recortado(D, p(suave([(120, 480), (220, 470), (330, 450), (360, 470), (300, 520), (140, 520)]), mix(PARDO_ESC, PARDO, .3))
+                       + p(suave([(330, 400), (356, 430), (358, 470), (334, 470), (326, 430)]), mix(PARDO, SEPIA, .3)), 1))
+    s.append(camada(faixa("M252 504 L258 552", PERNA_I, 22) + _pe_pelicano(256, chao, 1.0), 2))
+    # asa dobrada: coberteiras cinza-prateadas com a borda clara, rêmiges pretas passando da cauda
     import random as _r
     rr = _r.Random(9)
+    if feliz:
+        asa = [(132, 420), (150, 360), (200, 318), (260, 300), (300, 312), (316, 352), (300, 408), (240, 446), (170, 452)]
+    else:
+        asa = girar([(116, 440), (156, 404), (226, 392), (300, 404), (330, 432), (310, 466), (240, 482), (158, 476)], -22, 236, 450)
+    prim = [(150, 450), (100, 474), (60, 484), (90, 492), (170, 484), (240, 472)] if not feliz else [(160, 440), (110, 470), (70, 484), (100, 490), (180, 472)]
+    s.append(camada(p(franja(suave(prim), 4, 12, 73), mix(SEPIA, MARINHO, .2)), 2))
+    DA = suave(asa)
     penas = []
-    for fila, (y0, x0, x1) in enumerate(((386, 160, 296), (410, 140, 318), (436, 156, 318))):
-        x = x0 + rr.uniform(0, 10)
-        while x < x1:
-            wv = rr.uniform(22, 38); hv = rr.uniform(9, 14); yy = y0 + rr.uniform(-4, 4); inc = rr.uniform(4, 12)
+    xs = [a[0] for a in asa]; ys = [a[1] for a in asa]
+    for fila, y0 in enumerate(range(int(min(ys)) + 10, int(max(ys)) - 4, 15)):
+        x = min(xs) + rr.uniform(0, 12)
+        while x < max(xs):
+            wv = rr.uniform(24, 36); hv = rr.uniform(10, 14); yy = y0 + rr.uniform(-3, 3); inc = rr.uniform(4, 10)
             penas.append(p(f"M{x:.0f} {yy:.0f} C{x + wv * .25:.0f} {yy - 3:.0f} {x + wv * .8:.0f} {yy - 1:.0f} {x + wv:.0f} {yy + inc:.0f} "
                            f"C{x + wv * .7:.0f} {yy + hv + inc * .5:.0f} {x + wv * .25:.0f} {yy + hv:.0f} {x:.0f} {yy:.0f}Z",
-                           mix(CINZA, CARTA, rr.uniform(.05, .3) - fila * .06)))
-            penas.append(f'<path d="M{x + 3:.0f} {yy + 2:.0f} C{x + wv * .4:.0f} {yy + 2:.0f} {x + wv * .8:.0f} {yy + 3:.0f} {x + wv - 2:.0f} {yy + inc:.0f}" stroke="{PARDO_ESC}" stroke-width="1" fill="none" opacity=".45"/>')
-            x += wv * rr.uniform(.7, .95)
-    s.append(camada(p(franja(asa, 4, 12, 74), CINZA), 3, extra=' class="asa"'))
-    s.append(fino("".join(penas)))
-    # pescoço grosso em S: nuca castanho-escura, frente branca
+                           mix(CINZA, CARTA if fila < 3 else PARDO_ESC, max(0, rr.uniform(.04, .22)) if fila < 3 else .12 * fila)))
+            x += wv * rr.uniform(.7, .92)
+    s.append(camada(p(franja(DA, 3.4, 11, 74), CINZA), 3, extra=' class="asa"'))
+    s.append(recortado(DA, "".join(penas), 1))
+    # pescoço grosso dobrado em S; a cabeça fica baixa, quase nos ombros
     if feliz:
-        pesc = "M294 386 C328 354 330 316 322 288 C314 258 318 230 340 210 L390 218 C370 238 364 262 372 290 C384 330 384 368 356 408Z"
-        frente = "M374 226 L390 218 C370 238 364 262 372 290 C384 330 384 368 356 408 C364 368 362 330 356 302 C350 274 352 246 374 226Z"
-        cabeca_t = "translate(-2 54)"
+        pesc = [(300, 384), (324, 346), (320, 310), (318, 282), (336, 256), (370, 252), (386, 276), (374, 310), (382, 348), (364, 392)]
+        cx, cy = 360, 256
     else:
-        pesc = "M290 388 C328 356 336 320 326 292 C318 266 322 244 344 226 L394 236 C374 254 370 276 378 300 C390 336 384 374 356 410Z"
-        frente = "M378 244 L394 236 C374 254 370 276 378 300 C390 336 384 374 356 410 C364 370 364 334 358 306 C352 280 356 258 378 244Z"
-        cabeca_t = "translate(6 76)"
-    s.append(camada(p(franja(pesc, 2.6, 7, 75), NUCA) + p(frente, BRANCO, ' opacity=".96"'), 2, extra=' class="pescoco"'))
-    cab = "M326 128 C326 104 348 88 372 90 C398 92 412 110 410 132 C408 152 390 164 370 164 C346 164 326 150 326 128Z"
-    coroa = "M330 116 C336 98 358 88 378 90 C396 92 408 104 410 118 C394 110 374 106 356 110 C346 112 338 114 330 116Z"
+        pesc = [(300, 384), (322, 356), (320, 330), (318, 306), (336, 284), (370, 280), (386, 302), (376, 328), (384, 356), (364, 392)]
+        cx, cy = 360, 286
+    DP = suave(pesc)
+    s.append(camada(p(franja(DP, 2.2, 7, 75), NUCA), 2, extra=' class="pescoco"'))
+    s.append(recortado(DP, faixa(suave([(cx + 18, cy + 14), (cx + 12, cy + 50), (cx + 20, cy + 96), (cx + 8, cy + 140)], False), CREME, 9)
+                       + p(suave([(cx - 10, cy + 116), (cx + 30, cy + 110), (cx + 30, cy + 150), (cx - 10, cy + 150)]), mix(AMARELO, CARTA, .55)), 2))
+    # lenço de capitã: triângulo azul-marinho amarrado na base do pescoço, com a borda amarela
+    lx, ly = (318, 360) if not feliz else (316, 352)
+    s.append(camada(p(suave([(lx - 22, ly - 8), (lx + 56, ly - 14), (lx + 64, ly), (lx + 26, ly + 34, 0), (lx - 10, ly + 8)]), MARINHO)
+                    + faixa(f"M{lx - 18} {ly - 4} L{lx + 58} {ly - 9}", AMARELO, 3) + f'<circle cx="{lx + 54}" cy="{ly - 4}" r="6" fill="{AZUL_ESC}"/>', 3))
+    # cabeça branca, coroa amarelada; bico longo e reto (≈ o pescoço), gancho vermelho, bolsa gular escura por baixo
+    g = [f'<g class="cabeca">']
+    cab = [(cx - 26, cy - 2), (cx - 18, cy - 26), (cx + 4, cy - 34), (cx + 26, cy - 26), (cx + 34, cy - 6), (cx + 26, cy + 14), (cx, cy + 22), (cx - 20, cy + 14)]
+    DCb = suave(cab)
     if feliz:
-        bico = "M398 116 C442 92 502 66 544 50 C552 48 556 54 550 58 C514 84 456 118 406 142Z"
-        gancho = "M542 50 C552 46 560 50 556 58 C554 62 548 62 546 58 C550 56 550 52 542 50Z"
-        bolsa = "M406 142 C454 122 502 92 540 64 C524 98 484 138 444 154 C424 160 406 156 406 142Z"
-        olho_xy = (380, 120)
-        risco = f'<path d="M404 138 C442 120 492 90 542 56" stroke="{mix(BICO, SEPIA, .4)}" stroke-width="1.6" fill="none"/>'
+        ang = 4      # bico quase na horizontal
     else:
-        bico = "M400 124 C442 132 492 160 524 198 C530 204 526 210 520 208 C484 184 438 162 398 148Z"
-        gancho = "M520 198 C530 202 532 212 524 216 C518 218 514 212 518 208 C522 208 522 202 520 198Z"
-        bolsa = "M398 148 C438 164 478 188 516 210 C484 216 442 204 416 186 C400 174 394 160 398 148Z"
-        olho_xy = (380, 122)
-        risco = f'<path d="M402 136 C442 146 488 172 520 204" stroke="{mix(BICO, SEPIA, .4)}" stroke-width="1.6" fill="none"/>'
-    s.append(f'<g transform="{cabeca_t}" class="cabeca">')
-    s.append(camada(p(bolsa, BOLSA) + f'<path d="{bolsa}" fill="none" stroke="{mix(BOLSA, CARTA, .25)}" stroke-width="1" opacity=".5" transform="translate(2 -2)"/>', 2))
-    s.append(camada(p(franja(cab, 2.0, 6, 76), BRANCO) + p(coroa, COROA), 3))
-    s.append(camada(p(bico, BICO) + p(gancho, mix(AMARELO_ESC, "#c4473a", .5)) + risco, 3))
-    ox, oy = olho_xy
-    s.append(fino(f'<ellipse cx="{ox}" cy="{oy}" rx="9" ry="7.5" fill="{mix(CINZA, "#c98a7a", .4)}"/>'
-                  f'<circle cx="{ox}" cy="{oy}" r="4.4" fill="{mix(CARTA, AMARELO, .3)}"/><g class="olho"><circle cx="{ox + .5}" cy="{oy}" r="2.4" fill="{SEPIA}"/></g>'))
-    s.append("</g>")
-    return "".join(s), (30, 110, 550, 475)
+        ang = 34     # bico deitado sobre o peito
+    L = 150
+    bx0, by0 = cx + 24, cy - 2
+    def R(dx, dy):
+        a = math.radians(ang); c, sn = math.cos(a), math.sin(a)
+        return (bx0 + dx * c - dy * sn, by0 + dx * sn + dy * c)
+    sup = [R(-8, -12), R(L * .5, -9), R(L - 8, -6), R(L - 2, -1), R(L - 6, 4), R(L * .5, 4), R(-6, 8)]
+    gancho = [R(L - 14, -6), R(L + 2, -6), R(L + 6, 2), R(L, 9), R(L - 4, 4), R(L - 12, 4)]
+    bolsa = [R(-6, 6), R(L * .45, 4), R(L - 12, 5), R(L * .72, 16 if feliz else 13), R(L * .4, 30 if feliz else 24), R(2, 26)]
+    g.append(camada(p(suave(bolsa), BOLSA) + f'<path d="{suave(bolsa)}" fill="none" stroke="{mix(BOLSA, CARTA, .3)}" stroke-width="1.2" opacity=".5" transform="translate(1 -2)"/>', 2))
+    g.append(camada(p(franja(DCb, 1.8, 6, 76), CREME)
+                    + recortado_simples(DCb, p(suave([(cx - 30, cy - 10), (cx - 10, cy - 40), (cx + 30, cy - 34), (cx + 36, cy - 14), (cx + 6, cy - 22)]), mix(AMARELO, CARTA, .4))), 3))
+    risco = f'<path d="M{R(2, 1)[0]:.1f} {R(2, 1)[1]:.1f} L{R(L - 10, 0)[0]:.1f} {R(L - 10, 0)[1]:.1f}" stroke="{mix(BICO_I, SEPIA, .4)}" stroke-width="1.4"/>'
+    g.append(camada(p(suave(sup), BICO_I) + p(suave(gancho), mix(AMARELO_ESC, "#c4473a", .55)) + risco, 3))
+    ox, oy = cx + 8, cy - 8
+    if feliz:
+        g.append(fino(f'<ellipse cx="{ox}" cy="{oy}" rx="8.5" ry="7" fill="{mix(CINZA, "#c98a7a", .4)}"/>' + olho(ox, oy + 1, 3.6, feliz=True)))
+    else:
+        g.append(fino(f'<ellipse cx="{ox}" cy="{oy}" rx="8.5" ry="7" fill="{mix(CINZA, "#c98a7a", .4)}"/><circle cx="{ox}" cy="{oy}" r="4.2" fill="{mix(CARTA, AMARELO, .35)}"/>'
+                      f'<g class="olho"><circle cx="{ox + .6}" cy="{oy}" r="2.2" fill="{SEPIA}"/></g>'))
+    g.append("</g>")
+    s.append("".join(g))
+    return "".join(s), (30, 196, 520, 380)
+
+
+def recortado_simples(clip_d, conteudo):
+    cid = _novo_id("rs")
+    return f'<clipPath id="{cid}"><path d="{clip_d}"/></clipPath><g clip-path="url(#{cid})">{conteudo}</g>'

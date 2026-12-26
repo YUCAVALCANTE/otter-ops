@@ -11,34 +11,27 @@ import bichos
 RAIZ = Path(__file__).resolve().parents[2]
 IMG = RAIZ / "img"
 
-# telas comuns de cada bicho: as poses do mesmo bicho ficam empilhadas no jogo, então dividem a mesma moldura,
-# com os pés na mesma linha (o CSS só troca a opacidade)
+# telas comuns de cada bicho: as poses do mesmo bicho ficam empilhadas no jogo e dividem a mesma moldura, com os pés
+# na mesma linha e a MESMA escala (o CSS só troca a opacidade). (viewbox do desenho, largura de saída)
 TELAS = {
-    "otter": ((0, 0, 560, 470), 560),
-    "davi": ((0, 0, 320, 300), 300),
-    "iara": ((0, 0, 560, 540), 420),
+    "otter": ((0, 52, 700, 356), 560),
+    "davi": ((90, 116, 280, 262), 300),
+    "iara": ((30, 196, 520, 380), 420),
 }
-
-
-def no_quadro(fn_svg, quadro, margem_baixo=8):
-    s, vb = fn_svg
-    W, H = quadro[2], quadro[3]
-    k = min(1.0, (W - 10) / vb[2], (H - margem_baixo - 4) / vb[3])
-    return (f'<g transform="translate({W / 2} {H - margem_baixo}) scale({k:.4f}) translate({-vb[0] - vb[2] / 2} {-(vb[1] + vb[3])})">{s}</g>')
+POSES = {"otter": ("corpo", "aponta", "feliz", "pensa", "preocupa"), "davi": ("corpo", "feliz"), "iara": ("corpo", "feliz")}
 
 
 def pecas_bichos():
     pcs = []
-    poses = {"otter": (bichos.otter, ("corpo", "feliz", "pensa")), "davi": (bichos.davi, ("corpo", "feliz")), "iara": (bichos.iara, ("corpo", "feliz"))}
-    for nome, (fn, ps) in poses.items():
+    for nome, ps in POSES.items():
         vb, w = TELAS[nome]
         h = round(w * vb[3] / vb[2])
         for pz in ps:
-            pcs.append({"svg": no_quadro(fn(pz), vb), "vb": vb, "w": w, "h": h, "saida": str(IMG / f"{nome}-{pz}.webp"), "q": 88})
+            pcs.append({"svg": getattr(bichos, nome)(pz)[0], "vb": vb, "w": w, "h": h, "saida": str(IMG / f"{nome}-{pz}.webp"), "q": 88})
     # piscar: a pose de corpo com o olho fechado, empilhada por cima e mostrada num instante
     vb, w = TELAS["otter"]
     bichos.OLHO_FECHADO = True
-    pcs.append({"svg": no_quadro(bichos.otter("corpo"), vb), "vb": vb, "w": w, "h": round(w * vb[3] / vb[2]), "saida": str(IMG / "otter-pisca.webp"), "q": 88})
+    pcs.append({"svg": bichos.otter("corpo")[0], "vb": vb, "w": w, "h": round(w * vb[3] / vb[2]), "saida": str(IMG / "otter-pisca.webp"), "q": 88})
     bichos.OLHO_FECHADO = False
     s, vb = bichos.otter_cabeca()
     pcs.append({"svg": s, "vb": vb, "w": 310, "h": round(310 * vb[3] / vb[2]), "saida": str(IMG / "otter-cabeca.webp")})
@@ -47,15 +40,16 @@ def pecas_bichos():
 
 def retrato(nome):
     """Medalhão redondo de papel azul-claro recortado, com o bicho de perfil dentro e a borda de papelão."""
-    alvo = {"otter": (bichos.otter_cabeca(), (440, 120, 230, 230)),
-            "davi": (bichos.davi("corpo"), (184, 128, 150, 150)),
-            "iara": (bichos.iara("corpo"), (296, 142, 234, 234))}[nome]
+    alvo = {"otter": (bichos.otter_cabeca(), (455, 45, 240, 240)),
+            "davi": (bichos.davi("corpo"), (160, 110, 200, 200)),
+            "iara": (bichos.iara("corpo"), (270, 190, 260, 260))}[nome]
     (s, _), (x, y, w, h) = alvo
     cx, cy, r = x + w / 2, y + h / 2, w / 2 - 6
     fundo = M.mix(M.AZUL_CLARO, M.CARTA, .35)
-    return (f'<clipPath id="rc"><circle cx="{cx}" cy="{cy}" r="{r - 3}"/></clipPath>'
-            + M.camada(f'<circle cx="{cx}" cy="{cy}" r="{r + 4}" fill="{M.KRAFT}"/>', 2, "kra")
-            + M.camada(f'<circle cx="{cx}" cy="{cy}" r="{r - 2}" fill="{fundo}"/>', 1)
+    k = w / 230
+    return (f'<clipPath id="rc"><circle cx="{cx}" cy="{cy}" r="{r - 3 * k}"/></clipPath>'
+            + M.camada(f'<circle cx="{cx}" cy="{cy}" r="{r + 4 * k}" fill="{M.KRAFT}"/>', 2, "kra")
+            + M.camada(f'<circle cx="{cx}" cy="{cy}" r="{r - 2 * k}" fill="{fundo}"/>', 1)
             + f'<g clip-path="url(#rc)">{s}</g>'), (x, y, w, h)
 
 
@@ -70,7 +64,7 @@ def pecas_retratos():
 def pecas_cena():
     import cena
     return [{"svg": cena.porto(), "w": 1600, "h": 1000, "saida": str(IMG / "cena-fundo.webp"), "transparente": False, "q": 84},
-            {"svg": cena.porto(800, 1400, celular=True), "w": 800, "h": 1400, "saida": str(IMG / "cena-fundo-cel.webp"), "transparente": False, "q": 84}]
+            {"svg": cena.porto(800, 1000, celular=True), "w": 800, "h": 1000, "saida": str(IMG / "cena-fundo-cel.webp"), "transparente": False, "q": 84}]
 
 
 def pecas_texturas():
@@ -120,6 +114,8 @@ def pecas_extras():
     import objetos as O
     return [{"svg": O.sem_saida(), "w": 1200, "h": 600, "saida": str(IMG / "sem-saida.webp"), "transparente": False, "q": 84},
             {"svg": O.certificado_papel(), "w": 1400, "h": 990, "saida": str(IMG / "certificado-papel.webp"), "transparente": False, "q": 84},
+            {"svg": O.certificado_papel(990, 1400), "w": 990, "h": 1400, "saida": str(IMG / "certificado-papel-cel.webp"), "transparente": False, "q": 84},
+            {"svg": O.assinatura_iara(), "vb": (0, 0, 180, 92), "w": 360, "h": 184, "saida": str(IMG / "assinatura-iara.webp")},
             {"svg": O.selo_cera(), "vb": (0, 0, 200, 200), "w": 240, "h": 240, "saida": str(IMG / "selo-cera.webp")},
             {"svg": O.caderneta_pagina(), "w": 1200, "h": 800, "saida": str(IMG / "caderneta-pagina.webp"), "q": 86}]
 
@@ -141,7 +137,7 @@ def favicon_svg():
     chapado = re.sub(r' filter="url\(#[a-z0-9]+\)"', "", cab)
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="36" fill="{M.MARINHO}"/>'
            f'<circle cx="100" cy="104" r="78" fill="{M.mix(M.AZUL_CLARO, M.CARTA, .35)}"/>'
-           f'<clipPath id="c"><circle cx="100" cy="104" r="78"/></clipPath><g clip-path="url(#c)"><g transform="translate(-362 -70) scale(.85)">{chapado}</g></g></svg>')
+           f'<clipPath id="c"><circle cx="100" cy="104" r="78"/></clipPath><g clip-path="url(#c)"><g transform="translate(100 104) scale(.72) translate(-567 -185)">{chapado}</g></g></svg>')
     (IMG / "favicon.svg").write_text(svg)
     print("favicon.svg")
 

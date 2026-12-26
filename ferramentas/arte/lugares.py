@@ -90,32 +90,40 @@ def lugar_01():
 
 # ------------------------------------------------------------------ 03 Canteiro do Cais 3: cronograma e caminho crítico
 def lugar_03():
+    """Ao ar livre, no próprio cais: a placa da obra com o cronograma fincada no deque, o guindaste, o andaime e os cones;
+    atrás, a baía e o céu da carta; na frente, a água batendo nas estacas."""
+    from cena import sol, nuvem
     s = [caixa(33)]
-    # o quadro do cronograma (Gantt) pregado na parede de tapume: barras de papel e barbante nas dependências
-    s.append(camada(f'<rect x="-20" y="150" width="{W + 40}" height="260" fill="{KRAFT_CLARO}"/>'
-                    + "".join(f'<line x1="{x}" y1="150" x2="{x}" y2="410" stroke="{KRAFT_ESC}" stroke-width="2" opacity=".4"/>' for x in range(40, W, 120)), 1, "kra"))
-    s.append(quadro(60, 40, 520, 240))
-    s.append(txt(320, 72, "CRONOGRAMA · CAIS 3", 18))
+    s.append(sol(1080, 70, .55))
+    s.append(camada(p(nuvem(760, 70, .7), CREME), 2))
+    # a baía ao fundo, com a outra margem de papelão
+    s.append(camada(p("M-20 250 C200 226 420 238 640 230 C860 222 1020 236 1220 228 L1220 300 L-20 300Z", KRAFT_CLARO), 1, "kra"))
+    s.append(camada(p(faixa_agua(-20, W + 20, 292, 340, MARINHO, 5, 80, 3), MARINHO), 1))
+    s.append(barco(980, 300, .28))
+    # deque do cais (tábuas de papelão) e a água na frente, batendo nas estacas
+    s.append(cais(-20, W + 20, 336, 64, 12))
+    s.append(camada(p(faixa_agua(-20, W + 20, 430, H + 20, AZUL, 10, 60, 5), AZUL), 4))
+    # a placa da obra: o cronograma (Gantt) num painel de compensado em dois postes
+    s.append(camada(f'<rect x="120" y="230" width="12" height="130" fill="{KRAFT_ESC}"/><rect x="510" y="230" width="12" height="130" fill="{KRAFT_ESC}"/>', 2, "kra"))
+    s.append(quadro(70, 40, 500, 210))
+    s.append(txt(320, 70, "CRONOGRAMA · CAIS 3", 18))
     for k in range(8):
-        s.append(f'<line x1="{100 + k * 60}" y1="86" x2="{100 + k * 60}" y2="268" stroke="{AZUL_CLARO}" stroke-width="1"/>')
-    barras = [(100, 96, 120, AZUL), (220, 126, 100, AMARELO), (220, 156, 180, AZUL), (320, 186, 140, AMARELO), (460, 216, 90, MARINHO), (400, 246, 60, AZUL_CLARO)]
+        s.append(f'<line x1="{110 + k * 58}" y1="84" x2="{110 + k * 58}" y2="240" stroke="{AZUL_CLARO}" stroke-width="1"/>')
+    barras = [(110, 92, 116, AZUL), (226, 118, 96, AMARELO), (226, 144, 174, AZUL), (322, 170, 136, AMARELO), (458, 196, 86, MARINHO), (400, 222, 58, AZUL_CLARO)]
     for x, y, w, c in barras:
-        s.append(camada(f'<rect x="{x}" y="{y}" width="{w}" height="20" fill="{c}"/>', 2))
-    # caminho crítico em barbante amarelo-escuro ligando as barras
-    s.append(barbante("M220 106 L220 136 M320 136 L320 196 M460 196 L460 226", mix(AMARELO_ESC, SEPIA, .2), 2.2))
-    s.append("".join(alfinete(x, y, MARINHO, 5) for x, y in ((220, 106), (320, 136), (460, 196))))
-    s.append(fita(70, 26, 70, 20, -10, seed=3) + fita(500, 24, 70, 20, 12, seed=4))
-    s.append(chao(mix(KRAFT, CINZA, .2)))
-    # o guindaste do canteiro com o contêiner no gancho, andaime e cones
-    s.append(guindaste(860, CHAO, 330, 200, .85))
-    and_ = "".join(f'<rect x="{620 + i * 40}" y="230" width="6" height="170" fill="{SEPIA}"/>' for i in range(4))
-    and_ += "".join(f'<rect x="616" y="{240 + j * 50}" width="132" height="6" fill="{SEPIA}"/>' for j in range(4))
+        s.append(camada(f'<rect x="{x}" y="{y}" width="{w}" height="18" fill="{c}"/>', 2))
+    s.append(barbante("M226 101 L226 127 M322 127 L322 179 M458 179 L458 205", mix(AMARELO_ESC, SEPIA, .2), 2.2))
+    s.append("".join(alfinete(x, y, MARINHO, 5) for x, y in ((226, 101), (322, 127), (458, 179))))
+    s.append(fita(80, 26, 70, 20, -10, seed=3) + fita(490, 24, 70, 20, 12, seed=4))
+    # o guindaste do canteiro no deque, com o contêiner no gancho; andaime na beira; cones e o contêiner esperando
+    s.append(guindaste(880, 352, 300, 190, .8))
+    and_ = "".join(f'<rect x="{640 + i * 40}" y="214" width="6" height="140" fill="{SEPIA}"/>' for i in range(4))
+    and_ += "".join(f'<rect x="636" y="{222 + j * 44}" width="132" height="6" fill="{SEPIA}"/>' for j in range(3))
     s.append(camada(and_, 2))
-    s.append(conteiner(1000, 340, 120, 60, AMARELO, 3))
-    s.append(cones((620, 770, 960)))
-    s.append(camada(f'<rect x="300" y="350" width="150" height="50" fill="{KRAFT}"/>' + "".join(f'<line x1="{300 + i * 15}" y1="350" x2="{300 + i * 15}" y2="400" stroke="{KRAFT_ESC}" stroke-width="2"/>' for i in range(10)), 3, "kra"))
+    s.append(conteiner(1010, 300, 120, 54, AMARELO, 3))
+    s.append(cones((610, 790, 980), 354))
+    s.append(fita(-10, 448, 110, 26, 8, seed=5) + fita(1100, 450, 110, 26, -8, seed=6))
     return "".join(s)
-
 
 
 def nota(x, y, w=40, h=30, cor=AMARELO, ang=0):

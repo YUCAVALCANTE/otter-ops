@@ -50,7 +50,7 @@ def carta_tile(T=640, seed=4):
             d += f" Q{(pts[i - 1][0] + pts[i][0]) / 2:.0f} {pts[i - 1][1] + r.uniform(-amp, amp) * (0 if i in (1, 4) else 1):.0f} {pts[i][0]:.0f} {pts[i][1]:.0f}"
         s.append(f'<path d="{d}" stroke="{AZUL}" stroke-width="1.1" fill="none" stroke-dasharray="2 5" opacity=".55"/>')
     t = [f'<g font-family="Fraunces" font-style="italic" font-weight="600" fill="{MARINHO}" opacity=".36">']
-    for _ in range(26):
+    for _ in range(0):  # sem sondagens no papel de fundo: os números passavam por baixo dos textos
         n = r.choice(["3", "4", "5", "6", "7", "8", "9", "11", "12", "14", "16", "18"])
         t.append(f'<text x="{r.uniform(30, T - 50):.0f}" y="{r.uniform(40, T - 30):.0f}" font-size="{r.uniform(12, 15):.0f}">{n}</text>')
     t.append("</g>")

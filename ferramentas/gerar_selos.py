@@ -14,15 +14,14 @@ AZUL, TIJOLO, OCRE = "#1e3553", "#375a80", "#efb42f"  # azul-marinho, azul do gu
 
 # desenho de cada selo, em traço, numa caixa de 64 x 64 centrada em (32, 32)
 DESENHOS = {
-    # primeiro passo: a pegada da lontra (almofada larga e cinco dedos)
-    "primeira": '<ellipse cx="32" cy="40" rx="12" ry="9"/><circle cx="16" cy="27" r="4" class="cheio"/><circle cx="24" cy="19" r="4" class="cheio"/>'
-                '<circle cx="32" cy="16" r="4" class="cheio"/><circle cx="40" cy="19" r="4" class="cheio"/><circle cx="48" cy="27" r="4" class="cheio"/>',
+    # primeiro passo: a bandeirinha de largada fincada no chão
+    "primeira": '<path d="M20 56 V9"/><path d="M20 11 H48 L41 21 L48 31 H20Z"/><path d="M10 56 H44"/>',
     # parte 1, planejar a reforma: o cronograma com as barras
     "ato-1": '<rect x="8" y="10" width="48" height="44" rx="3"/><path d="M14 20 H30 M24 30 H42 M34 40 H50"/>',
     # parte 2, executar: o guindaste com a carga
     "ato-2": '<path d="M18 56 L26 14 L34 56 M14 14 H54 M22 34 H30"/><path d="M48 14 V30"/><rect x="42" y="30" width="12" height="9"/>',
-    # parte 3, processo: o fluxo com o losango de decisão
-    "ato-3": '<circle cx="10" cy="32" r="5"/><rect x="18" y="25" width="14" height="14" rx="2"/><path d="M15 32 H18 M32 32 H37"/><path d="M37 32 L45 24 L53 32 L45 40Z"/><path d="M45 40 V52 H56"/>',
+    # parte 3, investigar: a lupa sobre o gráfico de barras
+    "ato-3": '<circle cx="27" cy="27" r="17"/><path d="M39.5 39.5 L55 55"/><path d="M19 34 V27 M27 34 V20 M35 34 V24"/>',
     # parte 4, entregar: o mostrador do painel com o ponteiro alto
     "ato-4": '<path d="M8 44 A24 24 0 0 1 56 44"/><path d="M32 44 L46 26"/><circle cx="32" cy="44" r="3.5" class="cheio"/><path d="M14 52 H50"/>',
     # situação nova sem ajuda: a seta saindo do cais

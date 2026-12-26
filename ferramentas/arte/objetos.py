@@ -117,7 +117,7 @@ def caderneta():
 
 def caderneta_pagina():
     """O diário de bordo aberto: capa azul-marinho por trás, duas páginas creme com a dobra no meio, pauta azul,
-    margem amarela e a fita marcadora amarela descendo da página da direita."""
+    sem pauta (as linhas cortavam o texto) e a fita marcadora amarela saindo por baixo."""
     W, H = 1200, 800
     s = []
     capa = "M14 22 C300 8 900 8 1186 22 L1192 778 C900 792 300 792 8 778 Z"
@@ -126,7 +126,6 @@ def caderneta_pagina():
     s.append(camada(p("M40 40 C320 30 560 34 600 52 C640 34 880 30 1160 40 L1166 760 C880 750 640 756 600 774 C560 756 320 750 34 760 Z", mix(CREME, KRAFT, .25)), 1))
     esq = "M46 46 C320 36 560 40 598 58 L598 766 C560 748 320 742 40 752 Z"
     dir_ = "M602 58 C640 40 880 36 1154 46 L1160 752 C880 742 640 748 602 766 Z"
-    pauta = lambda x0, x1: "".join(f'<line x1="{x0}" y1="{118 + i * 34}" x2="{x1}" y2="{118 + i * 34}" stroke="{AZUL_CLARO}" stroke-width="1.6"/>' for i in range(19))
     PAG = "#f9f1dc"
     # as páginas não passam pela luz das camadas (ficariam cinzentas): papel claro com grão e sombra própria
     s.append('<defs><filter id="pagf" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">'
@@ -134,28 +133,36 @@ def caderneta_pagina():
              '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.18  -0.4 0 0 0 0.22" result="g"/>'
              '<feComposite in="g" in2="SourceAlpha" operator="in" result="g2"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g2"/></feMerge>'
              '<feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-color="#17202e" flood-opacity=".35"/></filter></defs>')
-    s.append(f'<g filter="url(#pagf)">' + p(esq, PAG) + f'<g filter="url(#imp)">{pauta(80, 572)}<line x1="118" y1="62" x2="118" y2="748" stroke="{AMARELO}" stroke-width="2.2" opacity=".85"/></g>'
+    s.append(f'<g filter="url(#pagf)">' + p(esq, PAG) + ''
                     + f'<rect x="440" y="46" width="160" height="720" fill="url(#dobraE)"/></g>')
-    s.append(f'<g filter="url(#pagf)">' + p(dir_, PAG) + f'<g filter="url(#imp)">{pauta(628, 1120)}<line x1="660" y1="62" x2="660" y2="748" stroke="{AMARELO}" stroke-width="2.2" opacity=".85"/></g>'
+    s.append(f'<g filter="url(#pagf)">' + p(dir_, PAG) + ''
                     + f'<rect x="600" y="46" width="160" height="720" fill="url(#dobraD)"/></g>')
     s.append('<defs><linearGradient id="dobraE" x1="0" x2="1"><stop offset="0" stop-color="#1e3553" stop-opacity="0"/><stop offset="1" stop-color="#1e3553" stop-opacity=".2"/></linearGradient>'
              '<linearGradient id="dobraD" x1="1" x2="0"><stop offset="0" stop-color="#1e3553" stop-opacity="0"/><stop offset="1" stop-color="#1e3553" stop-opacity=".2"/></linearGradient></defs>')
-    # fita marcadora presa no alto da página direita
-    s.append(camada(p("M880 18 L916 18 L916 104 L898 92 L880 104 Z", AMARELO), 2))
+    # fita marcadora saindo por baixo do livro, na página da direita (não cobre o alto das páginas)
+    s.append(camada(p("M1060 752 L1094 750 L1096 798 L1078 786 L1060 798 Z", AMARELO), 2))
     s.append(fita(70, 18, 140, 34, -8, seed=31) + fita(990, 20, 140, 34, 7, seed=32))
     return "".join(s)
 
 
-def certificado_papel():
-    """O certificado: uma carta náutica nova, com a moldura graduada, a rosa dos ventos e o barbante da rota."""
-    W, H = 1400, 990
-    s = [carta_nautica(W, H, seed=14, grade=140, sondagens=30, rosa=(W - 160, 170, 90, MARINHO, -6))]
+def certificado_papel(W=1400, H=990):
+    """O certificado: uma carta náutica nova, limpa (sem sondagens nem barbante por cima do texto), com a moldura graduada
+    e a rosa dos ventos no canto de cima. W, H = 990, 1400 dá a versão em pé, para o celular."""
+    em_pe = H > W
+    s = [carta_nautica(W, H, seed=14, grade=140, sondagens=0, rosa=None)]
+    s.append(rosa_dos_ventos(W - 150, 150, 70 if not em_pe else 60, MARINHO, -6))
     s.append(f'<rect x="60" y="60" width="{W - 120}" height="{H - 120}" fill="none" stroke="{MARINHO}" stroke-width="3"/>')
     s.append(f'<rect x="72" y="72" width="{W - 144}" height="{H - 144}" fill="none" stroke="{MARINHO}" stroke-width="1"/>')
-    s.append(barbante("M120 860 Q400 780 700 830 T1280 780", BARB, 3))
-    s.append("".join(alfinete(x, y, AMARELO if i % 2 == 0 else MARINHO, 9) for i, (x, y) in enumerate(((120, 860), (420, 800), (700, 830), (990, 812), (1280, 780)))))
     s.append(fita(20, 26, 160, 36, -16, seed=8) + fita(W - 180, 26, 160, 36, 14, seed=9))
     return "".join(s)
+
+
+def assinatura_iara():
+    """A assinatura da Mestra Iara em tinta azul-marinho: o I, o laço do a, o r e o a, e o traço embaixo."""
+    d = ("M20 70 C26 40 30 22 34 14 M14 20 C24 16 36 14 46 16 M24 72 C34 70 40 64 46 56 C40 48 52 40 58 50 C60 58 54 66 50 62 "
+         "C56 54 62 52 66 60 C70 50 78 46 84 52 C80 60 86 64 92 58 C96 50 106 46 110 56 C104 62 112 66 120 58 C124 52 128 54 130 60 "
+         "M30 84 C70 78 120 74 168 70")
+    return f'<g filter="url(#imp)"><path d="{d}" fill="none" stroke="{MARINHO}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>'
 
 
 def selo_cera():
@@ -186,7 +193,10 @@ def sem_saida():
     W, H = 1200, 600
     s = [carta_nautica(W, H, seed=40, grade=120, sondagens=30, borda=False)]
     s.append(camada(p(faixa_agua(-20, W + 20, 380, H + 20, AZUL_ESC, 8, 70, 1), AZUL_ESC), 1))
-    s.append(farol(1040, 380, 200, .8))
+    # a ilhota de pedras de papelão onde o farol está fincado
+    s.append(camada(p("M930 392 C950 352 990 336 1040 334 C1090 332 1130 350 1150 392Z", KRAFT_ESC), 2, "kra"))
+    s.append(camada(p("M960 392 C972 366 1000 356 1030 358 C1012 372 1000 384 996 392Z", mix(KRAFT_ESC, SEPIA, .3)) + p("M1080 360 C1110 362 1132 378 1140 392 L1096 392 C1094 380 1088 368 1080 360Z", KRAFT), 3, "kra"))
+    s.append(farol(1040, 346, 190, .8))
     s.append(camada(p(faixa_agua(-20, W + 20, 450, H + 20, AZUL, 12, 60, 2), AZUL), 3))
     s.append(cais(-20, 520, 360, 40, 14))
     # o cais termina em tábuas quebradas
@@ -198,7 +208,7 @@ def sem_saida():
     s.append(barquinho(760, 520, 1.0))
     # neblina: papel vegetal por cima
     s.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="{CREME}" opacity=".18"/>')
-    s.append(f'<g transform="translate(150 362) scale(.5) translate(-345 -560)">{bichos.otter("pensa")[0]}</g>')
+    s.append(f'<g transform="translate(165 362) scale(.55) translate(-262 -402)">{bichos.otter("pensa")[0]}</g>')
     return "".join(s)
 
 
@@ -220,7 +230,7 @@ def icone_app(fundo=True):
         s.append(camada(f'<rect x="0" y="0" width="200" height="200" fill="{MARINHO}"/>', 1))
         s.append(camada(f'<circle cx="100" cy="104" r="78" fill="{mix(AZUL_CLARO, CARTA, .35)}"/>', 2))
     cab, vb = bichos.otter_cabeca()
-    s.append(f'<clipPath id="ic"><circle cx="100" cy="104" r="78"/></clipPath><g clip-path="url(#ic)"><g transform="translate(-362 -70) scale(.85)">{cab}</g></g>')
+    s.append(f'<clipPath id="ic"><circle cx="100" cy="104" r="78"/></clipPath><g clip-path="url(#ic)"><g transform="translate(100 104) scale(.72) translate(-567 -185)">{cab}</g></g>')
     return "".join(s)
 
 

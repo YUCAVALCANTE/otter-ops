@@ -85,7 +85,7 @@ function telaInicio() {
   const vivo = capyVivo({ classe: 'no-tapete' });
   setTimeout(() => vivo.reagir(novo ? null : 'feliz'), 600);
   const entrada = h('section', { class: 'entrada', 'aria-labelledby': 'titulo' },
-    h('picture', { class: 'entrada-cena' }, h('source', { media: '(max-width: 760px)', srcset: 'img/cena-fundo-cel.webp', width: 800, height: 1400 }),
+    h('picture', { class: 'entrada-cena' }, h('source', { media: '(max-width: 760px)', srcset: 'img/cena-fundo-cel.webp', width: 800, height: 1000 }),
       h('img', { src: 'img/cena-fundo.webp', width: 1600, height: 1000, alt: '', fetchpriority: 'high' })),
     vivo.el,
     h('div', { class: 'entrada-bilhete' },
@@ -143,10 +143,11 @@ function telaInicio() {
 }
 
 // ---------- o mapa de Igará: cada mundo é um lugar da vila, ligado ao próximo pela trilha ----------
-// posições em % da pintura (ferramentas/arte/posicoes.json): computador 940 × 760, celular 390 × 912
+// posições em % da pintura (ferramentas/arte/mapa.py, posicoes()): computador 1600 × 1648, celular 800 × 1648.
+// Quatro faixas de terra, uma por parte, com os lugares na ordem de leitura; entre as faixas a rota vai de barca.
 const LUGARES = {
-  pc: [[12.77, 28.16], [12.77, 55.13], [12.77, 82.11], [34.26, 82.11], [34.26, 55.13], [34.26, 28.16], [64.26, 28.16], [64.26, 55.13], [64.26, 82.11], [87.23, 82.11], [87.23, 55.13], [87.23, 28.16]],
-  cel: [[17.44, 15.13], [50.0, 15.13], [82.56, 15.13], [82.56, 37.72], [50.0, 37.72], [17.44, 37.72], [17.44, 67.76], [50.0, 67.76], [82.56, 67.76], [82.56, 90.79], [50.0, 90.79], [17.44, 90.79]],
+  pc: [[27, 15.9], [56, 15.9], [85, 15.9], [27, 41.5], [56, 41.5], [85, 41.5], [27, 67.11], [56, 67.11], [85, 67.11], [27, 92.72], [56, 92.72], [85, 92.72]],
+  cel: [[18, 15.9], [50, 15.9], [82, 15.9], [18, 41.5], [50, 41.5], [82, 41.5], [18, 67.11], [50, 67.11], [82, 67.11], [18, 92.72], [50, 92.72], [82, 92.72]],
 };
 
 function mapaVila() {
@@ -184,8 +185,8 @@ function mapaVila() {
     h('h2', { id: 'mapa-t' }, t('estante')), h('p', { class: 'sub' }, t('estanteTx')), h('p', { class: 'sub-curto' }, t('estanteCurto')),
     h('div', { class: 'mapa' },
       h('ol', { class: 'partes', 'aria-hidden': 'true' }, partes),
-      h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/mapa-porto-cel.webp', width: 800, height: 1871 }),
-        h('img', { class: 'mapa-fundo', src: 'img/mapa-porto.webp', width: 1600, height: 1294, alt: L('Carta náutica da baía de Luma montada em papel: doze lugares do porto ligados por uma rota de barbante, com a baía no meio e a travessia de balsa.', 'Nautical chart of Luma bay built in paper: twelve places of the port linked by a string route, with the bay in the middle and the ferry crossing.') })),
+      h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/mapa-porto-cel.webp', width: 800, height: 1648 }),
+        h('img', { class: 'mapa-fundo', src: 'img/mapa-porto.webp', width: 1600, height: 1648, alt: L('Carta náutica da baía de Luma montada em papel: quatro faixas de cais, uma por parte, com três lugares cada, na ordem de leitura, ligados por uma rota de barbante; entre uma faixa e a outra a rota atravessa o canal de barca.', 'Nautical chart of Luma bay built in paper: four strips of quay, one per part, with three places each in reading order, linked by a string route; between strips the route crosses the channel by ferry.') })),
       h('ol', { class: 'mapa-lugares' }, lugares)),
     projeto);
 }
@@ -201,7 +202,7 @@ function telaMundo(n) {
       // o lugar pintado por dentro, com quem conduz o mundo; o bilhete com o nome fica preso por cima, como na entrada
       h('section', { class: 'mundo-cena' },
         h('img', { class: 'mundo-lugar', src: `img/lugar-${String(m.numero).padStart(2, '0')}.webp`, alt: '', width: 1200, height: 480 }),
-        (() => { const q = C.missoes[m.missoes[0]].quem || 'otter'; const [w, ht] = { otter: [560, 470], davi: [300, 281], iara: [420, 405] }[q] || [560, 470];
+        (() => { const q = C.missoes[m.missoes[0]].quem || 'otter'; const [w, ht] = { otter: [560, 285], davi: [300, 281], iara: [420, 307] }[q] || [560, 285];
           return h('img', { class: `mundo-fig ${q}`, src: `img/${q}-corpo.webp`, alt: '', width: w, height: ht }); })(),
         h('div', { class: 'mundo-bilhete' },
           h('p', { class: 'kicker' }, `${t('ato', { n: m.ato })} · ${tx(ato.nome)} · ${t('mundo', { n: String(m.numero).padStart(2, '0') })}`),
@@ -218,7 +219,7 @@ function telaMundo(n) {
             h('div', { class: 'cap-tx' },
               h('p', { class: 'cap-tit' }, tx(mi.titulo), mi.desafio ? h('span', { class: 'tag' }, t('desafioAto')) : null),
               h('p', { class: 'cap-sit' }, sit === 'travada' ? L('Fechada', 'Locked') : t(sit),
-                d ? h('span', { class: 'cap-dom' }, ' · ', h('span', { 'aria-hidden': 'true' }, '★'.repeat(d) + '☆'.repeat(3 - d)), h('span', { class: 'visualmente-oculto' }, L(`marca da missão ${d} de 3`, `mission mark ${d} of 3`))) : null)),
+                d ? h('span', { class: `cap-dom d${d}` }, ' · ', t(`nivel${d}`)) : null)),
             sit === 'travada' ? h('span', { class: 'cap-trava' }, h('img', { src: 'img/ic-cadeado.webp', alt: '', width: 96, height: 96 }), L('Abre depois da anterior', 'Opens after the previous one'))
               : h('a', { class: `btn ${sit === 'concluida' ? 'couro' : 'ouro'} mini`, href: `#/missao/${id}`, 'aria-label': `${t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar')}: ${tx(mi.titulo)}` },
                 t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar')));
@@ -235,26 +236,27 @@ function telaDiario() {
     h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
     h('article', { class: 'diario' }, h('h1', { tabindex: '-1' }, t('diario')),
       h('p', { class: 'sub' }, L('Cada missão concluída deixa a sua dica anotada aqui, para consultar quando precisar.', 'Each mission you complete leaves its tip written here, to look up whenever you need.')),
-      // sanfona por mundo: o título com a vinheta pintada do lugar; as dicas abrem ao tocar
-      feitas.length ? h('div', { class: 'placas sanfona' }, C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => { const nn = String(m.numero).padStart(2, '0'); const ds = m.missoes.filter(id => feitas.includes(id)); return h('details', { class: 'placa dica-mundo' },
-        h('summary', {}, h('img', { class: 'dica-vinheta', src: `img/mundo-${nn}.webp`, alt: '', width: 64, height: 64 }),
-          h('span', { class: 'dica-tit' }, h('b', {}, `${nn} · ${nomeMundo(m.numero)}`), h('small', {}, `${tx(m.tema)} · ${ds.length} ${ds.length === 1 ? L('dica', 'tip') : L('dicas', 'tips')}`))),
-        h('ul', {}, ds.map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span'))))); }))
-        : h('div', { class: 'vazio folha' }, h('img', { src: 'img/retrato-iara.webp', alt: '', width: 88, height: 88 }),
+      // o caderno aberto, como a caderneta dos selos: cada mundo é um trecho da página, com a vinheta do lugar e as dicas
+      // escritas embaixo (nada de sanfona para abrir). No computador são duas páginas; no celular, uma página com a lombada.
+      feitas.length ? (() => {
+        const mundos = C.mundos.filter(m => m.missoes.some(id => feitas.includes(id)));
+        const trecho = m => { const nn = String(m.numero).padStart(2, '0'); const ds = m.missoes.filter(id => feitas.includes(id));
+          return h('section', { class: 'cad-trecho', 'aria-labelledby': `cad-${nn}` },
+            h('h2', { id: `cad-${nn}`, class: 'cad-trecho-tit' }, h('img', { class: 'dica-vinheta', src: `img/mundo-${nn}.webp`, alt: '', width: 64, height: 64 }),
+              h('span', {}, h('b', {}, `${nn} · ${nomeMundo(m.numero)}`), h('small', {}, tx(m.tema)))),
+            h('ul', { class: 'cad-dicas' }, ds.map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span'))))); };
+        const meio = Math.ceil(mundos.length / 2);
+        return h('div', { class: 'caderneta caderno-dicas' },
+          h('div', { class: 'cad-folha' }, mundos.slice(0, meio).map(trecho)),
+          h('div', { class: 'cad-folha' }, mundos.slice(meio).map(trecho),
+            // a Otter tem um motivo para estar aqui: lembra de reler as dicas da parte antes do desafio
+            h('figure', { class: 'cad-otter', 'aria-hidden': 'true' }, h('img', { src: 'img/otter-pensa.webp', alt: '', width: 560, height: 285 }),
+              h('figcaption', {}, L('Antes do desafio de cada parte, eu releio as dicas dela. Funciona.', 'Before each part\'s challenge, I reread its tips. It works.')))));
+      })()
+        : h('div', { class: 'vazio folha' }, h('img', { src: 'img/otter-pensa.webp', alt: '', width: 560, height: 285 }),
           h('p', {}, L('O caderno ainda está em branco. Cada missão concluída deixa aqui a sua dica.', 'The notebook is still blank. Each mission you complete leaves its tip here.')))),
-    chaoComCapy(feitas.length ? 'feliz' : 'pensa'),
     rodape()));
   raiz.querySelector('h1').focus();
-}
-
-// a Capybara no pé da página (caderno); reage quando você chega até ela
-function chaoComCapy(estado) {
-  const vivo = capyVivo({ classe: 'no-chao' });
-  if (estado && 'IntersectionObserver' in window) {
-    const ob = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); setTimeout(() => vivo.reagir(estado), 300); } }, { threshold: .6 });
-    ob.observe(vivo.el);
-  }
-  return h('div', { class: 'chao-capy' }, vivo.el);
 }
 
 // ---------- selos: pintados no papel; ganham cor quando você conquista ----------
@@ -305,7 +307,7 @@ rota.vezes = 0;
 
 async function iniciar() {
   E.carregar();
-  setLang(idiomaInicial());
+  setLang(idiomaInicial(), true); // guarda o idioma resolvido: a 404 e os outros jogos da Code Fauna abrem no mesmo
   aplicarAjustes();
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', aplicarAjustes);
   try {

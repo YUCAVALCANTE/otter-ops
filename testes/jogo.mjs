@@ -52,7 +52,8 @@ ok(await p.locator('dialog.sair-dialogo[open]').count() === 0 && /#\/missao\/m01
 const tipos = new Set();
 for (const id of C.ordem) {
   await jogarMissao(p, BASE, id, { aoExercicio: ex => tipos.add(ex.tipo) });
-  ok(await p.locator('.fim h1').textContent() === 'Missão concluída', `${id} concluída`);
+  // a última missão de um mundo abre a tela do lugar aceso; as outras, a de missão concluída
+  { const t1 = await p.locator('.fim h1').textContent(); ok(id.endsWith('c') ? t1.endsWith('aceso no porto!') && await p.locator('.fim-mundo .fim-cena.acesa').count() === 1 : t1 === 'Missão concluída', `${id} concluída`); }
 }
 ok(['escolha', 'multipla', 'classificar', 'ordenar', 'lab', 'numero'].every(t => tipos.has(t)), `todos os tipos jogados (${[...tipos].join(', ')})`);
 const st = await p.evaluate(k => JSON.parse(localStorage.getItem(k)), CHAVE);
@@ -68,8 +69,8 @@ await p.goto(`${BASE}#/mundo/5`);
 await p.locator('.cap').first().waitFor();
 ok(await p.locator('.cap.concluida').count() === 3, 'mundo 5 com as 3 missões concluídas');
 await p.goto(`${BASE}#/diario`);
-await p.locator('.placas').waitFor();
-ok(await p.locator('.placas .placa').count() === 12 && await p.locator('.placas li').count() === 36, 'caderno com 12 páginas e 36 regras');
+await p.locator('.caderno-dicas').waitFor();
+ok(await p.locator('.caderno-dicas .cad-trecho').count() === 12 && await p.locator('.caderno-dicas .cad-dicas li').count() === 36, 'caderno com 12 trechos e 36 regras');
 
 // projeto final e certificado
 await fazerProjeto(p, BASE);

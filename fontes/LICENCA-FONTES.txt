@@ -1,6 +1,8 @@
 Fontes da SIL Open Font License 1.1 (OFL), servidas localmente (sem CDN), copiadas dos pacotes @fontsource:
 - Fraunces (Undercase Type) — @fontsource/fraunces 5.3.2
 - Atkinson Hyperlegible (Braille Institute of America) — @fontsource/atkinson-hyperlegible 6.0.0
+- Atkinson Luma: versão modificada da Atkinson Hyperlegible (OFL 1.1, renomeada) só com o algarismo zero sem o traço
+  (o zero vira o O estreitado), para números e datas no texto corrido; arquivos atkinson-luma-*.woff2
 - Courier Prime (Quote-Unquote Apps) — @fontsource/courier-prime 5.3.1
 
 Texto da licença OFL 1.1:

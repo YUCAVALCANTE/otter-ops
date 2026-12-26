@@ -66,7 +66,8 @@ export function telaMissao(C, raiz, id) {
     if (!matchMedia('(max-width: 1020px)').matches) { caixa.open = true; etiquetas.append(caixa); return; }
     // no celular a barra recolhida fica no pé da folha, como na arte aprovada (a folha é montada logo depois desta chamada)
     caixa.classList.add('no-pe');
-    queueMicrotask(() => { if (!F.corpo.isConnected) return; let ap = F.corpo.querySelector('.lab-metas') || F.corpo.querySelector('h1'); if (ap && ap.parentElement.classList.contains('enunciado-com')) ap = ap.parentElement; if (ap) ap.after(caixa); else F.corpo.append(caixa); });
+    // a pergunta e as alternativas vêm primeiro; as palavras do caso ficam logo depois delas, antes da certeza e do retorno
+    queueMicrotask(() => { if (!F.corpo.isConnected) return; const antes = F.corpo.querySelector('.certeza'); if (antes) { antes.before(caixa); return; } let ap = F.corpo.querySelector('.lab-metas') || F.corpo.querySelector('h1'); if (ap && ap.parentElement.classList.contains('enunciado-com')) ap = ap.parentElement; if (ap) ap.after(caixa); else F.corpo.append(caixa); });
   };
   // no celular a Capybara aparece só de cabeça e ombros, sentada na barra de botões; tocar nela abre o recado
   const cabeca = h('button', { type: 'button', class: 'capy-cabeca', 'aria-label': L('Ouvir a Otter', 'Hear Otter') }, h('img', { src: 'img/retrato-otter.webp', alt: '', width: '256', height: '256' }));
@@ -159,7 +160,7 @@ export function telaMissao(C, raiz, id) {
 
   function exercicio(ex, transf, indice) {
     notaTermos(true, ex);
-    reagir(null);
+    reagir('aponta');
     const x = montarExercicio(ex);
     const retorno = h('div', { class: 'retorno', hidden: true });
     let pista = 0, demo = false, resolvido = false, certeza = null;
@@ -170,10 +171,14 @@ export function telaMissao(C, raiz, id) {
       ...[1, 2, 3].map(n => { const idc = `cz-${n}`; const r = h('input', { type: 'radio', name: 'certeza', id: idc, value: String(n), class: 'visualmente-oculto', onchange: () => { certeza = n; } }); return h('label', { for: idc, class: 'cz' }, r, h('span', {}, t(`certeza${n}`))); })) : null;
     limpar(F.corpo).append(
       // uma faixa do lugar pintado no alto da folha (no computador) e, quando a pergunta fala do Seu Tonho ou da Jaci, o retrato de quem é
-      h('img', { class: 'faixa-lugar', src: `img/lugar-${String(mundo.numero).padStart(2, '0')}.webp`, alt: '', width: 1200, height: 480 }),
+      // a faixa do lugar não fica vazia: quem está no caso (o Davi com a prancheta ou a Mestra Iara) aparece ali, no próprio lugar
+      (() => { const txe = tx(ex.enunciado); const q = /Iara|Jaci/.test(txe) && !/Davi|Tonho/.test(txe) ? 'iara' : 'davi';
+        const [w, ht] = q === 'iara' ? [420, 307] : [300, 281];
+        return h('figure', { class: `faixa-cena com-${q}`, 'aria-hidden': 'true' },
+          h('img', { class: 'faixa-lugar', src: `img/lugar-${String(mundo.numero).padStart(2, '0')}.webp`, alt: '', width: 1200, height: 480 }),
+          h('img', { class: 'faixa-bicho', src: `img/${q}-corpo.webp`, alt: '', width: w, height: ht })); })(),
       transf ? h('p', { class: 'kicker' }, t('casoNovo')) : kicker(),
-      (() => { const txe = tx(ex.enunciado); const q = /Davi|Tonho/.test(txe) ? 'davi' : /Iara|Jaci/.test(txe) ? 'iara' : null;
-        return q ? h('div', { class: 'enunciado-com' }, h('img', { class: 'enunciado-retrato', src: `img/retrato-${q}.webp`, alt: '', width: 256, height: 256 }), rico(ex.enunciado, 'h1', { tabindex: '-1' })) : rico(ex.enunciado, 'h1', { tabindex: '-1' }); })(),
+      rico(ex.enunciado, 'h1', { tabindex: '-1' }),
       transf ? h('p', { class: 'sub' }, t('casoNovoTx')) : null,
       ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null,
       (ex.contexto || []).map(contexto),
@@ -183,7 +188,7 @@ export function telaMissao(C, raiz, id) {
     // a pergunta de certeza só aparece depois que a pessoa mexe na resposta (uma coisa de cada vez)
     if (certezaEl) {
       certezaEl.hidden = true;
-      const revelar = () => { if (!certezaEl.hidden || resolvido) return; certezaEl.hidden = false; if (empilhado.matches) mostrarRetorno(certezaEl); };
+      const revelar = () => { if (!certezaEl.hidden || resolvido) return; certezaEl.hidden = false; mostrarRetorno(certezaEl); };
       ['change', 'input', 'click'].forEach(ev => x.el.addEventListener(ev, () => setTimeout(revelar, 0)));
     }
     dizer(ex.fala || (transf ? L('Caso novo. Mesma ideia, outro lugar.', 'New case. Same idea, different place.') : ex.tipo === 'lab' ? L('Faça no aparelho, com calma. A lista “O que fazer” vai se marcando sozinha. Errou? Recomeçar zera tudo.', 'Do it on the device, calmly. The “What to do” list ticks itself. Made a slip? Start over resets everything.') : (ex.tipo === 'numero' ? L('Faça a conta no papel antes de digitar: liste os valores e conte.', 'Work it out on paper before typing: list the values and count them.') : ex.tipo === 'ordenar' ? L('Pense na ordem em que as coisas acontecem de verdade.', 'Think about the order things really happen in.') : ex.tipo === 'classificar' ? L('Um item de cada vez: em que gaveta ele cabe?', 'One item at a time: which drawer does it fit?') : L('Escolha com calma; dá para tentar de novo.', 'Take your time; you can try again.'))), ex.tipo === 'lab' ? 'sempre' : true);
@@ -229,7 +234,7 @@ export function telaMissao(C, raiz, id) {
           h('p', { class: 'retorno-tit' }, ex.tipo === 'lab' ? L('Tudo feito no aparelho', 'All done on the device') : t('certo')),
           certeza === 3 ? h('p', { class: 'calibra' }, t('calibrou')) : null,
           r.porque ? rico(r.porque) : null, ricoBlocos(ex.tipo === 'lab' ? praToque(ex.explica) : ex.explica, { class: 'explica' }));
-        dizer(ex.falaOk || (ex.tipo === 'lab' ? L('Feito, e do jeito certo. Leia por que funciona e siga.', 'Done, and the right way. Read why it works and carry on.') : L('Isso! Mais um passo firme.', 'Yes! One more firm step.')));
+        dizer(ex.falaOk || (ex.tipo === 'lab' ? L('Feito, e do jeito certo. Leia por que funciona e siga.', 'Done, and the right way. Read why it works and carry on.') : L('Isso! Mais um passo firme.', 'Yes! One more firm step.')), true);
         reagir('feliz'); som.certo();
         limpar(F.botoes).append(botao(t('seguir'), 'ouro', () => ir(passo + 1)));
         F.botoes.querySelector('button').focus();
@@ -238,14 +243,17 @@ export function telaMissao(C, raiz, id) {
       } else {
         if (r.porque || r.msg) E.registrarErro(id, r.detalhe || '');
         retorno.className = 'retorno nao'; retorno.setAttribute('role', 'alert');
+        // no erro, o retorno e a primeira dica ficam juntos, no mesmo papel: nada de procurar a dica em outro canto da tela
+        const darDica = pista === 0 && npistas;
         limpar(retorno).append(h('p', { class: 'retorno-tit' }, r.quase ? t('quase') : t('ainda')),
           certeza === 3 ? h('p', { class: 'calibra' }, t('surpresa')) : null,
           r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null,
-          h('p', { class: 'small' }, L('Ajuste e verifique de novo, ou peça uma dica.', 'Adjust and check again, or get a hint.')));
+          darDica ? h('div', { class: 'retorno-dica' }, h('p', { class: 'rd-tit' }, L('Dica da Otter', 'Otter\'s hint')), rico(ex.tipo === 'lab' ? praToque(ex.pistas[0]) : ex.pistas[0])) : null,
+          h('p', { class: 'small' }, L('Ajuste e verifique de novo, ou peça mais uma dica.', 'Adjust and check again, or ask for another hint.')));
         reagir('murcha'); som.erro();
         mostrarRetorno(retorno);
-        if (!(pista === 0 && npistas)) dizer(L('Sem pressa. Releia o retorno e tente de novo.', 'No rush. Read the feedback and try again.'));
-        if (pista === 0 && npistas) dizer(ex.tipo === 'lab' ? praToque(ex.pistas[0]) : ex.pistas[0]), pista = 1, bDica.textContent = pista < npistas ? `${t('pedirDica')} (${pista + 1}/${npistas + 1})` : t('exemplo');
+        dizer(darDica ? L('Quase lá. Deixei uma dica junto do retorno.', 'Nearly there. I left a hint with the feedback.') : L('Sem pressa. Releia o retorno e tente de novo.', 'No rush. Read the feedback and try again.'), true);
+        if (darDica) { pista = 1; bDica.textContent = pista < npistas ? `${t('pedirDica')} (${pista + 1}/${npistas + 1})` : t('exemplo'); }
       }
     }
   }
@@ -288,18 +296,30 @@ export function telaMissao(C, raiz, id) {
       h('div', { class: 'lugar-ganho' }, h('img', { class: 'fg-icone', src: `img/mundo-${nn}.webp`, alt: '', width: 96, height: 96 }),
         h('span', { class: 'fg-n' }, nn), h('span', { class: 'fg-nome' }, nomeMundo(mundo.numero)),
         h('span', { class: 'fg-cont', 'aria-hidden': 'true' }, mundo.missoes.map((m, k) => h('i', { class: k < feitasMundo ? 'cheia' : '' })))),
-      mundoFeito ? h('figure', { class: 'vitoria-fig' }, h('img', { src: 'img/davi-feliz.webp', alt: '', width: 300, height: 281 }), h('figcaption', {}, h('b', {}, 'Davi: '), L('“Mais um lugar aceso no porto! Vou pregar no quadro.”', '“Another place lit up in the port! I\'ll pin it on the board.”'))) : null,
       h('p', { class: 'vitoria-tx' }, mundoFeito ? L(`${nomeMundo(mundo.numero)} aceso na carta do porto.`, `${nomeMundo(mundo.numero)} lit up on the port chart.`) : L(`${nomeMundo(mundo.numero)}: ${feitasMundo} de ${mundo.missoes.length} missões. ${faltamMundo === 1 ? 'Falta uma' : `Faltam ${faltamMundo}`} para acender o lugar no mapa.`, `${nomeMundo(mundo.numero)}: ${feitasMundo} of ${mundo.missoes.length} missions. ${faltamMundo} more to light the place up on the map.`)));
-    limpar(etiquetas); limpar(ladoMetas); // no fim da missão as palavras do caso já não servem: sobra a Capybara comemorando
-    limpar(F.corpo).append(h('div', { class: 'fim' },
+    // a festa no próprio lugar: o lugar do mundo com papel picado caindo, o Davi comemorando e, quando o lugar acende,
+    // a Mestra Iara também vem ver (a Otter comemora na coluna do lado, como sempre)
+    const papelPicado = () => h('span', { class: 'confete', 'aria-hidden': 'true' }, Array.from({ length: 14 }, () => h('i')));
+    const cenaFim = () => h('figure', { class: `fim-cena${mundoFeito ? ' acesa' : ''}`, 'aria-hidden': 'true' },
+      h('img', { class: 'fc-lugar', src: `img/lugar-${nn}.webp`, alt: '', width: 1200, height: 480 }),
+      papelPicado(),
+      mundoFeito ? h('img', { class: 'fc-iara', src: 'img/iara-feliz.webp', alt: '', width: 420, height: 307 }) : null,
+      h('img', { class: 'fc-davi', src: 'img/davi-feliz.webp', alt: '', width: 300, height: 281 }),
+      mundoFeito ? h('span', { class: 'fc-placa' }, L(`Mundo ${nn} aceso`, `World ${nn} lit`)) : null);
+    limpar(etiquetas); limpar(ladoMetas); // no fim da missão as palavras do caso já não servem: sobra a Otter comemorando
+    const marca = h('div', { class: `fim-marca d${d}` }, h('p', { class: 'fim-nivel' }, t('fimNivel', { n: t(`nivel${d}`) })), h('p', { class: 'small' }, t(`nivelExp${d}`)));
+    limpar(F.corpo).append(h('div', { class: `fim${mundoFeito ? ' fim-mundo' : ''}` },
+      cenaFim(),
       h('p', { class: 'kicker' }, tx(mi.titulo)),
-      h('h1', { tabindex: '-1' }, t('fimTitulo')),
-      fichaDoMundo(),
+      h('h1', { tabindex: '-1' }, mundoFeito ? L(`${nomeMundo(mundo.numero)} aceso no porto!`, `${nomeMundo(mundo.numero)} lit up in the port!`) : t('fimTitulo')),
       h('p', { class: 'fim-xp' }, xpGanho ? t('fimXp', { n: xpGanho }) : L('Sem XP novo: esta você já tinha feito.', 'No new XP: you had done this one before.')),
-      h('p', { class: 'fim-nivel' }, h('span', { class: 'fim-estrelas', 'aria-hidden': 'true' }, '★'.repeat(d) + '☆'.repeat(3 - d)), ' ', t('fimNivel', { n: t(`nivel${d}`) })),
-      h('p', { class: 'small' }, t(`nivelExp${d}`)),
-      avisoNovas(novas)));
-    const falaFim = mundoFeito ? (prox ? (() => { const mp = C.mundos.find(w => w.missoes.includes(prox)); const np = String(mp.numero).padStart(2, '0'); return L(`Mundo ${nn} completo. A próxima parada é o Mundo ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`, `World ${nn} complete. The next stop is World ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`); })() : L('Os 12 lugares de Igará estão acesos. O projeto final está aberto.', 'All 12 places in Igará are lit. The final project is open.')) : L(`Mais ${faltamMundo === 1 ? 'uma missão' : `${faltamMundo} missões`} e este lugar acende no mapa.`, `${faltamMundo} more ${faltamMundo === 1 ? 'mission' : 'missions'} and this place lights up on the map.`);
+      // no fim de um mundo o selo novo vem logo depois do XP, à vista, antes de qualquer outra coisa
+      mundoFeito ? avisoNovas(novas) : null,
+      fichaDoMundo(),
+      mundoFeito ? h('p', { class: 'fim-davi' }, h('b', {}, 'Davi: '), L('“Mais um lugar aceso no porto! Vou pregar no quadro.”', '“Another place lit up in the port! I\'ll pin it on the board.”')) : null,
+      mundoFeito ? null : avisoNovas(novas),
+      marca));
+    const falaFim = mundoFeito ? (prox ? (() => { const mp = C.mundos.find(w => w.missoes.includes(prox)); const np = String(mp.numero).padStart(2, '0'); return L(`Mundo ${nn} completo. A próxima parada é o Mundo ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`, `World ${nn} complete. The next stop is World ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`); })() : L('Os 12 lugares do porto de Luma estão acesos. O projeto final está aberto.', 'All 12 places in Luma port are lit. The final project is open.')) : L(`Mais ${faltamMundo === 1 ? 'uma missão' : `${faltamMundo} missões`} e este lugar acende no mapa.`, `${faltamMundo} more ${faltamMundo === 1 ? 'mission' : 'missions'} and this place lights up on the map.`);
     dizer(falaFim);
     // no celular a fala do fim vira uma linha da própria folha e o balão some (uma fala só, não duas iguais)
     base.classList.add('fala-na-folha');

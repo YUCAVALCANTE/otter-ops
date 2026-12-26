@@ -41,69 +41,102 @@ def _escala(x, y):
     return f'<g filter="url(#imp)">{s}<text x="{x}" y="{y + 22}" font-family="Fraunces" font-weight="600" font-size="12" fill="{SEPIA}">0</text><text x="{x + 150}" y="{y + 22}" text-anchor="end" font-family="Fraunces" font-weight="600" font-size="12" fill="{SEPIA}">500 m</text></g>'
 
 
-def mapa_computador():
-    W, H = 1600, 1294
-    pc = [[12.77, 28.16], [12.77, 55.13], [12.77, 82.11], [34.26, 82.11], [34.26, 55.13], [34.26, 28.16], [64.26, 28.16], [64.26, 55.13], [64.26, 82.11], [87.23, 82.11], [87.23, 55.13], [87.23, 28.16]]
-    pts = [(round(x / 100 * W), round(y / 100 * H)) for x, y in pc]
-    # a baía entra pelo meio, de cima a baixo (o mar fica embaixo)
-    esq = f"M-20 -20 L{W * .47:.0f} -20 C{W * .45:.0f} 200 {W * .43:.0f} 420 {W * .455:.0f} 640 C{W * .47:.0f} 860 {W * .44:.0f} 1080 {W * .45:.0f} {H + 20} L-20 {H + 20}Z"
-    dir_ = f"M{W + 20} -20 L{W * .55:.0f} -20 C{W * .565:.0f} 220 {W * .58:.0f} 440 {W * .555:.0f} 660 C{W * .535:.0f} 880 {W * .565:.0f} 1100 {W * .55:.0f} {H + 20} L{W + 20} {H + 20}Z"
-    s = [carta_nautica(W, H, seed=8, terra=[esq, dir_], cor_terra=TERRA, grade=130, sondagens=40, rosa=None)]
-    s.insert(0, f'<rect width="{W}" height="{H}" fill="{CARTA}"/>')
-    agua = f'<path d="M{W * .4:.0f} -20 L{W * .6:.0f} -20 L{W * .6:.0f} {H + 20} L{W * .4:.0f} {H + 20}Z" fill="{mix(AZUL_CLARO, CARTA, .35)}"/>'
-    s.append(agua)
-    for d in (esq, dir_):
-        s.append(f'<path d="{d}" fill="none" stroke="{AZUL}" stroke-width="30" opacity=".35"/>')
-        s.append(f'<path d="{d}" fill="{TERRA}" stroke="{SEPIA}" stroke-width="1.6"/>')
-    # relevo da terra: poucas manchas de guache amarelo
-    s.append(pinceladas(40, 120, 600, 1000, mix(AMARELO, CARTA, .25), n=5, seed=2, larg=40, opac=.25, ang=-4))
-    s.append(pinceladas(930, 120, 620, 1000, mix(AMARELO, CARTA, .25), n=5, seed=3, larg=40, opac=.25, ang=4))
-    # grade da carta por cima da terra também
-    s.append(f'<g stroke="{MARINHO}" opacity=".22">' + "".join(f'<line x1="{x}" y1="0" x2="{x}" y2="{H}" stroke-width=".8"/>' for x in range(130, W, 130)) + "".join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke-width=".8"/>' for y in range(130, H, 130)) + "</g>")
-    # água da baía: pinceladas de guache azul na vertical, que não cobrem tudo
-    s.append(guache("".join(f'<path d="M{x} 60 Q{x + 18} {H / 2} {x - 6} {H - 60}" stroke="{AZUL}" stroke-width="10" fill="none" stroke-linecap="round"/>' for x in (740, 790, 840, 880)), .4))
-    s.append(rosa_dos_ventos(W * .5, H * .1, 56, MARINHO, -6))
+# geometria comum: quatro faixas de terra (uma por parte), três lugares em cada, na ordem de leitura (01 02 03 na
+# primeira faixa, 04 05 06 na segunda...). Entre as faixas corre um canal da baía; a rota passa de uma faixa para a
+# outra de barca (barbante tracejado com a barca em cima), sempre da direita de uma para a esquerda da seguinte.
+FAIXA, CANAL, MARGEM = 330, 92, 26
+XS = (.27, .56, .85)          # computador: a margem da esquerda fica para a etiqueta da parte
+XS_CEL = (.18, .5, .82)
+
+
+def _geometria(W, xs):
+    H = MARGEM * 2 + FAIXA * 4 + CANAL * 3
+    faixas = [MARGEM + i * (FAIXA + CANAL) for i in range(4)]
+    pts = []
+    for i, y0 in enumerate(faixas):
+        for x in xs:
+            pts.append((round(x * W), y0 + 236))
+    return H, faixas, pts
+
+
+def _rota_portos(pts, faixas, W, larg):
+    """Barbante de alfinete em alfinete dentro da faixa; entre as faixas, a barca: o fio desce pela direita até o canal,
+    corre tracejado na água e sobe (ou desce) pela esquerda até o primeiro lugar da faixa seguinte."""
+    s = []
+    corda = mix(KRAFT_ESC, SEPIA, .25)
+    for i in range(len(pts) - 1):
+        (x0, y0), (x1, y1) = pts[i], pts[i + 1]
+        if (i + 1) % 3:
+            s.append(barbante(f"M{x0} {y0} Q{(x0 + x1) / 2} {y0 + (10 if i % 2 else -10)} {x1} {y1}", corda, larg))
+        else:
+            k = i // 3
+            yc = faixas[k] + FAIXA + CANAL / 2
+            xd, xe = x0 + W * .07, x1 - W * .1
+            s.append(barbante(f"M{x0} {y0} Q{xd} {y0} {xd} {faixas[k] + FAIXA - 8}", corda, larg))
+            s.append(f'<path d="M{xd} {faixas[k] + FAIXA - 8} Q{xd} {yc} {xd - 40} {yc} L{xe + 40} {yc} Q{xe} {yc} {xe} {faixas[k + 1] + 8}" '
+                     f'stroke="{CREME}" stroke-width="{larg * 1.1:.1f}" stroke-dasharray="{larg * 3:.0f} {larg * 2.6:.0f}" fill="none" stroke-linecap="round" filter="url(#barb)"/>')
+            s.append(barbante(f"M{xe} {faixas[k + 1] + 8} Q{xe} {y1} {x1} {y1}", corda, larg))
+    return "".join(s)
+
+
+def _carta_portos(W, xs, k, cel=False):
+    H, faixas, pts = _geometria(W, xs)
+    s = [f'<rect width="{W}" height="{H}" fill="{mix(AZUL_CLARO, CARTA, .35)}"/>']
+    s.append(carta_nautica(W, H, seed=8 if not cel else 9, grade=130, sondagens=0, rosa=None, borda=False))
+    # a água por baixo de tudo e as faixas de terra recortadas por cima, com a beira ondulada da carta
+    s.append(f'<rect width="{W}" height="{H}" fill="{mix(AZUL_CLARO, CARTA, .3)}" opacity=".85"/>')
+    s.append(guache("".join(f'<path d="M30 {y0 + FAIXA + CANAL / 2 + dy} Q{W / 2} {y0 + FAIXA + CANAL / 2 + dy + 8} {W - 30} {y0 + FAIXA + CANAL / 2 + dy}" stroke="{AZUL}" stroke-width="7" fill="none" stroke-linecap="round"/>'
+                        for y0 in faixas[:3] for dy in (-22, 22)), .35))
     r = random.Random(4)
-    s.append(f'<g font-family="Fraunces" font-style="italic" font-weight="600" fill="{MARINHO}" opacity=".5">' + "".join(f'<text x="{r.uniform(690, 880):.0f}" y="{r.uniform(220, 1120):.0f}" font-size="14">{r.choice(["4", "6", "7", "9", "11", "12"])}</text>' for _ in range(16)) + "</g>")
-    for i, (x, y) in enumerate(((60, 640), (110, 1130), (250, 300), (560, 1150), (430, 690), (1080, 650), (1530, 640), (1480, 1150), (1050, 1150), (1200, 300))):
-        s.append(coqueiro(x, y, 1.1, seed=i))
-    s.append(f'<g stroke="{SEPIA}" stroke-width="1.4" stroke-dasharray="6 5" fill="none" opacity=".45"><path d="M0 470 C200 440 400 520 640 470"/><path d="M960 820 C1150 860 1350 790 1600 830"/></g>')
-    s.append(barco(705, 760, .6))
-    s.append(barquinho(800, 1060, .7))
-    s.append(peixe(760, 560, .8, -40))
-    s.append(_cartela(560, 1160, 480, 100, "BAÍA DE LUMA", "carta do porto · sondagens em metros"))
-    s.append(_escala(1240, 1230))
-    s.append(fita(-10, 14, 130, 30, -18, seed=1) + fita(W - 120, 14, 130, 30, 16, seed=2) + fita(-10, H - 50, 130, 30, 14, seed=3) + fita(W - 120, H - 48, 130, 30, -12, seed=4))
-    s.append(_rota(pts, agua=5))
+    for i, y0 in enumerate(faixas):
+        d = (f"M-20 {y0 + 8} C{W * .3:.0f} {y0 - 6} {W * .6:.0f} {y0 + 14} {W + 20} {y0 + 2} "
+             f"L{W + 20} {y0 + FAIXA - 4} C{W * .66:.0f} {y0 + FAIXA + 10} {W * .33:.0f} {y0 + FAIXA - 12} -20 {y0 + FAIXA + 2}Z")
+        s.append(f'<path d="{d}" fill="none" stroke="{AZUL}" stroke-width="24" opacity=".3"/>')
+        s.append(camada(p(d, TERRA), 1))
+        s.append(f'<path d="{d}" fill="none" stroke="{SEPIA}" stroke-width="1.4" opacity=".7"/>')
+        s.append(pinceladas(40, y0 + 40, W - 80, FAIXA - 120, mix(AMARELO, CARTA, .25), n=3, seed=10 + i, larg=34, opac=.22, ang=-2))
+    # grade da carta por cima de tudo, fina
+    s.append(f'<g stroke="{MARINHO}" opacity=".16">' + "".join(f'<line x1="{x}" y1="0" x2="{x}" y2="{H}" stroke-width=".8"/>' for x in range(130, W, 130))
+             + "".join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke-width=".8"/>' for y in range(130, H, 130)) + "</g>")
+    # sondagens só na água dos canais
+    s.append(f'<g font-family="Fraunces" font-style="italic" font-weight="600" fill="{MARINHO}" opacity=".45">' + "".join(
+        f'<text x="{r.uniform(60, W - 60):.0f}" y="{y0 + FAIXA + r.uniform(30, CANAL - 16):.0f}" font-size="13">{r.choice(["4", "6", "7", "9", "11"])}</text>' for y0 in faixas[:3] for _ in range(3)) + "</g>")
+    # coqueiros só nas pontas das faixas, na altura dos prédios (nunca atrás das etiquetas)
+    for i, y0 in enumerate(faixas):
+        for x in ((W * .04, W * .95) if cel else (W * .955,)):
+            s.append(coqueiro(x, y0 + 150, .9 if not cel else 1.0, seed=i * 2 + (x > W / 2)))
+    
+    larg = 3.4 if not cel else 6
+    s.append(_rota_portos(pts, faixas, W, larg))
+    # as barcas, uma em cada canal, no meio do tracejado
+    for kk, y0 in enumerate(faixas[:3]):
+        yc = y0 + FAIXA + CANAL / 2
+        s.append(barco(W * (.4 if kk % 2 else .5) - 90 * (.6 if not cel else .55), yc + 6, .6 if not cel else .55))
     for i, (x, y) in enumerate(pts):
-        s.append(_predio(i + 1, x, y - 20))
-    s.append("".join(alfinete(x, y, AMARELO if i < 6 else MARINHO, 9) for i, (x, y) in enumerate(pts)))
+        s.append(_predio(i + 1, x, y - 22, k))
+    s.append("".join(alfinete(x, y, AMARELO if i < 6 else MARINHO, 10 if not cel else 13) for i, (x, y) in enumerate(pts)))
+    # início e fim marcados: bandeirinha de largada no 01 e a fita da inauguração no 12
+    x, y = pts[0]
+    s.append(camada(f'<path d="M{x - 56} {y + 4} L{x - 56} {y - 60} L{x - 20} {y - 50} L{x - 56} {y - 40}Z" fill="{AMARELO}"/><rect x="{x - 58}" y="{y - 62}" width="4" height="68" fill="{KRAFT_ESC}"/>', 2))
+    fita_s = fita(10, 8, 120, 28, -16, seed=1) + fita(W - 130, 8, 120, 28, 14, seed=2) + fita(10, H - 40, 120, 28, 12, seed=3) + fita(W - 130, H - 40, 120, 28, -10, seed=4)
+    s.append(fita_s)
     return "".join(s), (0, 0, W, H), {i + 1: pt for i, pt in enumerate(pts)}
+
+
+def mapa_computador():
+    return _carta_portos(1600, XS, 1.12)
 
 
 def mapa_celular():
-    W, H = 800, 1871
-    cel = [[17.44, 15.13], [50.0, 15.13], [82.56, 15.13], [82.56, 37.72], [50.0, 37.72], [17.44, 37.72], [17.44, 67.76], [50.0, 67.76], [82.56, 67.76], [82.56, 90.79], [50.0, 90.79], [17.44, 90.79]]
-    pts = [(round(x / 100 * W), round(y / 100 * H)) for x, y in cel]
-    cima = f"M-20 -20 L{W + 20} -20 L{W + 20} {H * .47:.0f} C600 {H * .45:.0f} 420 {H * .5:.0f} 200 {H * .465:.0f} C120 {H * .455:.0f} 40 {H * .47:.0f} -20 {H * .48:.0f}Z"
-    baixo = f"M-20 {H + 20} L{W + 20} {H + 20} L{W + 20} {H * .555:.0f} C620 {H * .54:.0f} 420 {H * .575:.0f} 220 {H * .55:.0f} C120 {H * .54:.0f} 40 {H * .56:.0f} -20 {H * .555:.0f}Z"
-    s = [carta_nautica(W, H, seed=9, terra=[cima, baixo], cor_terra=TERRA, grade=120, sondagens=26)]
-    s.insert(0, f'<rect width="{W}" height="{H}" fill="{CARTA}"/>')
-    s.append(f'<rect x="-20" y="{H * .42:.0f}" width="{W + 40}" height="{H * .18:.0f}" fill="{mix(AZUL_CLARO, CARTA, .35)}"/>')
-    for d in (cima, baixo):
-        s.append(f'<path d="{d}" fill="none" stroke="{AZUL}" stroke-width="26" opacity=".35"/>')
-        s.append(f'<path d="{d}" fill="{TERRA}" stroke="{SEPIA}" stroke-width="1.6"/>')
-    s.append(pinceladas(30, 80, 740, 700, mix(AMARELO, CARTA, .25), n=4, seed=2, larg=40, opac=.25, ang=-3))
-    s.append(pinceladas(30, 1100, 740, 700, mix(AMARELO, CARTA, .25), n=4, seed=3, larg=40, opac=.25, ang=3))
-    s.append(f'<g stroke="{MARINHO}" opacity=".22">' + "".join(f'<line x1="{x}" y1="0" x2="{x}" y2="{H}" stroke-width=".8"/>' for x in range(120, W, 120)) + "".join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke-width=".8"/>' for y in range(120, H, 120)) + "</g>")
-    s.append(pinceladas(60, 900, 680, 110, AZUL, n=4, seed=5, larg=8, ang=0, opac=.4))
-    s.append(barco(520, 960, .5) + barquinho(150, 990, .55))
-    for i, (x, y) in enumerate(((60, 520), (740, 560), (380, 820), (60, 1300), (740, 1290), (400, 1560))):
-        s.append(coqueiro(x, y, .9, seed=i))
-    s.append(rosa_dos_ventos(W * .86, H * .515, 34, MARINHO, -6))
-    s.append(fita(-10, 10, 110, 26, -18, seed=1) + fita(W - 100, 10, 110, 26, 16, seed=2))
-    s.append(_rota(pts, agua=5))
-    for i, (x, y) in enumerate(pts):
-        s.append(_predio(i + 1, x, y - 18, .7))
-    s.append("".join(alfinete(x, y, AMARELO if i < 6 else MARINHO, 8) for i, (x, y) in enumerate(pts)))
-    return "".join(s), (0, 0, W, H), {i + 1: pt for i, pt in enumerate(pts)}
+    return _carta_portos(800, XS_CEL, 1.18, cel=True)
+
+
+def posicoes():
+    """Posições (em % da imagem) que o app usa para pôr os rótulos sobre os alfinetes."""
+    out = {}
+    for nome, W, xs in (("pc", 1600, XS), ("cel", 800, XS_CEL)):
+        H, faixas, pts = _geometria(W, xs)
+        out[nome] = [[round(x / W * 100, 2), round(y / H * 100, 2)] for x, y in pts]
+        out[nome + "_faixas"] = [round(y / H * 100, 2) for y in faixas]
+        out[nome + "_h"] = H
+    return out

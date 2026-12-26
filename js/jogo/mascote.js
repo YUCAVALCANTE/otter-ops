@@ -1,16 +1,17 @@
-// Otter.ops: a Otter viva, lontra de papel recortado. Três poses do mesmo desenho (corpo, feliz e pensa) empilhadas;
+// Otter.ops: a Otter viva, lontra de papel recortado. Seis poses do mesmo bicho (corpo, pisca, aponta, feliz, pensa, preocupa) empilhadas;
 // o CSS troca a pose com um esmaecido curto e faz a respiração e a mexerica balançar. Com "reduzir movimento" só troca a pose.
 // feliz: cabeça erguida, olhos fechados de contente. pensa: cabeça inclinada (passa sozinha).
-// murcha (erro): volta para a pose pensativa, sem festa e sem bronca.
+// murcha (erro): fica preocupada, sem festa e sem bronca.
 import { h } from './ui.js';
 import { L } from './i18n.js';
 
-const ESTADOS = ['feliz', 'pensa', 'murcha'];
+const ESTADOS = ['feliz', 'pensa', 'murcha', 'aponta'];
 
 export function capyVivo({ classe = '' } = {}) {
-  const pose = n => h('img', { class: `cp-${n}`, src: `img/otter-${n}.webp`, alt: '', width: 560, height: 470, decoding: 'async' });
-  // a pose "pisca" é o corpo com o olho fechado: o CSS mostra por um instante, de tempos em tempos; a base de papelão fica por baixo
-  const el = h('div', { class: `capy-vivo ${classe}`, 'aria-hidden': 'true' }, h('span', { class: 'cp-base' }, h('b', {}, L('COORDENAÇÃO', 'COORDINATION'))), h('div', { class: 'cp-respira' }, ['corpo', 'pisca', 'feliz', 'pensa'].map(pose)));
+  const pose = n => h('img', { class: `cp-${n}`, src: `img/otter-${n}.webp`, alt: '', width: 560, height: 285, decoding: 'async' });
+  // a pose "pisca" é o corpo com o olho fechado: o CSS mostra por um instante, de tempos em tempos.
+  // aponta: mostra a pergunta; feliz: de pé, braços para cima; pensa: sentada, pata no queixo; murcha (erro): preocupada, encolhida
+  const el = h('div', { class: `capy-vivo ${classe}`, 'aria-hidden': 'true' }, h('div', { class: 'cp-respira' }, ['corpo', 'pisca', 'feliz', 'pensa', 'aponta', 'preocupa'].map(pose)));
   let tempo = null, vez = 0;
   // só aparece quando as três poses carregaram: nunca um quadro vazio no meio da troca
   el.classList.add('cp-esperando');
@@ -24,7 +25,7 @@ export function capyVivo({ classe = '' } = {}) {
       el.classList.add(tipo);
       clearTimeout(tempo);
       // a alegria fica até a próxima resposta; o "pensando" e o erro passam sozinhos
-      if (tipo !== 'feliz') tempo = setTimeout(() => el.classList.remove(tipo), 2400);
+      if (tipo !== 'feliz' && tipo !== 'aponta') tempo = setTimeout(() => el.classList.remove(tipo), 2400);
     },
   };
 }
@@ -35,8 +36,8 @@ export function capyVivo({ classe = '' } = {}) {
 // a Jaci conduz o projeto final: tamanduá pintada, de pé no palco; feliz quando aprova
 export function iaraViva() {
   const el = h('div', { class: 'jaci-viva', 'aria-hidden': 'true' },
-    h('img', { class: 'jv-corpo', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 405 }),
-    h('img', { class: 'jv-feliz', src: 'img/iara-feliz.webp', alt: '', width: 420, height: 405 }));
+    h('img', { class: 'jv-corpo', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 307 }),
+    h('img', { class: 'jv-feliz', src: 'img/iara-feliz.webp', alt: '', width: 420, height: 307 }));
   return { el, reagir(tipo) { el.classList.toggle('feliz', tipo === 'feliz'); } };
 }
 

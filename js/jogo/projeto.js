@@ -28,7 +28,7 @@ export function telaProjeto(C, raiz) {
     F.progresso(0);
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, tx(P.titulo)),
       fala('iara', rico(P.cenario)), h('section', { class: 'ideia' }, h('h2', {}, L('Como funciona', 'How it works')), rico(P.como)));
-    dizer(L('Dez passos e nenhuma dica: hoje quem ensina é você. A Capybara fica de fora; eu, a Jaci, só olho e, no fim, a Jaci dá o parecer.', 'Ten steps and no hints: today you are the one teaching. Capybara sits this one out; I, Jaci, just watch and, at the end, Jaci gives the assessment.'));
+    dizer(L('Dez passos e nenhuma dica: hoje quem coordena é você. A Otter fica no cais; eu só observo e, no fim, dou o parecer.', 'Ten steps and no hints: today you are the one coordinating. Otter stays on the quay; I just watch and, at the end, give my assessment.'));
     limpar(F.botoes).append(h('button', { type: 'button', class: 'btn ouro', onclick: () => { i = 0; decisao(); } }, L('Começar o dia', 'Start the day')));
     { F.corpo.querySelector('h1').focus({ preventScroll: true }); scrollTo({ top: 0 }); }
   }
@@ -40,7 +40,7 @@ export function telaProjeto(C, raiz) {
     limpar(F.corpo).append(h('p', { class: 'kicker' }, `${t('projeto')} · ${L('passo', 'step')} ${i + 1}/${P.decisoes.length} · ${tx(d.tema)}`),
       rico(d.enunciado, 'h1', { tabindex: '-1' }), (d.contexto || []).map(contexto), x.el, aviso);
     dizer(d.lab ? L('Faça no aparelho. Pode recomeçar quantas vezes quiser; quando a lista estiver toda marcada, registre.', 'Do it on the device. You can start over as often as you like; when the list is all ticked, record it.')
-      : (d.fala || L('Pense no que a Dona Cida vai precisar amanhã, não só hoje.', 'Think about what Dona Cida will need tomorrow, not just today.')));
+      : (d.fala || L('Pense no que o terminal vai precisar na alta temporada, não só hoje.', 'Think about what the terminal will need in high season, not just today.')));
     limpar(F.botoes).append(d.lab ? x.recomecar : null, h('button', { type: 'button', class: 'btn ouro', onclick: () => {
       if (d.lab) {
         const r = x.conferir();
@@ -72,19 +72,19 @@ export function telaProjeto(C, raiz) {
     } else vivo.reagir('pensa');
     const novas = novasDesde(C, E.estado(), antes);
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')),
-      h('h1', { tabindex: '-1' }, aprovado ? L('A Jaci aprovou o seu dia digital', 'Jaci approved your digital day') : L('A Jaci pediu ajustes', 'Jaci asked for changes')),
+      h('h1', { tabindex: '-1' }, aprovado ? L('A Mestra Iara aprovou o seu projeto', 'Captain Iara approved your project') : L('A Mestra Iara pediu ajustes', 'Captain Iara asked for changes')),
       h('p', { class: 'fim-xp' }, L(`Nota: ${nota} de 100 (mínimo ${P.minimo})`, `Score: ${nota} out of 100 (minimum ${P.minimo})`)),
       essenciais ? null : h('p', { class: 'retorno aviso' }, L('Os quatro laboratórios são essenciais e algum ainda não foi cumprido: sem eles, o projeto não é aprovado.', 'All four labs are essential and one is not met yet: without them, the project isn\'t approved.')),
       avisoNovas(novas),
       // o parecer é a ficha da bibliotecária: papel pautado, uma linha por decisão, e o carimbo da Jaci no canto
-      h('section', { class: `ficha-parecer${aprovado ? ' aprovado' : ''}`, 'aria-label': L('Parecer da Jaci', 'Jaci\'s assessment') },
+      h('section', { class: `ficha-parecer${aprovado ? ' aprovado' : ''}`, 'aria-label': L('Parecer da Mestra Iara', 'Captain Iara\'s assessment') },
         h('header', { class: 'fp-cab' }, h('img', { src: 'img/retrato-iara.webp', alt: '', width: 256, height: 256 }),
-          h('div', {}, h('p', { class: 'fp-rot' }, L('Telecentro de Igará · Ficha de parecer', 'Igará telecentre · Assessment card')), h('p', { class: 'fp-quem' }, L('Avaliadora: Jaci, bibliotecária', 'Assessor: Jaci, librarian')))),
+          h('div', {}, h('p', { class: 'fp-rot' }, L('Capitania do Porto de Luma · Ficha de parecer', 'Luma Harbour Office · Assessment card')), h('p', { class: 'fp-quem' }, L('Avaliadora: Mestra Iara, capitã do porto', 'Assessor: Captain Iara, harbour master')))),
         h('ol', { class: 'parecer' }, P.decisoes.map((d, k) => { const p = pontos(d, k), m = maximo(d); return h('li', { class: p === m ? 'cheio' : 'parcial' },
           h('p', { class: 'par-tit' }, h('span', { class: 'par-marca', 'aria-hidden': 'true' }, p === m ? '✓' : '~'), h('b', {}, tx(d.tema)), h('span', { class: 'par-pts' }, `${p}/${m}`)), rico(d.lab ? (p === m ? d.porque_ok : d.porque_nao) : d.opcoes[escolhas[k]].porque)); })),
         h('p', { class: 'fp-total' }, L(`Total: ${nota} de 100`, `Total: ${nota} out of 100`)),
         h('span', { class: 'fp-carimbo', 'aria-hidden': 'true' }, aprovado ? L('Aprovado', 'Approved') : L('Rever', 'Revise'))));
-    dizer(aprovado ? L('Fonte oficial, arquivo no lugar, e-mail certo, golpes desviados e conta protegida. A Dona Cida tem barraca, e Igará tem mais um monitor.', 'Official source, file in place, the right email, scams dodged and account protected. Dona Cida has her stall, and Igará has one more helper.')
+    dizer(aprovado ? L('Processo mapeado, riscos tratados, indicadores medidos antes e depois. O terminal está pronto para a temporada, e o porto de Luma tem mais uma pessoa que coordena.', 'Process mapped, risks handled, indicators measured before and after. The terminal is ready for the season, and Luma port has one more person who can coordinate.')
       : L('Leia o parecer de cada decisão e tente de novo. A nota que vale é a melhor.', 'Read the feedback on each decision and try again. Your best score is the one that counts.'));
     limpar(F.botoes).append(h('button', { type: 'button', class: 'btn couro', onclick: () => { escolhas.length = 0; abertura(); } }, L('Refazer o dia', 'Redo the day')),
       aprovado ? h('a', { class: 'btn ouro', href: '#/certificado' }, t('certificado')) : null);
@@ -129,7 +129,7 @@ function feiraFechada(C, raiz) {
         h('h1', { id: 'feira-t', tabindex: '-1' }, tx(P.titulo)),
         h('p', { class: 'feira-falta' }, L(`Faltam ${faltam} de ${total} missões para abrir.`, `${faltam} of ${total} missions to go before it opens.`)),
         h('div', { class: 'regua-nivel', role: 'img', 'aria-label': L(`${feitas} de ${total} missões feitas`, `${feitas} of ${total} missions done`) }, regua)),
-      h('img', { class: 'feira-fig', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 405 })),
+      h('img', { class: 'feira-fig', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 307 })),
     h('div', { class: 'feira-previa' },
       h('section', { class: 'folha feira-entrega' },
         h('h2', {}, L('O que você vai fazer', 'What you will do')),

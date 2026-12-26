@@ -265,7 +265,7 @@ def mesa_base(w, h, y):
 
 
 def porto(w=1600, h=1000, com_bichos=True, celular=False):
-    """A maquete inteira. No celular (800x1400) a mesma maquete recomposta na vertical."""
+    """A maquete inteira. No celular (800x1000) a mesma maquete recomposta na vertical."""
     s = []
     # 1. a carta náutica da baía pregada atrás, como céu do diorama
     terra = [f"M-20 {h * .12} C{w * .08} {h * .1} {w * .16} {h * .2} {w * .13} {h * .3} C{w * .1} {h * .38} {w * .02} {h * .4} -20 {h * .42}Z",
@@ -276,24 +276,17 @@ def porto(w=1600, h=1000, com_bichos=True, celular=False):
              f'<text x="{w * .5}" y="{h * .06 + 20:.0f}" text-anchor="middle" font-weight="600" font-size="12" letter-spacing="2" opacity=".6">sondagens em metros</text></g>')
     s.append(fita(-10, 18, 120, 28, -24, seed=1) + fita(w - 110, 16, 120, 28, 22, seed=2))
     # sol de papel amarelo com os raios recortados, alfinetado na ponta de um raio
-    sx, sy = (w * .7, h * .13) if not celular else (w * .78, h * .1)
+    sx, sy = (w * .7, h * .13) if not celular else (w * .2, h * .14)
     s.append(sol(sx, sy, 1.0 if not celular else .8))
     # nuvens penduradas por linha
-    for gx, gy, gk in (((w * .47, h * .2, 1.7), (w * .55, h * .27, 1.2)) if not celular else ((w * .5, h * .2, 1.4),)):
+    for gx, gy, gk in (((w * .47, h * .2, 1.7), (w * .55, h * .27, 1.2)) if not celular else ((w * .47, h * .24, 1.3),)):
         s.append(gaivota(gx, gy, gk))
-    for cx, cy, k, sd in ((w * .18, h * .16, 1.0, 1), (w * .6, h * .1, .8, 2)) if not celular else ((w * .25, h * .08, .8, 1),):
+    for cx, cy, k, sd in ((w * .18, h * .16, 1.0, 1), (w * .6, h * .1, .8, 2)) if not celular else ((w * .66, h * .2, .7, 1),):
         s.append(f'<line x1="{cx}" y1="0" x2="{cx}" y2="{cy - 40 * k}" stroke="{BARB}" stroke-width="1.4"/>')
         s.append(camada(p(nuvem(cx, cy, k), CREME), 3))
     if celular:
         s.append(_porto_celular(w, h, com_bichos))
         return "".join(s)
-    # a rota do dia marcada na carta com barbante e alfinetes (capitania -> canal -> terminal -> farol), com bandeirinhas numeradas
-    pts = [(150, 330), (400, 232), (640, 196), (960, 214), (1240, 250), (1392, 206)]
-    s.append(barbante("M" + " L".join(f"{x} {y}" for x, y in pts), BARB, 2.4))
-    for i, (x, y) in enumerate(pts):
-        s.append(camada(f'<path d="M{x} {y} L{x} {y - 34} L{x + 26} {y - 27} L{x} {y - 20}" fill="{AMARELO if i % 2 == 0 else CREME}"/>'
-                        f'<text x="{x + 9}" y="{y - 23}" font-family="Fraunces" font-weight="800" font-size="11" fill="{MARINHO}">{i + 1}</text>', 1))
-        s.append(alfinete(x, y, MARINHO if i % 2 == 0 else AMARELO, 6))
     # 2. morros de papelão ao fundo
     morro = f"M-20 560 C120 470 260 440 420 470 C560 500 640 440 800 450 C980 460 1100 420 1260 400 C1400 380 1500 420 1620 440 L1620 620 L-20 620Z"
     s.append(camada(p(morro, KRAFT_CLARO), 1, "kra"))
@@ -302,7 +295,7 @@ def porto(w=1600, h=1000, com_bichos=True, celular=False):
     s.append(capitania(80, 480, .9))
     s.append(farol(1430, 430, 240, 1.0))
     # 3. prédios
-    s.append(armazem(220, 600))
+    s.append(armazem(190, 600, 380, 270))
     s.append(terminal(1060, 600))
     # 4. a água: faixas de papel azul com o recorte das ondas, a barca entre elas
     s.append(camada(p(faixa_agua(-20, 1620, 660, 1020, MARINHO, 6, 90, 1), MARINHO), 1))
@@ -310,24 +303,26 @@ def porto(w=1600, h=1000, com_bichos=True, celular=False):
     s.append(barco(1040, 760, 1.0))
     s.append(camada(p(faixa_agua(-20, 1620, 808, 1020, AZUL, 14, 70, 3), AZUL), 3))
     s.append(pinceladas(100, 830, 1400, 60, mix(AZUL, CREME, .4), n=4, seed=7, larg=6, ang=0, opac=.55))
+    s.append(peixe(330, 902, 1.0, -8) + peixe(420, 910, .8, 6, mix(AMARELO_ESC, CINZA, .4)))
     s.append(camada(p(faixa_agua(-20, 1620, 900, 1020, mix(AZUL, AZUL_CLARO, .5), 12, 60, 4), mix(AZUL, AZUL_CLARO, .5)), 4))
     s.append(pinceladas(60, 920, 1500, 60, CREME, n=3, seed=8, larg=5, ang=0, opac=.5))
-    s.append(peixe(330, 880, 1.0, -35) + peixe(390, 846, .8, -60, mix(AMARELO_ESC, CINZA, .4)))
     s.append(barquinho(760, 900, .9))
     # boia
     s.append(camada(f'<path d="M520 820 L540 770 L560 820Z" fill="{AMARELO}"/><rect x="528" y="788" width="24" height="8" fill="{MARINHO}"/>', 3))
     # 5. guindaste sobre o cais
-    s.append(guindaste(760, 610, 340, 270))
+    s.append(guindaste(830, 610, 330, 250))
     # 6. o cais (do armazém até o terminal)
     s.append(cais(-20, 1620, 600, 50, 15))
     s.append(cabeco(140, 606) + cabeco(980, 606) + cabeco(1480, 606))
     # caixas e contêineres empilhados no cais
-    s.append(conteiner(560, 552, 90, 50, AMARELO, 3) + conteiner(574, 506, 70, 46, MARINHO, 3))
+    s.append(conteiner(980, 552, 90, 50, AMARELO, 3) + conteiner(994, 506, 70, 46, MARINHO, 3))
     # 8. os bichos no cais
     if com_bichos:
-        s.append(por(bichos.iara("corpo"), 450, 618, .6))
-        s.append(por(bichos.otter("corpo"), 850, 620, .78))
-        s.append(por(bichos.davi("corpo"), 1250, 618, .7))
+        # a mesma escala para os três (bichos.ESCALA): o filhote bem menor que a lontra, o pelicano menor que o armazém
+        K = .6
+        s.append(por(bichos.iara("corpo"), 640, 616, K * bichos.ESCALA["iara"]))
+        s.append(por(bichos.otter("corpo"), 900, 618, K))
+        s.append(por(bichos.davi("corpo"), 1270, 616, K * bichos.ESCALA["davi"]))
     # 9. defeitos da maquete: fita segurando a água, cola, canto amassado
     s.append(mesa_base(w, h, 952))
     s.append(fita(30, 930, 110, 26, 6, seed=3) + fita(1460, 932, 120, 26, -8, seed=4))
@@ -337,32 +332,29 @@ def porto(w=1600, h=1000, com_bichos=True, celular=False):
 
 
 def _porto_celular(w, h, com_bichos):
-    """Maquete no celular (800x1400): farol e armazém atrás, guindaste no meio, cais com os bichos e a água embaixo."""
+    """Maquete no celular (800 x 1000, mostrada inteira): farol inteiro à direita, armazém com a etiqueta livre à esquerda,
+    os três bichos no cais na mesma escala e a água embaixo. Sem guindaste (cobria a etiqueta) e sem barbante solto."""
     s = []
-    morro = f"M-20 640 C120 560 260 540 400 560 C560 580 680 520 820 520 L820 760 L-20 760Z"
+    morro = f"M-20 470 C120 400 260 380 400 400 C560 420 680 370 820 370 L820 600 L-20 600Z"
     s.append(camada(p(morro, KRAFT_CLARO), 1, "kra"))
-    s.append(pinceladas(40, 560, 360, 60, mix(AMARELO, KRAFT_CLARO, .3), n=3, seed=3, opac=.6))
-    s.append(farol(660, 560, 220, .9))
-    s.append(armazem(30, 840, 300, 210))
-    s.append(terminal(470, 840, 300, 180))
-    s.append(camada(p(faixa_agua(-20, 820, 900, 1420, MARINHO, 6, 80, 1), MARINHO), 1))
-    s.append(camada(p(faixa_agua(-20, 820, 1000, 1420, AZUL_ESC, 12, 70, 2), AZUL_ESC), 2))
-    s.append(barco(420, 1030, .9))
-    s.append(camada(p(faixa_agua(-20, 820, 1080, 1420, AZUL, 14, 60, 3), AZUL), 3))
-    s.append(pinceladas(40, 1110, 720, 60, mix(AZUL, CREME, .4), n=3, seed=7, larg=6, ang=0, opac=.55))
-    s.append(camada(p(faixa_agua(-20, 820, 1200, 1420, mix(AZUL, AZUL_CLARO, .5), 12, 60, 4), mix(AZUL, AZUL_CLARO, .5)), 4))
-    s.append(pinceladas(30, 1230, 740, 60, CREME, n=3, seed=8, larg=5, ang=0, opac=.5))
-    s.append(guindaste(330, 850, 330, 260, .9))
-    s.append(cais(-20, 820, 840, 50, 15))
-    s.append(cabeco(60, 846) + cabeco(760, 846))
-    pts = [(560, 980), (600, 700), (420, 560), (180, 690)]
-    s.append(barbante("M" + " L".join(f"{x} {y}" for x, y in pts), BARB, 2.4))
-    s.append("".join(alfinete(x, y, AMARELO if i % 2 == 0 else MARINHO, 7) for i, (x, y) in enumerate(pts)))
+    s.append(pinceladas(40, 400, 360, 60, mix(AMARELO, KRAFT_CLARO, .3), n=3, seed=3, opac=.6))
+    s.append(farol(690, 440, 230, .85))
+    s.append(armazem(26, 640, 330, 250))
+    s.append(terminal(470, 640, 300, 170))
+    s.append(camada(p(faixa_agua(-20, 820, 700, 1020, MARINHO, 6, 80, 1), MARINHO), 1))
+    s.append(camada(p(faixa_agua(-20, 820, 780, 1020, AZUL_ESC, 12, 70, 2), AZUL_ESC), 2))
+    s.append(barco(560, 800, .8))
+    s.append(camada(p(faixa_agua(-20, 820, 850, 1020, AZUL, 14, 60, 3), AZUL), 3))
+    s.append(pinceladas(40, 870, 720, 50, mix(AZUL, CREME, .4), n=3, seed=7, larg=6, ang=0, opac=.55))
+    s.append(peixe(170, 912, .9, -6))
+    s.append(camada(p(faixa_agua(-20, 820, 910, 1020, mix(AZUL, AZUL_CLARO, .5), 12, 60, 4), mix(AZUL, AZUL_CLARO, .5)), 4))
+    s.append(cais(-20, 820, 640, 46, 14))
+    s.append(cabeco(40, 646) + cabeco(770, 646))
     if com_bichos:
-        s.append(por(bichos.iara("corpo"), 160, 858, .46))
-        s.append(por(bichos.davi("corpo"), 650, 858, .55))
-    s.append(peixe(160, 1170, .9, -35) + barquinho(330, 1290, .8))
-    s.append(mesa_base(w, h, 1350))
-    s.append(fita(20, 1326, 110, 26, 6, seed=3) + fita(680, 1330, 120, 26, -8, seed=4))
-    s.append(canto_amassado(w - 80, 1280, 80, 64))
+        K = .5
+        s.append(por(bichos.iara("corpo"), 130, 656, K * bichos.ESCALA["iara"]))
+        s.append(por(bichos.otter("corpo"), 440, 658, K))
+        s.append(por(bichos.davi("corpo"), 700, 656, K * bichos.ESCALA["davi"]))
+    s.append(barquinho(330, 960, .6))
+    s.append(fita(20, 940, 110, 26, 6, seed=3) + fita(680, 944, 120, 26, -8, seed=4))
     return "".join(s)

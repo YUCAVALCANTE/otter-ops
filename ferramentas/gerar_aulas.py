@@ -68,7 +68,7 @@ def cabeca(titulo, descricao, url, nivel, ld):
 <link rel="icon" href="{r}img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{r}img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="preload" href="{r}fontes/fraunces-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{r}fontes/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{r}fontes/atkinson-luma-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="article">
 <meta property="og:title" content="{e(titulo)}">
 <meta property="og:description" content="{e(descricao)}">

@@ -13,7 +13,7 @@ export const CONQUISTAS = [
   { id: 'primeira', icone: 'lupa', nome: { pt: 'Primeiro passo', en: 'First step' }, desc: { pt: 'Concluir a primeira missão.', en: 'Complete the first mission.' },
     medir: (C, st) => [Math.min(1, feitas(st, C.ordem)), 1] },
   doAto(1, { pt: 'Descobrir', en: 'Discover' }, 'olho'),
-  doAto(2, { pt: 'Praticar', en: 'Practise' }, 'blocos'),
+  doAto(2, { pt: 'Fundamentar', en: 'Lay foundations' }, 'blocos'),
   doAto(3, { pt: 'Investigar', en: 'Investigate' }, 'alvo'),
   doAto(4, { pt: 'Entregar', en: 'Deliver' }, 'escudo'),
   { id: 'transferir', icone: 'pena', nome: { pt: 'Situação nova, sem ajuda', en: 'New situation, no help' }, desc: { pt: 'Resolver 6 situações novas sem pedir dica.', en: 'Solve 6 new situations without a hint.' },
@@ -24,7 +24,7 @@ export const CONQUISTAS = [
     medir: (C, st) => [Math.min(5, (st.revisoes || []).length), 5] },
   { id: 'sequencia', icone: 'fogo', nome: { pt: 'Três dias seguidos', en: 'Three days in a row' }, desc: { pt: 'Jogar em 3 dias seguidos.', en: 'Play on 3 days in a row.' },
     medir: (C, st) => { let m = 0, run = 0, ant = null; for (const d of st.dias) { run = ant === d - 1 ? run + 1 : 1; ant = d; m = Math.max(m, run); } return [Math.min(3, m), 3]; } },
-  { id: 'projeto', icone: 'balanca', nome: { pt: 'Dia digital completo', en: 'Digital day complete' }, desc: { pt: 'Passar no projeto final, Um dia digital em Igará.', en: 'Pass the final project, A digital day in Igará.' },
+  { id: 'projeto', icone: 'balanca', nome: { pt: 'Projeto final aprovado', en: 'Final project passed' }, desc: { pt: 'Passar no projeto final do porto, o atendimento antes e depois.', en: 'Pass the port\'s final project, the service before and after.' },
     medir: (C, st) => [st.missoes['projeto-final']?.concluida ? 1 : 0, 1] },
 ];
 

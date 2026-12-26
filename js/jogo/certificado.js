@@ -30,18 +30,18 @@ export function telaCertificado(C, raiz) {
     h('div', { class: 'cb-papel' }, h('img', { class: 'cb-fundo', src: 'img/certificado-papel.webp', alt: '', width: 1400, height: 990 }),
       h('span', { class: 'cb-linhas' }, h('i'), h('i'), h('i')),
       h('span', { class: 'cb-selo' }, h('img', { src: 'img/selo-cera.webp', alt: '', width: 240, height: 240 }), h('b', {}, falta))),
-    h('img', { class: 'cb-jaci', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 405 }));
+    h('img', { class: 'cb-jaci', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 307 }));
   if (feitas === total && projetoFalta) {
     limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
-      h('p', { class: 'sobre' }, 'Otter.ops'), h('h1', { tabindex: '-1' }, titulo),
+      h('h1', { tabindex: '-1' }, titulo),
       bloqueado(L('falta o projeto final', 'final project left')),
-      h('p', { class: 'lead' }, L(`Você concluiu as ${total} missões. Falta o projeto final, aprovado com ${C.projeto.minimo} de 100 pontos. No fim, a Jaci confere e carimba.`, `You've completed all ${total} missions. The final project is left, passed with ${C.projeto.minimo} out of 100 points. At the end, Jaci checks it and stamps it.`)),
+      h('p', { class: 'lead' }, L(`Você concluiu as ${total} missões. Falta o projeto final, aprovado com ${C.projeto.minimo} de 100 pontos. No fim, a Mestra Iara confere e carimba.`, `You've completed all ${total} missions. The final project is left, passed with ${C.projeto.minimo} out of 100 points. At the end, Captain Iara checks it and stamps it.`)),
       h('div', { class: 'acoes esq' }, h('a', { class: 'btn ouro', href: '#/projeto' }, L('Fazer o projeto final', 'Do the final project')))));
     return;
   }
   if (feitas < total) {
     limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
-      h('p', { class: 'sobre' }, 'Otter.ops'), h('h1', { tabindex: '-1' }, titulo),
+      h('h1', { tabindex: '-1' }, titulo),
       bloqueado(L(`falta${total - feitas > 1 ? 'm' : ''} ${total - feitas} ${total - feitas > 1 ? 'missões' : 'missão'}`, `${total - feitas} mission${total - feitas > 1 ? 's' : ''} left`)),
       h('p', { class: 'lead' }, L(`Você concluiu ${feitas} de ${total} missões. O certificado sai quando as ${total} estiverem concluídas${C.projeto ? ' e o projeto final for aprovado' : ''}.`, `You have completed ${feitas} of ${total} missions. The certificate is available once all ${total} are complete${C.projeto ? ' and the final project is passed' : ''}.`)),
       h('p', { class: 'small' }, L('Com a conta Code Fauna, ele vem com um código e um QR code que qualquer pessoa pode conferir.', 'With a Code Fauna account, it comes with a code and a QR code anyone can verify.')),
@@ -108,16 +108,22 @@ export function telaCertificado(C, raiz) {
         h('div', { class: 'acoes esq' }, h('button', { class: 'btn couro', type: 'button', onclick: () => abrirConta() }, L('Entrar na conta Code Fauna', 'Sign in to Code Fauna'))));
 
   const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
+  // a tripulação que acompanhou a jornada assina embaixo: os três medalhões no alto e a assinatura da Mestra Iara no pé
+  const medalhoes = h('p', { class: 'cert-tripulacao', 'aria-hidden': 'true' }, ['otter', 'davi', 'iara'].map(q => h('img', { src: `img/retrato-${q}.webp`, alt: '', width: 256, height: 256 })));
+  const assinatura = h('div', { class: 'cert-assina' }, h('img', { src: 'img/assinatura-iara.webp', alt: '', width: 360, height: 184 }),
+    h('p', {}, h('b', {}, L('Mestra Iara', 'Captain Iara')), h('span', {}, L('Capitania do Porto de Luma', 'Luma Harbour Office'))));
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
+    medalhoes,
     h('p', { class: 'cert-marca' }, 'Code Fauna · Otter.ops'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
-      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Otter.ops · Gestão de projetos e processos, com o projeto final A inauguração do cais${notaProjeto ? ` (${notaProjeto} de 100 pontos)` : ''}.`,
-        `completed all ${total} missions across the ${C.mundos.length} worlds of Otter.ops · Project and process management, with the final project The pier opening${notaProjeto ? ` (${notaProjeto} out of 100 points)` : ''}.`)),
+      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Otter.ops · Gestão de projetos e processos, com o projeto final “${C.projeto ? C.projeto.titulo.pt : ''}”${notaProjeto ? ` (${notaProjeto} de 100 pontos)` : ''}.`,
+        `completed all ${total} missions across the ${C.mundos.length} worlds of Otter.ops · Project and process management, with the final project “${C.projeto ? C.projeto.titulo.en : ''}”${notaProjeto ? ` (${notaProjeto} out of 100 points)` : ''}.`)),
     h('p', { class: 'cert-temas' }, L('Escopo e entregáveis · EAP e estimativas · caminho crítico · capacidade e alocação · riscos · Scrum e Kanban · BPMN e fluxo de valor · Lean · variação e melhoria · gargalos · partes interessadas e mudança · indicadores e retrospectiva', 'Scope and deliverables · WBS and estimates · critical path · capacity and allocation · risk · Scrum and Kanban · BPMN and value stream · Lean · variation and improvement · bottlenecks · stakeholders and change · indicators and retrospective')),
     carga,
     h('p', { class: 'cert-data' }, dataLonga(quando)),
     validacao,
+    assinatura,
     h('img', { class: 'cert-selo-cera', src: 'img/selo-cera.webp', alt: L('Selo de cera da Code Fauna', 'Code Fauna wax seal'), width: 240, height: 240 }));
 
   pintarNome();
@@ -129,7 +135,7 @@ export function telaCertificado(C, raiz) {
   }).catch(() => {});
 
   limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
-    h('p', { class: 'sobre' }, 'Otter.ops'), h('h1', { tabindex: '-1' }, titulo),
+    h('h1', { tabindex: '-1' }, titulo),
     blocoNome, certificado,
     h('p', { class: 'cert-nota' }, L('Otter.ops é um jogo gratuito e de código aberto da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Otter.ops is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')),
     blocoEmitir,
