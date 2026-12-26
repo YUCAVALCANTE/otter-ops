@@ -139,7 +139,7 @@ function telaInicio() {
   // antes da primeira missão, números zerados não ajudam: a caderneta vira uma linha e o mapa vem logo depois da capa
   const placarNovo = h('p', { class: 'placar-novo' }, h('img', { src: 'img/selo-dia.webp', alt: '', width: 64, height: 64 }),
     h('b', {}, `${t('nivel')} ${nv.n} · ${t(`nivelNome${nv.n}`)}`), ' ', L('Sua caderneta ganha selos a cada dia de estudo.', 'Your notebook gets a stamp for each study day.'));
-  limpar(raiz).append(h('div', { class: 'casa' }, entrada, mapaVila(), totalFeitas(C) === 0 ? placarNovo : placar, arquivo, rodape()));
+  limpar(raiz).append(h('div', { class: 'casa' }, entrada, mapaPorto(), totalFeitas(C) === 0 ? placarNovo : placar, arquivo, rodape()));
 }
 
 // ---------- a carta do porto de Luma: cada mundo é um lugar do cais, ligado ao próximo pela rota ----------
@@ -150,7 +150,7 @@ const LUGARES = {
   cel: [[18, 15.9], [50, 15.9], [82, 15.9], [18, 41.5], [50, 41.5], [82, 41.5], [18, 67.11], [50, 67.11], [82, 67.11], [18, 92.72], [50, 92.72], [82, 92.72]],
 };
 
-function mapaVila() {
+function mapaPorto() {
   const projetoFeito = C.projeto && E.estado().missoes[C.projeto.id]?.concluida;
   const tudo = totalFeitas(C) >= C.ordem.length;
   const prox = proximaMissao(C);

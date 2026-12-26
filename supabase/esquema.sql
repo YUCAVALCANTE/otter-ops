@@ -55,19 +55,20 @@ grant execute on function public.apagar_minha_conta() to authenticated;
 --    que entra em dados.missoes como "projeto-final": { concluida: true, nota }. Mínimo = 36 + 1 = 37.
 --    Missão pulada no "Já sei um pouco" não conta: precisa ser jogada (concluida = true).
 ------------------------------------------------------------------------------------------
--- O check de certificado_cursos.tabela só aceita tabelas conhecidas. A lista é refeita somando progresso_ops
--- às tabelas já cadastradas, para nunca derrubar a linha de outro jogo.
+-- O check de certificado_cursos.tabela só aceita tabelas conhecidas. A lista é refeita somando progresso_ops (e a
+-- progresso_digital do Capybara.digital, o jogo anterior) às tabelas já cadastradas, para nunca derrubar a linha de outro jogo.
 do $$
 declare lista text;
 begin
   select string_agg(quote_literal(t), ', ' order by t) into lista from (
     select 'progresso_ops' as t
+    union select 'progresso_digital'
     union select tabela from public.certificado_cursos) x;
   alter table public.certificado_cursos drop constraint if exists certificado_cursos_tabela_check;
   execute format('alter table public.certificado_cursos add constraint certificado_cursos_tabela_check check (tabela in (%s))', lista);
 end $$;
 insert into public.certificado_cursos (jogo, sigla, curso_pt, curso_en, tabela, chave, campo_ok, minimo)
-values ('ops', 'OTR', 'Otter.ops · Informática básica e vida digital segura', 'Otter.ops · Basic computer skills and safe digital life', 'progresso_ops', 'missoes', 'concluida', 37)
+values ('ops', 'OTR', 'Otter.ops · Gestão de projetos e processos', 'Otter.ops · Project and process management', 'progresso_ops', 'missoes', 'concluida', 37)
 on conflict (jogo) do update set sigla = excluded.sigla, curso_pt = excluded.curso_pt, curso_en = excluded.curso_en,
   tabela = excluded.tabela, chave = excluded.chave, campo_ok = excluded.campo_ok,
   -- rodar de novo nunca rebaixa um mínimo que já tenha subido
@@ -83,7 +84,7 @@ begin
   select string_agg(quote_literal(j), ', ' order by j) into lista from (
     select 'ops' as j
     union select unnest(array['py', 'web', 'lab', 'rs', 'sql', 'flow', 'sec', 'net', 'sh', 'math', 'ux', 'stat', 'alg', 'sys', 'money', 'fin', 'sheet', 'bi',
-                              'cicd', 'cloud', 'ino', 'chain', 'gov', 'geo', 'ml'])
+                              'cicd', 'cloud', 'ino', 'chain', 'gov', 'geo', 'ml', 'digital'])
     -- e todos os jogos que a trava atual já aceita, mesmo sem eventos gravados
     union select (regexp_matches(coalesce((select pg_get_constraintdef(oid) from pg_constraint where conname = 'eventos_jogo' and conrelid = 'public.eventos'::regclass), ''), '''([a-z0-9_-]+)''', 'g'))[1]
     union select distinct jogo from public.eventos) x;

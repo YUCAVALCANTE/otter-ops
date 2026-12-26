@@ -3,7 +3,7 @@
 //   multipla    marcar todas as opções que valem (caixas de marcar)
 //   classificar pôr cada item num grupo (um grupo de rádios por item)
 //   ordenar     pôr em ordem com Subir e Descer (etapas de um processo)
-//   lab         um aparelho simulado (computador, navegador, e-mail, celular…) com metas (js/jogo/laboratorio.js e lab-modelos.js)
+//   lab         um aparelho de gestão simulado (quadro, EAP, rede, equipes, riscos, processo, controle, linha, fila, painel) com metas (js/jogo/laboratorio.js e lab-modelos.js)
 //   numero      calcular um valor (tamanho de arquivo, conta da planilha)
 // Contextos (antes das opções): recibos, tabela, nota, ficha e fluxo.
 import { t, tx, L } from './i18n.js';
