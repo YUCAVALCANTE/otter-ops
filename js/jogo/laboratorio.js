@@ -395,6 +395,9 @@ export function laboratorio(ex) {
   ui.medirLargura = medirLargura;
   const esperarPalco = (n = 0) => {
     if (!raiz.isConnected) { if (n < 60) requestAnimationFrame(() => esperarPalco(n + 1)); return; }
+    // rodada 7, item 7: no computador as "Palavras do caso" começam recolhidas ao lado do laboratório (abrem ao toque),
+    // para a coluna do lado não empurrar o aparelho para baixo da dobra
+    if (largo.matches) raiz.closest('.palco')?.querySelectorAll(':scope > .foco-lado details.nota-pal[open]').forEach(d => { d.open = false; });
     medirLargura();
     const lado = raiz.closest('.palco')?.querySelector(':scope > .foco-lado');
     if (lado && typeof ResizeObserver !== 'undefined') { const ob = new ResizeObserver(() => { if (!raiz.isConnected) { ob.disconnect(); return; } medirLargura(); }); ob.observe(lado); ob.observe(raiz); }
@@ -860,7 +863,14 @@ function APARELHO_REDE(e, disparar, ex, ui) {
       custos ? [L('Custo total', 'Total cost'), rs(r.custo), 'forte'] : null,
       custos && e.orcamento != null ? [L('Orçamento', 'Budget'), rs(e.orcamento)] : null,
     ]),
-    compositor, h('div', { class: `rede-mesa${diagrama.largo ? ' empilha' : ''}` }, diagrama, gantt), ligacoes, opcoes, registro);
+    compositor, redeMesa(), ligacoes, opcoes, registro);
+  // rodada 7, item 8: no computador, com o diagrama ao lado do Gantt, a chave do cartão e as legendas do diagrama
+  // descem para baixo do Gantt, na coluna da direita: as duas colunas terminam perto uma da outra, sem vão de papelão
+  function redeMesa() {
+    if (diagrama.largo) return h('div', { class: 'rede-mesa empilha' }, diagrama, gantt);
+    const extras = matchMedia('(min-width: 1021px)').matches ? [...diagrama.children].filter(c => !c.matches('figcaption, .lab-carta')) : [];
+    return h('div', { class: 'rede-mesa' }, diagrama, h('div', { class: 'rede-direita' }, gantt, extras.length ? h('div', { class: 'rede-leg-lado' }, extras) : null));
+  }
 }
 
 // =================================================================== recursos
@@ -869,29 +879,39 @@ function APARELHO_RECURSOS(e, disparar, ex, ui) {
   const unidade = un(e, L('dias', 'days'));
   const nomeP = id => tx(e.pessoas.find(p => p.id === id)?.nome) || '—';
   const nDias = Math.max(e.dias, r.fim);
-  const W = estreito() ? largSvg(320, 133) : 290, H = 136, ml = 28, mr = 4, mt = 22, mb = 20;
+  const W = estreito() ? largSvg(320, 133) : 290, H = 144, ml = 28, mr = 4, mt = 30, mb = 20;
   const pessoas = e.pessoas.map(p => {
     const util = p.cap * e.foco, carga = r.carga[p.id];
-    const maxY = Math.max(p.cap, ...carga) || 1;
+    // rodada 7, item 11: o eixo vai até a carga mais alta de verdade, em marcas redondas (de capacidade útil em
+    // capacidade útil quando ela é inteira: 0, 6, 12), e nenhuma barra bate no teto
+    const pico = Math.max(util, ...carga.filter(Number.isFinite)) || 1;
+    const eixoY = Number.isInteger(util) && util > 0 && pico / util <= 4
+      ? { passo: util, max: Math.ceil(pico / util - 1e-9) * util }
+      : marcasBonitas(0, pico, { maxInt: 4, inteiro: true });
+    const maxY = eixoY.max, marcasY = Array.from({ length: Math.round(maxY / eixoY.passo) + 1 }, (_, k) => k * eixoY.passo);
     const bw = (W - ml - mr) / nDias;
     const y = v => esc(v, 0, maxY, H - mb, mt);
     const barras = Array.from({ length: nDias }, (_, i) => i + 1).map(d => {
       const aus = (p.ausente || []).includes(d), sobre = r.sobre[p.id].includes(d);
       return s('g', {}, aus ? s('rect', { x: ml + (d - 1) * bw, y: mt, width: bw, height: H - mb - mt, class: 'rec-ausente' }) : null,
         carga[d] ? s('rect', { x: ml + (d - 1) * bw + 1, y: y(carga[d]), width: Math.max(1, bw - 2), height: H - mb - y(carga[d]), class: `rec-barra${sobre ? ' sobre' : ''}` }) : null,
+        // a barra que passa da capacidade diz quanto: o número fica escrito logo acima dela
+        carga[d] && carga[d] > util ? s('text', { x: ml + (d - 0.5) * bw, y: y(carga[d]) - 3, class: 'eixo-tx alerta rec-valor', 'text-anchor': 'middle' }, fmt(carga[d])) : null,
         (d === 1 || d % 5 === 0) ? s('text', { x: ml + (d - 0.5) * bw, y: H - 5, class: 'eixo-tx', 'text-anchor': 'middle' }, String(d)) : null);
     });
     const rot = L(`Carga de ${tx(p.nome)} por dia, em horas; capacidade útil ${fmt(util)} h`, `${tx(p.nome)}'s load per day, in hours; usable capacity ${fmt(util)} h`);
     // item 27 (rodada 5): o eixo diz a unidade (h/dia) e a faixa de ausência tem nome na legenda da seção
-    const svg = svgFig(rot, W, H, s('text', { x: 0, y: 12, class: 'eixo-tx eixo-un' }, L('h/dia', 'h/day')), eixosMao(ml, mt, W - mr, H - mb), s('line', { x1: ml, x2: W - mr, y1: y(util), y2: y(util), class: 'rec-cap' }), s('text', { x: ml - 4, y: y(util) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(util)), barras);
+    const svg = svgFig(rot, W, H, s('text', { x: 0, y: 12, class: 'eixo-tx eixo-un' }, L('h/dia', 'h/day')), eixosMao(ml, mt, W - mr, H - mb),
+      marcasY.map(v => s('g', {}, v ? s('line', { x1: ml, x2: W - mr, y1: y(v), y2: y(v), class: 'eixo-grade' }) : null, s('text', { x: ml - 4, y: y(v) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(v)))),
+      s('line', { x1: ml, x2: W - mr, y1: y(util), y2: y(util), class: 'rec-cap' }), marcasY.includes(util) ? null : s('text', { x: ml - 4, y: y(util) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(util)), barras);
     const tarefas = e.tarefas.filter(t => t.pessoa === p.id);
     // a ficha da pessoa respira: nome e capacidade no alto, o que sabe e as tarefas em selinhos, o gráfico no meio
     return papel(p.id, { class: `rec-pessoa${r.sobre[p.id].length ? ' sobre' : ''}` },
       h('h3', { class: 'rec-nome' }, tx(p.nome)),
       h('p', { class: 'rec-cap-tx' }, `${fmt(p.cap)} h/${L('dia', 'day')}${e.foco !== 1 ? ` × ${L('foco', 'focus')} ${fmt(e.foco, 2)} = ${fmt(util)} h ${L('úteis', 'usable')}` : ''}`,
         (p.ausente || []).length ? (p.ausente.length === 1 ? L(` · ausente no dia ${p.ausente[0]}`, ` · away on day ${p.ausente[0]}`) : L(` · ausente nos dias ${p.ausente.join(', ')}`, ` · away on days ${p.ausente.join(', ')}`)) : ''),
-      h('p', { class: 'rec-sabe' }, h('span', { class: 'rec-rot' }, L('Sabe', 'Skills')), ...((p.habilidades || []).length ? p.habilidades.map(x0 => selo(x0)) : [selo('—')])),
       h('div', { class: 'lab-carta' }, svg),
+      h('p', { class: 'rec-sabe' }, h('span', { class: 'rec-rot' }, L('Sabe', 'Skills')), ...((p.habilidades || []).length ? p.habilidades.map(x0 => selo(x0)) : [selo('—')])),
       r.sobre[p.id].length ? h('p', { class: 'lab-erro' }, r.sobre[p.id].length === 1 ? L(`Sobrecarga no dia ${r.sobre[p.id][0]}`, `Overload on day ${r.sobre[p.id][0]}`) : L(`Sobrecarga nos dias ${r.sobre[p.id].join(', ')}`, `Overload on days ${r.sobre[p.id].join(', ')}`)) : null,
       h('p', { class: 'rec-tarefas' }, h('span', { class: 'rec-rot' }, L('Faz', 'Does')), ...(tarefas.length ? tarefas.map(t0 => selo(tx(t0.nome), 'on')) : [h('span', { class: 'lab-ajuda' }, L('sem tarefas', 'no tasks'))])),
       h('p', { class: 'lab-ajuda rec-util' }, L(`Utilização até o fim: ${pct(r.utilizacao[p.id])}`, `Utilisation to the end: ${pct(r.utilizacao[p.id])}`)),
@@ -917,12 +937,19 @@ function APARELHO_RECURSOS(e, disparar, ex, ui) {
       [L('Pessoas sobrecarregadas', 'People overloaded'), String(Object.values(r.sobre).filter(l => l.length).length), Object.values(r.sobre).some(l => l.length) ? 'ruim' : 'bom'],
       e.foco !== 1 ? [L('Fator de foco', 'Focus factor'), pct(e.foco)] : null,
     ]),
-    h('div', { class: 'rec-mesa' }, secao(L('Carga de cada pessoa', 'Each person\'s load'),
-      h('ul', { class: 'lab-legenda rec-legenda' }, h('li', {}, h('i', { class: 'leg-rec-barra', 'aria-hidden': 'true' }), L('horas de trabalho no dia', 'hours of work that day')),
-        h('li', {}, h('i', { class: 'leg-rec-sobre', 'aria-hidden': 'true' }), L('passou da capacidade (sobrecarga)', 'over capacity (overload)')),
-        h('li', {}, h('i', { class: 'leg-rec-cap', 'aria-hidden': 'true' }), L('capacidade útil (h/dia)', 'usable capacity (h/day)')),
-        e.pessoas.some(p => (p.ausente || []).length) ? h('li', {}, h('i', { class: 'leg-rec-ausente', 'aria-hidden': 'true' }), L('ausente (não pode trabalhar)', 'away (can\'t work)')) : null),
-      h('div', { class: 'rec-pessoas' }, pessoas)), secao(L('Tarefas', 'Tasks'), tarefas)));
+    recMesa());
+  // rodada 7, item 8: no computador as fichas das pessoas ficam à esquerda e a coluna da direita leva as tarefas e,
+  // embaixo delas, a legenda dos gráficos (assim as duas colunas terminam juntas, sem um vão de papelão);
+  // no celular a legenda vem logo depois das fichas, para o primeiro gráfico aparecer na primeira tela
+  function recMesa() {
+    const legenda = h('ul', { class: 'lab-legenda rec-legenda' }, h('li', {}, h('i', { class: 'leg-rec-barra', 'aria-hidden': 'true' }), L('horas no dia', 'hours that day')),
+      h('li', {}, h('i', { class: 'leg-rec-sobre', 'aria-hidden': 'true' }), L('sobrecarga (com as horas)', 'overload (hours shown)')),
+      h('li', {}, h('i', { class: 'leg-rec-cap', 'aria-hidden': 'true' }), L('capacidade útil', 'usable capacity')),
+      e.pessoas.some(p => (p.ausente || []).length) ? h('li', {}, h('i', { class: 'leg-rec-ausente', 'aria-hidden': 'true' }), L('ausente', 'away')) : null);
+    const largoRec = matchMedia('(min-width: 1021px)').matches;
+    return h('div', { class: 'rec-mesa' }, secao(L('Carga de cada pessoa', 'Each person\'s load'), h('div', { class: 'rec-pessoas' }, pessoas), largoRec ? null : legenda),
+      h('div', { class: 'rec-direita' }, secao(L('Tarefas', 'Tasks'), tarefas), largoRec ? legenda : null));
+  }
 }
 
 // =================================================================== riscos
@@ -1098,7 +1125,11 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
       if (a.tipo === 'gateway_paralelo' && para.length > 1) { const yh = Math.min(y2 - 10, Math.max(baixoDe(a), aoLado ? gyDe(a) + 16 : baixoDe(a)) + 6); d0 = `M${x1},${aoLado ? gyDe(a) + 12 : baixoDe(a)} V${yh} H${x2} V${y2}`; }
       else if (b.tipo === 'gateway_paralelo' && de.length > 1) { const yj = cimaDe(b) - 10; d0 = `M${x1},${baixoDe(a)} V${yj} H${x2} V${cimaDe(b) - 2}`; }
       else d0 = `M${x1},${y0}${y1 > y0 ? ` L${x1},${y1}` : ''} C${x1},${meio} ${x2},${meio} ${x2},${y2}`;
-      setas.push(s('path', { d: d0, class: `bp-seta${a.raia !== b.raia ? ' passagem' : ''}`, 'marker-end': 'url(#bp-ponta)' }));
+      // rodada 7, item 9: todo fluxo de sequência é seta sólida (tracejado, em BPMN, é mensagem entre piscinas);
+      // a passagem de bastão (troca de raia) ganha cor própria e um bastão no meio do caminho
+      const troca = a.raia !== b.raia;
+      setas.push(s('path', { d: d0, class: `bp-seta${troca ? ' passagem' : ''}`, 'marker-end': `url(#${troca ? 'bp-ponta-passa' : 'bp-ponta'})` }));
+      if (troca) setas.push(s('rect', { x: x2 - 3.5, y: y2 - 22, width: 7, height: 13, rx: 3.5, class: 'bp-bastao' }));
     }
   }
   // Item 28 (rodada 5): os gateways com os ramos de verdade. A decisão (×) diz "sim" na seta que segue e tem o ramo
@@ -1134,29 +1165,54 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
     vertical ? s('text', { x: 2 + faixa * k + faixa / 2, y: 6 + fs, class: 'bp-raia-tx', 'font-size': fs, 'text-anchor': 'middle' }, quebra(tx(r0.nome), maxCar, 2).map((l, i) => s('tspan', { x: 2 + faixa * k + faixa / 2, dy: i ? lh : 0 }, l))) : s('text', { x: 10, y: 2 + faixa * k + faixa / 2 + 5, class: 'bp-raia-tx' }, quebra(tx(r0.nome), 11).map((l, i) => s('tspan', { x: 10, dy: i ? 15 : 0 }, l)))));
   const rotDiag = L(`Mapa do processo com ${raias.length} raias e ${ativas.length} etapas, na ordem: `, `Process map with ${raias.length} lanes and ${ativas.length} steps, in order: `) + ativas.map(x => `${nomeE(x.id)} (${tx(raias[posR(x.raia)]?.nome)})`).join(', ');
   const diagrama = h('figure', { class: `lab-fig bp-fig${vertical ? ' vertical' : ''}` }, h('figcaption', {}, L('Mapa do processo (raias)', 'Process map (swimlanes)')),
-    avisosBp.length ? h('div', { class: 'bp-avisos' }, h('p', {}, h('strong', {}, L('Mapa como está agora, ainda com erros de desenho:', 'The map as it is now, still with drawing errors:'))), h('ul', {}, avisosBp.map(t => h('li', {}, t)))) : null,
-    h('div', { class: 'lab-carta' }, svgFig(rotDiag + (avisosBp.length ? `. ${L('Erros', 'Errors')}: ${avisosBp.join(' ')}` : ''), W + GUIA, H, s('defs', {}, s('marker', { id: 'bp-ponta', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, s('path', { d: 'M0,0 L10,5 L0,10 z', class: 'bp-ponta' }))),
+    h('div', { class: 'lab-carta' }, svgFig(rotDiag + (avisosBp.length ? `. ${L('Erros', 'Errors')}: ${avisosBp.join(' ')}` : ''), W + GUIA, H, s('defs', {}, s('marker', { id: 'bp-ponta', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, s('path', { d: 'M0,0 L10,5 L0,10 z', class: 'bp-ponta' })),
+        s('marker', { id: 'bp-ponta-passa', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, s('path', { d: 'M0,0 L10,5 L0,10 z', class: 'bp-ponta passa' }))),
       s('g', { transform: `translate(${GUIA} 0)` }, faixas, setas, ramos, formas))),
-    h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-passagem', 'aria-hidden': 'true' }), L('passagem de bastão (troca de raia)', 'handoff (lane change)')),
+    // o que o mapa ainda tem de errado vem logo abaixo do desenho (rodada 7: o desenho sobe para a primeira tela)
+    avisosBp.length ? h('div', { class: 'bp-avisos' }, h('p', {}, h('strong', {}, L('Mapa como está agora, ainda com erros de desenho:', 'The map as it is now, still with drawing errors:'))), h('ul', {}, avisosBp.map(t => h('li', {}, t)))) : null,
+    h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-passagem', 'aria-hidden': 'true' }), L('passagem de bastão (troca de raia): seta sólida com o bastão', 'handoff (lane change): solid arrow with the baton')),
       ativas.some(x => x.tipo === 'gateway_exclusivo') ? h('li', {}, h('i', { class: 'leg-gw', 'aria-hidden': 'true' }, '×'), L('decisão: segue um caminho só (sim ou não)', 'decision: only one path goes on (yes or no)')) : null,
       ativas.some(x => x.tipo === 'gateway_paralelo') ? h('li', {}, h('i', { class: 'leg-gw', 'aria-hidden': 'true' }, '+'), L('paralelo: abre todos os ramos; na junção, espera todos', 'parallel: opens every branch; at the join, waits for all')) : null));
   // linha do tempo do fluxo de valor: espera em cima, trabalho embaixo, uma coluna por etapa
   const blocos = c.blocos;
   const totalT = Math.max(1, c.lead);
-  const Wl = largSvg(600), Hl = 64;
-  let xAc = 0; const inicioDe = {};
-  const vsm = svgFig(L('Linha do tempo do fluxo de valor: espera e trabalho de cada etapa', 'Value stream timeline: wait and work of each step'), Wl, Hl,
-    blocos.map(b => {
-      // a segunda etapa de um par em paralelo começa junto com a primeira (desenhada mais fina, por baixo)
-      const par = e.paralelos.find(pp => pp.includes(b.id)), outro = par && (par[0] === b.id ? par[1] : par[0]);
-      const segunda = !!outro && inicioDe[outro] != null; const ini = segunda ? inicioDe[outro] : xAc; inicioDe[b.id] = ini;
-      const x0 = (ini / totalT) * Wl; const we = (b.espera / totalT) * Wl; const wt = (b.tp / totalT) * Wl; xAc = Math.max(xAc, ini + b.espera + b.tp);
-      if (segunda) return s('g', { opacity: 0.85 }, we > 0 ? s('rect', { x: x0, y: 18, width: we, height: 8, class: 'vsm-espera' }) : null, wt > 0 ? s('rect', { x: x0 + we, y: 44, width: Math.max(1.5, wt), height: 8, class: 'vsm-trabalho' }) : null);
-      return s('g', {}, we > 0 ? s('rect', { x: x0, y: 8, width: we, height: 20, class: 'vsm-espera' }) : null, wt > 0 ? s('rect', { x: x0 + we, y: 34, width: Math.max(1.5, wt), height: 20, class: 'vsm-trabalho' }) : null); }),
-    c.esperaLote ? s('rect', { x: (xAc / totalT) * Wl, y: 8, width: (c.esperaLote / totalT) * Wl, height: 20, class: 'vsm-lote' }) : null);
+  // rodada 7, item 10: cada etapa diz quanto espera (em cima, amarelo) e quanto é trabalhada (embaixo, azul), em
+  // minutos escritos junto das barras; o número da etapa (o mesmo da lista "Etapas") fica embaixo da coluna dela, e
+  // uma chave no pé soma o tempo de atravessamento; a frase abaixo do desenho dá os dois totais
+  const Wl = estreito() ? largSvg(600, 70) : 580, Hl = 122, yE = 18, yT = 40, hb = 18;
+  const xl = v => (v / totalT) * Wl;
+  let xAc = 0; const inicioDe = {}, numerosEm = new Map();
+  const nEtapa = id => ativas.findIndex(x => x.id === id) + 1;
+  const rotMin = (cx, y, v, cls = '') => s('text', { x: cx, y, class: `eixo-tx vsm-min${cls}`, 'text-anchor': 'middle' }, fmt(v));
+  const colunasVsm = blocos.map(b => {
+    // a segunda etapa de um par em paralelo começa junto com a primeira (desenhada mais fina, por baixo)
+    const par = e.paralelos.find(pp => pp.includes(b.id)), outro = par && (par[0] === b.id ? par[1] : par[0]);
+    const segunda = !!outro && inicioDe[outro] != null; const ini = segunda ? inicioDe[outro] : xAc; inicioDe[b.id] = ini;
+    const x0 = xl(ini), we = xl(b.espera), wt = xl(b.tp); xAc = Math.max(xAc, ini + b.espera + b.tp);
+    const k0 = Math.round(ini * 1000);
+    // etapa sem espera e sem trabalho (evento, losango) não ocupa tempo: não ganha coluna nem número
+    if (!(b.espera + b.tp > 0)) return null;
+    numerosEm.set(k0, { x: x0, w: Math.max(numerosEm.get(k0)?.w || 0, we + wt), n: [...(numerosEm.get(k0)?.n || []), nEtapa(b.id)] });
+    const nome = s('title', {}, `${nEtapa(b.id)}. ${nomeE(b.id)}: ${L('espera', 'wait')} ${fmt(b.espera)} ${unidade}, ${L('trabalho', 'work')} ${fmt(b.tp)} ${unidade}`);
+    if (segunda) return s('g', { opacity: 0.85 }, nome, we > 0 ? s('rect', { x: x0, y: yE + hb - 6, width: we, height: 6, class: 'vsm-espera' }) : null, wt > 0 ? s('rect', { x: x0 + we, y: yT + hb - 6, width: Math.max(1.5, wt), height: 6, class: 'vsm-trabalho' }) : null);
+    return s('g', {}, nome, we > 0 ? s('rect', { x: x0, y: yE, width: we, height: hb, class: 'vsm-espera' }) : null, wt > 0 ? s('rect', { x: x0 + we, y: yT, width: Math.max(1.5, wt), height: hb, class: 'vsm-trabalho' }) : null,
+      we > 0 ? rotMin(x0 + we / 2, yE - 4, b.espera) : null, wt > 0 ? rotMin(x0 + we + Math.max(1.5, wt) / 2, yT + hb + 12, b.tp) : null,
+      s('line', { x1: x0, x2: x0, y1: yE - 2, y2: yT + hb + 16, class: 'vsm-divisa' }));
+  });
+  // o número da etapa vem num selo redondo, igual ao da lista "Etapas" (não se confunde com os minutos)
+  const nums = [...numerosEm.values()].map(q => { const cx = Math.max(10, Math.min(Wl - 10, q.x + q.w / 2)), rx = q.n.length > 1 ? 7 + q.n.length * 6 : 9;
+    return s('g', { class: 'vsm-selo' }, s('rect', { x: cx - rx, y: 76, width: rx * 2, height: 18, rx: 9 }), s('text', { x: cx, y: 89, 'text-anchor': 'middle' }, q.n.join('+'))); });
+  const fimX = xl(xAc + (c.esperaLote || 0));
+  const chave = s('g', { class: 'vsm-chave' }, s('path', { d: `M1,98 V103 H${fimX - 1} V98` }),
+    s('text', { x: fimX / 2, y: 118, class: 'eixo-tx vsm-total', 'text-anchor': 'middle' }, L(`lead time ${fmt(c.lead)} ${unidade}`, `lead time ${fmt(c.lead)} ${unidade}`)));
+  const vsm = svgFig(L(`Linha do tempo do fluxo de valor: espera e trabalho de cada etapa; lead time ${fmt(c.lead)} ${unidade}, tempo de processo ${fmt(c.tp)} ${unidade}`, `Value stream timeline: wait and work of each step; lead time ${fmt(c.lead)} ${unidade}, process time ${fmt(c.tp)} ${unidade}`), Wl, Hl,
+    colunasVsm,
+    c.esperaLote ? s('g', {}, s('rect', { x: xl(xAc), y: yE, width: xl(c.esperaLote), height: hb, class: 'vsm-lote' }), rotMin(xl(xAc) + xl(c.esperaLote) / 2, yE - 4, c.esperaLote)) : null,
+    nums, chave);
   const linhaTempo = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Onde o pedido passa o tempo', 'Where the order spends its time')),
     h('div', { class: 'lab-carta' }, vsm),
-    h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-espera', 'aria-hidden': 'true' }), L('esperando', 'waiting')), h('li', {}, h('i', { class: 'leg-trabalho', 'aria-hidden': 'true' }), L('sendo trabalhado', 'being worked on')), c.esperaLote ? h('li', {}, h('i', { class: 'leg-lote', 'aria-hidden': 'true' }), L('esperando o lote', 'waiting for the batch')) : null),
+    h('p', { class: 'vsm-totais' }, L('Tempo de atravessamento (lead time): ', 'Lead time: '), h('strong', {}, `${fmt(c.lead)} ${unidade}`), ' · ', L('tempo de processo (trabalho): ', 'process time (work): '), h('strong', {}, `${fmt(c.tp)} ${unidade}`), ` (${pct(c.eficiencia, 1)})`),
+    h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-espera', 'aria-hidden': 'true' }), L(`esperando (${unidade})`, `waiting (${unidade})`)), h('li', {}, h('i', { class: 'leg-trabalho', 'aria-hidden': 'true' }), L(`sendo trabalhado (${unidade})`, `being worked on (${unidade})`)), h('li', {}, h('b', { class: 'vsm-n-leg', 'aria-hidden': 'true' }, '2'), L('número da etapa na lista “Etapas”', 'step number in the “Steps” list')), c.esperaLote ? h('li', {}, h('i', { class: 'leg-lote', 'aria-hidden': 'true' }), L('esperando o lote', 'waiting for the batch')) : null),
     tabelaAlt(L('Tempo de cada etapa', 'Time of each step'), [L('Etapa', 'Step'), L('Espera', 'Wait'), L('Trabalho', 'Work'), L('Raia', 'Lane'), '%C&A'],
       blocos.map(b => [nomeE(b.id) + e.juntadas.filter(([a]) => a === b.id).map(([, y]) => ` + ${nomeE(y)}`).join(''), `${fmt(b.espera)} ${unidade}`, `${fmt(b.tp)} ${unidade}`, tx(raias[posR(b.raia)]?.nome) || '—', pct(b.ca)])));
   const ordemAtiva = ativas.map(x => x.id);
@@ -1187,8 +1243,9 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
         : btn(tipo === 'juntar' ? L('Juntar', 'Merge') : L('Em paralelo', 'In parallel'), () => disparar({ a: tipo, x: a, b }), { class: 'forte', 'data-k': `${tipo}-${a}-${b}` }));
   }))) : null;
   const lote = e.loteCfg && pode(ex, 'lote') ? h('div', { class: 'lab-cartao bp-lote' }, contador(L('Tamanho do lote (pedidos juntos)', 'Batch size (orders together)'), e.lote, v => disparar({ a: 'lote', n: v }), 'lote', { min: 1, max: e.loteCfg.max ?? Math.max(10, e.loteCfg.n), mostrar: v => L(`${v} ${v === 1 ? 'pedido' : 'pedidos'}`, `${v} ${v === 1 ? 'order' : 'orders'}`) })) : null;
-  return prancha(L('Mapa do processo e do fluxo de valor', 'Process and value stream map'),
-    numeros(L('O pedido, de ponta a ponta', 'The order, end to end'), [
+  // rodada 7, item 7: os números do pedido ficam no alto da coluna das etapas (ao lado do mapa no computador, logo
+  // depois dele no celular), e o mapa abre a prancha
+  const numerosBp = numeros(L('O pedido, de ponta a ponta', 'The order, end to end'), [
       [L('Tempo de atravessamento (lead time)', 'Lead time'), `${fmt(c.lead)} ${unidade}`, 'forte'],
       [L('Tempo de processo (trabalho)', 'Process time (work)'), `${fmt(c.tp)} ${unidade}`],
       [L('Tempo esperando', 'Time waiting'), `${fmt(c.espera)} ${unidade}`],
@@ -1197,9 +1254,14 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
       ativas.some(x => x.ca != null) ? [L('%C&A acumulado (sai certo de primeira)', 'Rolled %C&A (right first time)'), pct(c.ca)] : null,
       ativas.some(x => x.ca != null) ? [L('Pedidos com retrabalho em algum ponto', 'Orders reworked somewhere'), pct(c.retrabalho)] : null,
       e.loteCfg ? [L('Lote', 'Batch'), String(e.lote)] : null,
-    ]),
+    ], { cls: 'bp-numeros' });
+  return prancha(L('Mapa do processo e do fluxo de valor', 'Process and value stream map'),
     // no computador a lista de etapas e as mudanças ficam ao lado do mapa (item 21)
-    h('div', { class: 'bp-mesa' }, diagrama, h('div', { class: 'bp-controles' }, lote, mudancas, secao(L('Etapas', 'Steps'), lista))), linhaTempo);
+    // rodada 7, item 8: no computador a linha do tempo fica embaixo do mapa, na coluna da esquerda (as duas colunas
+    // terminam juntas); no celular ela vem no fim, depois das etapas
+    ...(matchMedia('(min-width: 1021px)').matches
+      ? [h('div', { class: 'bp-mesa' }, h('div', { class: 'bp-esquerda' }, diagrama, linhaTempo), h('div', { class: 'bp-controles' }, numerosBp, lote, mudancas, secao(L('Etapas', 'Steps'), lista)))]
+      : [h('div', { class: 'bp-mesa' }, diagrama, h('div', { class: 'bp-controles' }, numerosBp, lote, mudancas, secao(L('Etapas', 'Steps'), lista))), linhaTempo]));
 }
 
 // =================================================================== controle
@@ -1220,7 +1282,8 @@ function APARELHO_CONTROLE(e, disparar, ex, ui) {
   const [bi, bf] = e.base;
   g.push(s('rect', { x: x(bi - 1) - 4, y: m.t, width: x(bf - 1) - x(bi - 1) + 8, height: H - m.t - m.b, class: 'ctl-base' }));
   for (const v of eixoY.marcas) { g.push(s('line', { x1: m.l, x2: W - m.r, y1: esc(v, yMin, yMax, H - m.b, m.t), y2: esc(v, yMin, yMax, H - m.b, m.t), class: 'eixo-grade' }), s('text', { x: m.l - 5, y: esc(v, yMin, yMax, H - m.b, m.t) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(v, eixoY.casas))); }
-  const passoX = passoContagem(n, estreito() ? 5 : 10);
+  // rodada 7, item 12: as marcas do eixo X caem em números redondos (1, 5, 10, 15, 20), no celular e no computador
+  const passoX = passoContagem(n, 5);
   for (let i = 0; i < n; i++) if (i === 0 || (i + 1) % passoX === 0) g.push(s('text', { x: x(i), y: H - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, String(i + 1)));
   // a série vem antes dos rótulos: eles procuram lugar sem encostar em ponto nem em traço
   const ptsXY = vals.map((v, i) => [x(i), y(v)]);
@@ -1369,8 +1432,9 @@ function APARELHO_LINHA(e, disparar, ex, ui) {
       r ? numeros(L('Resultado da simulação', 'Simulation result'), [[L('Prontas no dia', 'Finished in the day'), fmt(r.produzido, 0)], [L('Vazão simulada', 'Simulated throughput'), `${fmt(r.vazao)} ${u}`],
         [L('Horas em que o gargalo parou', 'Hours the bottleneck stopped'), fmt(r.paradoGargalo, 0)], [L('Horas de gargalo sem material', 'Bottleneck hours without material'), fmt(r.horasFaltou, 1)]]) : null, grafSim);
   }
-  return prancha(L('Linha com gargalo', 'Line with a bottleneck'),
-    numeros(L('A linha agora', 'The line now'), [
+  // rodada 7, itens 7 e 8: no computador a faixa de números fica ao lado dos bilhetes (no recorte da prancha, sem vão
+  // de papelão) e o gráfico vem logo depois, na largura toda; no celular o gráfico abre a prancha e os números vêm depois
+  const numerosLin = numeros(L('A linha agora', 'The line now'), [
       [L('Vazão', 'Throughput'), `${fmt(c.vazao)} ${u}`, 'forte'],
       [L('Demanda', 'Demand'), `${fmt(e.demanda)} ${u}`],
       c.foraDeRegime ? [L('Estoque na frente do gargalo', 'Stock in front of the bottleneck'), L(`instável: o estoque cresce ${fmt(c.crescimento)} por hora (${fmt(c.estoque)} num turno de ${e.horas} h)`, `unstable: the stock grows ${fmt(c.crescimento)} per hour (${fmt(c.estoque)} in an ${e.horas}-hour shift)`), 'ruim largo']
@@ -1378,8 +1442,9 @@ function APARELHO_LINHA(e, disparar, ex, ui) {
       c.foraDeRegime ? [L('Espera do último item do dia', 'Wait of the day\'s last item'), L(`${fmt(c.esperaUltimo)} h`, `${fmt(c.esperaUltimo)} h`)] : null,
       [L('Gasto com melhorias', 'Spent on improvements'), rs(c.custo)],
       e.orcamento != null ? [L('Orçamento', 'Budget'), rs(e.orcamento), c.custo > e.orcamento ? 'ruim' : ''] : null,
-    ]),
-    grafico, secao(L('Estações, em ordem', 'Stations, in order'), estacoes), tambor, sim);
+    ], { cls: 'lin-numeros' });
+  return prancha(L('Linha com gargalo', 'Line with a bottleneck'),
+    ...(matchMedia('(min-width: 1021px)').matches ? [numerosLin, grafico] : [grafico, numerosLin]), secao(L('Estações, em ordem', 'Stations, in order'), estacoes), tambor, sim);
 }
 
 // =================================================================== fila

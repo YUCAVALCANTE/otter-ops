@@ -1016,3 +1016,115 @@ button.rede-no:hover { background: var(--papel-creme), #fbf6e8; transform: trans
 }
 .lab > * { min-width: 0; }
 .lab-bancada:has(.lab-fala.recolhe) .lab-fala-tx { display: block; }
+
+/* ---------- rodada 7, item 7: o instrumento aparece na primeira tela ----------
+   o cartão de números vira uma faixa (título e valores na mesma linha, quebrando só se faltar largura); no computador o
+   cabeçalho da etapa fica mais baixo e os bichos menores, para o aparelho começar acima da dobra */
+.lab-numeros:not(.lousa) { display: block; padding: 8px 14px 7px 44px; line-height: 1.5; }
+.lab-numeros:not(.lousa)::before { left: 8px; top: 50%; margin-top: -16px; }
+.lab-numeros:not(.lousa) .lab-numeros-tit { display: inline; margin: 0 18px 0 0; font-size: .98rem; white-space: nowrap; }
+.lab-numeros:not(.lousa) dl { display: inline; margin: 0; }
+.lab-numeros:not(.lousa) .lab-num { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; max-width: 100%; vertical-align: baseline; border: 0; padding: 0; margin: 0 20px 0 0; }
+.lab-numeros:not(.lousa) .lab-num:last-child { margin-right: 0; }
+.lab-numeros:not(.lousa) .lab-num dt { font-size: .86rem; overflow-wrap: normal; }
+.lab-numeros:not(.lousa) .lab-num dd { margin: 0; font-size: 1.06rem; overflow-wrap: normal; }
+.lab-numeros:not(.lousa) .lab-num.forte dd { font-size: 1.12rem; box-shadow: inset 0 -4px 0 var(--amarelo); }
+.lab-numeros:not(.lousa) .lab-num.largo { display: flex; width: 100%; margin-right: 0; }
+.lab-prancha > .lab-prancha-tit + * { margin-top: 0; }
+@media (max-width: 600px) {
+  .lab-numeros:not(.lousa) { padding: 7px 10px 6px 36px; line-height: 1.45; }
+  .lab-numeros:not(.lousa)::before { left: 4px; }
+  .lab-numeros:not(.lousa) .lab-numeros-tit { margin-right: 12px; }
+  .lab-numeros:not(.lousa) .lab-numeros-tit { font-size: .92rem; }
+  .lab-numeros:not(.lousa) .lab-num { margin-right: 14px; }
+  .lab-numeros:not(.lousa) .lab-num dt { font-size: .8rem; }
+  .lab-numeros:not(.lousa) .lab-num dd { font-size: .94rem; }
+  .lab-numeros:not(.lousa) .lab-numeros-tit { font-size: .9rem; }
+}
+@media (min-width: 1021px) {
+  .foco-corpo:has(.lab) h1 { font-size: 1.5rem; line-height: 1.22; margin: 2px 0 8px; max-width: 40ch; }
+  .foco-corpo:has(.lab) > .apoio { margin: 0 0 6px; font-size: .92rem; }
+  .lab-bancada .lab-otter, .lab-bancada .lab-iara { --alt-bicho: 108px; }
+  .lab-bancada .lab-davi { --alt-bicho: 70px; }
+  .lab-bancada .lab-fala { margin-bottom: 26px; padding: 10px 16px 9px; }
+  .lab-bancada .lab-fala-tx { font-size: .95rem; }
+}
+@media (max-width: 600px) {
+  .foco-corpo:has(.lab) h1 { font-size: 1.12rem; line-height: 1.26; margin-bottom: 8px; }
+  .rec-legenda { gap: 2px 12px; padding: 5px 8px; font-size: .82rem; margin: 14px 0 0; }
+  .rec-pessoa { padding-top: 14px; }
+  .rec-legenda i { width: 16px; height: 10px; }
+}
+
+/* ---------- rodada 7, item 8: nada de vão de papelão ----------
+   as grades não esticam a linha pela altura da coluna mais alta; o que sobra ao lado vai para a coluna mais curta */
+.lab-prancha :is(.rede-mesa, .bp-mesa, .rec-mesa, .rk-mesa, .eap-mesa, .lin-mesa) { align-items: start; }
+.bp-esquerda { min-width: 0; }
+.bp-esquerda > * + * { margin-top: 18px; }
+.rede-direita, .rec-direita, .lin-mesa { min-width: 0; }
+.rede-direita > * + *, .rec-direita > * + * { margin-top: 14px; }
+.rede-leg-lado { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.rede-leg-lado > * { margin: 0; }
+.rede-leg-lado .rede-leg { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; flex: 1 1 100%; margin: 0; }
+.lin-mesa > * + * { margin-top: 16px; }
+@media (min-width: 1021px) {
+  .lin-mesa { display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr); gap: 16px 20px; align-items: start; }
+  .lin-mesa > * + * { margin-top: 0; }
+  .lin-mesa > .lab-numeros { margin-top: 34px; }
+  .bp-controles > .lab-numeros { margin-top: 6px; }
+  .rec-direita .rec-legenda { flex-direction: column; align-items: flex-start; margin-top: 18px; }
+}
+/* item 13: o botão "É o gargalo" fica sempre no mesmo lugar, embaixo dos números da estação */
+.lin-estacao:not(:has(.lin-melhorias)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.lin-estacao:not(:has(.lin-melhorias)) > .lab-btn { grid-column: 1; grid-row: auto; align-self: start; }
+.lin-estacao > .lab-btn { justify-self: start; }
+@media (max-width: 760px) { .lin-estacao:not(:has(.lin-melhorias)) { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- rodada 7, item 9: BPMN com fluxo de sequência sólido ----------
+   a passagem de bastão (troca de raia) é seta sólida em cor de cobre, com um bastão amarelo junto da ponta */
+.bp-seta.passagem { stroke: #8a4b12; stroke-width: 2.4; stroke-dasharray: none; }
+.bp-ponta.passa { fill: #8a4b12; }
+.bp-bastao { fill: var(--amarelo); stroke: var(--marinho); stroke-width: 1.4; }
+.lab-legenda i.leg-passagem { position: relative; width: 26px; height: 12px !important; border: 0 !important; background: linear-gradient(#8a4b12, #8a4b12) center / 100% 2.5px no-repeat !important; }
+.lab-legenda i.leg-passagem::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 7px; margin: -3.5px 0 0 -6px; border-radius: 4px; background: var(--amarelo); border: 1.4px solid var(--marinho); box-sizing: border-box; }
+.lab-legenda li:has(> i.leg-gw) { align-items: center; }
+.lab-legenda i.leg-gw { flex: 0 0 22px; width: 22px; height: 22px; padding: 0; line-height: 22px; text-align: center; overflow: visible; font-size: .9rem; }
+.lab-legenda i.leg-gw::before { inset: 4px; }
+
+/* ---------- rodada 7, item 10: "Onde o pedido passa o tempo" com números, minutos e totais ---------- */
+.lab-svg .vsm-min { font-size: 12px; font-weight: 800; }
+.vsm-selo rect { fill: var(--marinho); }
+.vsm-selo text { fill: #fbf7ea; font: 800 12px var(--sans); }
+.lab-svg .vsm-total { font-size: 12.5px; font-weight: 800; }
+.lab-svg .vsm-divisa { stroke: rgba(30, 53, 83, .3); stroke-width: 1; stroke-dasharray: 2 3; }
+.lab-svg .vsm-chave path { fill: none; stroke: var(--marinho); stroke-width: 1.4; }
+.vsm-totais { margin: 8px 0 0; padding: 6px 10px; background: var(--lab-papel); box-shadow: var(--sombra-baixa); border-radius: 1px; font-size: .92rem; color: var(--tinta); }
+.vsm-totais strong { font: 800 1rem/1.2 var(--titulo); color: var(--marinho); }
+.vsm-n-leg { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 50%; font: 800 .78rem/1 var(--sans); color: #fbf7ea; background: var(--marinho); }
+
+/* ---------- rodada 7, item 11: o valor escrito em cima da barra que passou da capacidade ---------- */
+.lab-svg .rec-valor { font-size: 10.5px; font-weight: 800; paint-order: stroke; stroke: #f8f2e2; stroke-width: 3px; stroke-linejoin: round; }
+.rec-pessoas + .rec-legenda { margin: 16px 0 0; }
+@media (max-width: 600px) {
+  /* no celular a faixa de números dispensa o título à vista (ele continua para o leitor de tela): uma linha a menos */
+  .lab-numeros:not(.lousa) > .lab-numeros-tit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lab-fig > figcaption, .lab-secao > h3 { font-size: .94rem; }
+}
+@media (max-width: 600px) {
+  .lab-numeros.lousa { padding: 10px 12px 8px; }
+  .lab-numeros.lousa .lab-numeros-tit { margin-bottom: 4px; font-size: .92rem; }
+  .lab-numeros.lousa dl { gap: 4px 12px; }
+  .lab-numeros.lousa .lab-num { padding-top: 3px; }
+  .lab-numeros.lousa .lab-num dt { font-size: .78rem; line-height: 1.2; }
+  .lab-numeros.lousa .lab-num dd { font-size: .92rem; margin-top: 0; }
+  .rec-pessoa { gap: 5px; }
+  .rec-pessoa .rec-nome { margin: 0; }
+}
+@media (max-width: 600px) {
+  /* no celular a etiqueta do título entra no fluxo da prancha: título de duas ou três linhas empurra o conteúdo, em vez
+     de ficar por cima dele (e o alto da prancha fica só do tamanho que a etiqueta pede) */
+  .lab-prancha { padding-top: 0; }
+  .lab-aparelho .lab-prancha-tit, .lab-prancha-tit { position: relative; top: -14px; left: auto; right: auto; margin: 0 100px -2px -2px; }
+}
+/* EAP em tela bem estreita: um respiro acima da árvore (a primeira peça não fica cortada pela barra de baixo) */
+@media (max-width: 360px) { .lab-aparelho.lab-eap .eap-mesa { margin-top: 8px; } }
