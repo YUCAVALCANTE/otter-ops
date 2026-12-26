@@ -940,12 +940,14 @@ button.rede-no:hover { background: var(--papel-creme), #fbf6e8; transform: trans
   .palco:has(.foco-corpo .lab-aparelho) .lab-aparelho { filter: drop-shadow(0 4px 6px rgba(23, 32, 46, .3)); }
   .palco:has(.foco-corpo .lab-aparelho) .lab-prancha { box-shadow: none;
     clip-path: polygon(-2px -30px, calc(100% - var(--lab-recuo, 0px) + 14px) -30px, calc(100% - var(--lab-recuo, 0px) + 14px) calc(var(--lab-recuo-h, 0px) - 14px), calc(100% + 2px) calc(var(--lab-recuo-h, 0px) - 14px), calc(100% + 2px) calc(100% + 14px), -2px calc(100% + 14px)); }
-  .palco:has(.foco-corpo .lab-aparelho) .lab-prancha::before { content: ""; float: right; width: max(0px, calc(var(--lab-recuo, 0px) - 16px)); height: max(0px, calc(var(--lab-recuo-h, 0px) - 46px)); margin-left: 0; }
+  .palco:has(.foco-corpo .lab-aparelho) .lab-prancha::before { content: ""; float: right; width: max(0px, calc(var(--lab-recuo, 0px) - 16px)); height: var(--lab-flutua, max(0px, calc(var(--lab-recuo-h, 0px) - 46px))); margin-left: 0; }
   /* especificidade zero: quem já é grade ou flex (e por isso já contorna o recorte) continua como está */
   :where(.palco:has(.foco-corpo .lab-aparelho) .lab-prancha > *) { display: flow-root; }
 }
 @media (min-width: 1021px) {
-  .palco:has(.foco-corpo .lab-aparelho) .lab-prancha > .lab-limpa { clear: right; }
+  /* rodada 8, item 5: a peça alta começa no alto; só o que fica embaixo dos bilhetes se afasta (medido em laboratorio.js) */
+  .palco:has(.foco-corpo .lab-aparelho) .lab-prancha .lab-desce { margin-top: var(--lab-desce, 0px) !important; }
+  .palco:has(.foco-corpo .lab-aparelho) .lab-prancha .lab-vao::before { content: ""; grid-column: var(--vao-col, -2) / -1; grid-row: 1; height: var(--vao-h, 0px); pointer-events: none; }
   .rede-mesa:not(.empilha) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px 20px; align-items: start; }
 }
 .rede-mesa { min-width: 0; }
@@ -1128,3 +1130,69 @@ button.rede-no:hover { background: var(--papel-creme), #fbf6e8; transform: trans
 }
 /* EAP em tela bem estreita: um respiro acima da árvore (a primeira peça não fica cortada pela barra de baixo) */
 @media (max-width: 360px) { .lab-aparelho.lab-eap .eap-mesa { margin-top: 8px; } }
+
+/* ---------- rodada 8: a parte de agir vem primeiro ---------- */
+/* item 1, painel: planilha e Curva S lado a lado no computador; no celular o gráfico baixo, os dados e a planilha */
+.pn-mesa { min-width: 0; }
+.pn-mesa > * + * { margin-top: 16px; }
+.pn-planilha .lab-campo > .lab-ajuda { grid-column: 1 / -1; margin: 4px 0 0; padding: 0; font-size: .86rem; background: none; box-shadow: none; color: var(--lab-txt, var(--tinta)); }
+.lab-prancha > .pn-planilha { margin-top: 12px; }
+@media (min-width: 1021px) {
+  .pn-mesa { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 16px 20px; align-items: start; }
+  .pn-mesa > * + * { margin-top: 0; }
+  .pn-mesa > .pn-planilha { margin-top: 0; }
+  .pn-mesa .pn-planilha { padding-left: 44px; }
+  .pn-mesa .pn-planilha::before { left: 10px; }
+  .pn-mesa .pn-planilha .lab-campo { grid-template-columns: minmax(0, 1fr) minmax(200px, .85fr); }
+  /* as faixas de números contornam os bilhetes (nunca correm por baixo deles) */
+  .palco:has(.foco-corpo .lab-aparelho) .lab-prancha > .lab-numeros:not(.lousa) { display: flow-root; }
+  .pn-mesa .pn-fig .lab-legenda { gap: 4px 14px; }
+}
+@media (max-width: 600px) {
+  .pn-fig .lab-carta { padding: 4px; }
+  .pn-legenda.curta { flex-wrap: wrap; gap: 2px 12px; padding: 4px 8px; font-size: .84rem; }
+  .pn-legenda.curta i { width: 18px; }
+  .pn-amostra { display: inline-block; width: 16px; height: 9px; margin-right: 5px; vertical-align: 1px; border-radius: 1px; }
+  .pn-amostra.leg-vp { width: 16px; }
+  .lab-prancha > .pn-dados { padding-top: 5px; padding-bottom: 4px; }
+  .lab-prancha > .pn-dados dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+  .lab-prancha > .pn-dados .lab-num { margin: 0; column-gap: 4px; }
+  .lab-prancha > .pn-dados .lab-num dd { font-size: .9rem; }
+}
+@media (min-width: 375px) and (max-width: 600px) {
+  .lab-prancha > .pn-dados dl { grid-template-columns: repeat(2, max-content); column-gap: 10px; }
+  .pn-planilha .pn-planilha-tit { display: none; }
+  .lab-prancha > .pn-planilha { padding-top: 4px; }
+  .pn-planilha .pn-campo { padding: 6px 0 6px; }
+}
+
+/* itens 3, 6 e 7, controle: o botão de calcular dentro da lousa, os limites numa linha e a base como chave sob o eixo */
+.lousa-falta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-top: 10px; border-top: 2px dashed rgba(243, 239, 227, .35); }
+.lousa-falta p { flex: 1 1 260px; margin: 0; color: #e8d9a8; font: italic 600 .95rem/1.4 var(--sans); }
+.lousa-falta .lab-btn { flex: none; }
+.lousa-acoes { margin-top: 10px; }
+.lab-numeros.lousa .lab-btn.forte:focus-visible { outline: 3px solid #fbf7ea; outline-offset: 3px; }
+@media (min-width: 761px) {
+  .lab-numeros.lousa dl { grid-template-columns: repeat(min(var(--n-lousa, 4), 5), minmax(0, 1fr)); }
+}
+@media (min-width: 1021px) {
+  .lab-numeros.lousa { padding: 16px 18px 12px; }
+  .lab-numeros.lousa .lab-numeros-tit { margin-bottom: 6px; }
+  .lab-numeros.lousa dl { gap: 8px 14px; }
+}
+@media (max-width: 760px) {
+  .lab-numeros.lousa dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.lab-svg .ctl-base, .ctl-base { fill: none; stroke: #b07a12; stroke-width: 2; opacity: 1; stroke-linejoin: round; }
+.lab-legenda i.leg-base { position: relative; height: 7px !important; background: none !important; border: 2px solid #b07a12 !important; border-top: 0 !important; border-radius: 0; }
+/* item 2, processo: no celular o mapa numa janela baixa, com "Ver o mapa inteiro" por cima da borda de baixo */
+.bp-fig.recolhida .lab-carta { position: relative; max-height: 150px; overflow: hidden; }
+.bp-fig.recolhida .lab-carta::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: linear-gradient(rgba(248, 242, 226, 0), rgba(248, 242, 226, .95)); pointer-events: none; }
+.bp-fig .bp-mapa-btn { display: flex; margin: 8px auto 0; }
+.bp-fig.recolhida .bp-mapa-btn { position: relative; z-index: 2; margin-top: -48px; }
+@media (max-width: 600px) { .lab-processo .bp-mesa > .bp-controles { margin-top: 10px; } .lab-processo .bp-controles > .lab-secao > h3 { margin-bottom: 6px; } }
+/* item 4, recursos: no celular a carga de quem faz a tarefa aberta aparece dentro dela, junto da escolha */
+.rec-carga-tarefa { display: grid; gap: 4px; }
+.rec-carga-tarefa > .rec-rot { margin: 0; font: 700 .86rem/1.3 var(--sans); color: var(--marinho); }
+.rec-carga-tarefa .lab-carta { margin: 0; }
+.lab-prancha > .lab-numeros.lousa + .lab-fig { margin-top: 22px; }
