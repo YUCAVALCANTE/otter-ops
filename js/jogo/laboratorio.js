@@ -27,7 +27,8 @@ const papel = (id, attrs, ...filhos) => estilo(h(attrs.tag || 'div', { ...attrs,
 const loc = () => L('pt-BR', 'en');
 const fmt = (v, casas = 1) => (typeof v === 'number' && isFinite(v) ? v.toLocaleString(loc(), { maximumFractionDigits: casas, minimumFractionDigits: 0 }) : '—');
 const fmtFixo = (v, casas = 2) => (typeof v === 'number' && isFinite(v) ? v.toLocaleString(loc(), { maximumFractionDigits: casas, minimumFractionDigits: casas }) : '—');
-const rs = v => (typeof v === 'number' && isFinite(v) ? `${v < 0 ? '−' : ''}R$ ${Math.abs(Math.round(v)).toLocaleString(loc())}` : '—');
+// "R$" nunca fica numa linha e o valor na outra (espaço inseparável)
+const rs = v => (typeof v === 'number' && isFinite(v) ? `${v < 0 ? '−' : ''}R$\u00a0${Math.abs(Math.round(v)).toLocaleString(loc())}` : '—');
 const pct = (v, casas = 0) => (typeof v === 'number' && isFinite(v) ? `${(v * 100).toLocaleString(loc(), { maximumFractionDigits: casas })}%` : '—');
 // número digitado: em português "1.250,5"; em inglês "1,250.5" (e "1.142" é um vírgula cento e quarenta e dois)
 const lerNum = s0 => {
@@ -45,17 +46,85 @@ const usaMeta = (ex, ...nomes) => (ex.metas || []).some(m => nomes.includes(m.c[
 const mostra = (ex, k, ...metasQuePedem) => (ex.mostrar || []).includes(k) || usaMeta(ex, ...metasQuePedem);
 
 // painel de números: etiquetas de papel com o valor grande e o nome embaixo
-const numeros = (titulo, itens) => h('section', { class: 'lab-numeros', 'aria-label': titulo },
+// Número que ainda não existe não vira um "—" solto: fica escrito "ainda não" (ou o texto do aparelho) a lápis.
+// Com { cls: 'lousa' } o painel é a lousa do porto, com os números a giz.
+const numeros = (titulo, itens, { cls = '', vazio } = {}) => h('section', { class: `lab-numeros ${cls}`, 'aria-label': titulo },
   h('h3', { class: 'lab-numeros-tit' }, titulo),
-  h('dl', {}, itens.filter(Boolean).map(([rot, val, cls]) => h('div', { class: `lab-num ${cls || ''}` }, h('dt', {}, rot), h('dd', {}, val)))));
+  h('dl', {}, itens.filter(Boolean).map(([rot, val, c]) => { const nada = val == null || val === '—';
+    return h('div', { class: `lab-num ${c || ''}${nada ? ' sem-valor' : ''}` }, h('dt', {}, rot), h('dd', {}, nada ? (vazio || L('ainda não', 'not yet')) : val)); })));
 // tabela com os números do gráfico (alternativa textual), recolhida para não pesar a tela
 const tabelaAlt = (legenda, colunas, linhas, aberta = false) => h('details', { class: 'lab-tab-alt', open: aberta || null },
   h('summary', {}, L('Ver os números em tabela', 'See the numbers as a table')),
   h('div', { class: 'lab-tab-rolagem', tabindex: '0', role: 'region', 'aria-label': legenda },
     h('table', {}, h('caption', { class: 'visualmente-oculto' }, legenda), h('thead', {}, h('tr', {}, colunas.map(c => h('th', { scope: 'col' }, c)))),
       h('tbody', {}, linhas.map(l => h('tr', {}, l.map((c, k) => (k ? h('td', {}, c) : h('th', { scope: 'row' }, c)))))))));
-const svgFig = (rotulo, w, hh, ...filhos) => s('svg', { viewBox: `0 0 ${w} ${hh}`, class: 'lab-svg', role: 'img', 'aria-label': rotulo, preserveAspectRatio: 'xMidYMid meet' }, s('title', {}, rotulo), ...filhos);
+// traço à mão: a linha é refeita em pedacinhos de ~16 px com um desvio pequeno e fixo (sai da posição, não do acaso),
+// como nanquim passado com régua torta. Os vértices (os pontos dos dados) ficam exatamente no lugar.
+const ruido = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v) - 0.5; };
+function tracoMao(pts, amp = 0.85) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i], len = Math.hypot(bx - ax, by - ay) || 1, n = Math.max(1, Math.round(len / 16));
+    const nx = -(by - ay) / len, ny = (bx - ax) / len;
+    for (let k = 1; k <= n; k++) { const f = k / n, o = k === n ? 0 : ruido(Math.round(ax + bx * f), Math.round(ay + by * f) + k) * 2 * amp; out.push([ax + (bx - ax) * f + nx * o, ay + (by - ay) * f + ny * o]); }
+  }
+  return out.map(([x0, y0], i) => `${i ? 'L' : 'M'}${x0.toFixed(1)},${y0.toFixed(1)}`).join(' ');
+}
+const A_MAO = /(^|\s)(ctl-|pn-|fila-curva|sim-|par-acum|par-80|lin-demanda|lin-ritmo|rec-cap)/;
+const svgFig = (rotulo, w, hh, ...filhos) => {
+  const svg = s('svg', { viewBox: `0 0 ${w} ${hh}`, class: 'lab-svg', role: 'img', 'aria-label': rotulo, preserveAspectRatio: 'xMidYMid meet' }, s('title', {}, rotulo), ...filhos);
+  // linhas e curvas dos dados viram traço à mão (a grade pontilhada fica reta, ao fundo)
+  for (const el of svg.querySelectorAll('line, polyline')) {
+    const cls = el.getAttribute('class') || '';
+    if (!A_MAO.test(cls)) continue;
+    const pts = el.tagName === 'line' ? [[+el.getAttribute('x1'), +el.getAttribute('y1')], [+el.getAttribute('x2'), +el.getAttribute('y2')]]
+      : (el.getAttribute('points') || '').trim().split(/\s+/).map(p0 => p0.split(',').map(Number));
+    if (pts.length < 2 || pts.some(p0 => p0.some(v => !isFinite(v)))) continue;
+    el.replaceWith(s('path', { d: tracoMao(pts), class: cls }));
+  }
+  return svg;
+};
 const esc = (v, a, b, c, d) => (b === a ? c : c + ((v - a) / (b - a)) * (d - c));
+// ---------- o material dos gráficos ----------
+// Um SVG escondido, uma vez por página, guarda o que todos os gráficos usam: o recorte de papel (borda levemente
+// irregular com feTurbulence + feDisplacementMap e a sombra de papel colado) e as texturas de papel (as mesmas de
+// jogo.css) para pintar barras e áreas. O traço de nanquim das linhas é geométrico (tracoMao), sem filtro.
+function garantirDefs() {
+  if (typeof document === 'undefined' || document.getElementById('lab-defs')) return;
+  const tex = (id, cor, img, tam = 320) => s('pattern', { id, patternUnits: 'userSpaceOnUse', width: tam, height: tam },
+    s('rect', { width: tam, height: tam, fill: cor }), s('image', { href: img, width: tam, height: tam, preserveAspectRatio: 'none' }));
+  const regiao = { filterUnits: 'userSpaceOnUse', x: -200, y: -200, width: 4000, height: 4000 };
+  document.body.append(s('svg', { id: 'lab-defs', class: 'lab-defs', width: 0, height: 0, 'aria-hidden': 'true', focusable: 'false' }, s('defs', {},
+    s('filter', { id: 'lab-recorte', ...regiao }, s('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.045', numOctaves: 2, seed: 4, result: 'ruido' }),
+      s('feDisplacementMap', { in: 'SourceGraphic', in2: 'ruido', scale: 1.8, xChannelSelector: 'R', yChannelSelector: 'G', result: 'papel' }),
+      s('feDropShadow', { in: 'papel', dx: 1.2, dy: 2, stdDeviation: 0.9, 'flood-color': '#17202e', 'flood-opacity': 0.4 })),
+    tex('lab-pap-azul', '#4f7fae', 'img/papel-azul.webp'), tex('lab-pap-amarelo', '#efb42f', 'img/papel-amarelo.webp'),
+    tex('lab-pap-creme', '#f8f2e2', 'img/papel-creme.webp'), tex('lab-pap-marinho', '#1e3553', 'img/papel-marinho.webp'),
+    tex('lab-pap-kraft', '#c49a66', 'img/kraft.webp'), tex('lab-pap-ferrugem', '#9c3a1e', 'img/grao.webp', 256),
+    tex('lab-pap-ceu', '#9bbbd8', 'img/grao.webp', 256), tex('lab-pap-sepia', '#8f6c49', 'img/grao.webp', 256))));
+}
+// eixos riscados à mão: a linha de baixo e a da esquerda, em lápis
+const eixosMao = (x0, y0, x1, y1) => s('g', { class: 'eixo-mao', 'aria-hidden': 'true' },
+  s('path', { d: tracoMao([[x0, y0 - 2], [x0 + 0.6, y1]], 0.7) }), s('path', { d: tracoMao([[x0 - 2, y1], [x1, y1 - 0.8]], 0.7) }));
+// rótulos de gráfico que nunca caem em cima de ponto, curva ou outro rótulo: tenta as posições na ordem e fica com a
+// primeira livre (ou, se nenhuma estiver, com a que bate em menos coisas). A caixa ocupada entra nos obstáculos.
+const caixaTx = (x, y, t, anc = 'start', fs = 12) => { const w = String(t).length * fs * 0.62, x0 = anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x; return { x0, y0: y - fs * 0.9, x1: x0 + w, y1: y + fs * 0.3 }; };
+const bate = (a, b, f = 2) => a.x0 < b.x1 + f && a.x1 > b.x0 - f && a.y0 < b.y1 + f && a.y1 > b.y0 - f;
+const caixasPontos = (pts, r = 6) => pts.map(([x, y]) => ({ x0: x - r, y0: y - r, x1: x + r, y1: y + r }));
+const caixasLinha = pts => { const cx = []; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 4)); for (let k = 0; k <= n; k++) { const x = ax + ((bx - ax) * k) / n, y = ay + ((by - ay) * k) / n; cx.push({ x0: x - 1.5, y0: y - 1.5, x1: x + 1.5, y1: y + 1.5 }); } } return cx; };
+function rotuloLivre(cands, t, obst, lim, fs = 12) {
+  let melhor = null, menor = Infinity;
+  for (const c of cands) {
+    const b = caixaTx(c.x, c.y, t, c.anc, fs);
+    const fora = lim && (b.x0 < lim.x0 || b.x1 > lim.x1 || b.y0 < lim.y0 || b.y1 > lim.y1);
+    const n = obst.filter(o => bate(b, o)).length + (fora ? 1000 : 0);
+    if (n < menor) { menor = n; melhor = { ...c, caixa: b }; }
+    if (!n) break;
+  }
+  obst.push(melhor.caixa);
+  return melhor;
+}
+const rotuloEl = (pos, t, cls = '') => s('text', { x: pos.x, y: pos.y, class: `eixo-tx rot ${cls}`, 'text-anchor': pos.anc || 'start' }, t);
 const vo = t => h('span', { class: 'visualmente-oculto' }, t);
 // fichas de papel: escolher uma entre poucas opções tocando (ou Tab e Enter). Estilo "ficha" (etiqueta de papel),
 // "carimbo" (respostas: mitigar, transferir…) ou "numero" (1 a 5 da matriz). O nome acessível é o próprio texto da ficha.
@@ -80,16 +149,16 @@ function contador(rot, valor, fn, k, { min = 0, max = 99, passo = 1, mostrar = v
     h('span', { 'aria-hidden': 'true' }, sinal), vo(`${rotAcao}: ${rot}`));
   return h('div', { class: 'lab-contador', role: 'group', 'aria-labelledby': id },
     h('span', { class: 'lab-escolha-rot', id }, rot),
-    h('span', { class: 'lab-contador-in' }, mm('−', -1, L('Menos', 'Less')), h('span', { class: `lab-contador-v${v == null ? ' vazio' : ''}` }, v == null ? vazio : mostrar(v)), mm('+', 1, L('Mais', 'More'))),
+    h('span', { class: 'lab-contador-in' }, mm('−', -1, L('Menos', 'Less')), h('span', { class: `lab-contador-v${v == null ? ' sem-valor' : ''}` }, v == null ? vazio : mostrar(v)), mm('+', 1, L('Mais', 'More'))),
     ajuda ? h('p', { class: 'lab-ajuda' }, ajuda) : null);
 }
 // alavanca de papelão (para valores em reais): arrastar, setas do teclado, ou os botões finos − e +
 function alavanca(rot, valor, fn, k, { min = 0, max = 100, passo = 1, mostrar = v => fmt(v) } = {}) {
   const id = nid('al');
   const v = valor == null || Number.isNaN(+valor) ? null : +valor;
-  const saida = h('span', { class: `lab-alavanca-v${v == null ? ' vazio' : ''}` }, v == null ? L('não definida', 'not set') : mostrar(v));
+  const saida = h('span', { class: `lab-alavanca-v${v == null ? ' sem-valor' : ''}` }, v == null ? L('não definida', 'not set') : mostrar(v));
   const inp = h('input', { type: 'range', id, min, max, step: passo, value: v ?? min, 'data-k': k, 'aria-valuetext': v == null ? L('não definida', 'not set') : mostrar(v),
-    oninput: ev => { saida.textContent = mostrar(+ev.target.value); saida.classList.remove('vazio'); }, onchange: ev => fn(+ev.target.value) });
+    oninput: ev => { saida.textContent = mostrar(+ev.target.value); saida.classList.remove('sem-valor'); }, onchange: ev => fn(+ev.target.value) });
   const mm = (sinal, d, rotAcao) => h('button', { type: 'button', class: 'lab-mm', 'data-k': `${k}-${d < 0 ? 'menos' : 'mais'}`, disabled: (v != null && (d < 0 ? v <= min : v >= max)) || null,
     onclick: () => { const nv = Math.min(max, Math.max(min, (v ?? 0) + d * passo)); anunciar(`${rot}: ${mostrar(nv)}`); fn(nv); } }, h('span', { 'aria-hidden': 'true' }, sinal), vo(`${rotAcao} ${mostrar(passo)}: ${rot}`));
   return h('div', { class: 'lab-alavanca' }, h('label', { for: id, class: 'lab-escolha-rot' }, rot), saida,
@@ -160,6 +229,7 @@ const FALAS = {
 
 // ---------- a moldura: metas, começar de novo, recado ----------
 export function laboratorio(ex) {
+  garantirDefs();
   let e = M.criar(ex.aparelho, ex.cenario);
   let travado = false;
   const ui = {};  // estado só da tela (cartão pego, painel aberto) que sobrevive ao redesenho
@@ -203,6 +273,7 @@ export function laboratorio(ex) {
       : falta === 0 ? L('As metas estão feitas; confira os cuidados.', 'The goals are done; check the cautions.')
       : L(`Falta${falta > 1 ? 'm' : ''} ${falta} ${falta > 1 ? 'itens' : 'item'} da lista.`, `${falta} item${falta > 1 ? 's' : ''} left on the list.`);
     bancada.classList.toggle('feliz', tudo);
+    colarReais(lista);
     return sit;
   }
   function disparar(acao, op = {}) {
@@ -225,6 +296,8 @@ export function laboratorio(ex) {
       if (nova >= 0) anunciar(`${L('Meta cumprida: ', 'Goal met: ')}${tx(ex.metas[nova].t).replace(/\*\*|`/g, '')}`);
     }
   }
+  // os textos do conteúdo (metas, recado, nomes de melhorias) também não separam "R$" do valor
+  const colarReais = (onde = raiz) => { const w = document.createTreeWalker(onde, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (/R\$ \d/.test(n.data)) n.data = n.data.replace(/R\$ (?=\d)/g, 'R$\u00a0'); };
   ui.redesenhar = foco => desenhar(foco);
   // os testes automáticos aplicam a solução do conteúdo pelo mesmo caminho dos cliques (ver testes/ajudante.mjs)
   raiz.aplicarAcao = acao => disparar(acao);
@@ -235,6 +308,7 @@ export function laboratorio(ex) {
     abertos.forEach(k => { const d = tela.querySelector(`details[data-k="${CSS.escape(k)}"]`); if (d) d.open = true; });
     if (ativo) tela.querySelector(`[data-k="${CSS.escape(ativo)}"]`)?.focus({ preventScroll: true });
     pintarMetas();
+    colarReais();
   }
   desenhar();
   return {
@@ -390,7 +464,7 @@ function cfd(e) {
   for (let i = 0; i < dias.length; i += passo) marcas.push(s('text', { x: x(i), y: H - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, String(dias[i].dia)));
   const rot = L('Diagrama de fluxo cumulativo: cartões em cada coluna, dia a dia', 'Cumulative flow diagram: cards in each column, day by day');
   return h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Fluxo cumulativo (CFD)', 'Cumulative flow (CFD)')),
-    h('div', { class: 'lab-carta' }, svgFig(rot, W, H, marcas, camadas)),
+    h('div', { class: 'lab-carta' }, svgFig(rot, W, H, marcas, camadas, eixosMao(m.l, m.t, W - m.r, H - m.b))),
     h('ul', { class: 'lab-legenda' }, cols.map((c, k) => h('li', {}, h('i', { class: `cfd-cor f${k % 6}`, 'aria-hidden': 'true' }), tx(c.nome)))),
     tabelaAlt(rot, [L('Dia', 'Day'), ...e.colunas.map(c => tx(c.nome))], dias.map(d => [String(d.dia), ...e.colunas.map(c => String(d.cols[c.id] || 0))])));
 }
@@ -476,33 +550,35 @@ function APARELHO_REDE(e, disparar, ex, ui) {
   const verCriticas = mostra(ex, 'criticas') || !usaMeta(ex, 'marcouCriticas');
   const verFolgas = mostra(ex, 'folgas');
   const escalaFim = Math.max(r.fim, e.prazo || 0, ...e.tarefas.map(t => r.LF[t.id] || 0)) || 1;
-  const pc = v => `${(v / escalaFim) * 100}%`;
+  // a régua vai sempre um pouco além do fim do projeto (e do prazo): nenhuma barra, folga ou marco encosta na borda
+  const passoR = escalaFim > 120 ? 20 : escalaFim > 60 ? 10 : 5;
+  const escala = Math.ceil((escalaFim + passoR * 0.25) / passoR) * passoR;
+  const pc = v => `${(v / escala) * 100}%`;
   // Gantt: uma linha por tarefa (nome em HTML, barra em SVG), com a folga em tracejado e a linha do prazo
   const linhas = r.tarefas.map(t => {
     const crit = verCriticas && r.criticas.includes(t.id);
     const comp = e.compressao[t.id] || 0, max = M.helpers.REDE.maxCompressao(e, t.id);
-    const W = 1000, alt = 26;
-    const barra = s('svg', { viewBox: `0 0 ${W} ${alt}`, preserveAspectRatio: 'none', class: 'gantt-svg', 'aria-hidden': 'true', focusable: 'false' },
-      e.prazo ? s('line', { x1: (e.prazo / escalaFim) * W, x2: (e.prazo / escalaFim) * W, y1: 0, y2: alt, class: 'gantt-prazo' }) : null,
-      verFolgas && r.TF[t.id] > 0 ? s('rect', { x: (r.EF[t.id] / escalaFim) * W, y: 8, width: (r.TF[t.id] / escalaFim) * W, height: 10, class: 'gantt-folga' }) : null,
-      t.dur > 0 ? s('rect', { x: (r.ES[t.id] / escalaFim) * W, y: 4, width: Math.max(4, (t.dur / escalaFim) * W), height: 18, rx: 3, class: `gantt-barra${crit ? ' critica' : ''}${t.tirada ? ' tirada' : ''}` })
-        : s('rect', { x: (r.ES[t.id] / escalaFim) * W - 6, y: 7, width: 12, height: 12, class: 'gantt-marco', transform: `rotate(45 ${(r.ES[t.id] / escalaFim) * W} 13)` }));
+    // a barra é uma tira de papel recortado com sombra; o marco, um losango inteiro de papel amarelo
+    const barra = h('div', { class: 'gantt-faixa', 'aria-hidden': 'true' },
+      e.prazo ? estilo(h('span', { class: 'gantt-prazo' }), { left: pc(e.prazo) }) : null,
+      verFolgas && r.TF[t.id] > 0 ? estilo(h('span', { class: 'gantt-folga' }), { left: pc(r.EF[t.id]), width: pc(r.TF[t.id]) }) : null,
+      t.dur > 0 ? estilo(h('span', { class: `gantt-barra${crit ? ' critica' : ''}${t.tirada ? ' tirada' : ''}` }), { left: pc(r.ES[t.id]), width: pc(t.dur) })
+        : estilo(h('span', { class: 'gantt-marco' }), { left: pc(r.ES[t.id]) }));
     const info = [`${L('dura', 'takes')} ${nUn(t.dur, unidade)}`, `${L('início', 'start')} ${fmt(r.ES[t.id])} · ${L('fim', 'finish')} ${fmt(r.EF[t.id])}`,
       verFolgas ? `${L('folga total', 'total float')} ${fmt(r.TF[t.id])} · ${L('livre', 'free')} ${fmt(r.FF[t.id])}` : null].filter(Boolean);
     return h('li', { class: `gantt-linha${crit ? ' critica' : ''}` },
       h('div', { class: 'gantt-rot' }, h('span', { class: 'gantt-nome' }, t.id !== tx(t.nome) ? h('b', { class: 'gantt-id' }, t.id) : null, tx(t.nome), t.tirada ? L(' (cortada)', ' (cut)') : ''),
         h('span', { class: 'gantt-info' }, info.join(' · ')), crit ? h('span', { class: 'visualmente-oculto' }, L(', no caminho crítico', ', on the critical path')) : null),
-      h('div', { class: 'gantt-trilho' }, barra),
+      h('div', { class: 'gantt-trilho' }, estilo(barra, { '--passo': pc(passoR) })),
       h('div', { class: 'gantt-acoes' },
         max && pode(ex, 'comprimir') ? btn(L(`Comprimir 1 ${unidade.replace(/s$/, '')} (${rs(t.comprimir.custoDia)})`, `Crash 1 ${unidade.replace(/s$/, '')} (${rs(t.comprimir.custoDia)})`), () => disparar({ a: 'comprimir', id: t.id, dias: 1 }), { class: 'mini', disabled: comp >= max || null, 'data-k': `comp-${t.id}`, 'aria-label': `${L('Comprimir 1 dia', 'Crash 1 day')}: ${tx(t.nome)} (${comp}/${max})` }) : null,
         comp && pode(ex, 'descomprimir') ? btn(L(`Desfazer −${comp}`, `Undo −${comp}`), () => disparar({ a: 'descomprimir', id: t.id }), { class: 'mini', 'data-k': `desc-${t.id}`, 'aria-label': `${L('Desfazer compressão', 'Undo crashing')}: ${tx(t.nome)}` }) : null,
         pode(ex, 'marcarCritica') && (ex.permite || usaMeta(ex, 'marcouCriticas')) ? btn(L('É crítica', 'Critical'), () => disparar({ a: 'marcarCritica', id: t.id, v: !e.marcadas[t.id] }), { class: 'mini lab-marca', 'aria-pressed': String(!!e.marcadas[t.id]), 'data-k': `crit-${t.id}`, 'aria-label': `${L('É crítica', 'Critical')}: ${tx(t.nome)}` }) : null));
   });
   // régua: marcas de 10 em 10 numa linha; o prazo numa bandeirinha na linha de baixo (nunca em cima de uma marca)
-  const passoR = escalaFim > 120 ? 20 : escalaFim > 60 ? 10 : 5;
   const regua = h('div', { class: 'gantt-regua', 'aria-hidden': 'true' },
-    h('div', { class: 'gantt-marcas' }, Array.from({ length: Math.floor(escalaFim / passoR) + 1 }, (_, i) => estilo(h('span', { class: i === 0 ? 'zero' : (i * passoR) / escalaFim > 0.94 ? 'fim' : '' }, String(i * passoR)), { left: pc(i * passoR) }))),
-    e.prazo ? h('div', { class: 'gantt-prazo-linha' }, estilo(h('span', { class: `prazo${e.prazo / escalaFim > 0.6 ? ' a-esquerda' : ''}` }, L(`prazo: ${nUn(e.prazo, unidade)}`, `deadline: ${nUn(e.prazo, unidade)}`)), { left: pc(e.prazo) })) : null);
+    h('div', { class: 'gantt-marcas' }, Array.from({ length: Math.floor(escala / passoR) + 1 }, (_, i) => estilo(h('span', { class: i === 0 ? 'zero' : (i * passoR) / escala > 0.97 ? 'fim' : '' }, String(i * passoR)), { left: pc(i * passoR) }))),
+    e.prazo ? h('div', { class: 'gantt-prazo-linha' }, estilo(h('span', { class: `prazo${e.prazo / escala > 0.6 ? ' a-esquerda' : ''}` }, L(`prazo: ${nUn(e.prazo, unidade)}`, `deadline: ${nUn(e.prazo, unidade)}`)), { left: pc(e.prazo) })) : null);
   const gantt = h('figure', { class: 'lab-fig gantt' }, h('figcaption', {}, L(`Cronograma (Gantt), em ${unidade}`, `Schedule (Gantt), in ${unidade}`)),
     h('div', { class: 'lab-carta' }, regua, h('ul', { class: 'gantt-lista' }, linhas)),
     h('ul', { class: 'lab-legenda' }, verCriticas ? h('li', {}, h('i', { class: 'leg-critica', 'aria-hidden': 'true' }), L('caminho crítico', 'critical path')) : null,
@@ -577,15 +653,18 @@ function APARELHO_RECURSOS(e, disparar, ex, ui) {
         (d === 1 || d % 5 === 0) ? s('text', { x: ml + (d - 0.5) * bw, y: H - 5, class: 'eixo-tx', 'text-anchor': 'middle' }, String(d)) : null);
     });
     const rot = L(`Carga de ${tx(p.nome)} por dia, em horas; capacidade útil ${fmt(util)} h`, `${tx(p.nome)}'s load per day, in hours; usable capacity ${fmt(util)} h`);
-    const svg = svgFig(rot, W, H, s('line', { x1: ml, x2: W - mr, y1: y(util), y2: y(util), class: 'rec-cap' }), s('text', { x: ml - 4, y: y(util) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(util)), barras);
+    const svg = svgFig(rot, W, H, eixosMao(ml, mt, W - mr, H - mb), s('line', { x1: ml, x2: W - mr, y1: y(util), y2: y(util), class: 'rec-cap' }), s('text', { x: ml - 4, y: y(util) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(util)), barras);
     const tarefas = e.tarefas.filter(t => t.pessoa === p.id);
+    // a ficha da pessoa respira: nome e capacidade no alto, o que sabe e as tarefas em selinhos, o gráfico no meio
     return papel(p.id, { class: `rec-pessoa${r.sobre[p.id].length ? ' sobre' : ''}` },
-      h('h3', {}, tx(p.nome), h('small', {}, ` · ${fmt(p.cap)} h/${L('dia', 'day')}${e.foco !== 1 ? ` × ${L('foco', 'focus')} ${fmt(e.foco, 2)} = ${fmt(util)} h` : ''}`)),
-      h('p', { class: 'lab-ajuda' }, L('Sabe: ', 'Skills: '), (p.habilidades || []).join(', ') || '—', (p.ausente || []).length ? (p.ausente.length === 1 ? L(` · ausente no dia ${p.ausente[0]}`, ` · away on day ${p.ausente[0]}`) : L(` · ausente nos dias ${p.ausente.join(', ')}`, ` · away on days ${p.ausente.join(', ')}`)) : ''),
+      h('h3', { class: 'rec-nome' }, tx(p.nome)),
+      h('p', { class: 'rec-cap-tx' }, `${fmt(p.cap)} h/${L('dia', 'day')}${e.foco !== 1 ? ` × ${L('foco', 'focus')} ${fmt(e.foco, 2)} = ${fmt(util)} h ${L('úteis', 'usable')}` : ''}`,
+        (p.ausente || []).length ? (p.ausente.length === 1 ? L(` · ausente no dia ${p.ausente[0]}`, ` · away on day ${p.ausente[0]}`) : L(` · ausente nos dias ${p.ausente.join(', ')}`, ` · away on days ${p.ausente.join(', ')}`)) : ''),
+      h('p', { class: 'rec-sabe' }, h('span', { class: 'rec-rot' }, L('Sabe', 'Skills')), ...((p.habilidades || []).length ? p.habilidades.map(x0 => selo(x0)) : [selo('—')])),
       h('div', { class: 'lab-carta' }, svg),
       r.sobre[p.id].length ? h('p', { class: 'lab-erro' }, r.sobre[p.id].length === 1 ? L(`Sobrecarga no dia ${r.sobre[p.id][0]}`, `Overload on day ${r.sobre[p.id][0]}`) : L(`Sobrecarga nos dias ${r.sobre[p.id].join(', ')}`, `Overload on days ${r.sobre[p.id].join(', ')}`)) : null,
-      h('p', { class: 'rec-tarefas' }, tarefas.length ? tarefas.map(t => tx(t.nome)).join(' · ') : L('sem tarefas', 'no tasks')),
-      h('p', { class: 'lab-ajuda' }, L(`Utilização até o fim: ${pct(r.utilizacao[p.id])}`, `Utilisation to the end: ${pct(r.utilizacao[p.id])}`)),
+      h('p', { class: 'rec-tarefas' }, h('span', { class: 'rec-rot' }, L('Faz', 'Does')), ...(tarefas.length ? tarefas.map(t0 => selo(tx(t0.nome), 'on')) : [h('span', { class: 'lab-ajuda' }, L('sem tarefas', 'no tasks'))])),
+      h('p', { class: 'lab-ajuda rec-util' }, L(`Utilização até o fim: ${pct(r.utilizacao[p.id])}`, `Utilisation to the end: ${pct(r.utilizacao[p.id])}`)),
       tabelaAlt(rot, [L('Dia', 'Day'), L('Horas', 'Hours'), L('Situação', 'Status')], Array.from({ length: nDias }, (_, i) => i + 1).map(d => [String(d), fmt(carga[d]), (p.ausente || []).includes(d) ? L('ausente', 'away') : r.sobre[p.id].includes(d) ? L('sobrecarga', 'overload') : 'ok'])));
   });
   const tarefas = h('ul', { class: 'rec-lista' }, e.tarefas.map(t => {
@@ -593,7 +672,7 @@ function APARELHO_RECURSOS(e, disparar, ex, ui) {
     const habOk = !t.pessoa || (e.pessoas.find(p => p.id === t.pessoa)?.habilidades || []).includes(t.hab);
     return sanfona(ui, 'rec', t.id, { cls: `rec-tarefa${habOk ? '' : ' alerta'}`, aberta0: e.tarefas[0]?.id,
       cab: tx(t.nome),
-      resumo: [selo(t.pessoa ? nomeP(t.pessoa) : L('sem ninguém', 'nobody'), t.pessoa ? 'on' : ''), selo(L(`dias ${t.inicio}–${fimT}`, `days ${t.inicio}–${fimT}`)), !habOk ? selo(L('não sabe fazer', 'lacks the skill'), 'ruim') : null].filter(Boolean),
+      resumo: [selo(t.pessoa ? nomeP(t.pessoa) : L('sem ninguém', 'nobody'), t.pessoa ? 'on' : ''), selo(fimT === t.inicio ? L(`dia ${t.inicio}`, `day ${t.inicio}`) : L(`dias ${t.inicio}–${fimT}`, `days ${t.inicio}–${fimT}`)), !habOk ? selo(L('não sabe fazer', 'lacks the skill'), 'ruim') : null].filter(Boolean),
       corpo: () => [
         h('p', { class: 'lab-ajuda' }, `${nUn(t.dur, unidade)} · ${fmt(t.horas_dia)} h/${L('dia', 'day')} · ${L('pede', 'needs')} ${t.hab}`, (t.preds || []).length ? ` · ${L('depois de', 'after')} ${t.preds.map(id => tx(e.tarefas.find(x => x.id === id)?.nome) || id).join(', ')}` : '', ` · ${L('folga', 'float')} ${diasTx(r.folga[t.id] ?? 0)}`),
         pode(ex, 'atribuir') ? fichas(L('Quem faz', 'Who does it'), e.pessoas.map(p => [p.id, tx(p.nome), (p.habilidades || []).includes(t.hab) ? null : L('não sabe', 'no skill')]), t.pessoa || null,
@@ -671,9 +750,7 @@ function APARELHO_RISCOS(e, disparar, ex, ui) {
           verVme && v != null && tipo !== 'problema' ? `${z ? ' · ' : ''}VME ${rs(v0)}${x.resposta && v !== v0 ? ` → ${rs(v)} ${L('com a resposta', 'with the response')}` : ''}` : ''),
       ] });
   }));
-  return prancha(L('Registro e matriz de riscos', 'Risk register and matrix'),
-    h('div', { class: 'rk-mesa' }, matriz, h('div', {},
-      verVme || e.orcamento != null ? numeros(L('Exposição', 'Exposure'), [
+  const lado = [verVme || e.orcamento != null ? numeros(L('Exposição', 'Exposure'), [
         verVme ? [L('VME das ameaças sem resposta', 'EMV of threats, no response'), rs(c.vmeInicial)] : null,
         verVme ? [L('VME residual das ameaças', 'Residual EMV of threats'), rs(c.vmeResidual)] : null,
         [L('Custo das respostas', 'Cost of responses'), rs(c.custoRespostas)],
@@ -681,9 +758,13 @@ function APARELHO_RISCOS(e, disparar, ex, ui) {
         verVme ? [L('Exposição total (|VME residual| + custo)', 'Total exposure (|residual EMV| + cost)'), rs(c.exposicao), 'forte'] : null,
         verVme && c.oportunidades ? [L('VME das oportunidades', 'EMV of opportunities'), rs(c.oportunidades)] : null,
       ]) : null,
-      pode(ex, 'reserva') && (ex.permite || usaMeta(ex, 'reservaEntre')) ? (() => { const mx = escalaReais(ex, 'reservaEntre', Math.max(10000, Math.abs(c.vmeInicial || 0) * 1.5));
-        return alavanca(L('Reserva de contingência', 'Contingency reserve'), e.reserva, v => disparar({ a: 'reserva', v }), 'reserva', { max: mx, passo: passoRedondo(mx, ex, 'reservaEntre'), mostrar: rs }); })() : null)),
-    secao(L('Registro', 'Register'), itens));
+    pode(ex, 'reserva') && (ex.permite || usaMeta(ex, 'reservaEntre')) ? (() => { const mx = escalaReais(ex, 'reservaEntre', Math.max(10000, Math.abs(c.vmeInicial || 0) * 1.5));
+      return alavanca(L('Reserva de contingência', 'Contingency reserve'), e.reserva, v => disparar({ a: 'reserva', v }), 'reserva', { max: mx, passo: passoRedondo(mx, ex, 'reservaEntre'), mostrar: rs }); })() : null].filter(Boolean);
+  const registro = secao(L('Registro', 'Register'), itens);
+  // sem painel de exposição, o registro sobe para o lado da matriz (nada de meia prancha vazia)
+  return prancha(L('Registro e matriz de riscos', 'Risk register and matrix'),
+    lado.length ? h('div', { class: 'rk-mesa' }, matriz, h('div', { class: 'rk-lado' }, lado)) : null,
+    lado.length ? registro : h('div', { class: 'rk-mesa com-registro' }, matriz, registro));
 }
 
 // =================================================================== processo
@@ -708,35 +789,50 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
     linhaDe[x.id] = outro != null && linhaDe[outro] != null ? linhaDe[outro] : nLinhas++;
   }
   // letra do diagrama: ~13 px na tela (o SVG é desenhado na largura em que vai aparecer)
-  const larguraMax = estreito() ? Math.max(220, Math.min(360, (window.innerWidth || 390) - 88)) : 640, fs = estreito() ? 13.5 : 14, lh = fs + 2;
+  const larguraMax = estreito() ? Math.max(220, Math.min(360, (window.innerWidth || 390) - 88)) : 660, fs = estreito() ? 13.5 : 14, lh = fs + 2;
   const faixa = Math.min(170, (larguraMax - 4) / nR);
   const maxCar = Math.max(7, Math.floor((faixa - 12) / (fs * 0.56)));
   const quebra = (t, max, nmax = 4) => { const pal = String(t).split(/\s+/); const ls = ['']; for (const p of pal) { if ((ls.at(-1) + ' ' + p).trim().length > max && ls.at(-1)) ls.push(p); else ls[ls.length - 1] = (ls.at(-1) + ' ' + p).trim(); } return ls.length > nmax ? [...ls.slice(0, nmax - 1), `${ls.slice(nmax - 1).join(' ').slice(0, max - 1)}…`] : ls; };
-  const maxLinhas = Math.max(2, ...ativas.map(x => quebra(nomeE(x.id), maxCar).length));
+  const ehTarefa = x => !(x.tipo || 'tarefa').startsWith('evento') && !(x.tipo || '').startsWith('gateway');
+  const maxLinhas = Math.max(2, ...ativas.filter(ehTarefa).map(x => quebra(nomeE(x.id), maxCar).length));
   const raiaLinhas = Math.max(1, ...raias.map(r0 => quebra(tx(r0.nome), maxCar, 2).length));
-  const cab = 10 + raiaLinhas * lh, alt = Math.max(34 + 2 * lh, maxLinhas * lh + 12), passo = alt + 28;
-  const W = faixa * nR + 4, H = cab + passo * Math.max(1, nLinhas) + 6;
+  const cab = 10 + raiaLinhas * lh, alt = Math.max(34 + 2 * lh, maxLinhas * lh + 12), vao = 26;
+  // cada linha tem a altura do que leva: evento e losango (com o nome embaixo, inteiro) ocupam menos que uma tarefa,
+  // e assim as raias não sobram vazias embaixo
+  // raia larga (computador): o nome do evento ou do losango vai ao lado dele, e a linha fica baixinha
+  const aoLado = faixa >= 150, carLado = Math.max(7, Math.floor((faixa / 2 + 4) / (fs * 0.56)));
+  const linhasDe = x => quebra(nomeE(x.id), aoLado ? carLado : maxCar, 5);
+  const precisa = x => (ehTarefa(x) ? alt : aoLado ? Math.max(34, linhasDe(x).length * (lh - 1) + 8) : 32 + linhasDe(x).length * (lh - 1) + 6);
+  const altLinha = Array.from({ length: Math.max(1, nLinhas) }, (_, r0) => Math.max(30, ...ativas.filter(x => linhaDe[x.id] === r0).map(precisa)));
+  const topo = []; altLinha.reduce((y0, a0, i) => { topo[i] = y0; return y0 + a0 + vao; }, cab + vao / 2);
+  const W = faixa * nR + 4, H = topo.at(-1) + altLinha.at(-1) + vao / 2 + 4;
   // duas etapas na mesma linha e na mesma raia: uma vai um pouco para cada lado
   const desvio = x => { const mesma = ativas.filter(y => linhaDe[y.id] === linhaDe[x.id] && y.raia === x.raia); return mesma.length > 1 ? (mesma.indexOf(x) - 0.5) * faixa * 0.45 : 0; };
-  const centro = x => [faixa * posR(x.raia) + faixa / 2 + 2 + desvio(x), cab + passo * linhaDe[x.id] + passo / 2];
+  const centro = x => [faixa * posR(x.raia) + faixa / 2 + 2 + desvio(x), topo[linhaDe[x.id]] + altLinha[linhaDe[x.id]] / 2];
+  const cimaDe = x => (ehTarefa(x) ? centro(x)[1] - alt / 2 : aoLado ? centro(x)[1] - 16 : topo[linhaDe[x.id]]);
+  const baixoDe = x => (ehTarefa(x) ? centro(x)[1] + alt / 2 : aoLado ? centro(x)[1] + 14 : topo[linhaDe[x.id]] + precisa(x));
   const formas = ativas.map(x => {
-    const [cx, cy] = centro(x), tipo = x.tipo || 'tarefa';
+    const [cx, cy] = centro(x), tipo = x.tipo || 'tarefa', y0 = topo[linhaDe[x.id]];
     const larg = faixa - 8;
-    const linhasTx = quebra(nomeE(x.id), maxCar);
-    const texto = s('text', { x: cx, y: cy - ((linhasTx.length - 1) * lh) / 2 + fs * 0.35, class: 'bp-tx', 'font-size': fs, 'text-anchor': 'middle' }, linhasTx.map((l, i) => s('tspan', { x: cx, dy: i ? lh : 0 }, l)));
+    const linhasTx = ehTarefa(x) ? quebra(nomeE(x.id), maxCar) : linhasDe(x);
     let forma;
-    if (tipo.startsWith('evento')) forma = s('circle', { cx, cy: cy - alt / 2 + 15, r: 13, class: `bp-evento ${tipo}` });
-    else if (tipo.startsWith('gateway')) forma = s('g', {}, s('rect', { x: cx - 12, y: cy - alt / 2 + 4, width: 24, height: 24, class: 'bp-gateway', transform: `rotate(45 ${cx} ${cy - alt / 2 + 16})` }), s('text', { x: cx, y: cy - alt / 2 + 22, class: 'bp-sinal', 'text-anchor': 'middle' }, tipo === 'gateway_paralelo' ? '+' : '×'));
+    const fy = aoLado && !ehTarefa(x) ? cy - 16 : y0; // no lado, a figura fica no meio da linha
+    const fx = aoLado && !ehTarefa(x) ? cx - faixa / 2 + 26 : cx;
+    if (tipo.startsWith('evento')) forma = s('circle', { cx: fx, cy: fy + 15, r: 13, class: `bp-evento ${tipo}` });
+    else if (tipo.startsWith('gateway')) forma = s('g', {}, s('rect', { x: fx - 12, y: fy + 4, width: 24, height: 24, class: 'bp-gateway', transform: `rotate(45 ${fx} ${fy + 16})` }), s('text', { x: fx, y: fy + 22, class: 'bp-sinal', 'text-anchor': 'middle' }, tipo === 'gateway_paralelo' ? '+' : '×'));
     else forma = s('rect', { x: cx - larg / 2, y: cy - alt / 2, width: larg, height: alt, rx: 8, class: `bp-tarefa${e.paralelos.some(p => p.includes(x.id)) ? ' paralela' : ''}` });
-    const rotulo = tipo.startsWith('tarefa') ? texto : s('text', { x: cx, y: cy - alt / 2 + 32 + fs * 0.8, class: 'bp-tx', 'font-size': fs - 1, 'text-anchor': 'middle' }, linhasTx.slice(0, 2).map((l, i) => s('tspan', { x: cx, dy: i ? lh - 1 : 0 }, l)));
+    const rotulo = ehTarefa(x) ? s('text', { x: cx, y: cy - ((linhasTx.length - 1) * lh) / 2 + fs * 0.35, class: 'bp-tx', 'font-size': fs, 'text-anchor': 'middle' }, linhasTx.map((l, i) => s('tspan', { x: cx, dy: i ? lh : 0 }, l)))
+      : aoLado ? s('text', { x: fx + 22, y: cy - ((linhasTx.length - 1) * (lh - 1)) / 2 + fs * 0.35, class: 'bp-tx', 'font-size': fs - 1 }, linhasTx.map((l, i) => s('tspan', { x: fx + 22, dy: i ? lh - 1 : 0 }, l)))
+      : s('text', { x: cx, y: y0 + 32 + fs * 0.8, class: 'bp-tx', 'font-size': fs - 1, 'text-anchor': 'middle' }, linhasTx.map((l, i) => s('tspan', { x: cx, dy: i ? lh - 1 : 0 }, l)));
     return s('g', {}, forma, rotulo);
   });
   const setas = [];
   for (let r = 1; r < nLinhas; r++) {
     const de = ativas.filter(x => linhaDe[x.id] === r - 1), para = ativas.filter(x => linhaDe[x.id] === r);
     for (const a of de) for (const b of para) {
-      const [x1, y1] = centro(a), [x2, y2] = centro(b);
-      setas.push(s('path', { d: `M${x1},${y1 + alt / 2} C${x1},${y1 + passo / 2} ${x2},${y2 - passo / 2} ${x2},${y2 - alt / 2 - 2}`, class: `bp-seta${a.raia !== b.raia ? ' passagem' : ''}`, 'marker-end': 'url(#bp-ponta)' }));
+      const xDe = x => (aoLado && !ehTarefa(x) ? centro(x)[0] - faixa / 2 + 26 : centro(x)[0]);
+      const x1 = xDe(a), x2 = xDe(b), y1 = baixoDe(a), y2 = cimaDe(b) - 2, meio = (y1 + y2) / 2;
+      setas.push(s('path', { d: `M${x1},${y1} C${x1},${meio} ${x2},${meio} ${x2},${y2}`, class: `bp-seta${a.raia !== b.raia ? ' passagem' : ''}`, 'marker-end': 'url(#bp-ponta)' }));
     }
   }
   const faixas = raias.map((r0, k) => s('g', {}, vertical ? s('rect', { x: 2 + faixa * k, y: 0, width: faixa, height: H, class: `bp-raia r${k % 2}` }) : s('rect', { x: 0, y: 2 + faixa * k, width: W, height: faixa, class: `bp-raia r${k % 2}` }),
@@ -825,15 +921,25 @@ function APARELHO_CONTROLE(e, disparar, ex, ui) {
   for (let k = 0; k <= 4; k++) { const v = yMin + passoY * k; g.push(s('line', { x1: m.l, x2: W - m.r, y1: esc(v, yMin, yMax, H - m.b, m.t), y2: esc(v, yMin, yMax, H - m.b, m.t), class: 'eixo-grade' }), s('text', { x: m.l - 5, y: esc(v, yMin, yMax, H - m.b, m.t) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(v, v < 10 ? 1 : 0))); }
   const passoX = Math.max(1, Math.ceil(n / (estreito() ? 6 : 10)));
   for (let i = 0; i < n; i += passoX) g.push(s('text', { x: x(i), y: H - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, String(i + 1)));
-  if (e.espec) for (const [k, rot] of [['lse', L('meta', 'target')], ['lie', L('meta', 'target')]]) if (typeof e.espec[k] === 'number') g.push(s('line', { x1: m.l, x2: W - m.r, y1: y(e.espec[k]), y2: y(e.espec[k]), class: 'ctl-espec' }), s('text', { x: W - m.r - 2, y: y(e.espec[k]) - 4, class: 'eixo-tx espec', 'text-anchor': 'end' }, `${rot} ${fmt(e.espec[k] * por)}`));
+  // a série vem antes dos rótulos: eles procuram lugar sem encostar em ponto nem em traço
+  const ptsXY = vals.map((v, i) => [x(i), y(v)]);
+  const obst = [...caixasPontos(ptsXY, 7), ...caixasLinha(ptsXY)];
+  const lim = { x0: m.l + 2, y0: m.t - 2, x1: W - m.r, y1: H - m.b - 2 };
+  const rotLinha = (yy, t0, cls) => { const p0 = rotuloLivre([{ x: W - m.r - 2, y: yy - 5, anc: 'end' }, { x: W - m.r - 2, y: yy + 15, anc: 'end' }, { x: m.l + 4, y: yy - 5 }, { x: m.l + 4, y: yy + 15 },
+    { x: (m.l + W - m.r) / 2, y: yy - 5, anc: 'middle' }, { x: (m.l + W - m.r) / 2, y: yy + 15, anc: 'middle' }, { x: m.l + (W - m.l - m.r) * 0.25, y: yy - 5, anc: 'middle' }, { x: m.l + (W - m.l - m.r) * 0.75, y: yy + 15, anc: 'middle' }], t0, obst, lim);
+    return rotuloEl(p0, t0, cls); };
+  const rotulos = [];
+  if (e.espec) for (const [k, rot] of [['lse', L('meta', 'target')], ['lie', L('meta', 'target')]]) if (typeof e.espec[k] === 'number') { g.push(s('line', { x1: m.l, x2: W - m.r, y1: y(e.espec[k]), y2: y(e.espec[k]), class: 'ctl-espec' })); rotulos.push([y(e.espec[k]), `${rot} ${fmt(e.espec[k] * por)}`, 'espec']); }
   if (e.calculado) {
     g.push(s('line', { x1: m.l, x2: W - m.r, y1: y(c.centro), y2: y(c.centro), class: 'ctl-centro' }));
     if (Array.isArray(c.lsc)) { g.push(s('polyline', { points: vals.map((_, i) => `${x(i)},${y(lsc(i))}`).join(' '), class: 'ctl-limite' }), s('polyline', { points: vals.map((_, i) => `${x(i)},${y(lic(i))}`).join(' '), class: 'ctl-limite' })); }
     else { g.push(s('line', { x1: m.l, x2: W - m.r, y1: y(c.lsc), y2: y(c.lsc), class: 'ctl-limite' }), s('line', { x1: m.l, x2: W - m.r, y1: y(c.lic), y2: y(c.lic), class: 'ctl-limite' })); }
-    g.push(s('text', { x: m.l + 3, y: y(lsc(0)) - 4, class: 'eixo-tx lim' }, 'LSC'), s('text', { x: m.l + 3, y: y(lic(0)) + 13, class: 'eixo-tx lim' }, 'LIC'));
+    rotulos.unshift([y(lsc(0)), 'LSC', 'lim'], [y(lic(0)), 'LIC', 'lim']);
   }
-  g.push(s('polyline', { points: vals.map((v, i) => `${x(i)},${y(v)}`).join(' '), class: 'ctl-linha' }));
+  g.push(eixosMao(m.l, m.t, W - m.r, H - m.b));
+  g.push(s('polyline', { points: ptsXY.map(p0 => p0.join(',')).join(' '), class: 'ctl-linha' }));
   vals.forEach((v, i) => { const mk = e.marcados.includes(i + 1); g.push(mk ? s('path', { d: `M${x(i) - 6},${y(v) - 6} l12,12 m0,-12 l-12,12`, class: 'ctl-marcado' }) : s('circle', { cx: x(i), cy: y(v), r: 4, class: 'ctl-ponto' })); });
+  for (const [yy, t0, cls] of rotulos) g.push(rotLinha(yy, t0, cls));
   const nomeVal = e.tipo === 'i' ? (tx(e.unidade) || L('valor', 'value')) : e.tipo === 'u' ? L(`taxa${por !== 1 ? ` por ${fmt(por, 0)}` : ''}`, `rate${por !== 1 ? ` per ${fmt(por, 0)}` : ''}`) : L('proporção', 'proportion');
   const rot = L(`Gráfico de controle (${e.tipo === 'i' ? 'valores individuais' : e.tipo === 'u' ? 'u, taxa por unidade' : 'p, proporção'}) com ${n} pontos`, `Control chart (${e.tipo === 'i' ? 'individual values' : e.tipo === 'u' ? 'u, rate per unit' : 'p, proportion'}) with ${n} points`);
   const grafico = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L(`Gráfico de controle · ${nomeVal}`, `Control chart · ${nomeVal}`)),
@@ -868,7 +974,7 @@ function APARELHO_CONTROLE(e, disparar, ex, ui) {
     const rotP = L('Gráfico de Pareto: barras em ordem e linha do acumulado', 'Pareto chart: bars in order and cumulative line');
     ac = 0;
     pareto = secao(L('Pareto', 'Pareto'), h('figure', { class: 'lab-fig' },
-      h('div', { class: 'lab-carta' }, svgFig(rotP, Wp, Hp, [0, 0.5, 0.8, 1].map(f => s('g', {}, s('line', { x1: mp.l, x2: Wp - mp.r, y1: esc(f, 0, 1, Hp - mp.b, mp.t), y2: esc(f, 0, 1, Hp - mp.b, mp.t), class: f === 0.8 ? 'par-80' : 'eixo-grade' }), s('text', { x: Wp - mp.r + 4, y: esc(f, 0, 1, Hp - mp.b, mp.t) + 4, class: 'eixo-tx' }, pct(f)))),
+      h('div', { class: 'lab-carta' }, svgFig(rotP, Wp, Hp, eixosMao(mp.l, mp.t, Wp - mp.r, Hp - mp.b), [0, 0.5, 0.8, 1].map(f => s('g', {}, s('line', { x1: mp.l, x2: Wp - mp.r, y1: esc(f, 0, 1, Hp - mp.b, mp.t), y2: esc(f, 0, 1, Hp - mp.b, mp.t), class: f === 0.8 ? 'par-80' : 'eixo-grade' }), s('text', { x: Wp - mp.r + 4, y: esc(f, 0, 1, Hp - mp.b, mp.t) + 4, class: 'eixo-tx' }, pct(f)))),
         barras, s('polyline', { points: pts.join(' '), class: 'par-acum' }), pts.map(p0 => { const [a0, b0] = p0.split(','); return s('circle', { cx: a0, cy: b0, r: 3.5, class: 'par-ponto' }); }))),
       tabelaAlt(rotP, ['#', L('Categoria', 'Category'), e.paretoPor === 'custo' ? L('Custo', 'Cost') : L('Qtd.', 'Count'), L('Acum.', 'Cum.')], ordem.map((p, k) => { ac += peso(p); return [String(k + 1), tx(p.nome), e.paretoPor === 'custo' ? rs(peso(p)) : fmt(peso(p)), pct(ac / total)]; }))),
       h('ol', { class: 'par-lista' }, ordem.map((p, k) => papel(p.id, { tag: 'li', class: e.vitais.includes(p.id) ? 'vital' : '' },
@@ -878,13 +984,13 @@ function APARELHO_CONTROLE(e, disparar, ex, ui) {
   }
   const temGrafico = n > 0;
   return prancha(L('Gráfico de controle', 'Control chart'),
-    temGrafico ? numeros(L('Voz do processo', 'Voice of the process'), [
+    temGrafico ? numeros(L('Lousa: voz do processo', 'Slate: voice of the process'), [
       [L('Média', 'Mean'), e.calculado ? fmt(c.centro * por, 2) : '—'],
       e.tipo === 'i' ? [L('Amplitude móvel média', 'Average moving range'), e.calculado ? fmt(c.amMedia, 2) : '—'] : null,
       [L('Limite superior (LSC)', 'Upper limit (UCL)'), e.calculado ? (Array.isArray(c.lsc) ? L('muda com o volume', 'varies with volume') : fmt(c.lsc * por, 2)) : '—'],
       [L('Limite inferior (LIC)', 'Lower limit (LCL)'), e.calculado ? (Array.isArray(c.lic) ? L('muda com o volume', 'varies with volume') : fmt(c.lic * por, 2)) : '—'],
       e.tipo === 'i' && e.calculado ? [L('LSC das amplitudes', 'UCL of ranges'), fmt(c.lscAm, 2)] : null,
-    ]) : null,
+    ], { cls: 'lousa', vazio: L('falta calcular', 'not worked out') }) : null,
     temGrafico ? grafico : null,
     temGrafico ? h('div', { class: 'lab-acoes' }, pode(ex, 'calcular') ? btn(e.calculado ? L('Recalcular limites', 'Recalculate limits') : L('Calcular limites', 'Calculate limits'), () => disparar({ a: 'calcular' }), { class: 'forte', 'data-k': 'calc' }) : null) : null,
     temGrafico ? base : null, temGrafico ? pontos : null, regrasEl,
@@ -900,15 +1006,21 @@ function APARELHO_LINHA(e, disparar, ex, ui) {
   const H = m.t + m.b + linhaH * e.estacoes.length;
   const maxV = Math.max(e.demanda, ...c.est.map(s0 => s0.cap), e.ritmo || 0) * 1.1;
   const x = v => esc(v, 0, maxV, m.l, W - m.r);
-  const barras = e.estacoes.map((st, k) => { const ef = c.est[k]; const y0 = m.t + k * linhaH;
-    return s('g', {}, s('text', { x: m.l - 6, y: y0 + linhaH / 2 + 5, class: 'eixo-tx nome', 'text-anchor': 'end' }, String(tx(st.nome)).slice(0, estreito() ? 12 : 18)),
-      ef.paradas ? s('rect', { x: m.l, y: y0 + 6, width: x(ef.cap) - m.l, height: linhaH - 12, class: 'lin-perda' }) : null,
+  // a linha da demanda (e a do tambor) são obstáculos: o número da barra procura um lado livre
+  const obst = [{ x0: x(e.demanda) - 3, y0: m.t - 4, x1: x(e.demanda) + 3, y1: H - m.b + 4 }, ...(e.ritmo ? [{ x0: x(e.ritmo) - 3, y0: m.t - 4, x1: x(e.ritmo) + 3, y1: H - m.b + 4 }] : [])];
+  e.estacoes.forEach((st, k) => { const y0 = m.t + k * linhaH; obst.push({ x0: m.l, y0: y0 + 6, x1: x(c.est[k].cap), y1: y0 + linhaH - 6 }); });
+  const limL = { x0: m.l, y0: 0, x1: W - 2, y1: H };
+  const barras = e.estacoes.map((st, k) => { const ef = c.est[k]; const y0 = m.t + k * linhaH, yt = y0 + linhaH / 2 + 5, fim = x(ef.cap);
+    const lin = [x(e.demanda), e.ritmo ? x(e.ritmo) : -1].filter(v => v > fim - 2).sort((a, b) => a - b);
+    const pos = rotuloLivre([{ x: fim + 5, y: yt }, ...lin.map(v => ({ x: v + 7, y: yt })), { x: fim - 5, y: y0 + 2, anc: 'end' }], fmt(ef.ef), obst, limL);
+    return s('g', {}, s('text', { x: m.l - 6, y: yt, class: 'eixo-tx nome', 'text-anchor': 'end' }, String(tx(st.nome)).slice(0, estreito() ? 12 : 18)),
+      ef.paradas ? s('rect', { x: m.l, y: y0 + 6, width: fim - m.l, height: linhaH - 12, class: 'lin-perda' }) : null,
       s('rect', { x: m.l, y: y0 + 6, width: Math.max(1, x(ef.ef) - m.l), height: linhaH - 12, class: 'lin-cap' }),
-      s('text', { x: x(ef.cap) + 4, y: y0 + linhaH / 2 + 5, class: 'eixo-tx' }, fmt(ef.ef))); });
+      rotuloEl(pos, fmt(ef.ef))); });
   const rot = L(`Capacidade efetiva de cada estação comparada à demanda de ${fmt(e.demanda)} ${u}`, `Effective capacity of each station compared with demand of ${fmt(e.demanda)} ${u}`);
   const grafico = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L(`Capacidade × demanda (${u})`, `Capacity × demand (${u})`)),
-    h('div', { class: 'lab-carta' }, svgFig(rot, W, H, barras,
-      s('line', { x1: x(e.demanda), x2: x(e.demanda), y1: m.t - 4, y2: H - m.b + 4, class: 'lin-demanda' }), s('text', { x: x(e.demanda), y: H - 6, class: 'eixo-tx demanda', 'text-anchor': 'middle' }, L(`demanda ${fmt(e.demanda)}`, `demand ${fmt(e.demanda)}`)),
+    h('div', { class: 'lab-carta' }, svgFig(rot, W, H, eixosMao(m.l, m.t - 2, W - m.r, H - m.b + 2), barras,
+      s('line', { x1: x(e.demanda), x2: x(e.demanda), y1: m.t - 4, y2: H - m.b + 4, class: 'lin-demanda' }), s('text', { x: x(e.demanda), y: H - 6, class: 'eixo-tx demanda rot', 'text-anchor': 'middle' }, L(`demanda ${fmt(e.demanda)}`, `demand ${fmt(e.demanda)}`)),
       e.ritmo ? s('line', { x1: x(e.ritmo), x2: x(e.ritmo), y1: m.t - 4, y2: H - m.b + 4, class: 'lin-ritmo' }) : null)),
     h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-cap', 'aria-hidden': 'true' }), L('capacidade efetiva', 'effective capacity')), c.est.some(s0 => s0.paradas) ? h('li', {}, h('i', { class: 'leg-perda', 'aria-hidden': 'true' }), L('perdida em paradas', 'lost to stoppages')) : null,
       h('li', {}, h('i', { class: 'leg-demanda', 'aria-hidden': 'true' }), L('demanda', 'demand')), e.ritmo ? h('li', {}, h('i', { class: 'leg-ritmo', 'aria-hidden': 'true' }), L('ritmo de liberação (tambor)', 'release pace (drum)')) : null),
@@ -941,7 +1053,7 @@ function APARELHO_LINHA(e, disparar, ex, ui) {
       const paradas = r.horas.flatMap(hh => hh.parada.map((p, k) => (p ? s('rect', { x: xs(hh.h - 1) + 1, y: Hs - ms.b + 12 + k * 4, width: Math.max(2, xs(1) - xs(0) - 2), height: 3, class: 'sim-parada' }) : null)));
       const rotS = L(`Simulação de ${e.horas} horas: peças prontas acumuladas`, `${e.horas}-hour simulation: cumulative finished items`);
       grafSim = h('figure', { class: 'lab-fig' }, h('figcaption', {}, rotS),
-        h('div', { class: 'lab-carta' }, svgFig(rotS, Ws, Hs, [0, 0.5, 1].map(f => s('g', {}, s('line', { x1: ms.l, x2: Ws - ms.r, y1: ys(maxP * f), y2: ys(maxP * f), class: 'eixo-grade' }), s('text', { x: ms.l - 4, y: ys(maxP * f) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(maxP * f, 0)))),
+        h('div', { class: 'lab-carta' }, svgFig(rotS, Ws, Hs, eixosMao(ms.l, ms.t, Ws - ms.r, Hs - ms.b), [0, 0.5, 1].map(f => s('g', {}, s('line', { x1: ms.l, x2: Ws - ms.r, y1: ys(maxP * f), y2: ys(maxP * f), class: 'eixo-grade' }), s('text', { x: ms.l - 4, y: ys(maxP * f) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(maxP * f, 0)))),
           r.horas.map(hh => s('text', { x: xs(hh.h), y: Hs - ms.b + 10, class: 'eixo-tx', 'text-anchor': 'middle' }, hh.h % 2 === 0 || e.horas <= 8 ? `${hh.h}h` : '')), linhaIdeal, linhaReal, paradas)),
         h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-real', 'aria-hidden': 'true' }), L('prontas (simulado)', 'finished (simulated)')), h('li', {}, h('i', { class: 'leg-ideal', 'aria-hidden': 'true' }), L('sem paradas', 'with no stoppages')), h('li', {}, h('i', { class: 'leg-parada', 'aria-hidden': 'true' }), L('hora com parada (uma faixa por estação)', 'hour with a stoppage (one strip per station)'))),
         tabelaAlt(rotS, [L('Hora', 'Hour'), L('Prontas', 'Finished'), L('Na frente do gargalo', 'In front of the bottleneck'), L('Paradas', 'Stopped')], r.horas.map(hh => [String(hh.h), fmt(hh.produzido), fmt(hh.antesGargalo), hh.parada.map((p, k) => (p ? tx(e.estacoes[k].nome) : null)).filter(Boolean).join(', ') || '—'])));
@@ -969,14 +1081,28 @@ function APARELHO_FILA(e, disparar, ex, ui) {
   const r = M.calcular.fila(e), p = r.p;
   const instavel = !r.estavel;
   const cont = h('div', { class: 'fila-contador' }, contador(L('Atendentes no balcão', 'Servers at the counter'), e.c, v => disparar({ a: 'atendentes', n: v }), 'at', { min: pode(ex, 'atendentes') ? 1 : e.c, max: pode(ex, 'atendentes') ? e.max : e.c, mostrar: v => L(`${v} ${v === 1 ? 'atendente' : 'atendentes'}`, `${v} ${v === 1 ? 'server' : 'servers'}`) }));
-  // o balcão desenhado: atendentes e a fila de bonequinhos (até 12), só para dar a ideia do tamanho
-  const naFila = instavel ? 12 : Math.min(12, Math.round(r.lq));
-  const W = estreito() ? 320 : 560, H = 92;
+  // o balcão desenhado: atendentes atrás do balcão e a fila de gente recortada em papel (passageiros com mala,
+  // estivadores de boné), em pé no tablado do cais, só para dar a ideia do tamanho da fila
+  const W = estreito() ? 320 : 560, H = estreito() ? 96 : 108, chao = H - 12, esc0 = estreito() ? 1 : 1.3, sp = estreito() ? 22 : 30;
+  const xBalcao = W - 78, livre = instavel ? 30 : 16; // no instável, a seta e o aviso ficam no alto, acima das cabeças
+  const cabe = Math.max(1, Math.floor((xBalcao - 14 - livre) / sp));
+  const naFila = instavel ? cabe : Math.min(cabe, Math.round(r.lq));
+  const corpo = 'M-7,-29 Q0,-32 7,-29 L9.5,-13 L6,-13 L5.5,-9 L5,0 L1.2,0 L0.6,-11 L-0.6,-11 L-1.2,0 L-5,0 L-5.5,-9 L-6,-13 L-9.5,-13 Z';
+  const gente = (k, x0, cls, escala = 1) => { const tipo = k % 3; // 0 passageira com mala, 1 estivador de boné, 2 passageiro com sacola
+    return s('g', { class: `fila-pessoa ${cls} t${tipo}`, transform: `translate(${x0} ${chao}) scale(${escala})` },
+      s('path', { d: corpo }), s('circle', { cx: 0, cy: -36, r: 6 }),
+      tipo === 1 ? s('path', { class: 'bone', d: 'M-6.5,-38 Q0,-46 6.5,-38 L10,-37 L-6.5,-37 Z' }) : null,
+      tipo === 0 ? s('g', { class: 'mala' }, s('rect', { x: 9, y: -13, width: 9, height: 12, rx: 1.5 }), s('path', { d: 'M11.5,-13 v-3 h4 v3', fill: 'none' })) : null,
+      tipo === 2 ? s('rect', { class: 'mala', x: -14, y: -20, width: 6, height: 9, rx: 1 }) : null); };
+  const nAt = Math.min(e.c, 4);
   const balcao = svgFig(instavel ? L('Balcão: a fila não para de crescer', 'Counter: the queue keeps growing') : L(`Balcão com ${e.c} atendentes e cerca de ${fmt(r.lq)} pessoas na fila, em média`, `Counter with ${e.c} servers and about ${fmt(r.lq)} people queuing on average`), W, H,
-    s('rect', { x: W - 70, y: 6, width: 60, height: H - 12, rx: 6, class: 'fila-balcao' }),
-    Array.from({ length: Math.min(e.c, 8) }, (_, k) => s('circle', { cx: W - 40, cy: 16 + k * ((H - 30) / Math.max(1, Math.min(e.c, 8) - 1 || 1)), r: 7, class: 'fila-atendente' })),
-    Array.from({ length: naFila }, (_, k) => s('g', { class: 'fila-pessoa' }, s('circle', { cx: W - 92 - k * 22, cy: H / 2 - 10, r: 6 }), s('rect', { x: W - 99 - k * 22, y: H / 2 - 2, width: 14, height: 20, rx: 5 }))),
-    instavel ? s('text', { x: 12, y: H / 2 + 5, class: 'eixo-tx alerta' }, '… →') : null);
+    s('rect', { x: 0, y: chao, width: W, height: H - chao, class: 'fila-tablado' }),
+    Array.from({ length: nAt }, (_, k) => gente(1, xBalcao + 14 + k * (44 / Math.max(1, nAt - 1 || 1)), 'atendente', esc0)),
+    s('rect', { x: xBalcao, y: chao - 34 * esc0 + 6, width: 70, height: 34 * esc0 - 6, class: 'fila-balcao' }), s('rect', { x: xBalcao - 3, y: chao - 34 * esc0, width: 76, height: 7, class: 'fila-balcao-tampo' }),
+    e.c > nAt ? s('text', { x: xBalcao + 35, y: chao - 12, class: 'eixo-tx fila-n', 'text-anchor': 'middle' }, `×${e.c}`) : null,
+    Array.from({ length: naFila }, (_, k) => gente(k, xBalcao - 16 - k * sp, 'cliente', esc0)),
+    instavel ? s('g', { class: 'fila-cresce' }, s('text', { x: 10, y: 16, class: 'eixo-tx alerta rot' }, L('a fila só cresce', 'it keeps growing')),
+      s('path', { d: `M${estreito() ? 150 : 210},${H - 12 - 48 * esc0 - 6} L14,${H - 12 - 48 * esc0 - 6} m8,-6 l-8,6 l8,6`, class: 'fila-seta' })) : null);
   // curva de espera × ocupação (com c atendentes): por que 90% ocupado é perigoso
   const Wc = estreito() ? 320 : 560, Hc = 190, mc = { l: 42, r: 12, t: 10, b: 30 };
   const pts = [];
@@ -988,8 +1114,17 @@ function APARELHO_FILA(e, disparar, ex, ui) {
     h('div', { class: 'lab-carta' }, svgFig(rotC, Wc, Hc,
       [0.3, 0.5, 0.7, 0.9, 1].map(v => s('g', {}, s('line', { x1: xc(v), x2: xc(v), y1: mc.t, y2: Hc - mc.b, class: 'eixo-grade' }), s('text', { x: xc(v), y: Hc - 10, class: 'eixo-tx', 'text-anchor': 'middle' }, pct(v)))),
       [0, maxW / 2, maxW].map(v => s('text', { x: mc.l - 5, y: yc(v) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, `${fmt(v, 0)}′`)),
+      eixosMao(mc.l, mc.t, Wc - mc.r, Hc - mc.b),
       s('polyline', { points: pts.map(([a, b]) => `${xc(a)},${yc(b)}`).join(' '), class: 'fila-curva' }),
-      r.estavel ? s('circle', { cx: xc(Math.max(0.3, r.rho)), cy: yc(r.wqMin), r: 6, class: 'fila-agora' }) : s('text', { x: Wc - mc.r - 4, y: mc.t + 14, class: 'eixo-tx alerta', 'text-anchor': 'end' }, L(`agora: ${pct(r.rho)}, instável`, `now: ${pct(r.rho)}, unstable`)))),
+      (() => { // o "agora" procura lugar longe da curva
+        const obstC = caixasLinha(pts.map(([a, b]) => [xc(a), yc(b)])), limC = { x0: mc.l + 2, y0: mc.t, x1: Wc - mc.r, y1: Hc - mc.b - 4 };
+        if (r.estavel) { const cx = xc(Math.max(0.3, r.rho)), cy = yc(r.wqMin); obstC.push(...caixasPontos([[cx, cy]], 8));
+          const t0 = L(`agora: ${pct(r.rho)}`, `now: ${pct(r.rho)}`);
+          const pos = rotuloLivre([{ x: cx - 10, y: cy - 10, anc: 'end' }, { x: cx + 10, y: cy - 10 }, { x: cx - 10, y: cy + 20, anc: 'end' }, { x: cx + 10, y: cy + 20 }, { x: mc.l + 8, y: mc.t + 14 }], t0, obstC, limC);
+          return s('g', {}, s('circle', { cx, cy, r: 6, class: 'fila-agora' }), rotuloEl(pos, t0)); }
+        const t0 = L(`agora: ${pct(r.rho)}, instável →`, `now: ${pct(r.rho)}, unstable →`);
+        const pos = rotuloLivre([{ x: mc.l + 8, y: mc.t + 14 }, { x: xc(0.6), y: mc.t + 14, anc: 'middle' }, { x: xc(0.75), y: mc.t + 30, anc: 'end' }], t0, obstC, limC);
+        return rotuloEl(pos, t0, 'alerta'); })())),
     tabelaAlt(rotC, [L('Ocupação', 'Utilisation'), L('Espera média (min)', 'Average wait (min)')], pts.filter((_, i) => i % 10 === 0 || i === pts.length - 1).map(([a, b]) => [pct(a), fmt(b, 1)])));
   const melhorias = e.melhorias.length && pode(ex, 'aplicar') ? secao(L('Melhorias possíveis', 'Possible improvements'), h('ul', { class: 'lab-cartoes' }, e.melhorias.map(mh => { const on = e.aplicadas.includes(mh.id);
     return papel(mh.id, { tag: 'li', class: on ? 'feito' : '' }, h('p', { class: 'qd-texto' }, tx(mh.nome)),
@@ -1008,7 +1143,7 @@ function APARELHO_FILA(e, disparar, ex, ui) {
       const bw = (Ws - ms.l - ms.r) / q.amostras.length;
       const rotS = L(`Um dia sorteado: pessoas na fila a cada 15 minutos, durante ${e.horas} horas`, `A random day: people queuing every 15 minutes, over ${e.horas} hours`);
       g = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Fila ao longo do dia (simulado)', 'Queue through the day (simulated)')),
-        h('div', { class: 'lab-carta' }, svgFig(rotS, Ws, Hs, [0, mx].map(v => s('text', { x: ms.l - 4, y: esc(v, 0, mx, Hs - ms.b, ms.t) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, String(v))),
+        h('div', { class: 'lab-carta' }, svgFig(rotS, Ws, Hs, eixosMao(ms.l, ms.t, Ws - ms.r, Hs - ms.b), [0, mx].map(v => s('text', { x: ms.l - 4, y: esc(v, 0, mx, Hs - ms.b, ms.t) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, String(v))),
           q.amostras.map((a, i) => s('rect', { x: ms.l + i * bw + 0.5, y: esc(a.fila, 0, mx, Hs - ms.b, ms.t), width: Math.max(1, bw - 1), height: Hs - ms.b - esc(a.fila, 0, mx, Hs - ms.b, ms.t), class: 'fila-barra' })),
           q.amostras.filter(a => a.min % 120 === 0).map(a => s('text', { x: ms.l + (a.min / 15) * bw, y: Hs - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, `${a.min / 60}h`)))),
         tabelaAlt(rotS, [L('Minuto', 'Minute'), L('Na fila', 'Queuing')], q.amostras.map(a => [String(a.min), String(a.fila)])));
@@ -1049,10 +1184,12 @@ function APARELHO_PAINEL(e, disparar, ex, ui) {
       numeros(L('Os dados do projeto', 'The project data'), [
         [L('VP · valor planejado', 'PV · planned value'), rs(e.vp)], [L('VA · valor agregado', 'EV · earned value'), rs(e.va)], [L('CR · custo real', 'AC · actual cost'), rs(e.cr)], [L('ONT · orçamento no término', 'BAC · budget at completion'), rs(e.ont)]]),
       e.campos.includes('ent') ? h('p', { class: 'lab-ajuda' }, L('Para o ENT, use: ', 'For the EAC, use: '), L(...FORMULA_ENT[e.formula])) : null,
+      // a planilha de papel pautado do escritório do porto: uma linha por conta, a resposta escrita na pauta
+      h('div', { class: 'pn-planilha' }, h('p', { class: 'pn-planilha-tit', 'aria-hidden': 'true' }, L('Planilha de valor agregado', 'Earned value worksheet')),
       h('ul', { class: 'pn-campos' }, e.campos.map(cp => { const v = e.valores[cp]; const ok = P.campoOk(e, cp);
-        return papel(cp, { tag: 'li', class: `pn-campo${v != null ? (ok ? ' ok' : ' nao') : ''}` },
+        return h('li', { class: `pn-campo${v != null ? (ok ? ' ok' : ' nao') : ''}` },
           pode(ex, 'preencher') ? campoNum(L(...NOMES_CAMPO[cp]), v != null ? fmt(v, 4) : '', val => disparar({ a: 'preencher', campo: cp, v: lerNum(val) }), `cp-${cp}`, { largura: 'medio' }) : h('p', {}, L(...NOMES_CAMPO[cp])),
-          v != null ? h('p', { class: ok ? 'lab-ok' : 'lab-erro-tx' }, ok ? L('Confere.', 'Checks out.') : L('Ainda não confere: refaça a conta.', 'Doesn\'t check out yet: redo the sum.')) : null); })));
+          v != null ? h('p', { class: ok ? 'lab-ok pn-confere' : 'lab-erro-tx pn-refaz' }, ok ? L('Confere', 'Checks out') : L('Ainda não confere: refaça a conta.', 'Doesn\'t check out yet: redo the sum.')) : null); }))));
     if (e.periodos.length) {
       const W = estreito() ? 330 : 580, H = 210, m = { l: 56, r: 12, t: 12, b: 28 };
       const n = e.periodos.length, maxV = Math.max(e.ont || 0, ...e.periodos.flatMap(p => [p.vp, p.va, p.cr].filter(v => typeof v === 'number'))) * 1.05;
@@ -1060,7 +1197,7 @@ function APARELHO_PAINEL(e, disparar, ex, ui) {
       const serie = (k, cls) => { const pts = e.periodos.map((p, i) => [i, p[k]]).filter(([, v]) => typeof v === 'number'); return pts.length ? s('polyline', { points: pts.map(([i, v]) => `${x(i)},${y(v)}`).join(' '), class: `pn-${cls}` }) : null; };
       const rot = L('Curva S: valor planejado, valor agregado e custo real acumulados por período', 'S-curve: cumulative planned value, earned value and actual cost by period');
       curva = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Curva S (acumulado)', 'S-curve (cumulative)')),
-        h('div', { class: 'lab-carta' }, svgFig(rot, W, H, [0, 0.5, 1].map(f => s('g', {}, s('line', { x1: m.l, x2: W - m.r, y1: y(maxV * f), y2: y(maxV * f), class: 'eixo-grade' }), s('text', { x: m.l - 5, y: y(maxV * f) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(maxV * f / 1000, 0) + L(' mil', 'k')))),
+        h('div', { class: 'lab-carta' }, svgFig(rot, W, H, eixosMao(m.l, m.t, W - m.r, H - m.b), [0, 0.5, 1].map(f => s('g', {}, s('line', { x1: m.l, x2: W - m.r, y1: y(maxV * f), y2: y(maxV * f), class: 'eixo-grade' }), s('text', { x: m.l - 5, y: y(maxV * f) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(maxV * f / 1000, 0) + L(' mil', 'k')))),
           e.periodos.map((p, i) => s('text', { x: x(i), y: H - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, tx(p.rot) || String(i + 1))),
           e.ont ? s('line', { x1: m.l, x2: W - m.r, y1: y(e.ont), y2: y(e.ont), class: 'pn-ont' }) : null, serie('vp', 'vp'), serie('va', 'va'), serie('cr', 'cr'))),
         h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-vp', 'aria-hidden': 'true' }), L('VP', 'PV')), h('li', {}, h('i', { class: 'leg-va', 'aria-hidden': 'true' }), L('VA', 'EV')), h('li', {}, h('i', { class: 'leg-cr', 'aria-hidden': 'true' }), L('CR', 'AC')), e.ont ? h('li', {}, h('i', { class: 'leg-ont', 'aria-hidden': 'true' }), L('ONT', 'BAC')) : null),

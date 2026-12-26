@@ -100,7 +100,7 @@
 .lab-cartao.feito { background: var(--papel-creme), var(--lab-bom-cl); background-blend-mode: multiply; }
 .lab-cartoes { list-style: none; margin: 0; padding: 10px 0 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
 .lab-cartoes > li > p:first-child { margin-top: 0; }
-.qd-texto { margin: 0; font-weight: 700; overflow-wrap: anywhere; line-height: 1.3; }
+.qd-texto { margin: 0; font-weight: 700; overflow-wrap: break-word; line-height: 1.3; }
 .qd-texto small { font-weight: 400; color: var(--lab-txt); }
 
 /* ---------- botões de papelão (os mesmos do jogo: papel com a espessura do papelão por baixo) ---------- */
@@ -130,7 +130,7 @@
 .lab-ficha.on::before { width: 14px; height: 14px; left: 8px; margin-top: -7px; background: radial-gradient(circle at 35% 30%, #6d8fb8, var(--marinho) 70%); box-shadow: 0 1px 1px rgba(0, 0, 0, .45); }
 .lab-ficha small, .lab-carimbo small { font: 700 .8rem var(--sans); color: var(--lab-txt); }
 .lab-ficha.on small { color: #1b2a40; }
-.lab-ficha-tx { overflow-wrap: anywhere; }
+.lab-ficha-tx { overflow-wrap: break-word; }
 /* o carimbo: tinta azul-marinho de borda dupla. Solto, é o carimbo em cima da mesa; escolhido, fica carimbado no papel (amarelo) */
 .lab-escolha-carimbo .lab-fichas { gap: 10px 12px; }
 .lab-carimbo { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; min-width: 64px; padding: 6px 12px; cursor: pointer;
@@ -159,14 +159,14 @@
 .lab-mm[disabled] { opacity: .45; cursor: not-allowed; box-shadow: 0 1px 0 var(--kraft-esc); }
 .lab-contador-v { min-width: 5.2em; flex: 0 1 auto; min-height: 44px; display: inline-grid; place-items: center; padding: 0 10px; font: 800 1.05rem/1.1 var(--titulo); color: var(--marinho); text-align: center;
   background: var(--papel-creme), #fbf6e8; box-shadow: inset 0 2px 3px rgba(23, 32, 46, .28); border-radius: 2px; font-variant-numeric: tabular-nums; }
-.lab-contador-v.vazio { color: var(--lab-txt); font-weight: 700; }
+.lab-contador-v.sem-valor { color: var(--lab-txt); font-weight: 700; }
 
 /* alavanca: um trilho cavado no papelão e o puxador azul-marinho */
 .lab-alavancas { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
 .lab-alavanca { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--canto); background: var(--lab-papel); box-shadow: var(--sombra-baixa); }
 .lab-alavanca .lab-escolha-rot { margin: 0; }
 .lab-alavanca-v { font: 800 1.2rem var(--titulo); color: var(--marinho); font-variant-numeric: tabular-nums; }
-.lab-alavanca-v.vazio { font: 700 .95rem var(--sans); color: var(--lab-txt); }
+.lab-alavanca-v.sem-valor { font: 700 .95rem var(--sans); color: var(--lab-txt); }
 .lab-alavanca-linha { display: flex; align-items: center; gap: 10px; }
 .lab-alavanca input[type=range] { flex: 1; min-width: 0; height: 44px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .lab-alavanca input[type=range]::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--papelao), var(--kraft); box-shadow: inset 0 2px 3px rgba(23, 32, 46, .45); }
@@ -196,7 +196,7 @@
 /* sanfona: a linha do registro é um cartão; o cabeçalho abre e fecha; o resumo vai em selinhos */
 .lab-sanfona { padding: 0; }
 .lab-sanfona-cab { display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 6px 10px; align-items: center; width: 100%; min-height: 52px; padding: 14px 14px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: inherit; }
-.lab-sanfona-tit { grid-column: 1; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.lab-sanfona-tit { grid-column: 1; font-weight: 700; line-height: 1.3; overflow-wrap: break-word; }
 .lab-sanfona-resumo { grid-column: 1; display: flex; flex-wrap: wrap; gap: 6px; }
 .lab-sanfona-seta { grid-column: 2; grid-row: 1 / span 2; width: 10px; height: 10px; border-right: 2.5px solid var(--marinho); border-bottom: 2.5px solid var(--marinho); transform: rotate(45deg); justify-self: center; }
 .lab-sanfona.aberta .lab-sanfona-seta { transform: rotate(-135deg); }
@@ -334,14 +334,6 @@
 .gantt-id { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-right: 6px; padding: 0 4px; border-radius: 1px; background: var(--marinho); color: var(--creme); font-size: .8rem; }
 .gantt-linha.critica .gantt-id { background: var(--lab-ruim); }
 .gantt-info { font-size: .84rem; color: var(--tinta); }
-.gantt-trilho { min-width: 0; }
-.gantt-svg { display: block; width: 100%; height: 26px; }
-.gantt-barra { fill: var(--azul); stroke: var(--marinho); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.gantt-barra.critica { fill: var(--lab-ruim); }
-.gantt-barra.tirada { fill: none; stroke-dasharray: 4 3; }
-.gantt-marco { fill: var(--amarelo); stroke: var(--marinho); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.gantt-folga { fill: rgba(79, 127, 174, .22); stroke: var(--azul); stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
-.gantt-prazo { stroke: var(--lab-ruim); stroke-width: 2; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
 .gantt-acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
 .gantt-acoes:empty { display: none; }
 .leg-critica { background: var(--lab-ruim); }
@@ -391,7 +383,7 @@
 .rk-casa.z-baixa { background: var(--papel-creme), var(--lab-bom-cl); background-blend-mode: multiply; }
 .rk-casa.z-media { background: var(--papel-amarelo), var(--lab-am-cl); }
 .rk-casa.z-alta { background: var(--papel-creme), #e9c2ad; background-blend-mode: multiply; }
-.rk-z { position: absolute; top: 2px; left: 4px; font-size: .75rem; font-weight: 800; color: var(--marinho); }
+
 /* os itens são alfinetes de cabeça redonda espetados na casa */
 .rk-alfinete { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font: 800 .75rem var(--sans);
   background: radial-gradient(circle at 35% 30%, #c86a4b, var(--lab-ruim) 60%); box-shadow: 1px 2px 0 rgba(23, 32, 46, .45); }
@@ -407,7 +399,7 @@
 
 /* ---------- processo ---------- */
 .bp-fig .lab-carta { padding: 6px; }
-.bp-fig .lab-svg { max-height: none; max-width: 640px; margin: 0 auto; }
+.bp-fig .lab-svg { max-height: none; max-width: 660px; margin: 0 auto; }
 .bp-raia.r0 { fill: rgba(248, 242, 226, .7); stroke: var(--marinho); stroke-width: 1; }
 .bp-raia.r1 { fill: rgba(239, 180, 47, .14); stroke: var(--marinho); stroke-width: 1; }
 .bp-raia-tx { fill: var(--marinho); font-weight: 800; font-family: var(--sans); }
@@ -604,8 +596,6 @@
 .contraste .lab-cartao::before { display: none; }
 
 /* riscos sem painel de exposição: a matriz fica do tamanho dela, sem meia prancha vazia ao lado */
-.rk-mesa > div:empty { display: none; }
-.rk-mesa:has(> div:empty) { grid-template-columns: minmax(0, 400px); }
 /* as palavras do caso, quando descem para dentro do laboratório no celular */
 .lab .nota-mais > summary { display: flex; align-items: center; min-height: 44px; }
 /* avisos soltos numa seção da prancha também vão numa tira de papel (nunca texto direto no papelão) */
@@ -632,5 +622,183 @@
 @media (max-width: 1020px) { .foco-corpo:has(.lab.travado) { padding-bottom: 190px; } }
 .lab-campo > * { min-width: 0; }
 .lab-campo { grid-template-columns: minmax(0, 1fr); }
-/* texto dos cartões quebra entre sílabas, nunca no meio de uma letra qualquer */
-.qd-texto, .qd-pegar, .eap-pegar, .lab-sanfona-tit { overflow-wrap: break-word; hyphens: auto; }
+
+/* =====================================================================================================================
+   Rodada 3: gráficos no material e acabamento
+   ===================================================================================================================== */
+/* o SVG das texturas e filtros (laboratorio.js, garantirDefs): existe na página, mas não ocupa lugar nem aparece */
+.lab-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+/* item 18: nada de hifenização automática no laboratório (rótulos, títulos, botões, cartões); palavra longa demais
+   desce inteira e só quebra se não couber de jeito nenhum */
+.lab, .lab * { hyphens: manual; -webkit-hyphens: manual; }
+.lab h2, .lab h3, .lab-btn, .lab-ficha, .lab-carimbo, .lab-escolha-rot, .lab-campo label, .qd-col-tit, .lab-selo, .lab-num dt, .lab-legenda li, figcaption { hyphens: none; -webkit-hyphens: none; overflow-wrap: break-word; }
+
+/* ---------- item 35: traço de nanquim, eixos a lápis, barras de papel recortado ---------- */
+.lab-svg .eixo-grade { stroke: rgba(30, 53, 83, .16); stroke-dasharray: 1 3; stroke-linecap: round; }
+.lab-svg .eixo-mao path { fill: none; stroke: var(--lapis); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lab-svg .eixo-tx { font-family: var(--titulo); }
+/* rótulos soltos no gráfico: um halo de papel por baixo das letras (o lugar já foi escolhido sem colisão) */
+.lab-svg .eixo-tx.rot { paint-order: stroke; stroke: #f6efdc; stroke-width: 4px; stroke-linejoin: round; font-weight: 800; }
+.ctl-linha, .ctl-centro, .ctl-limite, .ctl-espec, .pn-vp, .pn-va, .pn-cr, .pn-ont, .fila-curva, .sim-real, .sim-ideal, .par-acum, .par-80, .lin-demanda, .lin-ritmo, .rec-cap, .bp-seta, .fila-seta { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ctl-linha { stroke-width: 2.2; }
+.ctl-ponto, .par-ponto { stroke-width: 1.8; }
+.ctl-base { fill: url(#lab-pap-amarelo) #efb42f; opacity: .32; }
+/* barras e áreas: papel recortado com textura e sombra de papel colado */
+.lin-cap, .rec-barra, .par-barra, .fila-barra, .cfd-faixa, .vsm-trabalho, .vsm-espera, .vsm-lote { filter: url(#lab-recorte); stroke: none; }
+.lin-cap, .rec-barra, .par-barra, .fila-barra, .vsm-trabalho { fill: url(#lab-pap-azul) var(--azul); }
+.rec-barra.sobre, .vsm-lote { fill: url(#lab-pap-ferrugem) var(--lab-ruim); opacity: 1; }
+.par-barra.vital, .vsm-espera { fill: url(#lab-pap-amarelo) var(--amarelo); }
+.lin-perda { fill: url(#lab-pap-ferrugem) var(--lab-ruim); opacity: .28; stroke: none; filter: url(#lab-recorte); }
+.rec-ausente { fill: url(#lab-pap-ferrugem) var(--lab-ruim); opacity: .16; }
+.cfd-faixa.f0 { fill: url(#lab-pap-marinho) #1e3553; } .cfd-faixa.f1 { fill: url(#lab-pap-azul) #4f7fae; } .cfd-faixa.f2 { fill: url(#lab-pap-amarelo) #efb42f; }
+.cfd-faixa.f3 { fill: url(#lab-pap-kraft) #c49a66; } .cfd-faixa.f4 { fill: url(#lab-pap-ceu) #9bbbd8; } .cfd-faixa.f5 { fill: url(#lab-pap-sepia) #8f6c49; }
+.lab-legenda i { background-image: var(--grao); background-size: 120px; }
+.leg-cap, .leg-real, .leg-va, .leg-trabalho { background-color: var(--azul); background-image: url(../img/papel-azul.webp); background-size: 160px; }
+.leg-demanda, .leg-ont, .leg-espera, .leg-base { background-color: var(--amarelo); background-image: url(../img/papel-amarelo.webp); background-size: 160px; }
+.leg-critica { background-color: var(--lab-ruim); }
+
+/* ---------- item 25 e 26: o Gantt em tiras de papel; marcos inteiros; régua até depois do fim ---------- */
+.gantt-trilho { min-width: 0; }
+.gantt-faixa { position: relative; height: 28px; margin: 0 9px 0 0;
+  background: repeating-linear-gradient(90deg, rgba(30, 53, 83, .13) 0 1px, transparent 1px var(--passo, 20%)); }
+.gantt-faixa > span { position: absolute; top: 4px; height: 20px; }
+.gantt-barra { min-width: 5px; border-radius: 2px 3px 2px 4px; background: url(../img/papel-azul.webp) 0 0 / 200px, var(--azul);
+  box-shadow: inset 0 0 0 1.5px rgba(30, 53, 83, .55), 1px 2px 0 rgba(58, 42, 31, .3), 0 3px 4px -1px rgba(23, 32, 46, .35); clip-path: polygon(0 4%, 3% 0, 97% 2%, 100% 0, 99% 96%, 96% 100%, 2% 98%, 0 100%); }
+.gantt-barra.critica { background: var(--grao) 0 0 / 160px, var(--lab-ruim); }
+.gantt-barra.tirada { background: transparent; box-shadow: inset 0 0 0 2px var(--marinho); clip-path: none; outline: 2px dashed rgba(30, 53, 83, .5); outline-offset: -2px; }
+.gantt-folga { top: 9px !important; height: 10px !important; background: repeating-linear-gradient(135deg, rgba(79, 127, 174, .35) 0 3px, transparent 3px 6px); border: 1.5px dashed var(--azul); border-radius: 2px; }
+.gantt-marco { top: 7px !important; width: 15px; height: 15px !important; margin-left: -7.5px; transform: rotate(45deg); background: url(../img/papel-amarelo.webp) 0 0 / 120px, var(--amarelo);
+  box-shadow: inset 0 0 0 1.5px var(--marinho), 2px 2px 2px rgba(23, 32, 46, .35); }
+.gantt-prazo { top: -4px !important; height: 36px !important; width: 0; border-left: 2.5px dashed var(--lab-ruim); margin-left: -1px; }
+.gantt-regua { margin-right: 9px; }
+@media (max-width: 600px) { .gantt-faixa, .gantt-regua { margin-right: 6px; margin-left: 8px; } }
+
+/* ---------- itens 23 e 24: a fila de gente de papel no tablado do cais ---------- */
+.fila-tablado { fill: url(#lab-pap-kraft) var(--kraft); filter: url(#lab-recorte); }
+.fila-balcao { fill: url(#lab-pap-sepia) #8f6c49; filter: url(#lab-recorte); }
+.fila-balcao-tampo { fill: url(#lab-pap-marinho) var(--marinho); filter: url(#lab-recorte); }
+.fila-pessoa { filter: url(#lab-recorte); stroke: none; }
+.fila-pessoa > path, .fila-pessoa > circle { fill: url(#lab-pap-azul) var(--azul); }
+.fila-pessoa.t1 > path, .fila-pessoa.t1 > circle { fill: url(#lab-pap-marinho) var(--marinho); }
+.fila-pessoa.t2 > path, .fila-pessoa.t2 > circle { fill: url(#lab-pap-sepia) #8f6c49; }
+.fila-pessoa .bone { fill: url(#lab-pap-amarelo) var(--amarelo) !important; }
+.fila-pessoa .mala, .fila-pessoa .mala rect { fill: url(#lab-pap-amarelo) var(--amarelo); }
+.fila-pessoa .mala path { stroke: var(--marinho); stroke-width: 1.4; }
+.fila-pessoa.atendente > path, .fila-pessoa.atendente > circle { fill: url(#lab-pap-marinho) var(--marinho); }
+.fila-n { fill: var(--creme); font-weight: 800; }
+.fila-seta { fill: none; stroke: var(--lab-ruim); stroke-width: 2.5; }
+.fila-desenho .lab-svg { max-height: 150px; }
+.fila-topo { grid-template-columns: minmax(0, 1fr); }
+.fila-topo > .fila-contador { justify-self: start; }
+.fila-desenho { margin: 7px; }
+
+/* ---------- item 34: a lousa do porto (controle) e a planilha pautada (painel) ---------- */
+.lab-numeros.lousa { background: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, .06), transparent 60%), var(--grao) 0 0 / 300px, #23332f;
+  box-shadow: inset 0 0 0 6px #8f6c49, inset 0 0 0 8px #5f4630, 0 3px 0 #5f4630, var(--sombra-baixa); padding: 22px 22px 16px; color: #f3efe3; }
+.lab-numeros.lousa::before { display: none; }
+.lab-numeros.lousa .lab-numeros-tit { color: #f3efe3; font-family: var(--titulo); }
+.lab-numeros.lousa .lab-num { border-top: 2px dashed rgba(243, 239, 227, .35); }
+.lab-numeros.lousa .lab-num dt { color: #e4dfd0; }
+.lab-numeros.lousa .lab-num dd { color: #fbf7ea; }
+.lab-num.sem-valor dd { font: italic 700 .98rem/1.3 var(--sans); color: var(--lab-txt); }
+.lab-numeros.lousa .lab-num.sem-valor dd { color: #e8d9a8; font-style: italic; letter-spacing: .02em; }
+.pn-planilha { position: relative; margin-top: 12px; padding: 14px 16px 10px 54px; border-radius: 2px; color: var(--marinho);
+  background: linear-gradient(90deg, transparent 40px, rgba(156, 58, 30, .5) 40px 42px, transparent 42px), var(--papel-creme), var(--creme); box-shadow: var(--sombra-baixa); }
+.pn-planilha::before { content: ""; position: absolute; left: 14px; top: 14px; bottom: 14px; width: 12px;
+  background: radial-gradient(circle, #8f6c49 0 4px, transparent 4.5px) 0 0 / 12px 46px repeat-y; opacity: .7; }
+.pn-planilha-tit { margin: 0 0 6px; font: 800 1.05rem/1.3 var(--titulo); color: var(--marinho); border-bottom: 3px double rgba(30, 53, 83, .5); padding-bottom: 6px; }
+.pn-planilha .pn-campos { padding: 0; gap: 0; grid-template-columns: minmax(0, 1fr); }
+.pn-planilha .pn-campo { padding: 10px 0 8px; border-bottom: 1px solid rgba(79, 127, 174, .45); background: none; box-shadow: none; }
+.pn-planilha .pn-campo.ok, .pn-planilha .pn-campo.nao { background: none; box-shadow: none; }
+.pn-planilha .lab-campo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: end; gap: 4px 14px; }
+.pn-planilha .lab-campo label { margin: 0; font: 700 .92rem/1.3 var(--sans); }
+.pn-planilha .lab-num-linha { gap: 10px; }
+.lab-aparelho .pn-planilha input[type=text] { background: transparent; box-shadow: inset 0 -2px 0 var(--marinho); border-radius: 0; padding: 6px 4px 2px; font: italic 700 1.12rem var(--titulo); }
+.lab-aparelho .pn-planilha input[type=text]:focus-visible { background: rgba(239, 180, 47, .18); }
+.pn-planilha .lab-btn { min-width: 44px; padding: 0 10px; border: 2px solid var(--marinho); outline: 1px solid var(--marinho); outline-offset: -5px; border-radius: 3px; background: transparent;
+  box-shadow: none; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; transform: rotate(-2deg); }
+.pn-planilha .lab-btn:active:not([disabled]) { transform: rotate(-2deg) translateY(1px); box-shadow: none; }
+.pn-confere { justify-self: end; display: inline-block; margin: 6px 0 0; padding: 2px 10px; border: 2.5px solid var(--lab-bom); border-radius: 3px; font: 800 .85rem var(--titulo); letter-spacing: .08em; text-transform: uppercase; color: var(--lab-bom); transform: rotate(-4deg); }
+.pn-refaz { margin: 6px 0 0; font-size: .92rem; }
+.pn-campo { display: grid; }
+@media (max-width: 600px) {
+  .pn-planilha { padding: 12px 10px 8px 34px; background: linear-gradient(90deg, transparent 24px, rgba(156, 58, 30, .5) 24px 26px, transparent 26px), var(--papel-creme), var(--creme); }
+  .pn-planilha::before { left: 6px; width: 10px; }
+  .pn-planilha .lab-campo { grid-template-columns: minmax(0, 1fr); }
+  .lab-numeros.lousa { padding: 18px 14px 12px; }
+}
+
+/* ---------- item 36: cada tipo de papel com a sua fixação (fita, clipe, alfinete ou nada) ---------- */
+/* clipe de metal: no registro (riscos, processo, tarefas), nas estimativas e nos indicadores */
+.lab-sanfona::before, .eap-est-linha::before, .pn-ind::before, .rk-fig::before { content: ""; position: absolute; top: -15px; left: auto; right: 52px; width: 11px; height: 26px; margin: 0;
+  background: none; border: 2.2px solid #6c7887; border-radius: 6px; transform: rotate(-6deg); opacity: 1; box-shadow: 1px 1px 0 rgba(23, 32, 46, .25); pointer-events: none; }
+.lab-sanfona::after, .eap-est-linha::after, .pn-ind::after, .rk-fig::after { content: ""; position: absolute; top: -10px; right: 55px; width: 5px; height: 16px; border: 2px solid #6c7887; border-bottom: 0; border-radius: 4px 4px 0 0; transform: rotate(-6deg); pointer-events: none; }
+.rk-fig { position: relative; }
+.rk-fig::before { right: 16px; } .rk-fig::after { right: 19px; }
+.rk-fig > figcaption { padding-right: 24px; }
+/* alfinete: as estações da linha, as fichas das pessoas e as mudanças possíveis */
+.lin-estacao::before, .rec-pessoa::before, .qd-mudanca::before { top: -12px; left: 50%; width: 30px; height: 30px; margin-left: -15px; background: url(../img/alfinete.webp) center / 30px no-repeat; transform: none; filter: drop-shadow(2px 2px 1px rgba(23, 32, 46, .35)); opacity: 1; }
+.lin-estacao:nth-child(even)::before, .rec-pessoa:nth-child(even)::before { background-image: url(../img/alfinete-azul.webp); }
+/* sem fixação: cartões do quadro (soltos na coluna), peças da árvore (penduradas no barbante), Pareto e campos */
+.qd-cartao::before, .eap-no::before, .eap-solta::before, .par-lista > li::before, .pn-campo::before { display: none; }
+.qd-cartao { border-radius: 1px 2px 6px 1px; box-shadow: 0 1px 0 rgba(58, 42, 31, .25), 2px 4px 5px -2px rgba(23, 32, 46, .35); }
+.qd-cartao::after { content: ""; position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; background: linear-gradient(135deg, transparent 50%, rgba(58, 42, 31, .16) 50%); border-radius: 0 0 6px 0; pointer-events: none; }
+
+/* ---------- item 20: estações da linha uma por faixa, sem buracos entre os cartões ---------- */
+.lin-estacoes { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.lin-estacao { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: 8px 18px; padding-top: 18px; }
+.lin-estacao > :not(.lin-melhorias) { grid-column: 1; }
+.lin-estacao > .lin-melhorias { grid-column: 2; grid-row: 1 / span 4; margin: 0; }
+.lin-estacao > .lab-btn { justify-self: start; }
+.lin-estacao:not(:has(.lin-melhorias)) { grid-template-columns: minmax(0, 1fr) auto; }
+.lin-estacao:not(:has(.lin-melhorias)) > .lab-btn { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.lin-melhorias li:first-child { border-top: 0; padding-top: 0; }
+@media (max-width: 600px) {
+  .lin-estacao, .lin-estacao:not(:has(.lin-melhorias)) { grid-template-columns: minmax(0, 1fr); }
+  .lin-estacao > .lin-melhorias, .lin-estacao:not(:has(.lin-melhorias)) > .lab-btn { grid-column: 1; grid-row: auto; }
+  .lin-melhorias li:first-child { border-top: 1px dashed rgba(30, 53, 83, .35); padding-top: 8px; }
+}
+
+/* ---------- itens 29 a 31: riscos ---------- */
+.rk-mesa { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.rk-mesa.com-registro { grid-template-columns: minmax(230px, .78fr) minmax(0, 1.22fr); }
+.rk-mesa.com-registro > .rk-fig { position: sticky; top: 90px; }
+.rk-lado { display: grid; gap: 16px; align-content: start; }
+.rk-z { position: absolute; top: 3px; left: 5px; font: 800 1.05rem/1 var(--titulo); color: var(--marinho); }
+.rk-casa { min-height: 44px; }
+@media (max-width: 900px) { .rk-mesa, .rk-mesa.com-registro { grid-template-columns: minmax(0, 1fr); } .rk-mesa.com-registro > .rk-fig { position: relative; top: 0; } }
+@media (max-width: 600px) { .rk-z { font-size: .92rem; top: 2px; left: 3px; } }
+
+/* ---------- item 38: a ficha de cada pessoa com espaço ---------- */
+.rec-pessoa { display: grid; gap: 8px; padding: 18px 16px 14px; }
+.rec-pessoa > * { margin: 0; }
+.rec-pessoa .lab-carta { margin: 6px 7px; }
+.rec-nome { font: 800 1.12rem/1.2 var(--titulo); color: var(--marinho); }
+.rec-cap-tx { font-size: .92rem; color: var(--lab-txt); }
+.rec-sabe, .rec-tarefas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 400; }
+.rec-rot { font: 700 .88rem var(--sans); color: var(--marinho); margin-right: 2px; }
+.rec-tarefas .lab-selo { white-space: normal; }
+.rec-util { font-size: .9rem; }
+.rec-pessoas { gap: 26px; }
+
+/* ---------- item 33: quadro no celular com uma coluna larga ---------- */
+@media (max-width: 600px) {
+  .qd-col.bandeja.monte .qd-lista, .qd-monte .qd-lista { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .qd-pegar { padding: 12px 12px 10px; font-size: .95rem; }
+}
+
+/* ---------- itens 5, 29 e 32: a faixa do lugar no alto de uma missão com laboratório ---------- */
+/* a faixa mostra o quadro do lugar inteiro (sem cortar o alto) e o chão embaixo; quem está no caso fica em pé no chão */
+.foco-corpo:has(.lab) .faixa-cena .faixa-lugar { height: auto; aspect-ratio: 2.75 / 1; object-position: 50% 32%; }
+.foco-corpo:has(.lab) .faixa-cena .faixa-bicho { bottom: 6%; height: 66%; }
+.foco-corpo:has(.lab) .faixa-cena::after { content: ""; position: absolute; left: 5%; bottom: 4.5%; width: 17%; height: 5%; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(23, 32, 46, .38), rgba(23, 32, 46, 0) 70%); pointer-events: none; }
+/* riscos: o Davi desce do farol e fica na ilha, entre o farol e o quadro, com a sombra no chão */
+.foco-corpo:has(.lab) .faixa-cena:has(img[src*="lugar-05"]) .faixa-bicho { left: 21%; bottom: 8%; height: 56%; }
+.foco-corpo:has(.lab) .faixa-cena:has(img[src*="lugar-05"])::after { left: 20.5%; bottom: 7%; width: 14%; }
+@media (max-width: 760px) {
+  .foco-corpo:has(.lab) .faixa-cena .faixa-lugar { height: auto; aspect-ratio: 2.75 / 1; }
+  .foco-corpo:has(.lab) .faixa-cena .faixa-bicho { height: 64%; }
+}
+.contraste .lab-cartao::after, .contraste .rk-fig::before, .contraste .rk-fig::after { display: none; }
