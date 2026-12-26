@@ -54,8 +54,9 @@ def farol(x, base, alt=230, k=1.0):
     s.append(camada(f'<rect x="{x - 36 * k}" y="{top - 8 * k}" width="{72 * k}" height="{10 * k}" fill="{MARINHO}"/>'
                     f'<rect x="{x - 20 * k}" y="{top - 44 * k}" width="{40 * k}" height="{36 * k}" fill="{AMARELO}"/>'
                     f'<path d="M{x - 26 * k} {top - 44 * k} L{x} {top - 66 * k} L{x + 26 * k} {top - 44 * k}Z" fill="{MARINHO}"/>', 3))
-    # facho: papel vegetal amarelo, translúcido
-    s.append(f'<g opacity=".38">{camada(p(f"M{x + 14 * k} {top - 26 * k} L{x + 260 * k} {top - 120 * k} L{x + 250 * k} {top + 30 * k}Z", mix(AMARELO, CREME, .4)), 1)}</g>')
+    # facho: papel vegetal amarelo, translúcido, virado para dentro da baía (inteiro dentro da maquete, sem ser
+    # cortado pela moldura)
+    s.append(f'<g opacity=".38">{camada(p(f"M{x - 14 * k} {top - 26 * k} L{x - 190 * k} {top - 96 * k} L{x - 182 * k} {top + 20 * k}Z", mix(AMARELO, CREME, .4)), 1)}</g>')
     return "".join(s)
 
 
@@ -268,9 +269,8 @@ def porto(w=1600, h=1000, com_bichos=True, celular=False):
     """A maquete inteira. No celular (800x1000) a mesma maquete recomposta na vertical."""
     s = []
     # 1. a carta náutica da baía pregada atrás, como céu do diorama
-    terra = [f"M-20 {h * .12} C{w * .08} {h * .1} {w * .16} {h * .2} {w * .13} {h * .3} C{w * .1} {h * .38} {w * .02} {h * .4} -20 {h * .42}Z",
-             f"M{w + 20} {h * .2} C{w * .93} {h * .2} {w * .88} {h * .28} {w * .9} {h * .36} C{w * .92} {h * .42} {w * .97} {h * .42} {w + 20} {h * .44}Z"]
-    s.append(carta_nautica(w, h, seed=5, terra=terra, rosa=(w * .36, h * .13, 50 if not celular else 44, MARINHO, -8), grade=120, sondagens=70))
+    # sem as manchas de terra nas bordas: no recorte da abertura elas viravam arcos cortados pela moldura
+    s.append(carta_nautica(w, h, seed=5, rosa=(w * .36, h * .13, 50 if not celular else 44, MARINHO, -8), grade=120, sondagens=70))
     # título de carta no canto
     s.append(f'<g filter="url(#imp)" font-family="Fraunces" fill="{SEPIA}"><text x="{w * .5}" y="{h * .06:.0f}" text-anchor="middle" font-weight="800" font-size="{20 if not celular else 18}" letter-spacing="4" opacity=".7">BAÍA DE LUMA</text>'
              f'<text x="{w * .5}" y="{h * .06 + 20:.0f}" text-anchor="middle" font-weight="600" font-size="12" letter-spacing="2" opacity=".6">sondagens em metros</text></g>')
@@ -320,8 +320,9 @@ def porto(w=1600, h=1000, com_bichos=True, celular=False):
     if com_bichos:
         # a mesma escala para os três (bichos.ESCALA): o filhote bem menor que a lontra, o pelicano menor que o armazém
         K = .6
-        s.append(por(bichos.iara("corpo"), 640, 616, K * bichos.ESCALA["iara"]))
-        s.append(por(bichos.otter("corpo"), 900, 618, K))
+        # a capitã de pé, cabeça erguida (pose feliz), com o comprimento de uma lontra
+        s.append(por(bichos.iara("feliz"), 590, 616, K * bichos.ESCALA["iara"]))
+        s.append(por(bichos.otter("corpo"), 960, 618, K))
         s.append(por(bichos.davi("corpo"), 1270, 616, K * bichos.ESCALA["davi"]))
     # 9. defeitos da maquete: fita segurando a água, cola, canto amassado
     s.append(mesa_base(w, h, 952))
@@ -352,8 +353,8 @@ def _porto_celular(w, h, com_bichos):
     s.append(cabeco(40, 646) + cabeco(770, 646))
     if com_bichos:
         K = .5
-        s.append(por(bichos.iara("corpo"), 130, 656, K * bichos.ESCALA["iara"]))
-        s.append(por(bichos.otter("corpo"), 440, 658, K))
+        s.append(por(bichos.iara("feliz"), 150, 656, K * bichos.ESCALA["iara"]))
+        s.append(por(bichos.otter("corpo"), 470, 658, K))
         s.append(por(bichos.davi("corpo"), 700, 656, K * bichos.ESCALA["davi"]))
     s.append(barquinho(330, 960, .6))
     s.append(fita(20, 940, 110, 26, 6, seed=3) + fita(680, 944, 120, 26, -8, seed=4))

@@ -67,10 +67,10 @@ const T = {
   en: {
     titulo: 'Project and process management, as a game · Otter.ops',
     voltarCf: 'Back to Code Fauna', ajustes: 'Settings', fechar: 'Close', idioma: 'Language', inicio: 'Home',
-    lead: 'Luma port is getting a new pier and needs someone to coordinate it: scope, schedule, risks, queues and bottlenecks. With Otter the otter, you make the calls in real port cases, where a mistake sinks no ship, one step at a time.',
+    lead: 'The port of Luma is getting a new pier and needs someone to coordinate it: scope, schedule, risks, queues and bottlenecks. With Otter the otter, you make the calls in real port cases, where a mistake sinks no ship, one step at a time.',
     comecar: 'Start the journey', continuar: 'Continue', continuarMissao: 'Continue: {m}', proximaMissao: 'Next mission:', primeiraVez: 'The first mission takes one minute.',
     xp: 'XP', nivel: 'Level', sequencia: 'Day streak', meta: 'Weekly goal', metaDias: '{a} of {b} days', semMeta: 'Set a goal',
-    estante: 'The Luma port chart', estanteTx: 'Each place in the port is a world with three missions. There are 12 places in 4 parts of 3; the last mission of each part is a challenge. Finish all three missions and the place lights up on the map.', leadCurto: 'Real port cases: plan, prioritise and unblock the flow, with no fear of mistakes.', estanteCurto: 'Each place is a world with three missions. Follow the string route.',
+    estante: 'The chart of the port of Luma', estanteTx: 'Each place in the port is a world with three missions. There are 12 places in 4 parts of 3; the last mission of each part is a challenge. Finish all three missions and the place lights up on the map.', leadCurto: 'Real port cases: plan, prioritise and unblock the flow, with no fear of mistakes.', estanteCurto: 'Each place is a world with three missions. Follow the string route.',
     ato: 'Part {n}', mundo: 'World {n}', missoesDe: '{a} of {b} missions', travado: 'Finish world {n} to open', aberto: 'Open', completo: 'Complete',
     gavetas: 'On the harbour office shelf', revisao: 'Review', revisaoTx: '{n} questions for today', revisaoNada: 'Nothing for today', diario: 'Tips notebook', diarioTx: '{n} tips written down',
     conquistas: 'Badges', conquistasTx: '{a} of {b} badges', certificado: 'Certificate', certificadoTx: '{a}/{b} missions + final project', jaSei: 'I know a bit', jaSeiTx: 'Quick test per part',
@@ -93,7 +93,7 @@ const T = {
     quemIara: 'Captain Iara, harbour master',
     rodape: 'Otter.ops is part of Code Fauna. Free and open source.', privacidade: 'Privacy', termosUso: 'Terms of use', ementa: 'Syllabus', codigo: 'Code on GitHub',
     erroCarregar: 'Could not open the game. Try reloading the page.', semArmazenamento: 'This browser won\'t let us save progress. You can play, but it is lost when you close it.',
-    nivelNome1: 'Otter on the quay', nivelNome2: 'Warehouse otter', nivelNome3: 'Crane otter', nivelNome4: 'Lighthouse otter', nivelNome5: 'Dock otter', nivelNome6: 'Site-master otter', nivelNome7: 'Otter of Luma port',
+    nivelNome1: 'Otter on the quay', nivelNome2: 'Warehouse otter', nivelNome3: 'Crane otter', nivelNome4: 'Lighthouse otter', nivelNome5: 'Dock otter', nivelNome6: 'Site-master otter', nivelNome7: 'Otter of the port of Luma',
   },
 };
 

@@ -99,14 +99,14 @@ M.append(missao("m07a", 7, L("O mapa do balcão", "Mapping the counter"), "otter
       "pode_remover": ["conf"],
       "pode_paralelo": [["pesar", "boleto"]]},
      [meta(L("Pôr as etapas na **ordem real**, com os dois gateways paralelos em volta dos ramos", "Put the steps in their **real order**, with both parallel gateways around the branches"), ["ordemCerta"]),
-      meta(L("Lead time de até **50 min** (hoje, em fila única, passa de 70)", "Lead time of at most **50 min** (today, in a single line, it's over 70)"), ["leadAte", 50]),
+      meta(L("Tempo de atravessamento (lead time) de até **50 min** (hoje, em fila única, passa de 70)", "Lead time of at most **50 min** (today, in a single line, it's over 70)"), ["leadAte", 50]),
       meta(L("Não tirar a **conferência de documentos**", "Don't remove the **document check**"), ["removido", "conf"], nao=True,
            alerta=L("sem conferência, o pedido incompleto só aparece na balança ou no barco: o tempo ganho volta como retrabalho.", "without the check, an incomplete order only shows up at the weighbridge or on the boat: the time saved comes back as rework."))],
      [{"a": "ordenar", "ordem": ["ini", "conf", "comp", "div", "pesar", "boleto", "jun", "lib", "fim"]}, {"a": "paralelo", "x": "pesar", "b": "boleto"}],
-     L("Em fila única, o lead time soma tudo: 16 (conferir) + 23 (pesar) + 24 (boleto) + 8 (liberar) = **71 min**. Com pesagem e boleto em paralelo, a junção espera o ramo mais lento: 16 + máx(23; 24) + 8 = **48 min**. Tirar a conferência daria 55 min e ainda não chegaria lá; e o pedido incompleto seguiria em frente. Repare que agora o ramo do boleto (24 min) é que manda: encurtar a pesagem não muda mais nada.",
+     L("Em fila única, o tempo de atravessamento soma tudo: 16 (conferir) + 23 (pesar) + 24 (boleto) + 8 (liberar) = **71 min**. Com pesagem e boleto em paralelo, a junção espera o ramo mais lento: 16 + máx(23; 24) + 8 = **48 min**. Tirar a conferência daria 55 min e ainda não chegaria lá; e o pedido incompleto seguiria em frente. Repare que agora o ramo do boleto (24 min) é que manda: encurtar a pesagem não muda mais nada.",
        "In a single line, lead time adds everything: 16 (check) + 23 (weigh) + 24 (slip) + 8 (release) = **71 min**. With weighing and the slip in parallel, the join waits for the slower branch: 16 + max(23; 24) + 8 = **48 min**. Removing the check would give 55 min and still not get there; and the incomplete order would carry on. Notice that the slip branch (24 min) now rules: shortening weighing changes nothing any more."),
      [L("Primeiro a ordem: o que precisa acontecer antes de saber se a documentação está completa? Onde ficam os dois gateways paralelos?", "Order first: what must happen before you know whether the documents are complete? Where do the two parallel gateways go?"),
-      L("Depois, ponha “Pesar a carga” e “Emitir boleto” em paralelo e olhe o lead time: a junção conta o maior dos dois ramos.", "Then put “Weigh the cargo” and “Issue payment slip” in parallel and watch the lead time: the join counts the longer of the two branches.")],
+      L("Depois, ponha “Pesar a carga” e “Emitir boleto” em paralelo e olhe o tempo de atravessamento: a junção conta o maior dos dois ramos.", "Then put “Weigh the cargo” and “Issue payment slip” in parallel and watch the lead time: the join counts the longer of the two branches.")],
      apoio=L("Convenção do aparelho: entre os dois gateways paralelos, liste primeiro o ramo da balança e depois o do financeiro.", "Device convention: between the two parallel gateways, list the weighbridge branch first and then the finance branch."),
      permite=["ordenar", "paralelo", "remover", "restaurar"])],
   escolha(L("Na Clínica do Bairro, o médico só revê o paciente quando o exame de sangue (laboratório da própria clínica) e o raio X (feito por um centro de imagem de outra empresa) estiverem prontos. Como fica no BPMN?", "At the Neighbourhood Clinic, the doctor only sees the patient again once the blood test (the clinic's own lab) and the X-ray (done by an imaging centre run by another company) are both ready. How does it look in BPMN?"),
@@ -125,7 +125,7 @@ M.append(missao("m07a", 7, L("O mapa do balcão", "Mapping the counter"), "otter
      [(L("Deixa passar o primeiro ramo que chegar e descarta os outros, para o processo andar mais rápido", "Lets the first branch to arrive through and discards the others, so the process moves faster"), False, L("Isso descreveria um comportamento de corrida, não a junção paralela.", "That would describe a race, not a parallel join.")),
       (L("Escolhe um dos ramos de acordo com uma condição escrita na seta de saída", "Picks one of the branches according to a condition written on the outgoing arrow"), False, L("Escolher por condição é papel do gateway exclusivo.", "Choosing by condition is the exclusive gateway's job.")),
       (L("Espera todos os ramos que foram abertos chegarem e só então segue em frente", "Waits for every branch that was opened to arrive, and only then moves on"), True, L("Isso: ele sincroniza os ramos.", "Right: it synchronises the branches."))],
-     L("A junção paralela sincroniza: o processo só continua quando todos os ramos abertos terminaram. Por isso o lead time conta o ramo mais lento.", "The parallel join synchronises: the process only continues when every opened branch is done. That's why lead time counts the slowest branch."),
+     L("A junção paralela sincroniza: o processo só continua quando todos os ramos abertos terminaram. Por isso o tempo de atravessamento conta o ramo mais lento.", "The parallel join synchronises: the process only continues when every opened branch is done. That's why lead time counts the slowest branch."),
      [L("Pense na carga que precisa de pesagem e boleto.", "Think of the cargo that needs weighing and a slip."), L("Junção paralela sincroniza.", "A parallel join synchronises.")]),
    escolha(L("Por que fazer o SIPOC antes do diagrama BPMN?", "Why do a SIPOC before the BPMN diagram?"),
      [(L("Para fixar começo, fim, entradas, saídas e clientes antes de escolher o nível de detalhe", "To pin the start, end, inputs, outputs and customers before choosing the level of detail"), True, L("Isso: ele delimita o que entra no mapa.", "Right: it scopes what goes on the map.")),
@@ -142,12 +142,12 @@ M.append(missao("m07b", 7, L("28 minutos de trabalho, 190 de espera", "28 minute
   L("O **mapa do fluxo de valor** acompanha **um pedido** do começo ao fim e separa três tempos:\n"
     "- **Tempo de processo** (de toque): alguém está de fato trabalhando no pedido.\n"
     "- **Espera**: o pedido está parado numa pilha, numa fila do sistema, aguardando assinatura.\n"
-    "- **Lead time**: do pedido do cliente até a entrega, isto é, processo + espera. É o que o cliente sente.\n"
+    "- **Tempo de atravessamento** (lead time): do pedido do cliente até a entrega, isto é, processo + espera. É o que o cliente sente.\n"
     "Cada etapa é classificada do ponto de vista do cliente:\n"
     "- **Valor**: muda o serviço na direção do que o cliente quer, ele pagaria por isso e sai certo na primeira vez.\n"
     "- **Necessária sem valor**: exigida por lei, contrato ou controle de risco. Não se apaga; se reduz e se simplifica.\n"
     "- **Desperdício**: pode sumir sem que o cliente perca nada (redigitar, procurar, carimbar vias que ninguém lê).\n"
-    "A **eficiência do ciclo do processo** = tempo das etapas de valor ÷ lead time. Em escritórios e balcões ela costuma ficar abaixo de 10%: quase todo o tempo é espera. Por isso, acelerar quem já trabalha rende pouco; atacar a espera rende muito. A eficiência é um diagnóstico, não uma meta: ela até cai quando o trabalho de valor fica mais rápido.\n"
+    "A **eficiência do ciclo do processo** = tempo das etapas de valor ÷ tempo de atravessamento. Em escritórios e balcões ela costuma ficar abaixo de 10%: quase todo o tempo é espera. Por isso, acelerar quem já trabalha rende pouco; atacar a espera rende muito. A eficiência é um diagnóstico, não uma meta: ela até cai quando o trabalho de valor fica mais rápido.\n"
     "A qualidade entra no mapa pelo **%C&A** (% completo e preciso): a fração dos pedidos que a etapa **seguinte** recebe sem precisar corrigir, completar ou perguntar. Quem mede é quem recebe. O **%C&A acumulado** é o produto dos %C&A de todas as etapas: a chance de um pedido atravessar o processo sem nenhuma correção. Seis etapas de 95% dão só 73,5%.\n"
     "Espera também aparece como **estoque**: pela Lei de Little, uma pilha de 24 pedidos numa etapa que despacha 12 por hora são 2 horas de espera.",
     "The **value stream map** follows **one order** from start to finish and separates three times:\n"
@@ -161,15 +161,15 @@ M.append(missao("m07b", 7, L("28 minutos de trabalho, 190 de espera", "28 minute
     "**Process cycle efficiency** = time of value steps ÷ lead time. In offices and service counters it's usually below 10%: almost all the time is waiting. That's why speeding up people who are already working pays little; attacking waits pays a lot. Efficiency is a diagnosis, not a target: it even drops when value work gets faster.\n"
     "Quality enters the map through **%C&A** (percent complete and accurate): the share of orders the **next** step receives without having to correct, complete or ask. Whoever receives measures it. **Rolled %C&A** is the product of every step's %C&A: the chance an order crosses the process with no correction at all. Six steps at 95% give only 73.5%.\n"
     "Waiting also shows up as **inventory**: by Little's Law, a pile of 24 orders at a step that ships 12 per hour is 2 hours of waiting."),
-  [termo(L("Lead time", "Lead time"), L("Do pedido do cliente até a entrega: tempo de processo mais espera.", "From the customer's request to delivery: process time plus waiting.")),
-   termo(L("Eficiência do ciclo do processo", "Process cycle efficiency"), L("Tempo das etapas de valor dividido pelo lead time.", "Time of value-adding steps divided by lead time.")),
+  [termo(L("Tempo de atravessamento (lead time)", "Lead time"), L("Do pedido do cliente até a entrega: tempo de processo mais espera.", "From the customer's request to delivery: process time plus waiting.")),
+   termo(L("Eficiência do ciclo do processo", "Process cycle efficiency"), L("Tempo das etapas de valor dividido pelo tempo de atravessamento.", "Time of value-adding steps divided by lead time.")),
    termo(L("%C&A", "%C&A"), L("Percentual do trabalho que a etapa seguinte recebe completo e preciso, sem correção.", "Share of work the next step receives complete and accurate, with no correction.")),
    termo(L("Necessária sem valor", "Necessary non-value"), L("Etapa que o cliente não paga, mas que lei, contrato ou risco exigem; reduz-se, não se apaga.", "A step the customer doesn't pay for but law, contract or risk require; reduce it, don't delete it."))],
-  [numero(L("Com a medição da semana, qual é a **eficiência do ciclo** (tempo das etapas de valor ÷ lead time)? Responda em %, com uma casa decimal.", "With the week's measurement, what is the **process cycle efficiency** (time of value steps ÷ lead time)? Answer in %, to one decimal place."),
+  [numero(L("Com a medição da semana, qual é a **eficiência do ciclo** (tempo das etapas de valor ÷ tempo de atravessamento)? Responda em %, com uma casa decimal.", "With the week's measurement, what is the **process cycle efficiency** (time of value steps ÷ lead time)? Answer in %, to one decimal place."),
      6.9,
-     L("Lead time = toque (2+5+6+8+4+3 = 28) + espera (30+20+40+60+25+15 = 190) = **218 min**. Etapas de valor: pesar (8) + emitir (4) + liberar (3) = **15 min**. Eficiência = 15 ÷ 218 = **6,9%**. Repare: mesmo usando os 28 minutos inteiros de toque, seriam 12,8%. A espera é 87% do lead time.",
+     L("Tempo de atravessamento = toque (2+5+6+8+4+3 = 28) + espera (30+20+40+60+25+15 = 190) = **218 min**. Etapas de valor: pesar (8) + emitir (4) + liberar (3) = **15 min**. Eficiência = 15 ÷ 218 = **6,9%**. Repare: mesmo usando os 28 minutos inteiros de toque, seriam 12,8%. A espera é 87% do tempo de atravessamento.",
        "Lead time = touch (2+5+6+8+4+3 = 28) + wait (30+20+40+60+25+15 = 190) = **218 min**. Value steps: weigh (8) + issue (4) + release (3) = **15 min**. Efficiency = 15 ÷ 218 = **6.9%**. Notice: even using all 28 touch minutes it would be 12.8%. Waiting is 87% of lead time."),
-     [L("Primeiro some toque e espera de todas as etapas para achar o lead time.", "First add touch and wait for every step to get the lead time."),
+     [L("Primeiro some toque e espera de todas as etapas para achar o tempo de atravessamento.", "First add touch and wait for every step to get the lead time."),
       L("No numerador, só o toque das etapas marcadas como valor.", "In the numerator, only the touch time of steps marked as value.")],
      contexto=_tab_vsm(), unidade="%", tolerancia=0.1),
    numero(L("Pela mesma tabela, que porcentagem dos pedidos atravessa o processo inteiro **sem nenhuma correção** (%C&A acumulado)? Responda em %, com uma casa decimal.", "From the same table, what percentage of orders crosses the whole process **with no correction at all** (rolled %C&A)? Answer in %, to one decimal place."),
@@ -179,16 +179,16 @@ M.append(missao("m07b", 7, L("28 minutos de trabalho, 190 de espera", "28 minute
      [L("A chance de passar limpo por todas as etapas é o produto das chances de cada uma.", "The chance of passing clean through every step is the product of each step's chance."),
       L("Multiplique os seis %C&A em forma decimal e converta para %.", "Multiply the six %C&A values as decimals and convert to %.")],
      contexto=_tab_vsm(), unidade="%", tolerancia=0.2),
-   escolha(L("O Davi trouxe três propostas para encurtar a liberação. Qual ataca o lead time de verdade?", "Davi brought three proposals to shorten the release. Which one really attacks lead time?"),
+   escolha(L("O Davi trouxe três propostas para encurtar a liberação. Qual ataca o tempo de atravessamento de verdade?", "Davi brought three proposals to shorten the release. Which one really attacks lead time?"),
      [(L("Balança nova (R$ 40.000) que baixa a pesagem de 8 para 5 min por carga, a etapa de valor mais longa do processo", "A new weighbridge (R$ 40,000) that cuts weighing from 8 to 5 min per load, the longest value step in the process"), False,
        L("Ganha 3 de 218 minutos (1,4%) e, de quebra, a eficiência cai para 5,6%, porque o tempo de valor diminuiu. A espera de 60 min antes da balança continua.", "It saves 3 of 218 minutes (1.4%) and, on top of that, efficiency drops to 5.6%, because value time shrank. The 60-minute wait before the weighbridge stays.")),
       (L("Integrar o portal ao sistema (R$ 12.000) para acabar com a redigitação, que tem 5 min de toque e 20 de espera", "Integrate the portal with the system (R$ 12,000) to end re-keying, which has 5 min of touch and 20 of waiting"), True,
        L("Isso: some uma etapa inteira, com sua fila: 218 → 193 min (−11%), e some uma fonte de erro (%C&A acumulado de 68,6% para 72,2%).", "Right: a whole step disappears, with its queue: 218 → 193 min (−11%), and a source of errors goes too (rolled %C&A from 68.6% to 72.2%).")),
       (L("Pedir a todos que trabalhem mais rápido e baixem o toque total de 28 para 20 minutos, sem custo nenhum", "Ask everyone to work faster and bring total touch time down from 28 to 20 minutes, at no cost"), False,
        L("No melhor caso tira 8 de 218 minutos, e pressa costuma baixar o %C&A, gerando mais retrabalho e mais espera.", "At best it removes 8 of 218 minutes, and rushing usually lowers %C&A, creating more rework and more waiting."))],
-     L("Com 87% do lead time em espera, a alavanca é tirar **etapas e filas inteiras**, não espremer o toque. A redigitação é desperdício puro: não muda nada para o cliente, espera 20 minutos e ainda erra 5% das vezes.",
+     L("Com 87% do tempo de atravessamento em espera, a alavanca é tirar **etapas e filas inteiras**, não espremer o toque. A redigitação é desperdício puro: não muda nada para o cliente, espera 20 minutos e ainda erra 5% das vezes.",
        "With 87% of lead time spent waiting, the lever is removing **whole steps and queues**, not squeezing touch time. Re-keying is pure waste: it changes nothing for the customer, waits 20 minutes and still gets 5% wrong."),
-     [L("Quanto do lead time cada proposta remove de fato?", "How much of the lead time does each proposal really remove?"),
+     [L("Quanto do tempo de atravessamento cada proposta remove de fato?", "How much of the lead time does each proposal really remove?"),
       L("Compare minutos de toque com minutos de espera que somem junto.", "Compare touch minutes with the waiting minutes that disappear along with them.")]),
    lab(L("Classifique as etapas e redesenhe a liberação: tire o desperdício e mantenha o que a lei exige", "Classify the steps and redesign the release: remove the waste and keep what the law requires"),
      "processo",
@@ -205,7 +205,7 @@ M.append(missao("m07b", 7, L("28 minutos de trabalho, 190 de espera", "28 minute
       "ordem": ["receber", "redigitar", "conferir", "pesar", "emitir", "liberar"],
       "pode_remover": ["redigitar", "conferir"]},
      [meta(L("Classificar cada etapa como **valor**, **necessária** ou **desperdício**", "Classify each step as **value**, **necessary** or **waste**"), ["classificouCerto"]),
-      meta(L("Lead time de até **200 min**", "Lead time of at most **200 min**"), ["leadAte", 200]),
+      meta(L("Tempo de atravessamento (lead time) de até **200 min**", "Lead time of at most **200 min**"), ["leadAte", 200]),
       meta(L("Eficiência do ciclo de pelo menos **7,5%**", "Process cycle efficiency of at least **7.5%**"), ["eficienciaMin", 0.075]),
       meta(L("%C&A acumulado de pelo menos **70%**", "Rolled %C&A of at least **70%**"), ["caMin", 0.70]),
       meta(L("Não tirar a **conferência de documentos**, exigida por lei", "Don't remove the **document check**, required by law"), ["removido", "conferir"], nao=True,
@@ -214,21 +214,21 @@ M.append(missao("m07b", 7, L("28 minutos de trabalho, 190 de espera", "28 minute
       {"a": "classificar", "id": "conferir", "tipo": "necessaria"}, {"a": "classificar", "id": "pesar", "tipo": "valor"},
       {"a": "classificar", "id": "emitir", "tipo": "valor"}, {"a": "classificar", "id": "liberar", "tipo": "valor"},
       {"a": "remover", "id": "redigitar"}],
-     L("Sem a redigitação: lead time 218 → **193 min**; eficiência 15 ÷ 193 = **7,8%**; %C&A acumulado 0,686 ÷ 0,95 = **72,2%**. Tirar a conferência no lugar da redigitação daria números ainda mais bonitos (172 min e 8,7%), e é justamente a armadilha: indicador melhor não autoriza cortar uma exigência legal. O próximo passo de verdade é a primeira etapa, com 80% de %C&A: um formulário de portal que não deixa o pedido sair incompleto.",
+     L("Sem a redigitação: tempo de atravessamento 218 → **193 min**; eficiência 15 ÷ 193 = **7,8%**; %C&A acumulado 0,686 ÷ 0,95 = **72,2%**. Tirar a conferência no lugar da redigitação daria números ainda mais bonitos (172 min e 8,7%), e é justamente a armadilha: indicador melhor não autoriza cortar uma exigência legal. O próximo passo de verdade é a primeira etapa, com 80% de %C&A: um formulário de portal que não deixa o pedido sair incompleto.",
        "Without re-keying: lead time 218 → **193 min**; efficiency 15 ÷ 193 = **7.8%**; rolled %C&A 0.686 ÷ 0.95 = **72.2%**. Removing the check instead of the re-keying would give even prettier numbers (172 min and 8.7%), and that's exactly the trap: a better indicator doesn't authorise cutting a legal requirement. The real next step is the first one, at 80% %C&A: a portal form that won't let an incomplete order through."),
      [L("Valor é o que o cliente pagaria e que muda a carga ou o serviço. A conferência é cobrada por lei, não pelo cliente.", "Value is what the customer would pay for and what changes the cargo or service. The check is demanded by law, not by the customer."),
       L("Só uma etapa é desperdício puro. Tire só ela e confira os quatro números do painel.", "Only one step is pure waste. Remove only that one and check the four numbers on the panel.")],
      permite=["classificar", "remover", "restaurar"])],
   escolha(L("Na Construtora Ipê, o reembolso de despesas leva 9 dias corridos, mas somando o trabalho de todos dá 12 minutos. A gerente quer comprar um aplicativo que baixa o preenchimento de 10 para 6 minutos. O que você faria primeiro?", "At Ipê Builders, expense reimbursement takes 9 calendar days, but everyone's work adds up to 12 minutes. The manager wants to buy an app that cuts form-filling from 10 to 6 minutes. What would you do first?"),
      [(L("Comprar o aplicativo logo, porque o preenchimento é a maior parte do trabalho e o ganho de 40% aparece já no primeiro mês", "Buy the app straight away, because filling in is most of the work and the 40% gain shows up in the first month"), False,
-       L("São 4 minutos num lead time de 9 dias. O trabalho não é o problema.", "That's 4 minutes in a 9-day lead time. The work isn't the problem.")),
+       L("São 4 minutos num tempo de atravessamento de 9 dias. O trabalho não é o problema.", "That's 4 minutes in a 9-day lead time. The work isn't the problem.")),
       (L("Medir onde o pedido espera (aprovação, lote de pagamento, devoluções) com entrada e saída de cada etapa", "Measure where the request waits (approval, payment batch, returns) by stamping entry and exit at each step"), True,
        L("Isso: com 12 minutos de toque em 9 dias, a eficiência é menor que 0,1%. O tempo está nas filas, nos lotes e nas devoluções.", "Right: with 12 touch minutes in 9 days, efficiency is under 0.1%. The time is in queues, batches and returns.")),
       (L("Exigir que os aprovadores respondam em até um dia útil e punir quem atrasar, sem mexer no resto do processo", "Require approvers to answer within one working day and penalise late ones, without touching the rest of the process"), False,
        L("Pode até ajudar, mas é um palpite: sem medir, você não sabe se a espera está na aprovação, no lote semanal do pagamento ou nas devoluções.", "It might help, but it's a guess: without measuring, you don't know whether the wait is in approval, the weekly payment batch or returns."))],
-     L("Mesmo raciocínio do balcão: quando o toque é minúsculo perto do lead time, **meça a espera etapa por etapa** antes de acelerar o trabalho.", "Same reasoning as the counter: when touch time is tiny next to lead time, **measure waiting step by step** before speeding up the work."),
+     L("Mesmo raciocínio do balcão: quando o toque é minúsculo perto do tempo de atravessamento, **meça a espera etapa por etapa** antes de acelerar o trabalho.", "Same reasoning as the counter: when touch time is tiny next to lead time, **measure waiting step by step** before speeding up the work."),
      [L("Compare 12 minutos com 9 dias.", "Compare 12 minutes with 9 days."), L("Onde estão os outros 8,99 dias?", "Where are the other 8.99 days?")]),
-  L("**Lead time = trabalho + espera**, e quase sempre a espera manda. Meça a **eficiência do ciclo** e o **%C&A acumulado** antes de acelerar quem já trabalha; necessária sem valor se reduz, não se corta.", "**Lead time = work + waiting**, and waiting almost always rules. Measure **process cycle efficiency** and **rolled %C&A** before speeding up people already working; necessary non-value is reduced, not cut."),
+  L("**Tempo de atravessamento = trabalho + espera**, e quase sempre a espera manda. Meça a **eficiência do ciclo** e o **%C&A acumulado** antes de acelerar quem já trabalha; necessária sem valor se reduz, não se corta.", "**Lead time = work + waiting**, and waiting almost always rules. Measure **process cycle efficiency** and **rolled %C&A** before speeding up people already working; necessary non-value is reduced, not cut."),
   [escolha(L("Quem informa o %C&A de uma etapa?", "Who reports a step's %C&A?"),
      [(L("A própria etapa, que sabe melhor do que ninguém se fez o trabalho completo", "The step itself, which knows better than anyone whether it did complete work"), False, L("Quem entrega tende a superestimar; o defeito aparece em quem recebe.", "Whoever delivers tends to overestimate; the defect shows up for whoever receives.")),
       (L("O cliente final, numa pesquisa de satisfação feita depois da entrega", "The end customer, in a satisfaction survey after delivery"), False, L("A pesquisa mede o resultado final, não a qualidade de cada passagem interna.", "The survey measures the end result, not the quality of each internal handoff.")),
@@ -302,7 +302,7 @@ M.append(missao("m07c", 7, L("Onde o pedido espera", "Where the order waits"), "
         {"id": "fim", "nome": L("Carga liberada", "Cargo released"), "raia": "balcao", "tipo": "evento_fim", "tp": 0, "espera": 0}],
       "ordem": ["ini", "receber", "visto", "conferir", "pesar", "boleto", "liberar", "fim"],
       "pode_remover": ["visto", "conferir"]},
-     [meta(L("Lead time de até **120 min** no caminho principal", "Lead time of at most **120 min** on the main path"), ["leadAte", 120]),
+     [meta(L("Tempo de atravessamento (lead time) de até **120 min** no caminho principal", "Lead time of at most **120 min** on the main path"), ["leadAte", 120]),
       meta(L("No máximo **3 passagens** de bastão (hoje são 5)", "At most **3 handoffs** (today there are 5)"), ["passagensAte", 3]),
       meta(L("Não tirar a **conferência de documentos**", "Don't remove the **document check**"), ["removido", "conferir"], nao=True,
            alerta=L("a conferência é exigência legal; o visto de rotina é que não pegava nada.", "the check is a legal requirement; it was the routine sign-off that caught nothing."))],
@@ -422,7 +422,7 @@ M.append(missao("m08a", 8, L("Oito desperdícios no armazém", "Eight wastes in 
       "ordem": ["receber", "vias", "procurar", "pesar", "lacre", "emitir", "liberar"],
       "pode_remover": ["vias", "procurar", "lacre"]},
      [meta(L("Classificar cada etapa como **valor**, **necessária** ou **desperdício**", "Classify each step as **value**, **necessary** or **waste**"), ["classificouCerto"]),
-      meta(L("Lead time de até **72 min**", "Lead time of at most **72 min**"), ["leadAte", 72]),
+      meta(L("Tempo de atravessamento (lead time) de até **72 min**", "Lead time of at most **72 min**"), ["leadAte", 72]),
       meta(L("Eficiência do ciclo de pelo menos **20%**", "Process cycle efficiency of at least **20%**"), ["eficienciaMin", 0.20]),
       meta(L("Não tirar a **conferência de lacre**", "Don't remove the **seal check**"), ["removido", "lacre"], nao=True,
            alerta=L("o lacre é exigência de segurança: é necessária sem valor, para simplificar, nunca para apagar.", "the seal is a security requirement: necessary non-value, to simplify, never to delete."))],
@@ -430,7 +430,7 @@ M.append(missao("m08a", 8, L("Oito desperdícios no armazém", "Eight wastes in 
       {"a": "classificar", "id": "procurar", "tipo": "desperdicio"}, {"a": "classificar", "id": "pesar", "tipo": "valor"},
       {"a": "classificar", "id": "lacre", "tipo": "necessaria"}, {"a": "classificar", "id": "emitir", "tipo": "valor"},
       {"a": "classificar", "id": "liberar", "tipo": "valor"}, {"a": "remover", "id": "vias"}, {"a": "remover", "id": "procurar"}],
-     L("Antes: lead time 80 min, eficiência 15 ÷ 80 = 18,8%. Sem as vias (superprocessamento) e sem a procura (movimentação, resolvida com endereço de prateleira): **70 min** e 15 ÷ 70 = **21,4%**. Tirar o lacre também “cumpre” lead time e eficiência (67 min, 22,4%) e é a armadilha do painel: indicador não distingue desperdício de exigência. “Remover” aqui quer dizer redesenhar o trabalho para que a etapa deixe de ser necessária, não mandar parar de procurar.",
+     L("Antes: tempo de atravessamento 80 min, eficiência 15 ÷ 80 = 18,8%. Sem as vias (superprocessamento) e sem a procura (movimentação, resolvida com endereço de prateleira): **70 min** e 15 ÷ 70 = **21,4%**. Tirar o lacre também “cumpre” tempo de atravessamento e eficiência (67 min, 22,4%) e é a armadilha do painel: indicador não distingue desperdício de exigência. “Remover” aqui quer dizer redesenhar o trabalho para que a etapa deixe de ser necessária, não mandar parar de procurar.",
        "Before: lead time 80 min, efficiency 15 ÷ 80 = 18.8%. Without the copies (over-processing) and without searching (motion, fixed with shelf addresses): **70 min** and 15 ÷ 70 = **21.4%**. Removing the seal check also “meets” lead time and efficiency (67 min, 22.4%) and that's the panel's trap: an indicator can't tell waste from a requirement. “Removing” here means redesigning the work so the step is no longer needed, not ordering people to stop searching."),
      [L("Pergunte de cada etapa: o cliente pagaria por isso? Se não, alguma regra exige?", "Ask of each step: would the customer pay for this? If not, does some rule require it?"),
       L("Duas etapas são desperdício puro. A terceira removível é exigência de segurança.", "Two steps are pure waste. The third removable one is a security requirement.")],
@@ -461,9 +461,9 @@ M.append(missao("m08b", 8, L("Takt, lote e fluxo", "Takt, batch and flow"), "dav
     "- **Takt** = tempo disponível ÷ demanda. É o **ritmo do cliente**: de quanto em quanto tempo, em média, chega um pedido. Não é velocidade de ninguém.\n"
     "- **Tempo de ciclo** (no Lean): de quanto em quanto tempo uma estação **entrega** um pedido. Com duas pessoas de 4 minutos cada, sai um pedido a cada 2 minutos.\n"
     "- **Tempo de processo** (de toque): quanto trabalho um pedido recebe. Os 4 minutos.\n"
-    "- **Lead time**: do pedido à entrega, com todas as esperas.\n"
+    "- **Tempo de atravessamento** (lead time): do pedido à entrega, com todas as esperas.\n"
     "A regra do fluxo: **cada estação com tempo de ciclo abaixo do takt**, com folga. Se uma estação passa do takt, a fila antes dela cresce o dia todo, e “acelerar no pico” não é plano: é muri. Atenção: no Kanban, “tempo de ciclo” costuma significar do início ao fim de um item. Confira a definição antes de comparar números de equipes diferentes.\n"
-    "**Lotes**: num lote de n pedidos, o último espera os outros n − 1 chegarem e depois espera o lote inteiro ser processado. O **fluxo unitário** (um pedido de cada vez) encurta o lead time e mostra o defeito no primeiro pedido, não no décimo. Lote só se justifica pelo custo de **preparação** (setup), como a caminhada até o financeiro; e a saída Lean é baixar o setup, não aumentar o lote.\n"
+    "**Lotes**: num lote de n pedidos, o último espera os outros n − 1 chegarem e depois espera o lote inteiro ser processado. O **fluxo unitário** (um pedido de cada vez) encurta o tempo de atravessamento e mostra o defeito no primeiro pedido, não no décimo. Lote só se justifica pelo custo de **preparação** (setup), como a caminhada até o financeiro; e a saída Lean é baixar o setup, não aumentar o lote.\n"
     "**Heijunka** é nivelar **volume e mix**: em vez de receber 60% na segunda, oferecer janelas de agendamento distribuídas na semana e intercalar tipos (pescado, carga seca, passageiros com bagagem) para o takt ficar estável. Nem tudo nivela: pescado não espera. Nivele o que é flexível e reserve capacidade para o que não é.\n"
     "O takt também é a base do **trabalho padronizado**, que vem na próxima missão.",
     "Four times everyone mixes up:\n"
@@ -487,14 +487,14 @@ M.append(missao("m08b", 8, L("Takt, lote e fluxo", "Takt, batch and flow"), "dav
       L("Divida os minutos disponíveis pelos pedidos do dia.", "Divide the available minutes by the day's orders.")],
      unidade="min", tolerancia=0.05),
    classificar(L("No relatório do Davi aparecem vários tempos. Qual é cada um?", "Davi's report shows several times. Which is each one?"),
-     [("takt", L("Takt", "Takt")), ("ciclo", L("Tempo de ciclo", "Cycle time")), ("processo", L("Tempo de processo", "Process time")), ("lead", L("Lead time", "Lead time"))],
+     [("takt", L("Takt", "Takt")), ("ciclo", L("Tempo de ciclo", "Cycle time")), ("processo", L("Tempo de processo", "Process time")), ("lead", L("Tempo de atravessamento (lead time)", "Lead time"))],
      [(L("420 minutos disponíveis ÷ 140 pedidos = 3 min", "420 available minutes ÷ 140 orders = 3 min"), "takt"),
       (L("Com duas conferentes, sai um pedido conferido a cada 2 minutos", "With two checkers, a checked order comes out every 2 minutes"), "ciclo"),
       (L("A Bia gasta 4 minutos de mão em cada conferência", "Bia spends 4 hands-on minutes on each check"), "processo"),
       (L("Do envio pelo portal até o barco sair com a carga: 2 h 10 min", "From portal submission until the boat leaves with the cargo: 2 h 10 min"), "lead"),
       (L("A balança libera uma carga pesada a cada 2,5 minutos", "The weighbridge releases a weighed load every 2.5 minutes"), "ciclo"),
       (L("Na segunda, com 60% da semana, a demanda sobe e o ritmo do cliente cai para 1 min", "On Monday, with 60% of the week, demand rises and the customer's rhythm drops to 1 min"), "takt")],
-     L("**Takt** vem da demanda; **tempo de ciclo** vem da estação (quantas pessoas, quanto trabalho); **tempo de processo** é o toque num pedido; **lead time** é a experiência do cliente, com esperas. Duas conferentes de 4 minutos têm processo 4 e ciclo 2. E a segunda-feira mostra a mura: o takt muda conforme o dia, e é isso que o heijunka tenta estabilizar.",
+     L("**Takt** vem da demanda; **tempo de ciclo** vem da estação (quantas pessoas, quanto trabalho); **tempo de processo** é o toque num pedido; **tempo de atravessamento** é a experiência do cliente, com esperas. Duas conferentes de 4 minutos têm processo 4 e ciclo 2. E a segunda-feira mostra a mura: o takt muda conforme o dia, e é isso que o heijunka tenta estabilizar.",
        "**Takt** comes from demand; **cycle time** comes from the station (how many people, how much work); **process time** is the touch on one order; **lead time** is the customer's experience, waits included. Two 4-minute checkers have process 4 and cycle 2. And Monday shows mura: takt changes by day, and that's what heijunka tries to stabilise."),
      [L("Pergunte: esse número vem da demanda, da estação ou de um pedido?", "Ask: does this number come from demand, from the station or from one order?"),
       L("Processo é trabalho num pedido; ciclo é o intervalo entre saídas da estação.", "Process is the work on one order; cycle is the interval between a station's outputs.")]),
@@ -520,7 +520,7 @@ M.append(missao("m08b", 8, L("Takt, lote e fluxo", "Takt, batch and flow"), "dav
      [L("Converta cada capacidade em minutos por pedido (60 ÷ capacidade efetiva) e compare com 3. Lembre das paradas da pesagem.", "Convert each capacity into minutes per order (60 ÷ effective capacity) and compare with 3. Remember weighing's stoppages."),
       L("Duas estações passam do takt. Para cada uma, escolha a melhoria mais barata que resolve.", "Two stations exceed takt. For each one, pick the cheapest improvement that fixes it.")],
      permite=["melhorar", "desfazer"]),
-   lab(L("Troque a pilha de 10 por fluxo unitário e veja o lead time cair", "Swap the pile of 10 for single-piece flow and watch lead time fall"),
+   lab(L("Troque a pilha de 10 por fluxo unitário e veja o tempo de atravessamento cair", "Swap the pile of 10 for single-piece flow and watch lead time fall"),
      "processo",
      {"unidade": "min",
       "raias": [{"id": "balcao", "nome": L("Balcão", "Counter")}, {"id": "financeiro", "nome": L("Financeiro", "Finance")}],
@@ -532,12 +532,12 @@ M.append(missao("m08b", 8, L("Takt, lote e fluxo", "Takt, batch and flow"), "dav
       "ordem": ["receber", "conferir", "boleto", "liberar"],
       "lote": {"n": 10, "max": 10, "intervalo": 3}},
      [meta(L("Lote de no máximo **2** pedidos", "Batch of at most **2** orders"), ["loteAte", 2]),
-      meta(L("Lead time de até **40 min** para o último pedido do lote", "Lead time of at most **40 min** for the last order in the batch"), ["leadAte", 40])],
+      meta(L("Tempo de atravessamento (lead time) de até **40 min** para o último pedido do lote", "Lead time of at most **40 min** for the last order in the batch"), ["leadAte", 40])],
      [{"a": "lote", "n": 1}],
-     L("Com a pilha de 10 e um pedido a cada 3 minutos (o takt), o primeiro pedido espera 9 × 3 = **27 minutos** só para o lote se formar, antes de qualquer trabalho, e o último ainda espera o lote inteiro ser processado. Em fluxo unitário, o lead time volta aos 35 minutos do processo (5 + 9 + 13 + 8). O lote de 10 existia por causa da caminhada até o financeiro: o jeito Lean é baixar esse setup (boleto emitido no balcão, aviso no sistema), e não esconder a espera dentro de uma pilha.",
+     L("Com a pilha de 10 e um pedido a cada 3 minutos (o takt), o primeiro pedido espera 9 × 3 = **27 minutos** só para o lote se formar, antes de qualquer trabalho, e o último ainda espera o lote inteiro ser processado. Em fluxo unitário, o tempo de atravessamento volta aos 35 minutos do processo (5 + 9 + 13 + 8). O lote de 10 existia por causa da caminhada até o financeiro: o jeito Lean é baixar esse setup (boleto emitido no balcão, aviso no sistema), e não esconder a espera dentro de uma pilha.",
        "With the pile of 10 and one order every 3 minutes (the takt), the first order waits 9 × 3 = **27 minutes** just for the batch to form, before any work, and the last still waits for the whole batch to be processed. In single-piece flow, lead time drops back to the process's 35 minutes (5 + 9 + 13 + 8). The batch of 10 existed because of the walk to finance: the Lean way is to lower that setup (slip issued at the counter, a system notification), not to hide the wait inside a pile."),
      [L("Quanto tempo o primeiro pedido espera até a pilha ficar completa?", "How long does the first order wait until the pile is complete?"),
-      L("Diminua o lote até o painel mostrar o lead time do processo sem a espera de formação.", "Shrink the batch until the panel shows the process lead time with no formation wait.")],
+      L("Diminua o lote até o painel mostrar o tempo de atravessamento do processo sem a espera de formação.", "Shrink the batch until the panel shows the process lead time with no formation wait.")],
      permite=["lote"])],
   escolha(L("No Posto de Vacinação do bairro, 70% das pessoas chegam na segunda de manhã; o resto da semana a equipe fica ociosa e, na segunda, a espera passa de 2 horas. O que é heijunka nesse caso?", "At the neighbourhood Vaccination Post, 70% of people arrive on Monday morning; the rest of the week the team is idle and, on Monday, waits exceed 2 hours. What is heijunka in this case?"),
      [(L("Contratar dois vacinadores temporários só para as segundas de manhã, acompanhando o pico da demanda da semana", "Hire two temporary vaccinators just for Monday mornings, following the week's demand peak as it comes"), False,

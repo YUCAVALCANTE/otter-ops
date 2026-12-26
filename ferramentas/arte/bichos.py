@@ -36,7 +36,7 @@ def camada(conteudo, altura=2, mat="fel", extra=""):
     return _camada(conteudo, altura, "fel" if mat in ("pap", "fel") else mat, extra)
 
 
-ESCALA = {"otter": 1.0, "davi": .5, "iara": .92}
+ESCALA = {"otter": 1.0, "davi": .5, "iara": 1.22}
 SOMBRA_CHAO = '<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="#17202e" opacity=".22" filter="url(#sombra)"/>'
 OLHO_FECHADO = False  # pose de piscar: o mesmo desenho com o olho fechado
 
@@ -166,7 +166,9 @@ def _otter_cabeca_svg(T, olhos="normal", boca=False, alt=3):
     s.append(camada(p(o, LONTRA_ESC) + p(suave([T(*q) for q in [(10, -28), (13, -34), (19, -34), (22, -28)]]), SEPIA, ' opacity=".5"'), alt - 1))
     D = suave([T(*q) for q in _CAB])
     (gx1, gy1), (gx2, gy2) = T(40, -40), T(40, 34)
-    clara = [(104, 1), (96, 2), (84, 4), (66, 7), (48, 12), (30, 19), (12, 24), (-2, 28), (-2, 44), (106, 44)]
+    # lábio claro fino só junto da boca e, sob o queixo, uma mancha CURTA e LARGA que não passa da linha do maxilar
+    # (uma faixa fina do focinho ao peito vira "graveto na boca" quando a lontra é pequena na cena)
+    clara = [(104, 2), (94, 4), (82, 6), (70, 4), (56, 2), (42, 5), (32, 12), (28, 22), (30, 44), (106, 44)]
     lab = p(suave([T(*q) for q in clara]), LONTRA_CLARA)
     s.append(camada(_pelo(D, gx1, gy1, gx2, gy2, amp=.6, sd=77) + recortado_simples(D, lab), alt, extra=' class="cabeca-o"'))
     nar = [T(*q) for q in [(92, -14), (100, -12), (104, -5), (103, 2), (97, 1), (92, -6)]]
@@ -193,10 +195,12 @@ def _otter_cabeca_svg(T, olhos="normal", boca=False, alt=3):
 
 
 def _apito(x, y, ang=0):
-    """Apito amarelo de plástico pendurado no cordão."""
-    return camada(f'<g transform="rotate({ang} {x} {y})"><rect x="{x - 3}" y="{y - 5}" width="22" height="10" rx="4" fill="{AMARELO}"/>'
-                  f'<rect x="{x + 13}" y="{y - 5}" width="6" height="4" fill="{AMARELO_ESC}"/><circle cx="{x + 3}" cy="{y}" r="2.2" fill="{SEPIA}" opacity=".6"/>'
-                  f'<circle cx="{x - 4}" cy="{y}" r="3" fill="none" stroke="{KRAFT_ESC}" stroke-width="1.5"/></g>', 2)
+    """Apito amarelo de plástico pendurado no cordão: grande e com o contorno azul-marinho para continuar visível com
+    o bicho pequeno (a peça aparece em todas as poses, no peito)."""
+    return camada(f'<g transform="rotate({ang} {x} {y})"><rect x="{x - 4}" y="{y - 9}" width="38" height="18" rx="7" fill="{AMARELO}" stroke="{MARINHO}" stroke-width="3"/>'
+                  f'<rect x="{x + 22}" y="{y - 9}" width="11" height="7" rx="1.5" fill="{AMARELO_ESC}" stroke="{MARINHO}" stroke-width="2.4"/>'
+                  f'<circle cx="{x + 7}" cy="{y}" r="3.6" fill="{MARINHO}"/>'
+                  f'<circle cx="{x - 8}" cy="{y}" r="4.4" fill="none" stroke="{MARINHO}" stroke-width="2.4"/></g>', 2)
 
 
 def _colete(clip_d, x0, x1, y0, y1, faixa_x, bolso=None, incl=14):
@@ -325,12 +329,13 @@ def _otter_em_pe():
     s.append(camada(_pelo(D, 250, 200, 370, 260, amp=.8, sd=33), 2, extra=' class="tronco"'))
     s.append(_colete(D, 240, 370, 178, 268, 318, bolso=(272, 222), incl=8))
     T = _T_cab(306, 112, -14)
-    s.append(fino(f'<path d="M{T(14, 20)[0]:.1f} {T(14, 20)[1]:.1f} Q300 162 330 182" stroke="{CREME}" stroke-width="2" fill="none"/>'))
-    s.append(_apito(330, 186, 80))
+    s.append(fino(f'<path d="M{T(14, 20)[0]:.1f} {T(14, 20)[1]:.1f} Q292 170 292 200" stroke="{CREME}" stroke-width="2" fill="none"/>'))
+    s.append(_apito(298, 204, 90))
     # coxa e pé de cá
     s.append(camada(_pe_palmado(304, chao, 58, LONTRA) + _pelo(suave([(278, 330), (330, 326), (352, 352), (346, 392), (290, 396), (272, 366)]), 270, 320, 350, 400, sd=34), 3))
-    s.append(camada(_pelo(_tubo([(330, 182, 19), (370, 160, 13), (398, 122, 10)]), 320, 110, 400, 200, sd=35) + _pata_aberta(400, 110, 28, LONTRA, 13), 3))
+    # braço de cá: o punho erguido para a frente e para o alto, passando À FRENTE do focinho, sem tocar o rosto
     s.append(_otter_cabeca_svg(T, boca=True, olhos="feliz"))
+    s.append(camada(_pelo(_tubo([(330, 196, 19), (402, 186, 14), (466, 112, 11)]), 320, 90, 480, 210, sd=35) + _pata_aberta(474, 96, 36, LONTRA, 14), 3))
     return "".join(s), (0, 60, 700, 348)
 
 
@@ -348,11 +353,11 @@ def _otter_sentada(preocupa=False):
     if preocupa:
         tronco = [(318, 200), (290, 216), (264, 254), (246, 306), (240, 356), (252, 392), (300, 398), (370, 396), (384, 362),
                   (382, 318), (378, 278), (372, 244), (358, 214)]
-        T = _T_cab(314, 210, 24, 1.04)
+        T = _T_cab(316, 216, 32, 1.04)   # cabeça baixa, olhando o chão
     else:
         tronco = [(314, 166), (286, 186), (264, 234), (248, 296), (240, 352), (252, 392), (300, 398), (372, 396), (386, 360),
                   (384, 312), (378, 262), (370, 218), (354, 180)]
-        T = _T_cab(308, 172, 4, 1.04)
+        T = _T_cab(306, 172, -14, 1.04)   # cabeça inclinada para cima, olhando o alto
     D = suave(tronco)
     s.append(camada(_pelo(D, 240, 200, 390, 330, amp=.8, sd=42), 2, extra=' class="tronco"'))
     yc = 228 if preocupa else 210
@@ -360,13 +365,18 @@ def _otter_sentada(preocupa=False):
     # coxa grossa e pé palmado de cá, apoiado no chão à frente
     s.append(camada(_pe_palmado(340, chao, 58, LONTRA) + _pelo(suave([(292, 340), (346, 330), (380, 354), (378, 392), (310, 398), (288, 372)]), 290, 330, 380, 400, sd=43), 3))
     if preocupa:
-        # as duas patas juntas na frente do peito: o braço de lá aparece atrás do de cá
-        s.append(camada(_pelo(_tubo([(326, 252, 16), (348, 300, 12), (378, 286, 9)]), 310, 240, 390, 310, base=esc, sd=44) + _mao(382, 284, -20, esc, 8), 2))
-        s.append(camada(_pelo(_tubo([(318, 258, 19), (338, 310, 13), (372, 298, 10)]), 300, 240, 390, 320, sd=45) + _mao(378, 296, -10, LONTRA, 9), 3))
+        # as duas patas torcendo-se juntas BAIXO, na frente da barriga (longe do rosto): o braço de lá atrás do de cá
+        s.append(camada(_pelo(_tubo([(326, 252, 16), (334, 300, 12), (370, 324, 9)]), 310, 240, 390, 330, base=esc, sd=44) + _mao(376, 322, 10, esc, 8), 2))
+        s.append(camada(_pelo(_tubo([(316, 258, 19), (324, 314, 13), (364, 336, 10)]), 300, 240, 390, 340, sd=45) + _mao(370, 336, 16, LONTRA, 9), 3))
     else:
         q = T(84, 22)   # queixo
         s.append(camada(_pelo(_tubo([(322, 226, 19), (354, 292, 13), (q[0] - 4, q[1] + 10, 10)]), 300, 210, 390, 300, sd=45)
                         + _mao(q[0] - 2, q[1] + 6, -70, LONTRA, 9), 3))
+    # cordão e apito por cima do braço (o apito pende solto no peito e fica sempre à vista)
+    a = T(14, 20)
+    ax, ay = (334, 268) if preocupa else (350, 206)
+    s.append(fino(f'<path d="M{a[0]:.1f} {a[1]:.1f} Q{ax - 12} {ay - 30} {ax} {ay - 8}" stroke="{CREME}" stroke-width="2" fill="none"/>'))
+    s.append(_apito(ax, ay, 90))
     s.append(_otter_cabeca_svg(T, olhos="preocupado" if preocupa else "normal"))
     return "".join(s), (0, 60, 700, 348)
 
@@ -438,7 +448,9 @@ def davi(pose="corpo"):
         s.append(_prancheta(232, 250, ang=-8))
     # asinha curta de filhote: segura a prancheta pela borda (a ponta da asa por cima da prancheta)
     if feliz:
-        asa = [(196, 266), (188, 240), (184, 214), (192, 208), (204, 222), (216, 250), (214, 270)]
+        # asas ABERTAS para os lados (de alegria): a de lá aparece por trás das costas, a de cá aberta para a frente
+        s.insert(3, camada(p(franja(suave([(168, 262), (146, 238), (124, 214), (116, 222), (124, 248), (144, 274), (160, 282)]), 1.8, 5, 66), PENA2), 1))
+        asa = [(212, 268), (240, 256), (270, 238), (296, 226), (302, 236), (288, 256), (258, 278), (226, 290)]
     else:
         asa = [(186, 270), (210, 258), (238, 264), (258, 280), (262, 294), (248, 298), (222, 292), (196, 286)]
     s.append(camada(p(franja(suave(asa), 1.8, 5, 63), PENA2) + p(suave([(asa[2][0] - 6, asa[2][1] + 4), (asa[2][0] + 4, asa[2][1] + 4), (asa[2][0], asa[2][1] + 12), (asa[2][0] - 8, asa[2][1] + 10)]), FACE, ' opacity=".9"'), 3))
@@ -453,7 +465,7 @@ def davi(pose="corpo"):
     ox, oy = G([(cx + 15, cy - 3)])[0]
     risco = G([(cx + 6, cy - 1), (cx - 8, cy + 2)])
     s.append(fino(f'<path d="M{risco[0][0]:.1f} {risco[0][1]:.1f} L{risco[1][0]:.1f} {risco[1][1]:.1f}" stroke="{PENA}" stroke-width="3" stroke-linecap="round"/>'
-                  + olho(round(ox, 1), round(oy, 1), 5, feliz=feliz)))
+                  + olho(round(ox, 1), round(oy, 1), 5)))
     # bico de pato: chato, largo, ponta arredondada com a unha mais clara, a narina; ~ metade da cabeça
     bx, by = cx + 32, cy + 6
     # bico de pato numa peça só: a testa desce reta para o bico, o dorso do bico um pouco côncavo, a ponta larga e

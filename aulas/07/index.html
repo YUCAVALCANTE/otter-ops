@@ -19,7 +19,7 @@
 <meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../css/jogo.css?v=19">
+<link rel="stylesheet" href="../../css/jogo.css?v=20">
 <link rel="stylesheet" href="../../css/aula.css?v=6">
 <script type="application/ld+json">
 [
@@ -41,7 +41,7 @@
    "Piscina e raia",
    "Fluxo de sequência x fluxo de mensagem",
    "Gateway exclusivo x paralelo",
-   "Lead time",
+   "Tempo de atravessamento (lead time)",
    "Eficiência do ciclo do processo",
    "%C&A",
    "Necessária sem valor",
@@ -144,7 +144,7 @@
         <h3>Exercício</h3>
         <p>O que faz um gateway paralelo usado como junção?</p>
         <ol class="alternativas"><li><span class="letra">A)</span> Espera todos os ramos que foram abertos chegarem e só então segue em frente</li><li><span class="letra">B)</span> Deixa passar o primeiro ramo que chegar e descarta os outros, para o processo andar mais rápido</li><li><span class="letra">C)</span> Escolhe um dos ramos de acordo com uma condição escrita na seta de saída</li></ol>
-        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Isso: ele sincroniza os ramos. A junção paralela sincroniza: o processo só continua quando todos os ramos abertos terminaram. Por isso o lead time conta o ramo mais lento.</p></details>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Isso: ele sincroniza os ramos. A junção paralela sincroniza: o processo só continua quando todos os ramos abertos terminaram. Por isso o tempo de atravessamento conta o ramo mais lento.</p></details>
       </div>
       <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Mapping the counter. Scope with a <strong>SIPOC</strong> and draw the <strong>as-is</strong> at the level of decisions and handoffs. Another organisation is a <strong>pool</strong> (it only exchanges <strong>messages</strong>); an internal area is a <strong>lane</strong>. What opens in <strong>parallel</strong> closes in parallel.</p></details>
     </section>
@@ -158,20 +158,20 @@
       
       <h3>A ideia</h3>
       <p>O <strong>mapa do fluxo de valor</strong> acompanha <strong>um pedido</strong> do começo ao fim e separa três tempos:</p>
-      <ul class="lista-ideia"><li><strong>Tempo de processo</strong> (de toque): alguém está de fato trabalhando no pedido.</li><li><strong>Espera</strong>: o pedido está parado numa pilha, numa fila do sistema, aguardando assinatura.</li><li><strong>Lead time</strong>: do pedido do cliente até a entrega, isto é, processo + espera. É o que o cliente sente.</li></ul>
+      <ul class="lista-ideia"><li><strong>Tempo de processo</strong> (de toque): alguém está de fato trabalhando no pedido.</li><li><strong>Espera</strong>: o pedido está parado numa pilha, numa fila do sistema, aguardando assinatura.</li><li><strong>Tempo de atravessamento</strong> (lead time): do pedido do cliente até a entrega, isto é, processo + espera. É o que o cliente sente.</li></ul>
       <p>Cada etapa é classificada do ponto de vista do cliente:</p>
       <ul class="lista-ideia"><li><strong>Valor</strong>: muda o serviço na direção do que o cliente quer, ele pagaria por isso e sai certo na primeira vez.</li><li><strong>Necessária sem valor</strong>: exigida por lei, contrato ou controle de risco. Não se apaga; se reduz e se simplifica.</li><li><strong>Desperdício</strong>: pode sumir sem que o cliente perca nada (redigitar, procurar, carimbar vias que ninguém lê).</li></ul>
-      <p>A <strong>eficiência do ciclo do processo</strong> = tempo das etapas de valor ÷ lead time. Em escritórios e balcões ela costuma ficar abaixo de 10%: quase todo o tempo é espera. Por isso, acelerar quem já trabalha rende pouco; atacar a espera rende muito. A eficiência é um diagnóstico, não uma meta: ela até cai quando o trabalho de valor fica mais rápido.</p>
+      <p>A <strong>eficiência do ciclo do processo</strong> = tempo das etapas de valor ÷ tempo de atravessamento. Em escritórios e balcões ela costuma ficar abaixo de 10%: quase todo o tempo é espera. Por isso, acelerar quem já trabalha rende pouco; atacar a espera rende muito. A eficiência é um diagnóstico, não uma meta: ela até cai quando o trabalho de valor fica mais rápido.</p>
       <p>A qualidade entra no mapa pelo <strong>%C&amp;A</strong> (% completo e preciso): a fração dos pedidos que a etapa <strong>seguinte</strong> recebe sem precisar corrigir, completar ou perguntar. Quem mede é quem recebe. O <strong>%C&amp;A acumulado</strong> é o produto dos %C&amp;A de todas as etapas: a chance de um pedido atravessar o processo sem nenhuma correção. Seis etapas de 95% dão só 73,5%.</p>
       <p>Espera também aparece como <strong>estoque</strong>: pela Lei de Little, uma pilha de 24 pedidos numa etapa que despacha 12 por hora são 2 horas de espera.</p>
       <h3>Palavras do caso</h3>
         <dl class="termos">
-          <div><dt>Lead time</dt><dd>Do pedido do cliente até a entrega: tempo de processo mais espera.</dd></div>
-          <div><dt>Eficiência do ciclo do processo</dt><dd>Tempo das etapas de valor dividido pelo lead time.</dd></div>
+          <div><dt>Tempo de atravessamento (lead time)</dt><dd>Do pedido do cliente até a entrega: tempo de processo mais espera.</dd></div>
+          <div><dt>Eficiência do ciclo do processo</dt><dd>Tempo das etapas de valor dividido pelo tempo de atravessamento.</dd></div>
           <div><dt>%C&amp;A</dt><dd>Percentual do trabalho que a etapa seguinte recebe completo e preciso, sem correção.</dd></div>
           <div><dt>Necessária sem valor</dt><dd>Etapa que o cliente não paga, mas que lei, contrato ou risco exigem; reduz-se, não se apaga.</dd></div>
         </dl>
-      <p class="regra-aula"><span>Para o caderno:</span> <strong>Lead time = trabalho + espera</strong>, e quase sempre a espera manda. Meça a <strong>eficiência do ciclo</strong> e o <strong>%C&amp;A acumulado</strong> antes de acelerar quem já trabalha; necessária sem valor se reduz, não se corta.</p>
+      <p class="regra-aula"><span>Para o caderno:</span> <strong>Tempo de atravessamento = trabalho + espera</strong>, e quase sempre a espera manda. Meça a <strong>eficiência do ciclo</strong> e o <strong>%C&amp;A acumulado</strong> antes de acelerar quem já trabalha; necessária sem valor se reduz, não se corta.</p>
       <div class="exercicio-aula">
         <h3>Exercício</h3>
         <p>Quem informa o %C&amp;A de uma etapa?</p>

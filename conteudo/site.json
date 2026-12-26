@@ -6,7 +6,7 @@
  "slogan": "Plan. Improve. Deliver.",
  "num": 32,
  "linha": "Code Fauna Studio",
- "versao_css": 5,
+ "versao_css": 6,
  "esquema": "light",
  "cores": {
   "fundo": "#efe5cb"
@@ -115,8 +115,8 @@
  },
  "sobre": {
   "texto": {
-   "pt": "Chameleon.product decide o que construir. Otter.ops cuida de fazer acontecer: planejar, lidar com restrições e atrasos e melhorar a operação sem tratar nenhum método como receita mágica.",
-   "en": "Chameleon.product decides what to build. Otter.ops makes it happen: plan, deal with constraints and delays and improve operations without treating any method as a magic recipe."
+   "pt": "Decidir o que construir é só o começo. Otter.ops cuida de fazer acontecer: planejar, lidar com restrições e atrasos e melhorar a operação sem tratar nenhum método como receita mágica.",
+   "en": "Deciding what to build is only the start. Otter.ops makes it happen: plan, deal with constraints and delays and improve operations without treating any method as a magic recipe."
   },
   "publico": {
    "pt": "Ninguém precisa de pré-requisito. Serve para quem coordena qualquer tipo de trabalho.",
@@ -130,7 +130,7 @@
  "jornada": {
   "titulo": {
    "pt": "A carta do porto de Luma: quatro faixas de cais, do escopo à entrega",
-   "en": "The chart of Luma port: four strips of quay, from scope to delivery"
+   "en": "The chart of the port of Luma: four strips of quay, from scope to delivery"
   },
   "texto": {
    "pt": "Cada faixa do cais é uma parte do curso, com três lugares. As duas primeiras seguem a reforma do Cais 3; as duas últimas, o balcão de cargas e passageiros. A ordem é sugerida, e o teste “Já sei um pouco” libera um mundo para quem já conhece o assunto. Cada parte termina num desafio em que você explica o seu raciocínio.",
@@ -380,7 +380,7 @@
    "ato": 4,
    "icone": "megafone",
    "comp": {
-    "pt": "Stakeholders e mudanças",
+    "pt": "Partes interessadas e mudanças",
     "en": "Stakeholders and change"
    },
    "missao": {
@@ -388,7 +388,7 @@
     "en": "Present the new process to the people working on the pier."
    },
    "sabe": {
-    "pt": "Mapear stakeholders e conduzir mudanças com transparência.",
+    "pt": "Mapear as partes interessadas e conduzir mudanças com transparência.",
     "en": "Map stakeholders and lead change transparently."
    },
    "nome_pt": "Mudança"
@@ -610,7 +610,7 @@
  "principios": [
   {
    "t": {
-    "pt": "Trade-offs à vista",
+    "pt": "Escolhas e renúncias à vista (trade-offs)",
     "en": "Trade-offs in the open"
    },
    "d": {

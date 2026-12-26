@@ -332,3 +332,19 @@ h1 span { color: var(--marinho); background: linear-gradient(transparent 60%, rg
 .rodape .marca span { white-space: nowrap; }
 .rodape .marca span b { display: inline; }
 .rodape .marca span { font-size: 1.2rem; line-height: 1.2; }
+
+/* r4 item 20: os três bichos pisam na mesma prancha de cais (uma tira de papelão contínua) e os nomes ficam numa
+   mesma linha de base: o quadro de cada um tem a mesma altura e o texto começa logo abaixo da prancha */
+.pers { align-items: start; }
+.pers li { position: relative; }
+.pers .p-rosto { width: 100%; height: 190px; margin: 0 0 30px; animation: none; }
+.pers .p-rosto::after { display: none; }
+.pers li::before { content: ""; position: absolute; z-index: 0; left: -18px; right: -18px; top: 184px; height: 14px; background: var(--papelao), var(--kraft);
+  box-shadow: 0 3px 0 var(--kraft-esc), 0 5px 6px rgba(23, 32, 46, .25); }
+.pers li:first-child::before { left: 0; border-radius: 3px 0 0 3px; }
+.pers li:last-child::before { right: 0; border-radius: 0 3px 3px 0; }
+.pers h3 { margin-top: 0; }
+@media (max-width: 880px) {
+  .pers .p-rosto { height: 160px; }
+  .pers li::before, .pers li:first-child::before, .pers li:last-child::before { left: 0; right: 0; top: 154px; border-radius: 3px; }
+}
