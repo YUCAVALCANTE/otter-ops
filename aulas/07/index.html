@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>BPMN e fluxo de valor: aula grátis com exercícios</title>
+<meta name="description" content="Aula grátis do Otter.ops, mundo 07: Modelar processos em BPMN e mapear o fluxo de valor. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.">
+<link rel="canonical" href="https://yucavalcante.com/otter-ops/aulas/07/">
+<meta name="theme-color" content="#efe5cb">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="preload" href="../../fontes/fraunces-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fontes/atkinson-luma-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="article">
+<meta property="og:title" content="BPMN e fluxo de valor: aula grátis com exercícios">
+<meta property="og:description" content="Aula grátis do Otter.ops, mundo 07: Modelar processos em BPMN e mapear o fluxo de valor. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.">
+<meta property="og:url" content="https://yucavalcante.com/otter-ops/aulas/07/">
+<meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=24">
+<link rel="stylesheet" href="../../css/aula.css?v=10">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "BPMN e fluxo de valor",
+  "description": "Aula grátis do Otter.ops, mundo 07: Modelar processos em BPMN e mapear o fluxo de valor. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.",
+  "url": "https://yucavalcante.com/otter-ops/aulas/07/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "SIPOC",
+   "Piscina e raia",
+   "Fluxo de sequência x fluxo de mensagem",
+   "Gateway exclusivo x paralelo",
+   "Tempo de atravessamento (lead time)",
+   "Eficiência do ciclo do processo",
+   "%C&A",
+   "Necessária sem valor",
+   "Passagem de bastão",
+   "Lei de Little",
+   "Controle por exceção",
+   "Célula de trabalho"
+  ],
+  "image": "https://yucavalcante.com/otter-ops/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Otter.ops · Curso de gestão de projetos e processos grátis",
+   "url": "https://yucavalcante.com/otter-ops/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Otter.ops",
+    "item": "https://yucavalcante.com/otter-ops/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/otter-ops/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "BPMN e fluxo de valor",
+    "item": "https://yucavalcante.com/otter-ops/aulas/07/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+    <a class="marca" href="../../">Otter<b>.ops</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="btn ouro mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in com-sumario">
+  <nav class="aula-sumario" aria-label="Nesta aula">
+    <div class="sumario-folha">
+      <p class="kicker">Nesta aula</p>
+      <ol class="sumario-missoes"><li><a href="#c0"><span>07.1</span> O mapa do balcão</a></li><li><a href="#c1"><span>07.2</span> 28 minutos de trabalho, 190 de espera</a></li><li><a href="#c2"><span>07.3</span> Onde o pedido espera</a></li></ol>
+      <p class="kicker">Palavras do caso</p>
+      <ul class="sumario-termos"><li><a href="#t0">SIPOC</a></li><li><a href="#t0">Piscina e raia</a></li><li><a href="#t0">Fluxo de sequência x fluxo de mensagem</a></li><li><a href="#t0">Gateway exclusivo x paralelo</a></li><li><a href="#t1">Tempo de atravessamento (lead time)</a></li><li><a href="#t1">Eficiência do ciclo do processo</a></li><li><a href="#t1">%C&amp;A</a></li><li><a href="#t1">Necessária sem valor</a></li><li><a href="#t2">Passagem de bastão</a></li><li><a href="#t2">Lei de Little</a></li><li><a href="#t2">Controle por exceção</a></li><li><a href="#t2">Célula de trabalho</a></li></ul>
+      <p><a class="btn ouro mini" href="../../#/mundo/7">Jogar esta aula</a></p>
+    </div>
+  </nav>
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 07</nav>
+  <img class="aula-cena cena-07" src="../../img/lugar-07.webp" alt="" width="1200" height="480">
+  <header class="aula-topo">
+    <p class="kicker">Aula grátis · Mundo 07 · Processos</p>
+    <h1>BPMN e fluxo de valor</h1>
+    <p class="sub">Ao final, você sabe modelar processos em BPMN e mapear o fluxo de valor.</p>
+    <p><a class="btn ouro" href="../../#/mundo/7">Jogar esta aula</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 07.1</p>
+      <h2 id="c0">O mapa do balcão</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-otter.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Otter, a coordenadora do porto</span> Primeiro dia no Terminal de passageiros. O balcão libera cerca de 140 cargas por dia e ninguém sabe dizer quanto tempo uma liberação leva de verdade. O Davi trouxe um mapa de 38 caixas em fila única, sem nenhuma decisão, com a transportadora desenhada como se fosse um setor do porto. A Otter dobra o mapa ao meio: “antes de desenhar, vamos combinar onde o processo começa, onde termina e quem recebe o resultado”.</p>
+      </div>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-davi.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Davi, assistente de projetos</span> Desenhei o processo inteiro: 38 caixinhas, da hora em que a Rosa liga o computador até o café da tarde!</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>Mapear um processo começa por <strong>delimitar</strong>, não por desenhar caixas. O <strong>SIPOC</strong> cabe numa folha: <strong>fornecedores</strong> (S), <strong>entradas</strong> (I), o <strong>processo</strong> em 5 a 7 passos grandes (P), <strong>saídas</strong> (O) e <strong>clientes</strong> (C). Ele fixa o primeiro e o último passo e evita o mapa de 38 caixas: o <strong>nível de detalhe</strong> certo mostra decisões, esperas e passagens entre áreas, não cada clique.</p>
+      <p>Depois vem o <strong>BPMN 2.0</strong>, a notação padrão de processos:</p>
+      <ul class="lista-ideia"><li><strong>Eventos</strong> (círculos): de <strong>início</strong>, <strong>intermediário</strong> (esperar uma mensagem, um prazo) e de <strong>fim</strong>.</li><li><strong>Tarefas</strong> (retângulos arredondados): trabalho feito por uma pessoa ou por um sistema.</li><li><strong>Gateways</strong> (losangos): o <strong>exclusivo</strong> (X) escolhe um único caminho por uma condição (“documentação completa?”); o <strong>paralelo</strong> (+) abre todos os caminhos ao mesmo tempo e, na junção, <strong>espera todos chegarem</strong>.</li><li><strong>Piscina</strong>: um participante, em geral uma organização (o porto, a transportadora). <strong>Raia</strong>: um papel ou área dentro da piscina (balcão, balança, financeiro).</li><li><strong>Fluxo de sequência</strong> (seta cheia): a ordem do trabalho <strong>dentro</strong> de uma piscina; nunca cruza a borda dela. <strong>Fluxo de mensagem</strong> (seta tracejada): comunicação <strong>entre</strong> piscinas. O porto não manda na sequência de trabalho da transportadora: só troca mensagens com ela.</li></ul>
+      <p>Um detalhe que derruba profissional: ramos abertos por um gateway paralelo se fecham com outro <strong>paralelo</strong>. Fechados por um exclusivo, cada ramo passa sozinho e a tarefa seguinte acontece <strong>duas vezes</strong>, ou antes da hora.</p>
+      <p>Desenhe primeiro o <strong>como é</strong>, observado no lugar e com os desvios reais, e só depois o <strong>como será</strong>. O mapa ideal desenhado na sala de reunião esconde justamente as esperas que você quer achar.</p>
+      
+      <h3 id="t0">Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>SIPOC</dt><dd>Fornecedores, entradas, processo, saídas e clientes numa folha: delimita o processo antes de mapear.</dd></div>
+          <div><dt>Piscina e raia</dt><dd>Piscina é um participante (uma organização); raia é um papel ou área dentro dele.</dd></div>
+          <div><dt>Fluxo de sequência x fluxo de mensagem</dt><dd>Sequência ordena o trabalho dentro de uma piscina; mensagem liga piscinas diferentes.</dd></div>
+          <div><dt>Gateway exclusivo x paralelo</dt><dd>O exclusivo escolhe um caminho por condição; o paralelo abre todos e, na junção, espera todos.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Delimite com <strong>SIPOC</strong> e desenhe o <strong>como é</strong> no nível das decisões e passagens. Outra organização é <strong>piscina</strong> (só troca <strong>mensagem</strong>); área interna é <strong>raia</strong>. O que se abre em <strong>paralelo</strong> se fecha em paralelo.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>O que faz um gateway paralelo usado como junção?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Espera todos os ramos que foram abertos chegarem e só então segue em frente</li><li><span class="letra">B)</span> Deixa passar o primeiro ramo que chegar e descarta os outros, para o processo andar mais rápido</li><li><span class="letra">C)</span> Escolhe um dos ramos de acordo com uma condição escrita na seta de saída</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: A.</strong> Ele sincroniza os ramos. A junção paralela sincroniza: o processo só continua quando todos os ramos abertos terminaram. Por isso o tempo de atravessamento conta o ramo mais lento.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Mapping the counter. Scope with a <strong>SIPOC</strong> and draw the <strong>as-is</strong> at the level of decisions and handoffs. Another organisation is a <strong>pool</strong> (it only exchanges <strong>messages</strong>); an internal area is a <strong>lane</strong>. What opens in <strong>parallel</strong> closes in parallel.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 07.2</p>
+      <h2 id="c1">28 minutos de trabalho, 190 de espera</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-davi.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Davi, assistente de projetos</span> O Davi cronometrou cada etapa e somou: 28 minutos de trabalho por pedido. Ele já ia prometer “liberação em 30 minutos” à Cooperativa de Pescadores. A Otter pediu outra coisa: carimbar a hora em que cada pedido entra e sai de cada etapa, durante uma semana. A média de ponta a ponta deu 218 minutos. Para onde foram os outros 190?</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>O <strong>mapa do fluxo de valor</strong> acompanha <strong>um pedido</strong> do começo ao fim e separa três tempos:</p>
+      <ul class="lista-ideia"><li><strong>Tempo de processo</strong> (de toque): alguém está de fato trabalhando no pedido.</li><li><strong>Espera</strong>: o pedido está parado numa pilha, numa fila do sistema, aguardando assinatura.</li><li><strong>Tempo de atravessamento</strong> (lead time): do pedido do cliente até a entrega, isto é, processo + espera. É o que o cliente sente.</li></ul>
+      <p>Cada etapa é classificada do ponto de vista do cliente:</p>
+      <ul class="lista-ideia"><li><strong>Valor</strong>: muda o serviço na direção do que o cliente quer, ele pagaria por isso e sai certo na primeira vez.</li><li><strong>Necessária sem valor</strong>: exigida por lei, contrato ou controle de risco. Não se apaga; se reduz e se simplifica.</li><li><strong>Desperdício</strong>: pode sumir sem que o cliente perca nada (redigitar, procurar, carimbar vias que ninguém lê).</li></ul>
+      <p>A <strong>eficiência do ciclo do processo</strong> = tempo das etapas de valor ÷ tempo de atravessamento. Em escritórios e balcões ela costuma ficar abaixo de 10%: quase todo o tempo é espera. Por isso, acelerar quem já trabalha rende pouco; atacar a espera rende muito. A eficiência é um diagnóstico, não uma meta: ela até cai quando o trabalho de valor fica mais rápido.</p>
+      <p>A qualidade entra no mapa pelo <strong>%C&amp;A</strong> (% completo e preciso): a fração dos pedidos que a etapa <strong>seguinte</strong> recebe sem precisar corrigir, completar ou perguntar. Quem mede é quem recebe. O <strong>%C&amp;A acumulado</strong> é o produto dos %C&amp;A de todas as etapas: a chance de um pedido atravessar o processo sem nenhuma correção. Seis etapas de 95% dão só 73,5%.</p>
+      <p>Espera também aparece como <strong>estoque</strong>: pela Lei de Little, uma pilha de 24 pedidos numa etapa que despacha 12 por hora são 2 horas de espera.</p>
+      
+      <h3 id="t1">Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Tempo de atravessamento (lead time)</dt><dd>Do pedido do cliente até a entrega: tempo de processo mais espera.</dd></div>
+          <div><dt>Eficiência do ciclo do processo</dt><dd>Tempo das etapas de valor dividido pelo tempo de atravessamento.</dd></div>
+          <div><dt>%C&amp;A</dt><dd>Percentual do trabalho que a etapa seguinte recebe completo e preciso, sem correção.</dd></div>
+          <div><dt>Necessária sem valor</dt><dd>Etapa que o cliente não paga, mas que lei, contrato ou risco exigem; reduz-se, não se apaga.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> <strong>Tempo de atravessamento = trabalho + espera</strong>, e quase sempre a espera manda. Meça a <strong>eficiência do ciclo</strong> e o <strong>%C&amp;A acumulado</strong> antes de acelerar quem já trabalha; necessária sem valor se reduz, não se corta.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>Quem informa o %C&amp;A de uma etapa?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> A própria etapa, que sabe melhor do que ninguém se fez o trabalho completo</li><li><span class="letra">B)</span> A etapa seguinte, que recebe o trabalho e precisa ou não corrigir</li><li><span class="letra">C)</span> O cliente final, numa pesquisa de satisfação feita depois da entrega</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Quem recebe mede. O %C&amp;A é medido por quem recebe: é ali que se descobre o que faltou ou veio errado.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">28 minutes of work, 190 of waiting. <strong>Lead time = work + waiting</strong>, and waiting almost always rules. Measure <strong>process cycle efficiency</strong> and <strong>rolled %C&amp;A</strong> before speeding up people already working; necessary non-value is reduced, not cut.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 07.3</p>
+      <h2 id="c2">Onde o pedido espera</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-otter.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Otter, a coordenadora do porto</span> Com o mapa medido, a Otter marca de vermelho cada lugar onde o pedido fica parado. São cinco passagens de bastão entre áreas, e a maior espera nem é de trabalho: 45 minutos na pilha do supervisor, que dá visto em todos os pedidos desde uma fraude de R$ 80.000, três anos atrás. Nos últimos 12 meses, ele recusou 2 de 3.100 pedidos, ambos de carga declarada acima de R$ 50 mil. O Davi já tem uma solução: um sistema de prioridade para a pilha.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>Espera sempre tem um endereço. As cinco causas mais comuns num balcão:</p>
+      <ul class="lista-ideia"><li><strong>Fila</strong>: num certo momento chega mais trabalho do que a etapa dá conta. Cresce com a <strong>utilização</strong> e com a <strong>variabilidade</strong> das chegadas.</li><li><strong>Lote</strong>: o pedido pronto espera os outros para seguir junto (a pilha de 10, o boleto impresso de hora em hora).</li><li><strong>Passagem de bastão</strong>: cada troca de raia cria uma fila nova, perde informação e espalha a responsabilidade. Ninguém é dono do pedido inteiro.</li><li><strong>Aprovação de baixo risco</strong>: um controle que barra 0,06% dos casos e atrasa 100% é um controle mal desenhado. A saída é <strong>controle por exceção</strong>: um gateway exclusivo manda para o visto só o que tem risco (carga acima de R$ 50 mil, carga perigosa) e o resto segue.</li><li><strong>Retrabalho</strong>: o pedido volta para trás e entra de novo nas filas.</li></ul>
+      <p>A <strong>Lei de Little</strong> liga estoque e tempo: <strong>L = λ × W</strong>. Em <strong>regime estável</strong>, o tempo médio de espera W = pedidos na pilha ÷ vazão. Contar pilhas é um jeito barato de medir espera, mas a lei vale para médias, não para o pedido de hoje.</p>
+      <p>Reduzir passagens com uma <strong>célula</strong> (quem confere e quem cobra sentam juntos no balcão) funciona, com um cuidado: a raia é um papel, e o trabalho precisa de capacidade. Mover tarefas para o balcão sem mover gente junto só muda a fila de lugar, e um balcão perto de 100% de ocupação forma fila sem fim.</p>
+      <p>Comprar sistema para gerenciar uma pilha que não precisava existir é o erro mais caro: primeiro pergunte se a etapa precisa estar ali.</p>
+      
+      <h3 id="t2">Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Passagem de bastão</dt><dd>Troca de responsável entre etapas seguidas; cada uma cria fila e perde informação.</dd></div>
+          <div><dt>Lei de Little</dt><dd>Em regime estável, estoque médio = vazão × tempo médio no sistema (L = λW).</dd></div>
+          <div><dt>Controle por exceção</dt><dd>Só os casos com risco passam pela verificação; o resto segue direto.</dd></div>
+          <div><dt>Célula de trabalho</dt><dd>Pessoas de etapas seguidas trabalhando juntas, levando a capacidade com o trabalho.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Espera tem endereço: <strong>fila, lote, passagem, aprovação e retrabalho</strong>. Tire controles que não pegam nada (ou vire-os exceção) e reduza passagens, mas leve a <strong>capacidade junto com o trabalho</strong>.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>Quando a conta da Lei de Little (espera = pilha ÷ vazão) deixa de valer?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Quando os pedidos têm tempos de atendimento diferentes entre si</li><li><span class="letra">B)</span> Quando a pilha cresce o dia todo, porque chega mais do que sai</li><li><span class="letra">C)</span> Quando há mais de um atendente trabalhando na mesma etapa</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> A lei vale para médias em regime estável. Little vale para <strong>médias</strong> num sistema <strong>estável</strong>. Se a pilha só cresce, não existe média estável para calcular.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Where the order waits. Waiting has an address: <strong>queue, batch, handoff, approval and rework</strong>. Remove controls that catch nothing (or turn them into exceptions) and cut handoffs, but move <strong>capacity along with the work</strong>.</p></details>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../06/">‹ Mundo 06</a> <a href="../08/">Mundo 08 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p class="slogan">Planeje. Melhore. Entregue.</p>
+  <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O porto de Luma, seus personagens, empresas e números são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/otter-ops/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/otter-ops">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

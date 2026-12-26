@@ -6,22 +6,20 @@
  "slogan": "Plan. Improve. Deliver.",
  "num": 32,
  "linha": "Code Fauna Studio",
- "versao_css": 3,
- "esquema": "dark",
+ "versao_css": 8,
+ "esquema": "light",
  "cores": {
-  "fundo": "#0d2140"
+  "fundo": "#efe5cb"
  },
- "fontes": {
-  "google": "family=Rubik:wght@600;800&family=Karla:wght@400;500;600;700&family=Martian+Mono:wght@400;600"
- },
+ "fontes": {},
  "seo": {
   "titulo": {
-   "pt": "Curso de gestão de projetos e processos grátis · Otter.ops",
-   "en": "Free project and process management course · Otter.ops"
+   "pt": "Ementa do curso de gestão de projetos grátis · Otter.ops",
+   "en": "Free project management course syllabus · Otter.ops"
   },
   "desc": {
-   "pt": "Curso grátis de gestão de projetos e operações, jogando: 12 mundos de escopo, EAP, cronograma, caminho crítico, riscos, Scrum, Kanban, BPMN, Lean, teoria das restrições e gestão de mudanças. Em breve, em português e inglês.",
-   "en": "Free project and operations management course, played as a game: 12 worlds of scope, WBS, scheduling, critical path, risk, Scrum, Kanban, BPMN, Lean, theory of constraints and change management. Coming soon, in Portuguese and English."
+   "pt": "Ementa do Otter.ops, curso de gestão de projetos e processos grátis, do zero, jogando: escopo, cronograma, riscos, Scrum, Kanban, Lean e indicadores.",
+   "en": "Otter.ops syllabus: a free project and process management course, from scratch, as a game: scope, schedule, risk, Scrum, Kanban, Lean and metrics."
   },
   "ensina": [
    "gestão de projetos",
@@ -40,8 +38,8 @@
    "en": "Project and operations management"
   },
   "lead": {
-   "pt": "O porto de Luma precisa entregar obras e atender melhor, mas fornecedor atrasa, a fila cresce e ninguém sabe onde está o gargalo. Com a lontra Otter, você planeja recursos, enfrenta atrasos sem esconder nada e melhora o fluxo de verdade.",
-   "en": "The port of Luma needs to deliver projects and serve people better, but suppliers run late, queues grow and nobody knows where the bottleneck is. With Otter the otter, you plan resources, face delays without hiding anything and genuinely improve the flow."
+   "pt": "O porto de Luma precisa reformar o Cais 3 e atender melhor no balcão, mas fornecedor atrasa, a fila cresce e ninguém sabe onde está o gargalo. Com a lontra Otter, você planeja, enfrenta atrasos sem esconder nada e melhora o fluxo de verdade. O jogo está no ar, grátis, em português e inglês.",
+   "en": "The port of Luma has to refit Pier 3 and serve people better at the counter, but suppliers run late, queues grow and nobody knows where the bottleneck is. With Otter the otter, you plan, face delays without hiding anything and genuinely improve the flow. The game is live, free, in Portuguese and English."
   }
  },
  "widget": {
@@ -117,8 +115,8 @@
  },
  "sobre": {
   "texto": {
-   "pt": "Chameleon.product decide o que construir. Otter.ops cuida de fazer acontecer: planejar, lidar com restrições e atrasos e melhorar a operação sem tratar nenhum método como receita mágica.",
-   "en": "Chameleon.product decides what to build. Otter.ops makes it happen: plan, deal with constraints and delays and improve operations without treating any method as a magic recipe."
+   "pt": "Decidir o que construir é só o começo. Otter.ops cuida de fazer acontecer: planejar, lidar com restrições e atrasos e melhorar a operação sem tratar nenhum método como receita mágica.",
+   "en": "Deciding what to build is only the start. Otter.ops makes it happen: plan, deal with constraints and delays and improve operations without treating any method as a magic recipe."
   },
   "publico": {
    "pt": "Ninguém precisa de pré-requisito. Serve para quem coordena qualquer tipo de trabalho.",
@@ -131,16 +129,16 @@
  },
  "jornada": {
   "titulo": {
-   "pt": "O porto de Luma tem quatro píeres, do escopo à entrega",
-   "en": "The port of Luma has four piers, from scope to delivery"
+   "pt": "A carta do porto de Luma: quatro faixas de cais, do escopo à entrega",
+   "en": "The chart of the port of Luma: four strips of quay, from scope to delivery"
   },
   "texto": {
-   "pt": "Comece pelo píer de cima e vá até a ponta de cada um. A ordem é sugerida, e um diagnóstico pode indicar por onde começar. Cada píer termina com um desafio em que você explica o seu raciocínio.",
-   "en": "Start at the top pier and walk to the end of each one. The order is a suggestion, and a diagnostic can point you to a starting place. Each pier ends with a challenge where you explain your reasoning."
+   "pt": "Cada faixa do cais é uma parte do curso, com três lugares. As duas primeiras seguem a reforma do Cais 3; as duas últimas, o balcão de cargas e passageiros. A ordem é sugerida, e o teste “Já sei um pouco” libera um mundo para quem já conhece o assunto. Cada parte termina num desafio em que você explica o seu raciocínio.",
+   "en": "Each strip of quay is one part of the course, with three places. The first two follow the Pier 3 refit; the last two, the cargo and passenger counter. The order is a suggestion, and the “I know a bit” test unlocks a world for anyone who already knows the subject. Each part ends with a challenge where you explain your reasoning."
   },
   "toque": {
-   "pt": "Toque numa parada do píer",
-   "en": "Tap a stop on the pier"
+   "pt": "Toque num lugar do mapa",
+   "en": "Tap a place on the map"
   }
  },
  "atos": [
@@ -222,7 +220,7 @@
     "pt": "Montar uma EAP e estimar com faixas, não com chutes únicos.",
     "en": "Build a WBS and estimate with ranges, not single guesses."
    },
-   "nome_pt": "Etapas"
+   "nome_pt": "Planejar"
   },
   {
    "n": 3,
@@ -241,7 +239,7 @@
     "pt": "Montar um cronograma e encontrar o caminho crítico.",
     "en": "Build a schedule and find the critical path."
    },
-   "nome_pt": "Prazos"
+   "nome_pt": "Cronograma"
   },
   {
    "n": 4,
@@ -260,7 +258,7 @@
     "pt": "Alocar pessoas e equipamentos respeitando a capacidade real.",
     "en": "Allocate people and equipment respecting real capacity."
    },
-   "nome_pt": "Equipe"
+   "nome_pt": "Recursos"
   },
   {
    "n": 5,
@@ -317,7 +315,7 @@
     "pt": "Modelar processos em BPMN e mapear o fluxo de valor.",
     "en": "Model processes in BPMN and map the value stream."
    },
-   "nome_pt": "Processo"
+   "nome_pt": "Processos"
   },
   {
    "n": 8,
@@ -336,7 +334,7 @@
     "pt": "Reconhecer desperdícios e melhorar o fluxo de trabalho.",
     "en": "Recognise waste and improve the flow of work."
    },
-   "nome_pt": "Espera"
+   "nome_pt": "Lean"
   },
   {
    "n": 9,
@@ -374,7 +372,7 @@
     "pt": "Encontrar o gargalo e melhorar o sistema a partir dele.",
     "en": "Find the bottleneck and improve the system around it."
    },
-   "nome_pt": "Gargalo"
+   "nome_pt": "Restrições"
   },
   {
    "n": 11,
@@ -382,7 +380,7 @@
    "ato": 4,
    "icone": "megafone",
    "comp": {
-    "pt": "Stakeholders e mudanças",
+    "pt": "Partes interessadas e mudanças",
     "en": "Stakeholders and change"
    },
    "missao": {
@@ -390,7 +388,7 @@
     "en": "Present the new process to the people working on the pier."
    },
    "sabe": {
-    "pt": "Mapear stakeholders e conduzir mudanças com transparência.",
+    "pt": "Mapear as partes interessadas e conduzir mudanças com transparência.",
     "en": "Map stakeholders and lead change transparently."
    },
    "nome_pt": "Mudança"
@@ -499,8 +497,8 @@
    "arte": "p-otter",
    "cor": "#f5c542",
    "papel": {
-    "pt": "Guia · coordenadora do porto",
-    "en": "Guide · port coordinator"
+    "pt": "Coordenadora do porto · lontra-neotropical",
+    "en": "Port coordinator · neotropical otter"
    },
    "desc": {
     "pt": "Organiza tudo boiando de costas, com o mapa na barriga. Pergunta “o que acontece se isso atrasar?”, mas o plano é seu.",
@@ -512,8 +510,8 @@
    "arte": "p-aprendiz",
    "cor": "#6fb3ff",
    "papel": {
-    "pt": "Aprendiz · patinho, assistente de projetos",
-    "en": "Apprentice · duckling, project assistant"
+    "pt": "Assistente · marreca-ananaí filhote",
+    "en": "Assistant · Brazilian teal duckling"
    },
    "desc": {
     "pt": "Faz cronogramas lindos que ignoram as férias de todo mundo. Os planos otimistas dele são o ponto de partida das missões.",
@@ -521,16 +519,19 @@
    }
   },
   {
-   "nome": "Mestra Iara",
+   "nome": {
+    "pt": "Mestra Iara",
+    "en": "Captain Iara"
+   },
    "arte": "p-mentora",
    "cor": "#ff9f7a",
    "papel": {
-    "pt": "Mentora de campo · pelicano, capitã do porto",
-    "en": "Field mentor · pelican, harbour master"
+    "pt": "Capitã do porto\u00a0·\u00a0patrocinadora · pelicano-pardo",
+    "en": "Harbour master\u00a0·\u00a0sponsor · brown pelican"
    },
    "desc": {
-    "pt": "Conhece cada maré de Luma. Questiona cada resultado: e se chover? Quem foi avisado da mudança? Isso é gargalo ou só barulho?",
-    "en": "Knows every tide in Luma. She questions every result: what if it rains? Who was told about the change? Is that a bottleneck or just noise?"
+    "pt": "Representa a Prefeitura de Luma, que patrocina o projeto. Conhece cada maré de Luma e questiona cada resultado: e se chover? Quem foi avisado da mudança? Isso é gargalo ou só barulho? É ela quem avalia o projeto final.",
+    "en": "She represents Luma City Hall, which sponsors the project. She knows every tide in Luma and questions every result: what if it rains? Who was told about the change? Is that a bottleneck or just noise? She's the one who assesses the final project."
    }
   }
  ],
@@ -540,8 +541,8 @@
    "en": "Port service, before and after"
   },
   "texto": {
-   "pt": "Planejar e melhorar uma operação de atendimento, com cronograma, mapa de processo, matriz de riscos e indicadores de antes e depois.",
-   "en": "Plan and improve a service operation, with a schedule, process map, risk matrix and before-and-after indicators."
+   "pt": "Planejar e melhorar o atendimento do porto em quatro laboratórios (cronograma, mapa do processo, matriz de riscos e painel antes e depois) e seis decisões. A Mestra Iara avalia, e com 80 pontos ou mais você ganha o certificado.",
+   "en": "Plan and improve the port's service in four labs (schedule, process map, risk matrix and before-and-after dashboard) and six decisions. Captain Iara assesses it, and with 80 points or more you earn the certificate."
   }
  },
  "rubrica": [
@@ -592,14 +593,14 @@
  },
  "mvp": {
   "texto": {
-   "pt": "O primeiro recorte traz quatro mundos com simulações de eventos, com diagnóstico inicial, revisão espaçada e feedback em português e inglês.",
-   "en": "The first slice brings four worlds with event simulations, with an initial diagnostic, spaced review and feedback in Portuguese and English."
+   "pt": "Tudo já está no ar: 12 mundos com 36 missões, um laboratório com 10 aparelhos de gestão (quadro, EAP, rede, equipes, riscos, processo, controle, linha, fila e painel), teste “Já sei um pouco”, revisão espaçada, caderno de conceitos e o projeto final com certificado. Cada parte termina num desafio:",
+   "en": "Everything is live: 12 worlds with 36 missions, a lab with 10 management devices (board, WBS, network, teams, risks, process, control, line, queue and dashboard), an “I know a bit” test, spaced review, a concept notebook and the final project with a certificate. Each part ends with a challenge:"
   },
   "mundos": [
-   "Scope",
    "Schedule",
-   "Process",
-   "Constraints"
+   "Agile",
+   "Quality",
+   "Deliver"
   ]
  },
  "principios_titulo": {
@@ -609,7 +610,7 @@
  "principios": [
   {
    "t": {
-    "pt": "Trade-offs à vista",
+    "pt": "Escolhas e renúncias à vista (trade-offs)",
     "en": "Trade-offs in the open"
    },
    "d": {

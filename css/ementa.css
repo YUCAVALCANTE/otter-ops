@@ -1,0 +1,371 @@
+/* Otter.ops · ementa no mesmo material do jogo: carta náutica de fundo, faixa de papelão kraft no topo,
+   bilhetes de papel creme, botões amarelos e azul-marinho, e o diorama do porto de Luma.
+   Carrega depois de css/estilo.css (estrutura comum das ementas da Code Fauna) e troca a identidade inteira:
+   fontes locais, paleta, cabeçalho do jogo, carta do porto e as personagens recortadas. */
+@font-face { font-family: Fraunces; src: url(../fontes/fraunces-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: Fraunces; src: url(../fontes/fraunces-latin-800-normal.woff2) format('woff2'); font-weight: 700 800; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(../fontes/atkinson-luma-400-normal.woff2) format('woff2'); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(../fontes/atkinson-luma-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(../fontes/atkinson-luma-700-normal.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
+
+:root {
+  /* a mesma paleta do jogo (css/jogo.css): carta náutica, papelão kraft, azul-marinho e amarelo */
+  --marinho: #1e3553; --azul: #4f7fae; --amarelo: #efb42f; --kraft: #c49a66; --kraft-esc: #8f6c49; --carta: #efe5cb;
+  --papel: #efe5cb; --folha: #f6efdc; --folha-2: #ebdfc0; --creme: #f8f2e2;
+  --lapis: #3a4656; --tinta: #1f2a38; --suave: #4a5260;
+  --terra-esc: #1e3553; --terra-txt: #1e3553; --terra-cl: #f6e0a6;
+  --salvia-esc: #2f5a86; --salvia-cl: #dce6ef; --salvia-txt: #284c72; --ocre-cl: #f6e3b0; --kicker: #7a4f12;
+  --grao: url(../img/grao.webp);
+  --papel-creme: url(../img/papel-creme.webp) 0 0 / 320px;
+  --papel-amarelo: url(../img/papel-amarelo.webp) 0 0 / 320px;
+  --papel-azul: url(../img/papel-azul.webp) 0 0 / 320px;
+  --papel-marinho: url(../img/papel-marinho.webp) 0 0 / 320px;
+  --papelao: url(../img/kraft.webp) 0 0 / 320px;
+  --ondulado: url(../img/ondulado.webp) 0 0 / 48px 10px repeat-x;
+  --sombra: 0 1px 0 rgba(58, 42, 31, .12), 3px 5px 0 rgba(23, 32, 46, .12), 6px 14px 16px -8px rgba(23, 32, 46, .38);
+  --sombra-baixa: 0 1px 0 rgba(58, 42, 31, .14), 2px 3px 0 rgba(23, 32, 46, .14), 3px 7px 8px -4px rgba(23, 32, 46, .3);
+  --canto: 2px 4px 2px 3px;
+  /* variáveis que css/estilo.css espera */
+  --fundo: var(--papel); --painel: var(--folha); --painel-2: var(--folha-2);
+  --destaque: var(--marinho); --destaque-txt: var(--marinho); --sobre-destaque: #fff8ee;
+  --segunda: var(--salvia-esc); --segunda-txt: var(--salvia-txt);
+  --linha: rgba(30, 53, 83, .22); --alerta: #9c3a1e; --rodape: var(--folha-2);
+  --titulo: Fraunces, Georgia, serif;
+  --fonte: Atkinson, 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: var(--fonte);
+  color-scheme: light;
+}
+html { font-size: 112.5%; background: var(--papel); }
+body { font: 400 1rem/1.6 var(--fonte); background: var(--grao) 0 0 / 384px 384px, var(--papel); }
+h1, h2, h3, h4 { font-family: var(--titulo); font-weight: 800; letter-spacing: -.01em; color: var(--tinta); }
+a { color: var(--terra-txt); }
+:focus-visible { outline: 3px solid var(--terra-esc); outline-offset: 3px; }
+
+/* ---------- cabeçalho: o mesmo do jogo (‹ Code Fauna, marca, PT/EN) ---------- */
+header.topo { position: sticky; top: 0; background: var(--grao) 0 0 / 384px, var(--folha); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 2px solid var(--lapis); }
+.topo-in { max-width: 1180px; padding: 10px 28px; gap: 16px; }
+.voltar-cf { gap: 2px; min-height: 40px; padding: 0 14px; border: 2px solid var(--lapis); background: var(--creme); font: 700 .92rem var(--fonte); }
+.voltar-cf:hover { background: var(--ocre-cl); border-color: var(--lapis); }
+.marca { gap: 0; font: 800 1.25rem var(--titulo); letter-spacing: -.01em; white-space: nowrap; min-height: 40px; }
+.marca b { color: var(--terra-esc); font-weight: 800; }
+.topo-acoes { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.topo-in .marca { margin-right: 0; }
+.lang { gap: 0; padding: 0; border: 2px solid var(--lapis); background: var(--creme); overflow: hidden; }
+.lang button { min-height: 38px; min-width: 44px; padding: 0 10px; border-radius: 0; font: 700 .9rem var(--fonte); color: var(--tinta); }
+.lang button[aria-pressed="true"] { background: var(--tinta); color: var(--creme); }
+
+/* ---------- botões e etiquetas do jogo ---------- */
+.btn { min-height: 48px; padding: 0 24px; gap: 8px; border: 2px solid var(--lapis); border-radius: 24px 28px 24px 28px / 24px 22px 26px 24px;
+  font: 700 1.02rem var(--fonte); color: var(--tinta); background: var(--grao) 0 0 / 384px, var(--creme); box-shadow: 0 3px 0 var(--lapis); transition: transform .15s; }
+.btn:hover { transform: translateY(-1px); }
+.btn.primario { background: var(--grao) 0 0 / 384px, var(--terra-esc); color: #fff8ee; box-shadow: 0 3px 0 var(--lapis); }
+.btn.primario:hover { background-color: #94401f; }
+.btn.contorno { background: var(--grao) 0 0 / 384px, var(--creme); box-shadow: 0 3px 0 var(--lapis); }
+.kicker, h2 small, .rotulo, .m-ato, .m-num, .m-bloco b, .sobre dt, .demo-tag { font: 700 .9rem var(--fonte); letter-spacing: .02em; text-transform: none; }
+.kicker { color: var(--terra-txt); margin: 0 0 6px; }
+h2 small, .rotulo { color: var(--terra-txt); margin-bottom: 8px; }
+h2 { font: 800 clamp(1.7rem, 3.6vw, 2.4rem)/1.15 var(--titulo); }
+
+/* ---------- topo: o diorama do porto com o bilhete do título, como a entrada do jogo ---------- */
+.cena { min-height: 0; display: block; padding: 40px 0 96px; overflow: visible; }
+.cena-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0; align-items: center; }
+.cena-arte { position: relative; inset: auto; z-index: 0; grid-column: 2; grid-row: 1; border: 2px solid var(--lapis); border-radius: 26px 30px 24px 28px / 28px 24px 30px 26px; overflow: hidden; box-shadow: var(--sombra); }
+.cena-arte picture, .cena-fundo { display: block; width: 100%; }
+.cena-fundo { aspect-ratio: 16 / 10; object-fit: cover; height: auto; }
+.cena-otter { position: absolute; right: 16%; bottom: 3.5%; width: 26%; height: auto; }
+.hero-txt { grid-column: 1; grid-row: 1; z-index: 3; margin-right: -9%; padding: 30px 32px 28px; transform: rotate(-1deg);
+  background: var(--grao) 0 0 / 384px, var(--creme); border: 2px solid var(--lapis); border-radius: 10px 16px 12px 18px / 16px 10px 18px 12px;
+  box-shadow: var(--sombra); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.hero-txt::before { content: ""; position: absolute; top: -14px; left: 50%; width: 110px; height: 28px; transform: translateX(-50%) rotate(2deg); background: rgba(226, 168, 75, .55); border: 1px solid rgba(90, 58, 38, .25); }
+.hero-txt .kicker { margin-bottom: 8px; }
+.hero-txt .kicker a { border: 0; text-decoration: underline; text-underline-offset: 3px; }
+#titulo { font: 800 clamp(1.8rem, 3.4vw, 2.55rem)/1.05 var(--titulo); white-space: nowrap; margin: 2px 0 4px; }
+h1 span { color: var(--terra-esc); }
+.slogan { font: 600 1.15rem var(--titulo); color: var(--salvia-txt); margin: 0 0 12px; }
+.lead { font-size: 1.04rem; color: var(--suave); margin: 0 0 18px; }
+.stats { margin-top: 22px; gap: 10px 26px; padding-top: 14px; border-top: 2px dashed var(--linha); }
+.stats b { font: 800 1.35rem/1.1 var(--titulo); }
+.stats span { font-size: .9rem; }
+
+/* ---------- faixas de papel, com a borda ondulada da baía ---------- */
+.faixa { padding: 88px 0 96px; background: var(--grao) 0 0 / 384px, var(--faixa); }
+.faixa.f0 { --faixa: var(--papel); } .faixa.f1 { --faixa: var(--folha); } .faixa.f2 { --faixa: var(--folha-2); }
+.divisor { fill: var(--faixa); }
+.sobre-txt { font: 600 clamp(1.2rem, 2.3vw, 1.55rem)/1.45 var(--titulo); }
+.sobre dl > div { border-top: 2px dashed var(--linha); }
+.sobre dt { color: var(--salvia-txt); }
+
+/* ---------- mapa: a carta do porto de Luma, com as placas dos lugares por cima (as mesmas posições do jogo) ---------- */
+.mapa { grid-template-columns: minmax(0, 1fr) 340px; gap: 22px 30px; }
+.mapa-palco { grid-column: 1; grid-row: 1 / span 2; }
+.mapa-dossie { grid-column: 2; grid-row: 1; }
+.placa { grid-column: 2; grid-row: 2; align-self: start; }
+.mapa-palco { container-type: inline-size; border: 2px solid var(--lapis); border-radius: 28px 32px 26px 30px / 30px 26px 32px 28px; box-shadow: var(--sombra); background: var(--folha-2); }
+.mapa-arte img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.trilha { display: none; }
+.ato-rot { top: 4%; transform: translateX(-50%); padding: 3px 12px; border: 2px solid var(--lapis); border-radius: 10px 14px 10px 14px; background: var(--grao) 0 0 / 384px, var(--creme); box-shadow: 0 2px 0 var(--lapis);
+  font: 700 .9rem/1.2 var(--fonte); letter-spacing: 0; text-transform: none; color: var(--suave); }
+.ato-rot b { color: var(--terra-txt); font-weight: 700; }
+.ato-nome { font: 800 .95rem var(--titulo); }
+.com-lugares .no-li { transform: translate(-50%, 1.2cqw); }
+.com-lugares .no { width: auto; min-width: 0; display: inline-flex; flex-direction: row; align-items: center; gap: 0; padding-top: 10cqw; margin-top: -10cqw; border-radius: 14px; color: var(--tinta); }
+.com-lugares .no-nome { position: static; transform: none; margin: 0; display: inline-flex; align-items: center; padding: 3px 12px 3px 40px; border: 2px solid var(--lapis); border-radius: 999px;
+  background: var(--grao) 0 0 / 384px, var(--creme); box-shadow: 0 2px 0 var(--lapis); font: 700 clamp(.9rem, 1.6cqw, 1.05rem) var(--fonte); white-space: nowrap; color: var(--tinta); }
+.com-lugares .no-n { position: absolute; left: 4px; top: auto; bottom: 5px; right: auto; min-width: 0; width: 1.75em; height: 1.75em; padding: 0; border-radius: 50%; background: var(--tinta); color: var(--creme); font: 700 .85rem var(--fonte); z-index: 1; }
+.com-lugares .no:hover { transform: none; } .com-lugares .no:hover .no-nome { transform: translateY(-2px) rotate(-1deg); }
+.com-lugares .no[aria-pressed="true"] { transform: none; }
+.com-lugares .no[aria-pressed="true"] .no-nome { background-color: var(--terra-esc); color: #fff8ee; box-shadow: 0 2px 0 var(--lapis); }
+.com-lugares .no[aria-pressed="true"] .no-n { background: var(--creme); color: var(--terra-txt); box-shadow: none; }
+.com-lugares .no[aria-pressed="true"]::before { content: ""; position: absolute; left: 50%; top: 0; width: 13cqw; height: 13cqw; transform: translate(-50%, -38%); border-radius: 50%; border: 3px dashed var(--terra-esc); pointer-events: none; }
+
+/* a placa do mundo é um bilhete preso com fita, com o selo do lugar */
+.placa { top: 90px; padding: 26px 24px 20px; transform: rotate(.6deg); background: var(--grao) 0 0 / 384px, var(--creme); border: 2px solid var(--lapis);
+  border-radius: 10px 16px 12px 18px / 16px 10px 18px 12px; box-shadow: var(--sombra); }
+.placa::before { content: ""; position: absolute; top: -14px; left: 50%; width: 96px; height: 26px; transform: translateX(-50%) rotate(-2deg); background: rgba(143, 183, 154, .6); border: 1px solid rgba(90, 58, 38, .25); }
+.m-icone { width: 84px; height: 84px; float: right; margin: -6px -4px 8px 12px; border-radius: 50%; border: 2px solid var(--lapis); background: var(--folha); }
+.m-ato { color: var(--salvia-txt); }
+.m-num { color: var(--suave); }
+.m-det h3 { font: 800 1.45rem/1.15 var(--titulo); }
+.m-comp { color: var(--terra-txt); clear: none; }
+.m-bloco { clear: both; }
+.m-bloco b { color: var(--suave); }
+.m-missoes { padding-left: 1.3em; margin: 4px 0 0; }
+.placa-nav .btn { min-height: 44px; font: 700 .95rem var(--fonte); border: 2px solid var(--lapis); background: var(--creme); }
+.placa-nav .btn.primario { background: var(--terra-esc); border-color: var(--lapis); color: #fff8ee; }
+.mapa-dossie { border: 0; }
+.md-aba { font: 700 .9rem var(--fonte); letter-spacing: 0; text-transform: none; }
+
+/* ---------- ciclo: cinco carimbos ligados por uma linha de lápis ---------- */
+.ciclo-linha path { stroke: var(--lapis); opacity: .55; stroke-width: 2.5; }
+.c-n { width: 54px; height: 54px; border-radius: 50% !important; border: 2px solid var(--lapis) !important; background: var(--grao) 0 0 / 384px, var(--terra-cl) !important;
+  color: var(--terra-txt) !important; font: 800 1.05rem var(--titulo) !important; box-shadow: 0 2px 0 var(--lapis); transform: rotate(-4deg); }
+.ciclo li:nth-child(even) .c-n { background-color: var(--salvia-cl) !important; color: var(--salvia-txt) !important; transform: rotate(5deg); }
+.ciclo b { font: 800 1.08rem var(--titulo); }
+
+/* ---------- missão para jogar: o quadro da obra, a Otter e o balão de papel ---------- */
+.demo-tag { display: inline-block; padding: 2px 12px; border: 2px solid var(--lapis); border-radius: 999px; background: var(--ocre-cl); color: var(--tinta); }
+.pg-celular { border-color: var(--tinta); background: var(--folha); }
+.pg-parte, .pg-op { font-family: var(--fonte); background: var(--creme); border: 2px solid var(--lapis); border-radius: 12px 16px 12px 16px / 14px 12px 16px 12px; box-shadow: 0 2px 0 rgba(90, 58, 38, .3); }
+.pg-guia { width: 132px; flex: none; }
+.pg-guia img, .pg-amigo img { width: 100%; height: auto; border-radius: 50%; border: 2px solid var(--lapis); background: var(--folha); box-shadow: var(--sombra); }
+.pg-amigo { width: 96px; }
+.pg-balao { background: var(--grao) 0 0 / 384px, var(--creme); border: 2px solid var(--lapis); border-radius: 22px 26px 22px 6px / 24px 22px 26px 6px; box-shadow: var(--sombra); }
+.pg-fim { background: var(--grao) 0 0 / 384px, var(--salvia-cl); border: 2px solid var(--lapis); border-radius: var(--canto); padding: 18px 20px; }
+.pg-mais summary { color: var(--salvia-txt); font-weight: 700; }
+
+/* ---------- personagens: os bichos recortados, em pé sobre uma sombra ---------- */
+.pers { gap: 36px; align-items: end; }
+.pers li { padding-bottom: 0; }
+.p-rosto { width: auto; height: 190px; margin: 0 auto 10px; display: flex; align-items: flex-end; justify-content: center; filter: none; position: relative; }
+.p-rosto img { height: 100%; width: auto; max-width: 100%; object-fit: contain; position: relative; z-index: 1; }
+.p-rosto::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 70%; height: 18px; transform: translateX(-50%); border-radius: 50%; background: rgba(90, 58, 38, .14); }
+.pers h3 { font: 800 1.35rem var(--titulo); margin-top: 8px; }
+.p-papel { color: var(--terra-txt); font-weight: 700; }
+
+/* ---------- projeto: barras de lápis, etiquetas do jogo ---------- */
+.rubrica b { font: 800 1rem var(--titulo); }
+.r-barra { height: 12px; border: 2px solid var(--lapis); border-radius: 999px; background: var(--creme); overflow: hidden; }
+.r-barra i { background: var(--salvia-esc) !important; }
+.nota { border-left: 3px solid var(--terra-esc); }
+.final .mvp { border-left: 2px dashed var(--lapis) !important; }
+.chips li { font: 700 .9rem var(--fonte); background: var(--grao) 0 0 / 384px, var(--ocre-cl); color: var(--tinta); border: 1.5px solid var(--lapis); }
+
+/* ---------- princípios e convite ---------- */
+.pr-n { font: 800 2rem var(--titulo); color: var(--terra-esc); }
+.princ b { font: 800 1.1rem var(--titulo); }
+.enquanto { border-top: 0; margin-top: 56px; padding: 26px 30px; transform: rotate(-.5deg); background: var(--grao) 0 0 / 384px, var(--creme); border: 2px solid var(--lapis);
+  border-radius: 10px 16px 12px 18px / 16px 10px 18px 12px; box-shadow: var(--sombra); }
+.enquanto h3 { font: 800 1.45rem/1.2 var(--titulo); }
+
+/* ---------- rodapé ---------- */
+.rodape { background: var(--grao) 0 0 / 384px, var(--folha-2); }
+.rodape-guia { width: 96px; height: 96px; }
+.rodape-guia img { width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--lapis); background: var(--folha); }
+
+@media (prefers-reduced-motion: reduce) { .hero-txt, .placa, .enquanto { transform: none; } }
+
+@media (max-width: 1060px) {
+  .mapa { grid-template-columns: minmax(0, 1fr); }
+  .mapa-palco, .mapa-dossie, .placa { grid-column: 1; grid-row: auto; }
+  .placa { transform: none; }
+}
+@media (max-width: 880px) {
+  .cena { padding: 20px 0 80px; }
+  .cena::before { display: none; }
+  .cena-in { grid-template-columns: minmax(0, 1fr); }
+  .cena-arte { grid-column: 1; grid-row: 1; aspect-ratio: auto; border-radius: 22px; }
+  .cena-arte::after { display: none; }
+  .cena-fundo { aspect-ratio: 4 / 5; object-position: 50% 100%; }
+  .cena-otter { right: auto; left: 6%; bottom: 12%; width: 50%; transform: scaleX(-1); }
+  .hero-txt { grid-column: 1; grid-row: 2; margin: -48px 8px 0; padding: 24px 20px 22px; transform: rotate(-.6deg); }
+  .hero-txt::before { display: none; }
+  #titulo { white-space: normal; }
+  .hero-acoes .btn { width: 100%; }
+  /* mapa do celular: a pintura em pé, as placas nas mesmas posições do jogo */
+  .mapa-celular .mapa-palco { border-radius: 22px; }
+  .mapa-celular .mapa-arte-cel img { height: 100%; }
+  .mapa-celular .no-li { transform: translate(-50%, 2.6cqw); }
+  .mapa-celular .no { display: inline-flex; width: auto; padding-top: 18cqw; margin-top: -18cqw; }
+  .mapa-celular .no-nome { font-size: .9rem; padding: 2px 8px 2px 30px; background-color: var(--creme); letter-spacing: -.01em; }
+  .mapa-celular .no-n { position: absolute; left: 3px; top: auto; bottom: 4px; right: auto; width: 1.7em; height: 1.7em; font-size: .8rem; }
+  .mapa-celular .no[aria-pressed="true"]::before { width: 26cqw; height: 26cqw; }
+  .mapa-celular .atos-rot { display: none; }
+  .pers { grid-template-columns: 1fr; gap: 28px; }
+  .p-rosto { height: 160px; }
+  .final .mvp { border-left: 0 !important; border-top: 2px dashed var(--lapis) !important; padding-left: 0 !important; padding-top: 24px; }
+}
+@media (max-width: 560px) {
+  .topo-in { padding: 8px 14px; gap: 8px; }
+  .voltar-cf .vt { display: none; }
+  .voltar-cf { padding: 0 12px; }
+  .marca { font-size: 1.05rem; }
+  .pg-guia { width: 96px; }
+  .enquanto { padding: 22px 18px; }
+}
+@media (max-width: 360px) {
+  .topo-in { padding: 8px 10px; gap: 6px; }
+  .marca { font-size: .98rem; }
+  .lang button { min-width: 40px; padding: 0 6px; }
+}
+.p-papel { font: 700 .95rem/1.35 var(--fonte) !important; letter-spacing: 0 !important; text-transform: none !important; white-space: pre-line; }
+.rodape .marca img { margin-right: 8px; }
+#jornada { padding-bottom: 150px; }
+/* nada abaixo de 16 px na ementa: rodapé de licença, pesos da rubrica, números dos lugares e rótulos da linha da missão */
+.licenca { font-size: .9rem; }
+.r-peso { font-size: .9rem; }
+.demo-linha h4 { font-size: .9rem; }
+.com-lugares .no-n { font-size: .9rem; }
+@media (max-width: 760px) { .mapa-celular .no-n { font-size: .9rem; width: 1.8em; height: 1.8em; } }
+
+/* ---------- material do Otter (o mesmo de css/jogo.css): carta náutica, papelão e bilhetes sem contorno de lápis ---------- */
+html { background: var(--carta); }
+body { background: url(../img/carta-tile.webp) 0 0 / 640px repeat, var(--carta); color: var(--tinta); }
+header.topo { background: var(--papelao), var(--kraft); border-bottom: 0; box-shadow: 0 6px 10px rgba(23, 32, 46, .25); }
+header.topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: var(--ondulado); pointer-events: none; }
+.voltar-cf { border: 0; border-radius: 2px; background: var(--papel-creme), var(--creme); color: var(--marinho); box-shadow: var(--sombra-baixa); }
+.voltar-cf:hover { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.marca, .rodape .marca { color: var(--marinho); }
+.marca b { color: var(--marinho); background: linear-gradient(transparent 58%, rgba(239, 180, 47, .9) 58%, rgba(239, 180, 47, .9) 90%, transparent 90%); padding: 0 2px; }
+.lang { border: 0; border-radius: 2px; background: var(--papel-creme), var(--creme); box-shadow: var(--sombra-baixa); }
+.lang button { color: var(--marinho); }
+.lang button[aria-pressed="true"] { background: var(--papel-marinho), var(--marinho); color: var(--creme); }
+.btn, .btn.contorno, .placa-nav .btn { border: 0; border-radius: 3px 5px 2px 4px; color: var(--marinho); background: var(--papel-creme), var(--creme); font-family: var(--titulo); font-weight: 800;
+  box-shadow: inset 0 -5px 0 rgba(58, 42, 31, .14), 0 4px 0 var(--kraft-esc), 0 6px 6px -1px rgba(23, 32, 46, .3); }
+.btn:hover { color: var(--marinho); }
+.btn.primario, .placa-nav .btn.primario { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.btn.primario:hover { background-color: var(--amarelo); filter: brightness(1.03); }
+.kicker, h2 small, .rotulo { color: var(--kicker); }
+h1 span { color: var(--marinho); background: linear-gradient(transparent 60%, rgba(239, 180, 47, .9) 60%, rgba(239, 180, 47, .9) 90%, transparent 90%); }
+.slogan { color: var(--salvia-txt); }
+.hero-txt, .placa, .enquanto, .pg-balao, .pg-tela { border: 0; background: var(--papel-creme), var(--creme); box-shadow: var(--sombra); }
+.hero-txt::before, .placa::before { background: rgba(239, 180, 47, .7); border: 0; }
+.cena-arte, .mapa-palco { border: 0; border-radius: 3px 5px 2px 4px; box-shadow: var(--sombra); }
+.faixa.f0 { --faixa: var(--carta); background: transparent; }
+.faixa.f1 { --faixa: var(--creme); background: var(--papel-creme), var(--creme); }
+.faixa.f2 { --faixa: var(--folha-2); background: var(--grao) 0 0 / 384px, var(--folha-2); }
+.ato-rot { border: 0; border-radius: 2px; background: var(--papel-marinho), var(--marinho); color: var(--creme); box-shadow: var(--sombra-baixa); }
+.ato-rot b { color: var(--amarelo); }
+.com-lugares .no-nome { border: 0; border-radius: 2px; background: var(--papel-creme), var(--creme); color: var(--marinho); box-shadow: var(--sombra-baixa); }
+.com-lugares .no-n { background: var(--marinho); color: var(--creme); }
+.com-lugares .no[aria-pressed="true"] .no-nome { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.com-lugares .no[aria-pressed="true"] .no-n { background: var(--marinho); color: var(--creme); }
+.com-lugares .no[aria-pressed="true"]::before { border-color: var(--amarelo); border-width: 4px; }
+.m-icone { border: 0; background: var(--salvia-cl); box-shadow: var(--sombra-baixa); }
+.m-comp { color: var(--salvia-txt); }
+.c-n { border: 0 !important; background: var(--papel-amarelo), var(--amarelo) !important; color: #1b2a40 !important; box-shadow: var(--sombra-baixa); }
+.ciclo li:nth-child(even) .c-n { background: var(--papel-marinho), var(--marinho) !important; color: var(--creme) !important; }
+.ciclo-linha path { stroke: var(--marinho); }
+.demo-tag { border: 0; background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.pg-parte, .pg-op { border: 0; background: var(--papel-creme), var(--creme); color: var(--tinta); box-shadow: var(--sombra-baixa); }
+.pg-guia img, .pg-amigo img, .rodape-guia img { border: 0; background: var(--salvia-cl); box-shadow: var(--sombra-baixa); }
+.pg-fim { border: 0; background: var(--grao) 0 0 / 384px, var(--salvia-cl); box-shadow: var(--sombra); }
+.r-barra { border: 0; background: var(--folha-2); box-shadow: inset 0 1px 2px rgba(23, 32, 46, .25); }
+.r-barra i { background: var(--marinho) !important; }
+.nota { border-left-color: var(--amarelo); }
+.chips li { border: 0; background: var(--papel-amarelo), var(--ocre-cl); color: #1b2a40; box-shadow: var(--sombra-baixa); }
+.pr-n { color: var(--marinho); }
+.p-rosto::after { background: rgba(23, 32, 46, .16); }
+.p-papel { color: var(--salvia-txt); }
+.rodape { background: var(--papelao), var(--kraft); color: var(--tinta); }
+.rodape a { color: var(--tinta); }
+.rodape .divisor { fill: var(--kraft); }
+:focus-visible { outline: 3px solid var(--marinho); outline-offset: 3px; }
+/* a cena do topo já é o diorama com a Otter no cais (o mesmo da entrada do jogo): nada de duas lontras */
+.cena-otter { display: none; }
+/* as partes ficam escritas em cada placa e na lista dos mundos; por cima da carta, os rótulos cobririam os lugares */
+.atos-rot { display: none; }
+@media (max-width: 880px) { .mapa-celular .no-nome { padding-left: 38px; } }
+
+/* ============================================================================================
+   Rodada 5 (terceira crítica independente): a missão de exemplo no papel do jogo, "Sobre" sem vazio, marca inteira
+   ============================================================================================ */
+/* item 16: o quadro da missão é uma folha de papel com fita (sem caixa redonda de contorno preto) e as respostas são
+   etiquetas de papel com o furo do barbante, como as fichas do jogo; o selo "Experimente" é um carimbo */
+.pg .demo-tag { display: inline-block; padding: 3px 10px; border: 2px solid var(--marinho); border-radius: 3px; background: transparent; color: var(--marinho);
+  box-shadow: inset 0 0 0 2px var(--carta), inset 0 0 0 3px var(--marinho); font: 800 .78rem/1.5 var(--titulo); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-2deg); }
+.pg-tela { position: relative; border: 0 !important; border-radius: 2px 4px 2px 3px !important; background: var(--papel-creme), #fbf6e8 !important; box-shadow: var(--sombra) !important; }
+.pg-tela::before { content: ""; position: absolute; left: 50%; top: -12px; width: 110px; height: 26px; margin-left: -55px; background: url(../img/fita.webp) center / 100% 100% no-repeat; transform: rotate(-2deg); pointer-events: none; }
+.pg-arte svg { border-radius: 0; }
+.pg-op { position: relative; border: 0 !important; border-radius: 0 !important; padding: 12px 16px 12px 36px; background: var(--papel-creme), #fbf6e8 !important; color: var(--marinho);
+  font-family: var(--fonte); font-weight: 700; clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); box-shadow: none !important; }
+.pg-ops { filter: drop-shadow(2px 3px 0 rgba(23, 32, 46, .18)) drop-shadow(3px 5px 5px rgba(23, 32, 46, .14)); }
+.pg-ops li:nth-child(odd) .pg-op { transform: rotate(-.4deg); } .pg-ops li:nth-child(even) .pg-op { transform: rotate(.4deg); }
+.pg-op::before { content: ""; position: absolute; left: 12px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #8f6c49; box-shadow: inset 1px 1px 1px rgba(0, 0, 0, .45); }
+.pg-op:not([aria-disabled="true"], .certa):hover { background: var(--papel-amarelo), #f7e2a6 !important; }
+.pg-op.certa { background: var(--papel-amarelo), var(--amarelo) !important; color: #1b2a40; }
+.pg-op.certa::before { width: 15px; height: 15px; left: 9px; margin-top: -7.5px; background: radial-gradient(circle at 35% 30%, #6d8fb8, var(--marinho) 70%); }
+.pg-op[aria-disabled="true"] { color: #4a4238; }
+.pg-op[aria-disabled="true"] .pg-porque { text-decoration: none; display: block; }
+.pg-op:focus-visible { outline: 3px solid var(--marinho); outline-offset: 3px; clip-path: none; }
+.pg-marca { border-radius: 3px; background: transparent !important; color: var(--marinho); border: 2px solid var(--marinho); box-shadow: inset 0 0 0 2px var(--amarelo), inset 0 0 0 3px var(--marinho);
+  font: 800 .8rem/1.5 var(--titulo); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-2deg); }
+.pg-balao { border-radius: 2px 4px 2px 3px !important; }
+
+/* item 17: a seção "Sobre" sem o vazio embaixo no computador */
+@media (min-width: 900px) {
+  #sobre { padding: 56px 0 60px; }
+  #sobre .sobre { align-items: center; gap: 48px; }
+}
+
+/* item 18: a marca do rodapé numa linha só no celular */
+.rodape .marca { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.rodape .marca span { white-space: nowrap; }
+.rodape .marca span b { display: inline; }
+.rodape .marca span { font-size: 1.2rem; line-height: 1.2; }
+
+/* r4 item 20: os três bichos pisam na mesma prancha de cais (uma tira de papelão contínua) e os nomes ficam numa
+   mesma linha de base: o quadro de cada um tem a mesma altura e o texto começa logo abaixo da prancha */
+.pers { align-items: start; }
+.pers li { position: relative; }
+.pers .p-rosto { width: 100%; height: 190px; margin: 0 0 30px; animation: none; }
+.pers .p-rosto::after { display: none; }
+.pers li::before { content: ""; position: absolute; z-index: 0; left: -18px; right: -18px; top: 184px; height: 14px; background: var(--papelao), var(--kraft);
+  box-shadow: 0 3px 0 var(--kraft-esc), 0 5px 6px rgba(23, 32, 46, .25); }
+.pers li:first-child::before { left: 0; border-radius: 3px 0 0 3px; }
+.pers li:last-child::before { right: 0; border-radius: 0 3px 3px 0; }
+.pers h3 { margin-top: 0; }
+@media (max-width: 880px) {
+  .pers .p-rosto { height: 160px; }
+  .pers li::before, .pers li:first-child::before, .pers li:last-child::before { left: 0; right: 0; top: 154px; border-radius: 3px; }
+}
+
+/* r5 itens 6 e 33: os três bichos na MESMA escala do jogo (bichos.ESCALA: o Davi tem ~1/3 da altura da Otter sentada,
+   o pelicano um pouco mais alto que ela). --u = px por unidade da lontra; cada quadro mostra só o bicho (sem o vazio de
+   cima da moldura comum), com os pés na prancha. --w: largura da moldura; --cx: meio do bicho; --h: altura visível */
+.pers { --u: .5; }
+.pers .p-otter { --w: 700; --cx: 246; --h: 342; }
+/* r6 item 1: o Davi fica com escala própria no cartão (cerca de 60% da altura da Otter), senão vira um ponto na prancha */
+.pers .p-aprendiz { --w: 272; --cx: 120; --h: 204; }
+.pers .p-mentora { --w: 634; --cx: 318; --h: 388; }
+.pers .p-rosto { position: relative; display: block; width: 100%; height: calc(388px * var(--u)); margin: 0 0 30px; overflow: hidden; }
+.pers .p-rosto img { position: absolute; bottom: 0; left: 50%; width: calc(var(--w) * 1px * var(--u)); max-width: none; height: auto; transform: translateX(calc(var(--cx) * -1px * var(--u))); }
+.pers li::before { top: calc(388px * var(--u) - 6px); }
+@media (max-width: 880px) {
+  .pers { gap: 20px; }
+  .pers .p-rosto { height: calc(var(--h) * 1px * var(--u)); margin: 24px 0 26px; }
+  .pers li::before, .pers li:first-child::before, .pers li:last-child::before { top: calc(var(--h) * 1px * var(--u) + 18px); }
+}
+
+/* r6 item 15: o texto do rodapé sobre o kraft fica em azul-marinho (o cinza pequeno dava cerca de 3,3:1) */
+.rodape .rodape-in, .rodape .rodape-in p, .rodape .licenca { color: var(--marinho); }
+.rodape .licenca { font-size: .92rem; }

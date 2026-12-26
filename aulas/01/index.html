@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Escopo e entregáveis: aula grátis com exercícios</title>
+<meta name="description" content="Aula grátis do Otter.ops, mundo 01: Escrever um escopo claro, com entregáveis e exclusões. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.">
+<link rel="canonical" href="https://yucavalcante.com/otter-ops/aulas/01/">
+<meta name="theme-color" content="#efe5cb">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="preload" href="../../fontes/fraunces-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fontes/atkinson-luma-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="article">
+<meta property="og:title" content="Escopo e entregáveis: aula grátis com exercícios">
+<meta property="og:description" content="Aula grátis do Otter.ops, mundo 01: Escrever um escopo claro, com entregáveis e exclusões. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.">
+<meta property="og:url" content="https://yucavalcante.com/otter-ops/aulas/01/">
+<meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=24">
+<link rel="stylesheet" href="../../css/aula.css?v=10">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Escopo e entregáveis",
+  "description": "Aula grátis do Otter.ops, mundo 01: Escrever um escopo claro, com entregáveis e exclusões. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.",
+  "url": "https://yucavalcante.com/otter-ops/aulas/01/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Termo de abertura",
+   "Justificativa de negócio",
+   "Entregável",
+   "Patrocinador",
+   "Requisito",
+   "Critério de aceite",
+   "Premissa x restrição",
+   "Matriz de rastreabilidade",
+   "Aumento descontrolado do escopo",
+   "Banho de ouro",
+   "Análise de impacto",
+   "Linha de base"
+  ],
+  "image": "https://yucavalcante.com/otter-ops/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Otter.ops · Curso de gestão de projetos e processos grátis",
+   "url": "https://yucavalcante.com/otter-ops/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Otter.ops",
+    "item": "https://yucavalcante.com/otter-ops/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/otter-ops/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Escopo e entregáveis",
+    "item": "https://yucavalcante.com/otter-ops/aulas/01/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+    <a class="marca" href="../../">Otter<b>.ops</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="btn ouro mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in com-sumario">
+  <nav class="aula-sumario" aria-label="Nesta aula">
+    <div class="sumario-folha">
+      <p class="kicker">Nesta aula</p>
+      <ol class="sumario-missoes"><li><a href="#c0"><span>01.1</span> Por que este projeto existe?</a></li><li><a href="#c1"><span>01.2</span> Pronto é o quê?</a></li><li><a href="#c2"><span>01.3</span> Só mais uma coisinha</a></li></ol>
+      <p class="kicker">Palavras do caso</p>
+      <ul class="sumario-termos"><li><a href="#t0">Termo de abertura</a></li><li><a href="#t0">Justificativa de negócio</a></li><li><a href="#t0">Entregável</a></li><li><a href="#t0">Patrocinador</a></li><li><a href="#t1">Requisito</a></li><li><a href="#t1">Critério de aceite</a></li><li><a href="#t1">Premissa x restrição</a></li><li><a href="#t1">Matriz de rastreabilidade</a></li><li><a href="#t2">Aumento descontrolado do escopo</a></li><li><a href="#t2">Banho de ouro</a></li><li><a href="#t2">Análise de impacto</a></li><li><a href="#t2">Linha de base</a></li></ul>
+      <p><a class="btn ouro mini" href="../../#/mundo/1">Jogar esta aula</a></p>
+    </div>
+  </nav>
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 01</nav>
+  <img class="aula-cena cena-01" src="../../img/lugar-01.webp" alt="" width="1200" height="480">
+  <header class="aula-topo">
+    <p class="kicker">Aula grátis · Mundo 01 · Escopo</p>
+    <h1>Escopo e entregáveis</h1>
+    <p class="sub">Ao final, você sabe escrever um escopo claro, com entregáveis e exclusões.</p>
+    <p><a class="btn ouro" href="../../#/mundo/1">Jogar esta aula</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 01.1</p>
+      <h2 id="c0">Por que este projeto existe?</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-otter.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Otter, a coordenadora do porto</span> A Prefeitura de Luma aprovou R$ 1,2 milhão para reformar o Cais 3, interditado para barcos acima de 20 toneladas desde março. Davi passou a noite escrevendo o “termo de abertura”: três páginas de tarefas, de “demolir o deck” a “comprar parafusos”. A Otter leu tudo e fez só duas perguntas: “por que estamos fazendo isso?” e “como vamos saber que acabou?”. Sem essas respostas, ninguém na Capitania sabe dizer se a reforma deu certo.</p>
+      </div>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-iara.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Mestra Iara, capitã do porto, representa a Prefeitura de Luma, patrocinadora do projeto</span> Quem assina o termo sou eu, em nome da Prefeitura, que paga a reforma. Termo sem justificativa é lista de compras: quero o porquê, em reais, antes de assinar.</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>Um <strong>projeto</strong> é um esforço <strong>temporário</strong> para criar um resultado <strong>único</strong>: tem começo, fim e um objetivo que, uma vez alcançado, encerra o trabalho. Uma <strong>operação</strong> é o trabalho contínuo e repetitivo que mantém o porto funcionando todo dia. Reformar o Cais 3 é projeto; atender as cargas no cais depois da reforma é operação. Os dois se encontram na <strong>passagem para a operação</strong>: o projeto só termina bem quando quem vai usar o resultado o recebe e consegue tocá-lo.</p>
+      <p>Todo projeto nasce de um <strong>termo de abertura</strong>, assinado pelo <strong>patrocinador</strong> (quem paga e responde pelo resultado). O termo <strong>autoriza</strong> o projeto e dá ao gerente autoridade para usar recursos. Um bom termo traz:</p>
+      <ul class="lista-ideia"><li>a <strong>justificativa de negócio</strong>: o problema ou a oportunidade, em números, e o benefício esperado;</li><li>o <strong>objetivo mensurável</strong>: o que muda, quanto, até quando e com quanto dinheiro;</li><li>os <strong>entregáveis principais</strong>, os <strong>marcos resumidos</strong>, o <strong>orçamento resumido</strong>, os riscos de alto nível e os <strong>critérios de sucesso</strong>.</li></ul>
+      <p><strong>Entregável</strong> é um resultado verificável, que se descreve com substantivo: plataforma reconstruída, laudo aprovado. <strong>Atividade</strong> é o trabalho que produz o entregável, descrito com verbo: demolir, concretar, alugar. O termo fala de entregáveis; as atividades vão para o cronograma, depois.</p>
+      <p>A justificativa não é enfeite de capa. Ela é a régua de todas as decisões seguintes: se o benefício deixar de existir no meio do caminho (por exemplo, a Cooperativa muda de porto), o projeto deve ser revisto ou encerrado. Projeto que não se paga é só gasto organizado.</p>
+      
+      <h3 id="t0">Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Termo de abertura</dt><dd>Documento assinado pelo patrocinador que autoriza o projeto, nomeia o gerente e resume justificativa, objetivo, entregáveis, marcos e orçamento.</dd></div>
+          <div><dt>Justificativa de negócio</dt><dd>O porquê do projeto em números: o problema ou a oportunidade e o benefício esperado comparado ao custo.</dd></div>
+          <div><dt>Entregável</dt><dd>Resultado verificável que o projeto entrega (substantivo). A atividade é o trabalho que o produz (verbo).</dd></div>
+          <div><dt>Patrocinador</dt><dd>Quem financia o projeto, responde pelo benefício e decide o que está acima da autoridade do gerente.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Antes da primeira tarefa, o termo de abertura responde: <strong>por que</strong> (justificativa em números), <strong>o que é sucesso</strong> (objetivo verificável) e <strong>quem autoriza</strong> (patrocinador). Atividade fica para o cronograma.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>No quarto mês da reforma, a Cooperativa anuncia que vai trocar de porto de vez. O que a justificativa de negócio pede?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Terminar a obra do jeito planejado, porque o termo já foi assinado e mudar agora seria perder o que já foi gasto</li><li><span class="letra">B)</span> Acelerar a obra para terminar antes que a Cooperativa vá embora e assim manter a receita prometida</li><li><span class="letra">C)</span> Levar o caso ao patrocinador para rever ou encerrar o projeto, já que o principal benefício deixou de existir</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> A justificativa é conferida ao longo do projeto. Sem benefício, continuar é desperdício, e quem decide é o patrocinador. A justificativa de negócio vale o projeto inteiro, não só na assinatura. Mudou o benefício, o patrocinador decide se o projeto continua, muda ou para. Ignore o custo já afundado.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Why does this project exist?. Before the first task, the charter answers: <strong>why</strong> (business case in numbers), <strong>what success is</strong> (verifiable objective) and <strong>who authorises</strong> (sponsor). Activities wait for the schedule.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 01.2</p>
+      <h2 id="c1">Pronto é o quê?</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-davi.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Davi, assistente de projetos</span> Davi escreveu o escopo do Cais 3 numa linha só: “cais forte, bonito e bem iluminado”. A Cooperativa de Pescadores leu e entendeu “cabem dois barcos de 60 t ao mesmo tempo”; a Prefeitura entendeu “com rampa para cadeira de rodas”; a Turma do Concreto entendeu “igual ao de antes, só que novo”. Três leitores, três obras diferentes, e um orçamento só. A Otter devolveu o papel: “Davi, no último dia, como a Mestra Iara vai saber se está pronto?”.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>Um <strong>requisito</strong> é uma necessidade de alguém: “atracar dois barcos de 60 t ao mesmo tempo”. O <strong>escopo</strong> é a resposta do projeto: os entregáveis escolhidos para atender aos requisitos aprovados. Nem todo requisito vira escopo, e todo item do escopo precisa vir de algum requisito. A <strong>matriz de rastreabilidade</strong> liga cada requisito a quem o pediu, ao entregável que o atende e ao teste que prova isso. Requisito sem entregável é lacuna (ou exclusão a escrever); entregável sem requisito é enfeite.</p>
+      <p>A <strong>declaração do escopo</strong> detalha o que o termo resumiu:</p>
+      <ul class="lista-ideia"><li><strong>Critérios de aceite</strong>: como provar que está pronto. Bom critério é <strong>mensurável</strong> e tem <strong>método</strong>: “iluminância média de 20 lux, medida com luxímetro em 10 pontos, nenhum abaixo de 10”. “Bem iluminado” não é critério.</li><li><strong>Exclusões</strong>: o que o projeto <strong>não</strong> faz, por escrito. Evitam o “achei que estava incluído” no dia da entrega.</li><li><strong>Premissas</strong>: o que se assume verdadeiro sem certeza (“o Estaleiro Maré Alta entrega as vigas em 20 dias”). Toda premissa tem dono e data para ser confirmada, porque premissa falsa vira risco.</li><li><strong>Restrições</strong>: limites impostos de fora, que a equipe não escolhe (teto de R$ 1,2 milhão, inauguração em 30/11, obra só das 7h às 18h por lei municipal).</li></ul>
+      <p>Declaração do escopo, EAP e dicionário da EAP formam a <strong>linha de base do escopo</strong>: a referência contra a qual todo pedido de mudança será comparado. Escopo vago não protege ninguém: nem o cliente, que não sabe o que vai receber, nem a equipe, que não sabe quando parar.</p>
+      
+      <h3 id="t1">Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Requisito</dt><dd>Necessidade ou condição pedida por uma parte interessada. Só vira escopo quando um entregável aprovado a atende.</dd></div>
+          <div><dt>Critério de aceite</dt><dd>Condição mensurável, com método de verificação, que o entregável precisa cumprir para ser aceito.</dd></div>
+          <div><dt>Premissa x restrição</dt><dd>Premissa: algo dado como verdadeiro sem certeza. Restrição: limite imposto que a equipe não escolhe.</dd></div>
+          <div><dt>Matriz de rastreabilidade</dt><dd>Tabela que liga cada requisito a quem pediu, ao entregável que o atende e ao teste que o comprova.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Requisito é o pedido; escopo é a resposta. Cada requisito aprovado tem um <strong>entregável</strong> e um <strong>critério de aceite com número e método</strong>; o que fica de fora vira <strong>exclusão por escrito</strong>.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>A premissa “o Estaleiro entrega as vigas em 20 dias” está no escopo. O que um gerente experiente faz com ela?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Trata como restrição fixa do projeto, já que o fornecedor foi escolhido e assinou o pedido de compra</li><li><span class="letra">B)</span> Dá um dono e uma data para confirmá-la e a acompanha como possível risco do projeto</li><li><span class="letra">C)</span> Tira do documento, porque escopo deve conter só o que é certo e premissas só confundem o leitor</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Premissa não confirmada é incerteza. Se o Estaleiro disser 27 dias, você quer saber hoje, não no dia 20. Premissas são escritas justamente para serem <strong>testadas</strong>: dono, data de confirmação e, se falharem, entram no registro de riscos.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">What does “done” mean?. A requirement is the ask; scope is the answer. Each approved requirement has a <strong>deliverable</strong> and an <strong>acceptance criterion with a number and a method</strong>; what&#x27;s left out becomes a <strong>written exclusion</strong>.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 01.3</p>
+      <h2 id="c2">Só mais uma coisinha</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-otter.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Otter, a coordenadora do porto</span> Faltam quatro meses de obra e chegaram três pedidos na mesma semana. A Associação dos Comerciantes do Cais quer um quiosque de peixe; a Capitania publicou uma norma que exige guarda-corpo de 1,10 m; e a Cooperativa perguntou se, “já que a obra está aí”, dava para pintar o Cais 2. Davi respondeu “claro!” aos três no corredor e, por conta própria, trocou as luminárias do projeto por um modelo colorido com controle por aplicativo, “que vai ficar lindo nas fotos”. A Otter puxou o quadro do escopo: “o que acontece com o prazo e com o dinheiro se dissermos sim para tudo?”.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>Escopo muda, e isso é normal. O problema é <strong>como</strong> muda.</p>
+      <ul class="lista-ideia"><li><strong>Aumento descontrolado do escopo</strong> (<em>scope creep</em>): pedidos que entram aos poucos, aceitos sem análise, sem dinheiro e sem prazo. Cada um parece pequeno; juntos, estouram o projeto.</li><li><strong>Banho de ouro</strong> (<em>gold plating</em>): a própria equipe acrescenta o que ninguém pediu, achando que agrada. Custa tempo, cria risco (luminária nova, fornecedor novo, peça que ninguém testou) e não gera benefício reconhecido.</li><li><strong>Mudança controlada</strong>: o pedido é registrado, tem o impacto analisado e é decidido por quem tem autoridade.</li></ul>
+      <p>A <strong>análise de impacto</strong> vem antes de qualquer sim. Ela responde:</p>
+      <ul class="lista-ideia"><li><strong>Prazo</strong>: a mudança mexe em tarefa do caminho crítico ou cabe na folga?</li><li><strong>Custo</strong> e <strong>recursos</strong>: quanto, e quem deixa de fazer outra coisa?</li><li><strong>Qualidade e risco</strong>: o que pode dar errado de novo?</li><li><strong>Objetivo</strong>: a mudança serve à justificativa do termo de abertura?</li></ul>
+      <p>Com isso na mão, há três respostas honestas: <strong>aprovar</strong> (e atualizar a linha de base, o orçamento e o cronograma), <strong>recusar</strong> (explicando por quê e, se couber, para onde o pedido deve ir) ou <strong>adiar</strong> para uma fase ou projeto seguinte. Exigência legal ou de segurança costuma ser aprovada mesmo cara, porque sem ela o entregável não é aceito. O gerente <strong>recomenda</strong>; quem <strong>decide</strong> é o patrocinador ou o comitê de mudanças, conforme o tamanho do impacto.</p>
+      <p>O “sim” mais caro é o informal: entra sem verba, não aparece no cronograma e só se descobre no fim, quando não dá mais para negociar.</p>
+      
+      <h3 id="t2">Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Aumento descontrolado do escopo</dt><dd>Acréscimos que entram aos poucos sem análise de impacto nem ajuste de prazo e custo.</dd></div>
+          <div><dt>Banho de ouro</dt><dd>Extras que a equipe acrescenta por conta própria, sem pedido do cliente nem aprovação.</dd></div>
+          <div><dt>Análise de impacto</dt><dd>Avaliação de prazo, custo, recursos, qualidade, risco e aderência ao objetivo antes de decidir uma mudança.</dd></div>
+          <div><dt>Linha de base</dt><dd>Versão aprovada do escopo, do cronograma e do custo. Só muda por mudança aprovada.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Nenhum sim antes da <strong>análise de impacto</strong> (prazo, custo, risco, objetivo). O gerente recomenda, quem tem autoridade decide, e mudança aprovada <strong>atualiza a linha de base</strong>.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>O patrocinador aprovou o guarda-corpo da norma nova. Qual é o passo seguinte?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Mandar a Turma da Solda começar já e deixar a papelada para o fim, quando sobrar tempo</li><li><span class="letra">B)</span> Atualizar a linha de base do escopo, do custo e do cronograma e avisar quem é afetado</li><li><span class="letra">C)</span> Tirar o valor da verba de outro entregável, para que o orçamento total aprovado não precise mudar</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: B.</strong> Sem atualizar a linha de base, o projeto passa a ser medido contra um plano que não existe mais. Mudança aprovada <strong>entra na linha de base</strong> e é <strong>comunicada</strong>. Só assim o desempenho continua sendo medido contra o plano certo.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Just one more little thing. No yes before the <strong>impact analysis</strong> (schedule, cost, risk, objective). The manager recommends, whoever has authority decides, and an approved change <strong>updates the baseline</strong>.</p></details>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><span></span> <a href="../02/">Mundo 02 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p class="slogan">Planeje. Melhore. Entregue.</p>
+  <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O porto de Luma, seus personagens, empresas e números são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/otter-ops/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/otter-ops">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1974 @@
+/* Otter.ops: o porto de Luma montado em diorama de papelão e papel recortado sobre uma carta náutica.
+   Tudo é material de mesa: folhas de papel creme presas com fita crepe, etiquetas de carga com ilhós e barbante,
+   alfinetes, tiras de papelão ondulado (com o miolo aparecendo na borda) e a carta da baía no fundo.
+   Cores tiradas do material: azul-marinho, azul, amarelo, kraft, o creme da carta e o sépia da tinta.
+   Nada de contorno grosso nem cartões em grade: o volume vem da sombra de uma camada de papel sobre a outra. */
+@font-face { font-family: Fraunces; src: url(../fontes/fraunces-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: Fraunces; src: url(../fontes/fraunces-latin-800-normal.woff2) format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(../fontes/atkinson-luma-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(../fontes/atkinson-luma-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(../fontes/atkinson-luma-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url(../fontes/courier-prime-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url(../fontes/courier-prime-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+
+:root {
+  --marinho: #1e3553; --azul: #4f7fae; --amarelo: #efb42f; --kraft: #c49a66; --kraft-esc: #8f6c49; --carta: #efe5cb; --sepia: #3a2a1f;
+  --papel: #efe5cb; --folha: #f6efdc; --folha-2: #ebdfc0; --creme: #f8f2e2;
+  --lapis: #3a4656; --tinta: #1f2a38; --suave: #4a5260; --linha: rgba(30, 53, 83, .22);
+  --terra: #efb42f; --terra-esc: #1e3553; --terra-txt: #1e3553; --terra-cl: #f6e0a6;
+  --salvia: #4f7fae; --salvia-esc: #2f5a86; --salvia-cl: #dce6ef; --salvia-txt: #284c72;
+  --ocre: #efb42f; --ocre-cl: #f6e3b0; --rio: #9bbbd8; --rio-esc: #2a5078;
+  --erro: #9c3a1e; --kicker: #7a4f12;
+  --titulo: Fraunces, Georgia, serif;
+  --sans: Atkinson, 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Courier Prime', ui-monospace, Menlo, Consolas, monospace;
+  --largura: 1180px;
+  --grao: url(../img/grao.webp);
+  --papel-creme: url(../img/papel-creme.webp) 0 0 / 320px;
+  --papel-amarelo: url(../img/papel-amarelo.webp) 0 0 / 320px;
+  --papel-azul: url(../img/papel-azul.webp) 0 0 / 320px;
+  --papel-marinho: url(../img/papel-marinho.webp) 0 0 / 320px;
+  --papelao: url(../img/kraft.webp) 0 0 / 320px;
+  --ondulado: url(../img/ondulado.webp) 0 0 / 48px 10px repeat-x;
+  --barbante: repeating-linear-gradient(115deg, #e8dcc0 0 3px, #c7ad80 3px 6px);
+  --canto: 2px 4px 2px 3px;
+  --sombra: 0 1px 0 rgba(58, 42, 31, .12), 3px 5px 0 rgba(23, 32, 46, .12), 6px 14px 16px -8px rgba(23, 32, 46, .38);
+  --sombra-baixa: 0 1px 0 rgba(58, 42, 31, .14), 2px 3px 0 rgba(23, 32, 46, .14), 3px 7px 8px -4px rgba(23, 32, 46, .3);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { font-size: 112.5%; -webkit-text-size-adjust: 100%; background: var(--papel); }
+html.texto-maior { font-size: 128%; }
+body { position: relative; margin: 0; min-height: 100dvh; font: 400 1rem/1.6 var(--sans); color: var(--tinta); overflow-x: hidden;
+  background: var(--grao) 0 0 / 384px 384px, var(--papel); }
+img { max-width: 100%; height: auto; }
+a { color: var(--terra-txt); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+a:hover { color: var(--salvia-txt); }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 800; line-height: 1.15; margin: 0 0 .5em; color: var(--tinta); letter-spacing: -.01em; overflow-wrap: break-word; }
+h1 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); }
+h2 { font-size: clamp(1.25rem, 2.2vw, 1.5rem); }
+h3 { font-size: 1.08rem; }
+code, pre, kbd { font-family: var(--mono); }
+code { background: var(--ocre-cl); padding: 0 .3em; border-radius: 4px; font-size: .95em; }
+kbd { display: inline-block; padding: 0 .4em; border: 1.5px solid var(--lapis); border-bottom-width: 3px; border-radius: 5px; background: var(--creme); font-size: .88em; line-height: 1.5; }
+.sem-quebra { white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--rio-esc); outline-offset: 3px; }
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
+.visualmente-oculto { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; padding: 0; margin: -1px; }
+.pular { position: absolute; left: -999px; top: 16px; z-index: 50; background: var(--tinta); color: var(--creme); padding: 10px 16px; border-radius: 8px; }
+.pular:focus { left: 24px; }
+.small { font-size: .95rem; }
+.sub { color: var(--suave); margin-top: -.3em; }
+.kicker { font: 700 .9rem var(--sans); letter-spacing: .02em; color: var(--terra-txt); margin: 0 0 6px; }
+.lead { font-size: 1.12rem; }
+#app { position: relative; z-index: 1; outline: none; }
+.carregando { max-width: 760px; margin: 0 auto; padding: 40px 24px; }
+.erro-carga { max-width: 640px; margin: 60px auto; padding: 0 24px; font-size: 1.2rem; }
+
+/* ---------- o papel: folha creme com grão e traço de lápis ---------- */
+.folha { position: relative; background: var(--grao) 0 0 / 384px, var(--folha); border: 2px solid var(--lapis); border-radius: var(--canto); box-shadow: var(--sombra); }
+
+/* ---------- botões: guache terracota (principal) e papel com contorno (secundário) ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: 24px 28px 24px 28px / 24px 22px 26px 24px;
+  border: 2px solid var(--lapis); font: 700 1.02rem var(--sans); color: var(--tinta); background: var(--grao) 0 0 / 384px, var(--creme); text-decoration: none; cursor: pointer;
+  box-shadow: 0 3px 0 var(--lapis); transition: transform .12s, box-shadow .12s, background-color .12s; text-align: center; line-height: 1.2; }
+.btn:hover { color: var(--tinta); transform: translateY(-1px); box-shadow: 0 4px 0 var(--lapis); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--lapis); }
+.btn.ouro { background: var(--grao) 0 0 / 384px, var(--terra-esc); color: #fff8ee; }
+.btn.ouro:hover { background-color: #94401f; color: #fff8ee; }
+.btn.couro { background-color: var(--creme); color: var(--terra-txt); }
+.btn.perigo { background-color: #fbe3dc; color: var(--erro); border-color: var(--erro); box-shadow: 0 3px 0 var(--erro); }
+.btn.grande { min-height: 56px; font-size: 1.12rem; padding: 0 32px; }
+.btn.mini { min-height: 44px; padding: 0 18px; font-size: .98rem; }
+.btn.largo { width: 100%; }
+.btn[disabled] { opacity: .55; cursor: not-allowed; transform: none; }
+.botao-icone { width: 44px; height: 44px; display: inline-grid; place-items: center; border: 2px solid var(--lapis); border-radius: 50%; background: var(--creme); color: var(--tinta); cursor: pointer; }
+.botao-icone:hover { background: var(--ocre-cl); }
+.ico { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.link-seta { font-weight: 700; }
+.tag { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; background: var(--ocre-cl); border: 1.5px solid var(--lapis); font: 700 .9rem var(--sans); color: var(--tinta); vertical-align: middle; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg button { min-height: 40px; padding: 0 14px; border: 2px solid var(--lapis); border-radius: 999px; background: var(--creme); font: 700 .95rem var(--sans); color: var(--tinta); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--salvia-esc); color: #fff; }
+
+/* ---------- topo: a faixa de cima do porto ---------- */
+.topo { position: relative; z-index: 5; background: var(--grao) 0 0 / 384px, var(--folha); border-bottom: 2px solid var(--lapis); }
+.topo-in { max-width: var(--largura); margin: 0 auto; padding: 10px 28px; display: flex; align-items: center; gap: 16px; }
+.voltar-cf { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 14px; border: 2px solid var(--lapis); border-radius: 999px; background: var(--creme); color: var(--tinta); font: 700 .92rem var(--sans); text-decoration: none; flex: none; }
+.voltar-cf:hover { background: var(--ocre-cl); color: var(--tinta); }
+.marca { font: 800 1.25rem var(--titulo); color: var(--tinta); text-decoration: none; letter-spacing: -.01em; white-space: nowrap; display: inline-flex; align-items: center; min-height: 32px; }
+.marca b { color: var(--terra-esc); font-weight: 800; }
+.topo-acoes { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.lang { display: inline-flex; border: 2px solid var(--lapis); border-radius: 999px; overflow: hidden; background: var(--creme); }
+.lang button { min-height: 38px; min-width: 44px; padding: 0 10px; border: 0; background: transparent; font: 700 .9rem var(--sans); color: var(--tinta); cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--tinta); color: var(--creme); }
+.lang-troca { display: none; min-height: 40px; padding: 0 14px; border: 2px solid var(--lapis); border-radius: 999px; background: var(--creme); font: 700 .9rem var(--sans); color: var(--tinta); cursor: pointer; }
+.botao-icone.conta-btn { width: auto; min-width: 44px; height: 44px; padding: 0 16px; border-radius: 999px; font: 700 .92rem var(--sans); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.botao-icone.conta-btn.dentro { width: 44px; padding: 0; }
+.conta-btn .inicial { font: 800 1.05rem var(--titulo); }
+
+/* ---------- início ---------- */
+.casa { max-width: var(--largura); margin: 0 auto; padding: 24px 28px 0; }
+/* a entrada é a maquete do porto: o bilhete com o título ao lado da cena, a Otter no cais */
+.entrada { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 0; }
+.entrada-cena { grid-column: 2; grid-row: 1; position: relative; display: block; border: 2px solid var(--lapis); border-radius: 26px 30px 24px 28px / 28px 24px 30px 26px; overflow: hidden; box-shadow: var(--sombra); }
+.entrada-cena img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.entrada > .capy-vivo { grid-column: 2; grid-row: 1; align-self: end; justify-self: end; width: 26%; max-width: none; margin: 0 16% 3.5% 0; z-index: 2; pointer-events: none; }
+.entrada-bilhete { grid-column: 1; grid-row: 1; position: relative; z-index: 3; margin-right: -9%; padding: 30px 32px 28px; transform: rotate(-1deg);
+  background: var(--grao) 0 0 / 384px, var(--creme); border: 2px solid var(--lapis); border-radius: 10px 16px 12px 18px / 16px 10px 18px 12px; box-shadow: var(--sombra); }
+.entrada-bilhete::before { content: ""; position: absolute; top: -14px; left: 50%; width: 110px; height: 28px; transform: translateX(-50%) rotate(2deg); background: rgba(226, 168, 75, .55); border: 1px solid rgba(90, 58, 38, .25); }
+.entrada-bilhete h1 { font-size: clamp(1.8rem, 3.4vw, 2.55rem); white-space: nowrap; margin: 2px 0 2px; }
+.entrada-bilhete h1 span { color: var(--terra-esc); }
+.slogan { font: 700 1.15rem var(--titulo); color: var(--salvia-txt); margin: 0 0 12px; }
+.entrada-bilhete .lead { font-size: 1.04rem; margin: 0 0 18px; }
+.lead-curto { display: none; }
+.proxima-missao { margin: 0 0 12px; font-size: .98rem; }
+.proxima-missao span { font-weight: 700; color: var(--terra-txt); }
+.entrada-bilhete .small { margin: 14px 0 0; color: var(--suave); }
+
+/* o placar: uma caderneta com XP, nível e dias, e a régua do nível como uma linha de bordado */
+.placar { margin: 28px auto 0; padding: 18px 26px; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 14px 30px; align-items: center; }
+.placar dl { display: flex; gap: 26px; margin: 0; }
+.placar dt { font: 700 .9rem var(--sans); color: var(--suave); }
+.placar dd { margin: 0; font: 800 1.6rem var(--titulo); line-height: 1.1; }
+.placar dd small { display: block; font: 700 .9rem var(--sans); color: var(--salvia-txt); }
+.regua-rot { margin: 0 0 6px; font-size: .9rem; color: var(--suave); }
+.regua-nivel { height: 14px; border: 2px solid var(--lapis); border-radius: 999px; background: var(--folha-2); overflow: hidden; }
+.regua-nivel i { display: block; height: 100%; background: repeating-linear-gradient(115deg, var(--salvia) 0 10px, #7aa886 10px 14px); border-right: 2px solid var(--lapis); }
+.regua-nivel i.vazia { border-right: 0; }
+.meta { font-size: .95rem; }
+.meta > span { display: block; font-weight: 700; margin-bottom: 6px; }
+.meta .small { margin: 6px 0 0; color: var(--suave); }
+
+/* o mapa do porto de Luma: a carta com os lugares clicáveis por cima, nas posições do desenho */
+.mapa-sec { margin-top: 44px; position: relative; }
+.sub-curto { display: none; }
+.mapa { position: relative; container-type: inline-size; margin-top: 14px; border: 2px solid var(--lapis); border-radius: 28px 32px 26px 30px / 30px 26px 32px 28px; overflow: hidden; box-shadow: var(--sombra); }
+.mapa picture, .mapa-fundo { display: block; width: 100%; }
+.mapa-lugares { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.lugar { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, 1.2cqw); }
+.lugar > a, .lugar > .lg-in { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--tinta);
+  /* a área de toque cobre também o desenho do lugar, logo acima do ponto */
+  padding-top: 10cqw; margin-top: -10cqw; min-width: 12cqw; border-radius: 14px; }
+.lugar > a:hover .lg-placa { transform: translateY(-2px) rotate(-1deg); }
+.lugar > a:focus-visible { outline-offset: 0; }
+.lg-placa { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 4px; border: 2px solid var(--lapis); border-radius: 999px; transition: transform .15s;
+  background: var(--grao) 0 0 / 384px, var(--creme); font: 700 clamp(.9rem, 1.5cqw, 1.05rem) var(--sans); white-space: nowrap; box-shadow: 0 2px 0 var(--lapis); }
+.lg-n { display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--tinta); color: var(--creme); font-size: .82em; }
+.lg-bolinhas { display: flex; gap: 5px; margin-top: 5px; }
+.lg-bolinhas i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--lapis); background: var(--creme); }
+.lg-bolinhas i.cheia { background: var(--salvia-esc); }
+.lugar.aceso .lg-placa { background-color: var(--salvia-cl); }
+.lugar.aceso .lg-n { background: var(--salvia-esc); }
+.lugar.agora .lg-placa { background-color: var(--terra-esc); color: #fff8ee; }
+.lugar.agora .lg-n { background: var(--creme); color: var(--terra-txt); }
+.lugar.agora > a::before { content: ""; position: absolute; left: 50%; top: 0; width: 13cqw; height: 13cqw; transform: translate(-50%, -38%); border-radius: 50%;
+  border: 3px dashed var(--terra-esc); animation: gira 18s linear infinite; pointer-events: none; }
+.lg-aqui { margin-top: 4px; padding: 0 8px; border-radius: 6px; background: var(--ocre-cl); border: 1.5px solid var(--lapis); font: 700 .9rem var(--sans); white-space: nowrap; }
+.lugar.fechado .lg-placa { background-color: #ece5d6; color: #6f6150; box-shadow: none; border-style: dashed; }
+.lugar.fechado .lg-n { background: #8a7a68; }
+.lugar.fechado .lg-bolinhas { display: none; }
+@keyframes gira { to { transform: translate(-50%, -38%) rotate(360deg); } }
+.partes { position: absolute; z-index: 2; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.parte { position: absolute; top: 4%; transform: translateX(-50%); padding: 4px 14px; border: 2px solid var(--lapis); border-radius: 10px 14px 10px 14px; text-align: center;
+  background: var(--grao) 0 0 / 384px, var(--creme); font: 600 clamp(.85rem, 1.5cqw, 1rem) var(--titulo); white-space: nowrap; box-shadow: 0 2px 0 var(--lapis); }
+.parte b { display: block; font: 700 .9rem var(--sans); color: var(--terra-txt); }
+.parte-1 { left: 12.8%; } .parte-2 { left: 34.3%; } .parte-3 { left: 64.3%; } .parte-4 { left: 87.2%; }
+
+/* a feira na praça: o projeto final, embaixo do mapa */
+.feira { position: relative; display: flex; align-items: center; gap: 22px; margin: 26px auto 0; max-width: 900px; padding: 18px 26px 18px 18px;
+  background: var(--grao) 0 0 / 384px, var(--ocre-cl); border: 2px solid var(--lapis); border-radius: var(--canto); box-shadow: var(--sombra); }
+.feira::before { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 16px; border-radius: 16px 20px 0 0;
+  background: repeating-linear-gradient(90deg, var(--terra) 0 26px, var(--creme) 26px 52px); border-bottom: 2px solid var(--lapis); }
+.feira-fig { width: 92px; flex: none; margin-top: 10px; }
+.feira-tx { flex: 1; min-width: 0; padding-top: 10px; }
+.feira-tit { font: 800 1.3rem var(--titulo); margin: 0 0 4px; }
+.feira-tx .small { margin: 0; }
+.feira.travado .feira-fig { filter: saturate(.5); opacity: .85; }
+.feira > .btn, .feira > .link-seta { flex: none; margin-top: 10px; }
+
+/* a estante do escritório do porto: atalhos como lombadas de caderno em pé */
+.arquivo { margin: 48px 0 0; }
+/* a estante do escritório do porto: cinco objetos numa tábua; cada um é um atalho */
+.arquivo ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.pasta { display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; color: var(--tinta); padding: 0 8px; }
+.pasta-obj { position: relative; isolation: isolate; display: block; width: 100%; padding: 0 10% 0; }
+.pasta-obj::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 18px; z-index: -1;
+  background: var(--grao) 0 0 / 384px, #9a6a46; border-top: 2px solid var(--lapis); border-bottom: 2px solid var(--lapis); box-shadow: 0 6px 0 -2px rgba(59, 42, 31, .25); }
+.pasta-obj img { display: block; width: 100%; max-width: 170px; height: auto; margin: 0 auto; transition: transform .2s; transform-origin: 50% 100%; }
+.pasta:hover .pasta-obj img, .pasta:focus-visible .pasta-obj img { transform: translateY(-6px) rotate(-2deg); }
+.pasta-tx { margin-top: 12px; }
+.pasta-tx b { display: block; font: 800 1.15rem var(--titulo); color: var(--terra-txt); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.pasta-tx small { display: block; font-size: .95rem; color: var(--suave); }
+
+/* ---------- rodapé ---------- */
+.rodape { max-width: var(--largura); margin: 60px auto 0; padding: 26px 28px 40px; border-top: 2px dashed var(--linha); color: var(--suave); font-size: .95rem; }
+.rodape p { margin: 0 0 8px; }
+.rodape .links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+
+/* ---------- páginas de dentro: mundo, caderno, selos ---------- */
+.volume { max-width: 1040px; margin: 0 auto; padding: 22px 28px 0; }
+.voltar { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: none; }
+.mundo-aberto { display: grid; gap: 28px; margin-top: 8px; }
+/* cena do lugar: pintura larga, quem conduz o mundo à direita e o bilhete do nome preso por cima, à esquerda */
+.mundo-cena { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
+.mundo-lugar { grid-area: 1 / 1; width: 100%; height: auto; aspect-ratio: 5 / 2; object-fit: cover; border: 2px solid var(--lapis); border-radius: 24px 28px 22px 26px / 26px 22px 28px 24px; box-shadow: var(--sombra); }
+.mundo-fig { grid-area: 1 / 1; justify-self: end; align-self: end; width: 26%; height: auto; margin: 0 4% 2.5% 0; pointer-events: none; }
+.mundo-bilhete { grid-area: 1 / 1; align-self: end; justify-self: start; position: relative; width: min(560px, 58%); margin: 0 0 -46px 28px; padding: 22px 28px 20px;
+  background: var(--grao) 0 0 / 384px, var(--folha); border: 2px solid var(--lapis); border-radius: 8px 14px 10px 16px / 14px 8px 16px 10px; box-shadow: var(--sombra); transform: rotate(-.8deg); }
+.mundo-bilhete::before { content: ""; position: absolute; top: -12px; left: 50%; width: 96px; height: 26px; margin-left: -48px; background: rgba(226, 168, 75, .6); border: 1px solid rgba(90, 58, 38, .2); transform: rotate(2deg); }
+.mundo-bilhete h1 { margin: 0 0 8px; }
+.mundo-bilhete h1 small { display: block; font: 600 1.1rem var(--titulo); color: var(--suave); margin-top: 6px; }
+.mundo-bilhete .lead { margin: 0; font-size: 1.05rem; }
+/* a trilha: três placas de madeira fincadas num caminho de terra, ligadas por pegadas */
+.mundo-missoes { margin-top: 56px; }
+.trilha-tit { font-size: 1.3rem; margin: 0 0 14px; }
+.sumario { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 34px; }
+.sumario::before { content: ""; position: absolute; left: 22px; top: 20px; bottom: 20px; width: 26px; background: url(../img/ic-trilha.webp) center top / 26px 40px repeat-y; opacity: .7; }
+.cap { position: relative; display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 18px; align-items: center; }
+.cap-n { position: relative; z-index: 1; width: 70px; height: 70px; display: grid; place-items: center; border-radius: 48% 52% 50% 50% / 55% 50% 50% 45%; border: 2px solid var(--lapis);
+  background: var(--grao) 0 0 / 384px, var(--creme); font: 800 1.5rem var(--titulo); box-shadow: 0 3px 0 var(--lapis); }
+.cap.concluida .cap-n { background-color: var(--salvia); }
+.cap.emAndamento .cap-n, .cap.disponivel .cap-n, .cap.nova .cap-n { background-color: var(--ocre-cl); }
+.cap-tx { position: relative; padding: 16px 22px; color: #fff8ee; border: 2px solid var(--lapis); border-radius: 6px 10px 7px 11px / 10px 6px 11px 7px; box-shadow: 0 4px 0 rgba(59, 42, 31, .55);
+  background: var(--grao) 0 0 / 384px, repeating-linear-gradient(0deg, transparent 0 22px, rgba(59, 42, 31, .18) 22px 24px), #9a6a46; }
+.cap-tx::before, .cap-tx::after { content: ""; position: absolute; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: #5a3a26; box-shadow: 0 1px 0 rgba(255, 255, 255, .25); }
+.cap-tx::before { left: 9px; } .cap-tx::after { right: 9px; }
+.cap-tit { margin: 0; font: 800 1.2rem var(--titulo); }
+.cap-sit { margin: 2px 0 0; font-size: 1rem; color: #f6e3cc; }
+.cap-dom { color: #ffe6a8; }
+.cap.travada .cap-tx { background-color: #b9a592; color: #3b2a1f; }
+.cap.travada .cap-sit { color: #4e3a2c; }
+.cap-trava { display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; color: var(--suave); }
+.cap-trava img { width: 30px; height: 30px; }
+.mundo-sabe { position: relative; padding: 22px 26px; transform: rotate(.4deg); }
+.mundo-sabe h2 { font-size: 1.2rem; margin-bottom: 6px; }
+.mundo-sabe p { margin: 0; }
+.diario h1, .selos-pag h1 { margin-bottom: 4px; }
+.placas { display: grid; gap: 18px; margin-top: 18px; }
+.placa { padding: 22px 26px 18px 54px;
+  background: repeating-linear-gradient(transparent 0 31px, rgba(140, 195, 209, .45) 31px 32px) 0 52px, var(--grao) 0 0 / 384px, var(--folha); }
+.placa::before { content: ""; position: absolute; left: 34px; top: 0; bottom: 0; border-left: 2px solid rgba(200, 102, 74, .5); }
+.placa h2 { font-size: 1.15rem; }
+.placa h2 small { display: block; font: 400 .9rem var(--sans); color: var(--suave); }
+.placa-n { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--tinta); color: var(--creme); font: 700 .9rem var(--sans); vertical-align: middle; }
+.placa ul { margin: 0; padding-left: 18px; }
+.placa li { margin-bottom: 10px; }
+.placa li b { display: block; }
+/* caderno de dicas: sanfona por mundo */
+.sanfona { gap: 10px; }
+.dica-mundo { padding: 0; border: 2px solid var(--lapis); border-radius: 14px 18px 14px 16px; background: var(--grao) 0 0 / 384px, var(--creme); box-shadow: 0 3px 0 var(--lapis); }
+.dica-mundo::before { display: none; }
+.dica-mundo > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 64px minmax(0, 1fr) 20px; gap: 14px; align-items: center; padding: 10px 16px 10px 12px; min-height: 48px; }
+.dica-mundo > summary::-webkit-details-marker { display: none; }
+.dica-mundo > summary::after { content: ""; width: 10px; height: 10px; margin-top: -6px; border-right: 2.5px solid var(--terra-txt); border-bottom: 2.5px solid var(--terra-txt); transform: rotate(45deg); transition: transform .2s; justify-self: center; }
+.dica-mundo[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+.dica-vinheta { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--lapis); background: var(--folha); object-fit: cover; }
+.dica-tit { display: grid; gap: 2px; }
+.dica-tit b { font: 800 1.1rem var(--titulo); }
+.dica-tit small { color: var(--suave); font-size: .92rem; }
+.dica-mundo > ul { margin: 0; padding: 4px 22px 14px 40px; border-top: 1px dashed var(--linha); }
+.dica-mundo > ul li:first-child { margin-top: 12px; }
+.vazio { display: flex; gap: 18px; align-items: center; padding: 22px 26px; margin-top: 18px; }
+.vazio img { border-radius: 50%; border: 2px solid var(--lapis); }
+.chao-otter { display: flex; justify-content: center; margin-top: 28px; }
+.selos-cab { display: flex; justify-content: space-between; gap: 20px; align-items: flex-end; flex-wrap: wrap; }
+.selos-conta { display: flex; flex-direction: column; align-items: center; margin: 0; }
+.selos-conta b { font: 800 2rem var(--titulo); }
+/* a caderneta aberta: duas páginas pautadas, os selos ganhos carimbados meio tortos, os que faltam só no contorno a lápis */
+.caderneta { position: relative; margin: 24px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 9%; padding: 6.5% 6.5% 6.5%;
+  background: url(../img/caderneta-pagina.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 10px 14px rgba(90, 58, 38, .22)); }
+.cad-folha { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; align-content: start; }
+.cad-selo { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px 4px; }
+.cad-carimbo { position: relative; width: 96px; height: 96px; transform: rotate(var(--g, -6deg)); }
+.cad-folha .cad-selo:nth-child(2) { --g: 5deg; } .cad-folha .cad-selo:nth-child(3) { --g: -3deg; } .cad-folha .cad-selo:nth-child(4) { --g: 8deg; } .cad-folha .cad-selo:nth-child(5) { --g: -9deg; }
+.cad-folha + .cad-folha .cad-selo:nth-child(odd) { --g: 4deg; }
+/* a fita marcadora pintada desce do alto da página direita (até ~20% da altura): o primeiro selo começa abaixo dela */
+.cad-folha + .cad-folha { padding-top: 12%; }
+.cad-selo.ganho .selo { mix-blend-mode: multiply; opacity: .92; }
+.cad-selo.falta .cad-carimbo::before { content: ""; position: absolute; inset: 4px; border: 2px dashed rgba(90, 58, 38, .55); border-radius: 50%; }
+.cad-selo.falta .selo { filter: grayscale(1) contrast(.6) opacity(.22); }
+.cad-tx { display: grid; gap: 2px; }
+.cad-tx .selo-nome { font: 800 1.05rem var(--titulo); }
+.cad-tx small { font-size: .92rem; line-height: 1.35; color: var(--suave); }
+.cad-selo.falta .selo-nome { color: var(--suave); }
+.cad-tx .selo-prog { margin: 0; font-weight: 700; color: var(--salvia-txt); }
+.cad-selo.falta .selo-prog { color: var(--suave); font-style: italic; font-weight: 400; }
+@media (max-width: 860px) {
+  .cad-folha + .cad-folha { padding-top: 0; }
+  .caderneta { grid-template-columns: 1fr; padding: 22px 18px 22px 46px; border: 2px solid var(--salvia-esc); border-radius: 6px 14px 14px 6px;
+    background: repeating-linear-gradient(transparent 0 31px, rgba(46, 111, 134, .18) 31px 32px), linear-gradient(90deg, transparent 32px, rgba(166, 73, 42, .35) 32px 34px, transparent 34px), var(--grao) 0 0 / 384px, var(--creme); }
+}
+.selo { width: 96px; height: 96px; margin: 0 auto 8px; }
+.selo-nome { margin: 0; font: 800 1.02rem var(--titulo); }
+.selo-prog { margin: 6px 0 0; font-weight: 700; color: var(--salvia-txt); }
+.lista-atos { list-style: none; padding: 0; display: grid; gap: 14px; max-width: 640px; }
+.ato-placa { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 16px; min-height: 48px; text-decoration: none; color: var(--tinta);
+  background: var(--grao) 0 0 / 384px, var(--creme); border: 2px solid var(--lapis); border-radius: 14px 18px 14px 16px; box-shadow: 0 3px 0 var(--lapis); }
+.ato-placa:hover { background-color: var(--ocre-cl); }
+.ato-placa:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--lapis); }
+.ato-vinhetas { display: flex; }
+.ato-vinhetas img { width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--lapis); background: var(--folha, #fbf3e4); object-fit: cover; }
+.ato-vinhetas img + img { margin-left: -14px; }
+.ato-tx { display: grid; gap: 2px; }
+.ato-tx b { font: 800 1.1rem var(--titulo); }
+.ato-tx small { color: var(--suave); font-size: .92rem; }
+.ato-seta { font: 800 1.6rem var(--titulo); color: var(--terra-txt); }
+/* sem botões embaixo (escolha da parte), a barra de baixo não aparece vazia */
+.piso:has(.piso-botoes:empty) { display: none; }
+/* no celular a Otter mora na barra de baixo: sem barra, ela não fica boiando por cima das placas */
+@media (max-width: 760px) { .foco:has(.piso-botoes:empty) .lado-base { display: none; } }
+@media (max-width: 520px) { .ato-placa { grid-template-columns: minmax(0, 1fr) auto; } .ato-vinhetas { grid-column: 1 / -1; } }
+
+/* ---------- a Otter viva: poses empilhadas (a classe capy-vivo vem do motor e é usada também em lab.css) ---------- */
+.capy-vivo { position: relative; width: 100%; max-width: 240px; aspect-ratio: 615 / 450; }
+.capy-vivo.cp-esperando { visibility: hidden; }
+.cp-respira { position: absolute; inset: 0; animation: respira 3.8s ease-in-out infinite; transform-origin: 50% 90%; }
+.cp-respira img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .25s; }
+.cp-feliz, .cp-pensa { opacity: 0; }
+.capy-vivo.feliz .cp-corpo, .capy-vivo.pensa .cp-corpo, .capy-vivo.murcha .cp-corpo { opacity: 0; }
+.capy-vivo.feliz .cp-feliz { opacity: 1; }
+.capy-vivo.pensa .cp-pensa, .capy-vivo.murcha .cp-pensa { opacity: 1; }
+.capy-vivo.feliz .cp-respira { animation: pula .6s ease-out 1, respira 3.8s ease-in-out .6s infinite; }
+@keyframes respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.012, .992); } }
+@keyframes pula { 0% { transform: translateY(0); } 40% { transform: translateY(-4%); } 100% { transform: translateY(0); } }
+.capy-vivo.no-chao { max-width: 220px; }
+
+/* ---------- tela focada (missão, revisão, teste, projeto): o caderno aberto na mesa do escritório do porto ---------- */
+body.em-foco { background: var(--grao) 0 0 / 384px, #ead9bf; }
+body.em-foco .topo { display: none; }
+.foco { min-height: 100dvh; display: flex; flex-direction: column; position: relative; z-index: 1; }
+.foco-topo { position: sticky; top: 0; z-index: 15; display: flex; align-items: center; gap: 14px; padding: 10px 28px; background: var(--grao) 0 0 / 384px, var(--folha); border-bottom: 2px solid var(--lapis); }
+.foco-topo .marca { font-size: 1.1rem; }
+.foco-barra { flex: 1; min-width: 40px; margin: 0 8px; display: flex; align-items: center; gap: 12px; }
+.fb-rot { font: 700 .9rem var(--sans); white-space: nowrap; color: var(--suave); }
+.fb-trilho { flex: 1; position: relative; display: flex; gap: 6px; min-height: 14px; }
+.foco-barra:not(.por-passos) .fb-trilho { height: 14px; border: 2px solid var(--lapis); border-radius: 999px; background: var(--folha-2); overflow: hidden; }
+.foco-barra:not(.por-passos) .fb-trilho i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--salvia); transition: width .45s ease; }
+.fb-passo { flex: 1; height: 12px; border: 2px solid var(--lapis); border-radius: 999px; background: var(--creme); font-size: 0; }
+.fb-passo.feito { background: var(--salvia); }
+.fb-passo.atual { background: var(--terra); }
+.foco-barra.concluida .fb-passo { background: var(--salvia-esc); }
+.foco-fechar { width: 44px; height: 44px; border: 2px solid var(--lapis); border-radius: 50%; color: var(--terra-txt); display: grid; place-items: center; text-decoration: none; flex: none; background: var(--creme); font-weight: 700; }
+.foco-fechar:hover { background: var(--terra-cl); }
+.palco { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 8px 30px; max-width: var(--largura); margin: 0 auto; width: 100%; padding: 26px 32px 40px; }
+.caderno { position: relative; min-width: 0; align-self: start; }
+.fita-canto { position: absolute; z-index: 2; top: -10px; width: 90px; height: 24px; background: rgba(226, 168, 75, .55); border: 1px solid rgba(90, 58, 38, .2); }
+.fita-canto.e { left: 26px; transform: rotate(-4deg); }
+.fita-canto.d { right: 26px; transform: rotate(3deg); }
+.foco-corpo { min-width: 0; padding: 34px 38px 30px 62px; border: 2px solid var(--lapis); border-radius: 8px 14px 10px 16px / 14px 8px 16px 10px; box-shadow: var(--sombra);
+  background: linear-gradient(90deg, transparent 38px, rgba(200, 102, 74, .45) 38px 40px, transparent 40px), var(--grao) 0 0 / 384px, var(--folha); }
+.foco-corpo h1 { font-size: clamp(1.35rem, 2.5vw, 1.85rem); max-width: 34ch; margin: 4px 0 18px; line-height: 1.25; }
+.foco-corpo h1:focus { outline: none; }
+.foco-corpo h1, .foco-corpo h2, .foco-corpo [tabindex="-1"] { scroll-margin-top: 96px; }
+.foco-corpo .sub { margin-top: -8px; }
+.foco-corpo h2 { font-size: 1.1rem; color: var(--terra-txt); margin-top: 24px; }
+.kicker-missao .kk-sep { color: var(--suave); }
+.foco-lado { position: relative; display: flex; flex-direction: column; gap: 16px; }
+.etiquetas:empty { display: none; }
+.nota-pal { background: var(--grao) 0 0 / 384px, var(--ocre-cl); border: 2px solid var(--lapis); border-radius: 6px 10px 8px 12px; box-shadow: var(--sombra); transform: rotate(.6deg); }
+.nota-pal > summary { list-style: none; cursor: pointer; padding: 10px 16px; font: 700 .9rem var(--sans); color: var(--terra-txt); }
+.nota-pal > summary::-webkit-details-marker { display: none; }
+.nota-corpo { padding: 0 16px 12px; font-size: .95rem; }
+.nota-termos { margin: 0; }
+.nota-termos .etiqueta { margin-bottom: 10px; }
+.nota-termos dt { font-weight: 700; }
+.nota-termos dd { margin: 0; color: var(--tinta); }
+.nota-mais summary { cursor: pointer; font-weight: 700; color: var(--terra-txt); }
+.lado-base { position: sticky; top: 90px; margin-top: auto; display: flex; flex-direction: column; align-items: center; }
+.balao { position: relative; align-self: stretch; padding: 14px 18px; background: var(--grao) 0 0 / 384px, var(--creme); border: 2px solid var(--lapis); border-radius: 22px 24px 22px 8px / 22px 20px 24px 8px; box-shadow: var(--sombra); margin-bottom: 16px; font-size: 1rem; }
+.balao::after { content: ""; position: absolute; left: 30%; bottom: -12px; width: 20px; height: 20px; background: var(--creme); border-right: 2px solid var(--lapis); border-bottom: 2px solid var(--lapis); transform: rotate(45deg); border-bottom-right-radius: 4px; }
+.balao:empty, .sem-fala .balao { display: none; }
+.balao p { margin: 0 0 6px; }
+.balao p:last-child { margin: 0; }
+.balao-tit { font-weight: 700; color: var(--terra-txt); }
+.capy-vivo.no-palco { max-width: 250px; cursor: pointer; }
+.piso { position: sticky; bottom: 0; z-index: 20; }
+.piso-dentro { min-height: 78px; display: flex; align-items: center; padding: 12px max(28px, calc((100% - var(--largura)) / 2 + 32px)) calc(12px + env(safe-area-inset-bottom));
+  background: var(--grao) 0 0 / 384px, #9a6a46; border-top: 2px solid var(--lapis); box-shadow: 0 -8px 16px -10px rgba(59, 42, 31, .5); }
+.piso-botoes { display: flex; flex-wrap: wrap; gap: 14px; justify-content: flex-end; width: 100%; }
+.sair-dialogo { max-width: 460px; padding: 26px 28px; border: 2px solid var(--lapis); border-radius: var(--canto); background: var(--grao) 0 0 / 384px, var(--folha); color: var(--tinta); box-shadow: var(--sombra); }
+.sair-dialogo::backdrop, .ajustes::backdrop, dialog::backdrop { background: rgba(59, 42, 31, .45); }
+.sair-botoes { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; margin-top: 18px; }
+
+/* fala de personagem: retrato redondo pintado e um bilhete ao lado */
+.fala { display: flex; gap: 16px; align-items: flex-start; margin: 0 0 22px; }
+.fala-corpo { flex: none; width: 84px; height: 84px; border-radius: 50%; border: 2px solid var(--lapis); background: var(--salvia-cl); box-shadow: 0 2px 0 var(--lapis); }
+.fala-lamina { position: relative; flex: 1; min-width: 0; padding: 14px 18px; background: var(--grao) 0 0 / 384px, var(--salvia-cl); border: 2px solid var(--lapis); border-radius: 6px 18px 16px 18px / 6px 16px 18px 16px; }
+.fala-lamina::before { content: ""; position: absolute; left: -11px; top: 22px; width: 18px; height: 18px; background: inherit; border-left: 2px solid var(--lapis); border-bottom: 2px solid var(--lapis); transform: rotate(45deg); }
+.fala-lamina p { margin: 0 0 8px; }
+.fala-lamina p:last-child { margin-bottom: 0; }
+.fala-quem { font-weight: 700; font-size: .9rem; color: var(--salvia-txt); }
+.ideia { margin: 0 0 6px; }
+.lista-ideia { padding-left: 22px; }
+.lista-ideia li { margin-bottom: 6px; }
+.termos dl, dl.termos { margin: 0; display: grid; gap: 10px; }
+.termo { padding: 10px 14px; border-left: 4px solid var(--salvia-esc); background: rgba(143, 183, 154, .18); border-radius: 0 10px 10px 0; }
+.termo dt { font-weight: 700; }
+.termo dd { margin: 0; }
+.so-cel { display: none; }
+.instrucao, .apoio { color: var(--suave); }
+
+/* opções: etiquetas de papel com a letra num círculo; a marcada fica sálvia, com o ✓ */
+.fichas { display: grid; gap: 12px; margin: 6px 0 18px; }
+.ficha { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr) 30px; gap: 14px; align-items: center; min-height: 58px; padding: 12px 16px; cursor: pointer;
+  background: var(--grao) 0 0 / 384px, var(--creme); border: 2px solid var(--lapis); border-radius: 12px 18px 14px 16px / 16px 12px 18px 14px; box-shadow: 0 3px 0 rgba(90, 58, 38, .3); transition: transform .12s, background-color .12s; }
+.ficha:hover { transform: translateX(3px); background-color: #fff3e2; }
+.ficha .l { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--lapis); font: 800 1rem var(--titulo); background: var(--folha-2); }
+.ficha .ft { line-height: 1.45; }
+.ficha .marc { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--lapis); background: var(--creme); }
+.ficha-checkbox .marc { border-radius: 6px; }
+.ficha:has(input:checked) { background-color: var(--creme); border: 3px solid var(--terra-esc); padding: 11px 15px; }
+.ficha:has(input:checked) .l { background: var(--terra-cl); border-color: var(--terra-esc); color: var(--terra-txt); }
+.ficha:has(input:checked) .marc { background: var(--terra-esc); border-color: var(--terra-esc); box-shadow: inset 0 0 0 4px var(--creme); }
+.ficha-checkbox:has(input:checked) .marc { box-shadow: inset 0 0 0 4px var(--creme); }
+.ficha.certa { background-color: var(--salvia-cl) !important; border-color: var(--salvia-esc) !important; }
+.ficha.certa .l { background: var(--salvia-esc) !important; border-color: var(--lapis) !important; color: #fff !important; }
+.ficha.certa .marc { background: var(--salvia-esc) !important; border-color: var(--salvia-esc) !important; box-shadow: none !important; }
+.ficha.certa .marc::after { content: "✓"; display: grid; place-items: center; height: 100%; color: #fff; font-weight: 700; font-size: .9rem; }
+.ficha.errada .marc { background: var(--creme) !important; box-shadow: none !important; border-color: var(--terra-esc); }
+.ficha.errada .marc::after { content: "✕"; display: grid; place-items: center; height: 100%; color: var(--terra-txt); font-weight: 700; font-size: .85rem; }
+.ficha:has(input:focus-visible) { outline: 3px solid var(--rio-esc); outline-offset: 3px; }
+.ficha:has(input:disabled) { cursor: default; transform: none; }
+.classificar { display: grid; gap: 12px; margin-bottom: 18px; }
+.item-cl { margin: 0; padding: 12px 16px; border: 2px solid var(--lapis); border-radius: 12px 16px 12px 16px; background: var(--grao) 0 0 / 384px, var(--creme); }
+.item-cl legend { float: left; width: 100%; padding: 0; margin-bottom: 8px; font-weight: 700; }
+.item-cl.errado { border-color: var(--erro); background-color: #fbe7e1; }
+.gavetas-op { clear: both; display: flex; flex-wrap: wrap; gap: 8px; }
+.gaveta-op { display: inline-flex; align-items: center; min-height: 42px; padding: 0 14px; border: 2px solid var(--lapis); border-radius: 999px; background: var(--folha); cursor: pointer; font-size: .96rem; }
+.gaveta-op:has(input:checked) { background: var(--creme); border: 3px solid var(--terra-esc); padding: 0 13px; color: var(--terra-txt); font-weight: 700; }
+.gaveta-op:has(input:checked)::before { content: ""; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--terra-esc); }
+.gaveta-op:has(input:focus-visible) { outline: 3px solid var(--rio-esc); outline-offset: 2px; }
+.ordenar { list-style: none; margin: 6px 0 18px; padding: 0; display: grid; gap: 10px; }
+.ord-item { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border: 2px solid var(--lapis); border-radius: 12px 16px 12px 16px; background: var(--grao) 0 0 / 384px, var(--creme); }
+.ord-n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ocre-cl); border: 2px solid var(--lapis); font-weight: 700; }
+.ord-acoes { display: flex; gap: 6px; }
+.ord-btn { width: 44px; height: 44px; border: 2px solid var(--lapis); border-radius: 50%; background: var(--folha); cursor: pointer; color: var(--tinta); }
+.ord-btn:hover:not([disabled]) { background: var(--ocre-cl); }
+.ord-btn[disabled] { opacity: .35; cursor: default; }
+.num-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 8px 0 18px; }
+.num-linha label { font-weight: 700; }
+.num-caixa { display: inline-flex; align-items: center; gap: 8px; }
+.num-campo { width: 11ch; min-height: 50px; padding: 0 14px; border: 2px solid var(--lapis); border-radius: 12px; font: 700 1.2rem var(--sans); background: var(--creme); color: var(--tinta); }
+.num-un { font-weight: 700; color: var(--suave); }
+.certeza { margin: 4px 0 16px; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.certeza legend { float: left; margin-right: 6px; font-size: .95rem; color: var(--suave); padding: 0; }
+.cz { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 2px dashed var(--lapis); border-radius: 999px; cursor: pointer; font-size: .92rem; }
+.cz:has(input:checked) { border-style: solid; background: var(--ocre-cl); font-weight: 700; }
+.cz:has(input:focus-visible) { outline: 3px solid var(--rio-esc); outline-offset: 2px; }
+
+/* contextos: tabelas, bilhetes, fichas, fluxos, recibos */
+.tab-rolagem { overflow-x: auto; margin: 0 0 18px; border: 2px solid var(--lapis); border-radius: 12px; background: var(--creme); }
+.tab-papel { border-collapse: collapse; width: 100%; font-size: .96rem; }
+.tab-papel caption { text-align: left; padding: 8px 12px; font-weight: 700; }
+.tab-papel th, .tab-papel td { padding: 8px 12px; border-bottom: 1.5px solid var(--linha); text-align: left; vertical-align: top; }
+.tab-papel th { background: var(--salvia-cl); font-weight: 700; }
+.tab-papel td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tab-papel td.vazio { color: var(--suave); }
+.nota-papel { margin: 0 0 18px; padding: 14px 18px; background: var(--grao) 0 0 / 384px, #fff6cf; border: 2px solid var(--lapis); border-radius: 4px 12px 6px 14px; transform: rotate(-.4deg); box-shadow: var(--sombra); }
+.nota-papel p { margin: 0 0 6px; }
+.nota-tit { font-weight: 700; color: var(--terra-txt); margin: 0 0 6px; }
+.ficha-cat { margin: 0 0 18px; padding: 14px 18px; border: 2px solid var(--lapis); border-radius: 12px; background: var(--creme); display: grid; gap: 6px; }
+.ficha-cat div { display: grid; grid-template-columns: minmax(110px, 30%) 1fr; gap: 12px; }
+.ficha-cat dt { font-weight: 700; }
+.ficha-cat dd { margin: 0; }
+.recibos { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.recibo { display: flex; flex-direction: column; padding: 10px 14px; min-width: 140px; border: 2px dashed var(--lapis); border-radius: 8px; background: var(--creme); }
+.fluxo { margin: 0 0 18px; }
+.fluxo-cols { list-style: none; margin: 0; padding: 0; display: flex; gap: 22px; overflow-x: auto; }
+.fluxo-cols > li ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.no { padding: 8px 12px; border: 2px solid var(--lapis); border-radius: 10px; background: var(--creme); }
+.no.destaque { background: var(--ocre-cl); font-weight: 700; }
+
+/* retorno: verde-sálvia quando acerta, terracota clara quando ainda não */
+.retorno { margin: 4px 0 8px; padding: 16px 20px; border: 2px solid var(--lapis); border-radius: var(--canto); background: var(--grao) 0 0 / 384px, var(--creme); }
+.retorno p { margin: 0 0 8px; }
+.retorno p:last-child { margin: 0; }
+.retorno-tit { font: 800 1.15rem var(--titulo); }
+.retorno.ok { background-color: var(--salvia-cl); border-color: var(--salvia-esc); }
+.retorno.ok .retorno-tit::before { content: "✓ "; color: var(--salvia-esc); }
+.retorno.nao { background-color: #fbe7e1; border-color: var(--erro); }
+.retorno.aviso { background-color: var(--ocre-cl); }
+.explica { margin-top: 10px; padding-top: 10px; border-top: 2px dashed var(--linha); }
+.calibra { font-style: italic; }
+
+/* regra para o caderno e fim de missão */
+.lamina-regra { position: relative; margin: 6px 0 10px; padding: 22px 26px 22px 30px; background: var(--grao) 0 0 / 384px, #fff6cf; border: 2px solid var(--lapis); border-radius: 4px 14px 6px 16px; box-shadow: var(--sombra); transform: rotate(-.5deg); }
+.lamina-regra::before { content: ""; position: absolute; top: -12px; left: 40px; width: 96px; height: 24px; background: rgba(143, 183, 154, .6); transform: rotate(-3deg); border: 1px solid rgba(90, 58, 38, .2); }
+.lr-tit { margin: 0 0 6px; font-weight: 700; color: var(--terra-txt); }
+.lr-regra { margin: 0; font: 600 1.2rem/1.45 var(--titulo); }
+.fim { text-align: left; }
+.vitoria { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 22px; align-items: center; margin: 10px 0 18px; }
+.vitoria.meio { grid-template-columns: auto minmax(0, 1fr); }
+.lugar-ganho { position: relative; display: grid; justify-items: center; gap: 4px; padding: 16px 18px 12px; min-width: 150px; background: var(--grao) 0 0 / 384px, var(--salvia-cl); border: 2px solid var(--lapis); border-radius: 18px 22px 16px 20px; box-shadow: var(--sombra); }
+.vitoria.meio .lugar-ganho { background-color: var(--creme); }
+.fg-icone { width: 84px; height: 84px; }
+.fg-n { font: 700 .9rem var(--sans); color: var(--suave); }
+.fg-nome { font: 800 1.15rem var(--titulo); }
+.fg-cont { display: flex; gap: 6px; }
+.fg-cont i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--lapis); background: var(--creme); }
+.fg-cont i.cheia { background: var(--salvia-esc); }
+.vitoria-fig { margin: 0; display: flex; align-items: flex-end; gap: 12px; }
+.vitoria-fig img { width: 92px; }
+.vitoria-fig figcaption { padding: 10px 14px; background: var(--terra-cl); border: 2px solid var(--lapis); border-radius: 16px 16px 16px 4px; font-size: .98rem; }
+.vitoria-tx { grid-column: 1 / -1; margin: 4px 0 0; font-weight: 700; }
+.fim-xp { font: 800 1.5rem var(--titulo); color: var(--terra-txt); margin: 8px 0 4px; }
+.fim-nivel { margin: 0; font-weight: 700; }
+.fim-estrelas { color: var(--ocre); letter-spacing: 2px; font-size: 1.2rem; }
+.fim-prox { display: none; }
+.novas { margin-top: 14px; padding: 14px 18px; border: 2px dashed var(--terra-esc); border-radius: 14px; background: var(--grao) 0 0 / 384px, var(--ocre-cl); }
+.novas-lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; }
+.novas-lista li { display: flex; align-items: center; gap: 16px; }
+.novas-lista .carimbo { flex: none; width: 104px; height: 104px; display: grid; place-items: center; animation: carimba .55s cubic-bezier(.2, 1.4, .4, 1) both; }
+.novas-lista li:nth-child(2) .carimbo { animation-delay: .25s; } .novas-lista li:nth-child(3) .carimbo { animation-delay: .5s; }
+.novas-lista .selo { width: 104px; height: 104px; margin: 0; transform: rotate(-7deg); }
+.novas-lista .selo img { width: 100%; height: 100%; }
+.novas-nome { display: grid; gap: 2px; }
+.novas-nome b { font: 800 1.15rem var(--titulo); }
+.novas-nome small { color: var(--suave); font-size: .92rem; }
+@keyframes carimba { 0% { opacity: 0; transform: scale(1.8) rotate(10deg); } 60% { opacity: 1; transform: scale(.92) rotate(-2deg); } 100% { transform: scale(1) rotate(0); } }
+html.sem-movimento .novas-lista .carimbo { animation: none; }
+@media (prefers-reduced-motion: reduce) { .novas-lista .carimbo { animation: none; } }
+/* a Mestra Iara no palco do projeto final */
+.iara-viva { position: relative; width: 100%; max-width: 300px; aspect-ratio: 1035 / 372; }
+.iara-viva img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .25s; }
+.iara-viva .jv-feliz { opacity: 0; } .iara-viva.feliz .jv-feliz { opacity: 1; } .iara-viva.feliz .jv-corpo { opacity: 0; }
+@media (max-width: 1020px) { .lado-base .iara-viva { display: none; } }
+/* parecer: a ficha da capitã, pautada, com margem vermelha e o carimbo da Mestra Iara */
+.ficha-parecer { position: relative; margin: 16px 0; padding: 18px 22px 22px 58px; border: 2px solid var(--lapis); border-radius: 4px 10px 8px 4px; box-shadow: var(--sombra);
+  background: linear-gradient(90deg, transparent 40px, rgba(166, 73, 42, .45) 40px 42px, transparent 42px), repeating-linear-gradient(transparent 0 29px, rgba(46, 111, 134, .2) 29px 30px), var(--grao) 0 0 / 384px, #fdf9ef; }
+.ficha-parecer::before { content: ""; position: absolute; top: 12px; left: 14px; width: 14px; height: 14px; border-radius: 50%; background: var(--papel); border: 2px solid var(--lapis); }
+.fp-cab { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; margin-bottom: 8px; border-bottom: 2px solid var(--lapis); }
+.fp-cab img { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--lapis); }
+.fp-rot { margin: 0; font: 700 .9rem var(--mono); letter-spacing: .02em; color: var(--suave); text-transform: uppercase; }
+.fp-quem { margin: 0; font: 800 1.05rem var(--titulo); }
+.parecer { list-style: none; padding: 0; margin: 0; counter-reset: par; }
+.parecer li { padding: 6px 0 8px; border-bottom: 1px dashed rgba(90, 58, 38, .3); background: none; }
+.parecer li p { margin: 2px 0; line-height: 1.5; }
+.par-tit { display: flex; align-items: baseline; gap: 10px; }
+.par-tit b { font: 700 1rem var(--sans); }
+.par-pts { margin-left: auto; font: 700 1rem var(--mono); color: var(--salvia-txt); }
+.parecer li.parcial .par-pts { color: var(--terra-txt); }
+.par-marca { flex: none; width: 1.3em; font: 700 1.1rem var(--mono); color: var(--salvia-esc); }
+.parecer li.parcial .par-marca { color: var(--terra-esc); }
+.fp-total { margin: 12px 0 0; font: 800 1.15rem var(--titulo); }
+.fp-carimbo { position: absolute; right: 22px; bottom: 16px; padding: 6px 16px; border: 3px double var(--terra-esc); border-radius: 8px; color: var(--terra-esc);
+  font: 800 1.3rem var(--titulo); text-transform: uppercase; letter-spacing: .06em; transform: rotate(-9deg); opacity: .85; mix-blend-mode: multiply; }
+.ficha-parecer.aprovado .fp-carimbo { border-color: var(--salvia-esc); color: var(--salvia-esc); }
+@media (max-width: 560px) { .ficha-parecer { padding: 14px 14px 64px 46px; background-position: 0 0; } .ficha-parecer { background: linear-gradient(90deg, transparent 30px, rgba(166, 73, 42, .45) 30px 32px, transparent 32px), repeating-linear-gradient(transparent 0 29px, rgba(46, 111, 134, .2) 29px 30px), #fdf9ef; } .ficha-parecer::before { left: 8px; } }
+.par-tit { font-weight: 700; margin: 0 0 4px; }
+
+/* feira ainda montando (projeto travado) */
+.feira-grande { margin: 12px 0 0; max-width: none; padding: 26px 28px 22px; }
+.feira-grande h1 { margin: 0 0 4px; }
+.feira-grande .feira-fig { width: 260px; }
+.feira-falta { font-weight: 700; margin: 0 0 8px; }
+.feira-previa { margin-top: 22px; }
+.feira-entrega { padding: 24px 26px; }
+.feira-passos { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; gap: 8px; }
+.passo-dia { display: grid; grid-template-columns: 40px minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border: 2px solid var(--lapis); border-radius: 12px 16px 12px 16px; background: var(--creme); }
+.passo-dia.pronto { background: var(--salvia-cl); }
+.fp-n { font: 800 1.1rem var(--titulo); color: var(--terra-txt); }
+.fp-tema { font-weight: 700; }
+.fp-mundo { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: .9rem; color: var(--suave); }
+.fp-rot { font-weight: 700; }
+.fp-etq.feito { color: var(--salvia-txt); font-weight: 700; }
+.fp-estado { font: 700 .9rem var(--sans); padding: 2px 10px; border-radius: 999px; border: 1.5px solid var(--lapis); background: var(--folha); }
+.feira-acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+
+/* ---------- ajustes e conta (diálogos) ---------- */
+dialog { color: var(--tinta); }
+.ajustes, .conta { width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 40px); padding: 24px 26px; border: 2px solid var(--lapis); border-radius: var(--canto); background: var(--grao) 0 0 / 384px, var(--folha); box-shadow: var(--sombra); }
+.aj-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.aj-cab h2 { margin: 0; }
+.aj-linha { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-bottom: 1.5px dashed var(--linha); }
+.aj-linha .small { grid-column: 1 / -1; margin: 0; color: var(--suave); }
+.aj-linha input[type=checkbox] { width: 46px; height: 26px; accent-color: var(--salvia-esc); }
+.ajustes hr { border: 0; border-top: 2px dashed var(--linha); margin: 16px 0; }
+.provedores { display: grid; gap: 10px; margin: 12px 0; }
+.provedor { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; border: 2px solid var(--lapis); border-radius: 999px; background: var(--creme); font: 700 1rem var(--sans); cursor: pointer; color: var(--tinta); }
+.acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.acoes.esq { justify-content: flex-start; }
+
+/* ---------- certificado ---------- */
+.pagina-cert { max-width: 920px; margin: 0 auto; padding: 22px 28px 0; }
+.certificado { position: relative; margin: 20px 0; padding: 12% 15% 12%; min-height: 0; aspect-ratio: 1400 / 990; text-align: center;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  background: url(../img/certificado-papel.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 10px 14px rgba(90, 58, 38, .25)); }
+.certificado > * { margin-top: 0; }
+.cert-temas { font-size: .9rem; color: var(--suave); max-width: 60ch; margin: 0 auto 8px; }
+.pagina-cert .cert-nota { font-size: .9rem; margin: 0 0 18px; }
+.cert-selo { display: grid; justify-items: center; gap: 4px; width: 118px; text-align: center; }
+.cert-selo small { font-size: .9rem; line-height: 1.25; }
+.certificado h2 { font-size: clamp(1.4rem, 3vw, 2rem); margin-bottom: 4px; }
+.cert-selo-cera { position: absolute; right: 7%; bottom: 6%; width: clamp(84px, 15%, 140px); height: auto; transform: rotate(-8deg); filter: drop-shadow(0 4px 4px rgba(90, 58, 38, .35)); }
+.cert-selos { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-start; margin: 4px 0 24px; }
+.cert-selo .selo { margin: 0; } .cert-selo .selo img { width: 96px; height: 96px; }
+.cert-selos .kicker { flex-basis: 100%; }
+.cert-validacao { display: flex; gap: 14px; align-items: center; justify-content: center; text-align: left; margin: 6px 0; }
+.cert-validacao p { margin: 0; }
+/* antes de ganhar: o papel esmaecido, o selo de cera dizendo o que falta e a Mestra Iara ao lado, esperando para carimbar */
+.cert-bloqueado { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 30%; align-items: end; gap: 0; margin: 18px 0 8px; }
+.cb-papel { position: relative; }
+.cb-fundo { display: block; width: 100%; height: auto; opacity: .5; filter: grayscale(.35); }
+.cb-linhas { position: absolute; inset: 30% 22% 30%; display: grid; gap: 18%; align-content: center; }
+.cb-linhas i { display: block; height: 0; border-top: 2px dashed rgba(90, 58, 38, .35); }
+.cb-linhas i:nth-child(2) { margin: 0 12%; }
+.cb-selo { position: absolute; right: 9%; bottom: 8%; width: clamp(110px, 24%, 170px); aspect-ratio: 1; display: grid; place-items: center; transform: rotate(-9deg); }
+.cb-selo img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .75; filter: grayscale(.2); }
+.cb-selo b { position: relative; max-width: 74%; text-align: center; font: 800 clamp(.9rem, 1.7vw, 1.05rem)/1.15 var(--titulo); color: #fff8ee; text-shadow: 0 1px 0 rgba(90, 30, 10, .6); }
+.cb-iara { width: 100%; height: auto; margin-left: -6%; transform: scaleX(-1); }
+.cert-marca { font-weight: 700; color: var(--terra-txt); margin: 8px 0 0; }
+.cert-texto { font-size: 1.06rem; max-width: 62ch; margin: 12px auto; }
+.cert-nome { font: 800 1.6rem var(--titulo); }
+.cert-labs { list-style: none; padding: 0; margin: 14px auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; text-align: left; max-width: 640px; font-size: .9rem; }
+.cert-nota { font-size: .9rem; color: var(--suave); }
+.cert-campo { display: grid; gap: 6px; max-width: 520px; }
+.cert-campo label { font-weight: 700; }
+.cert-campo input { min-height: 46px; padding: 0 12px; border: 2px solid var(--lapis); border-radius: 10px; background: var(--creme); font: 400 1rem var(--sans); color: var(--tinta); }
+.cert-campo small { color: var(--suave); font-size: .9rem; }
+.cert-nome-bloco { margin: 14px 0 0; }
+.cert-nome-bloco .cert-campo { margin: 0; max-width: 560px; }
+.pagina-cert .cert-emitir { margin: 0 0 22px; }
+.cert-codigo { font-family: var(--mono); font-weight: 700; }
+.cert-qr { width: 120px; height: 120px; }
+@media print {
+  .topo, .rodape, .voltar, .acoes, .cert-emitir, .cert-nome-bloco, .cert-selos { display: none !important; }
+  body { background: #fff; }
+  .certificado { box-shadow: none; }
+}
+
+/* ---------- contraste alto ---------- */
+html.contraste { --suave: #3b2a1f; --linha: rgba(59, 42, 31, .6); --lapis: #2a1a10; }
+html.contraste body, html.contraste .folha, html.contraste .foco-corpo { background-image: none; }
+html.contraste .ficha, html.contraste .btn { box-shadow: 0 3px 0 #000; }
+
+/* ---------- sem movimento ---------- */
+html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after { animation: none !important; transition: none !important; }
+
+/* ---------- telas médias: a coluna do lado desce ---------- */
+@media (max-width: 1020px) {
+  .palco { grid-template-columns: minmax(0, 1fr); padding: 18px 20px 30px; }
+  .foco-lado { order: 2; }
+  .lado-base { position: fixed; z-index: 18; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom)); width: min(330px, calc(100% - 24px)); align-items: flex-end; top: auto; }
+  .lado-base .capy-vivo { max-width: 130px; }
+  .lado-base.recolhido .balao { display: none; }
+  .nota-pal.no-pe { margin-top: 22px; transform: none; }
+  .so-cel { display: block; }
+  .placar { grid-template-columns: 1fr; }
+}
+/* ---------- celular ---------- */
+@media (max-width: 760px) {
+  body { font-size: 1.03rem; }
+  .topo-in { padding: 8px 14px; gap: 10px; }
+  .voltar-cf .vt { display: none; }
+  .voltar-cf { padding: 0 12px; }
+  .lang { display: none; }
+  .lang-troca { display: inline-flex; align-items: center; }
+  .marca { font-size: 1.05rem; }
+  .topo-in { gap: 6px; }
+  .lang-troca { padding: 0 10px; }
+  .casa { padding: 14px 14px 0; }
+  .entrada { grid-template-columns: minmax(0, 1fr); }
+  .entrada-cena { grid-column: 1; grid-row: 1; border-radius: 22px; }
+  .entrada-cena img { aspect-ratio: 4 / 5; object-position: 50% 100%; }
+  .entrada > .capy-vivo { grid-column: 1; grid-row: 1; justify-self: start; width: 50%; margin: 0 0 15% 6%; transform: scaleX(-1); }
+  .entrada-bilhete { grid-column: 1; grid-row: 2; margin: -48px 8px 0; padding: 24px 20px 22px; transform: rotate(-.6deg); }
+  .entrada-bilhete .lead { display: none; }
+  .lead-curto { display: block; margin: 0 0 16px; }
+  .entrada-bilhete .btn { width: 100%; }
+  .placar { padding: 16px 18px; }
+  .placar dl { justify-content: space-between; gap: 12px; }
+  .placar dd { font-size: 1.35rem; }
+  .mapa-sec .sub { display: none; }
+  .sub-curto { display: block; color: var(--suave); }
+  .lugar { left: var(--xc); top: var(--yc); transform: translate(-50%, 2.6cqw); }
+  .topo-acoes { gap: 6px; }
+  .botao-icone.conta-btn { width: 44px; padding: 0; }
+  .conta-btn .cb-tx { display: none; }
+  .feira-tx { flex: 1 1 calc(100% - 100px); }
+  .feira > .link-seta { margin-left: auto; }
+  .entrada-bilhete::before { display: none; }
+  .lugar > a, .lugar > .lg-in { padding-top: 17cqw; margin-top: -17cqw; min-width: 28cqw; }
+  .lg-placa { font-size: .9rem; padding: 2px 10px 2px 3px; }
+  .lugar.agora > a::before { width: 26cqw; height: 26cqw; }
+  .lg-aqui { display: none; }
+  .partes { display: none; }
+  .feira { flex-wrap: wrap; padding: 22px 18px 18px; }
+  .feira-fig { width: 70px; }
+  .feira > .btn { width: 100%; }
+  .arquivo ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 26px; }
+  .arquivo li:last-child { grid-column: 1 / -1; }
+  .arquivo li:last-child .pasta-obj img { max-width: 150px; }
+  .pasta { min-height: 120px !important; }
+  .volume { padding: 14px 14px 0; }
+  .mundo-lugar { aspect-ratio: 4 / 3; object-position: 50% 50%; }
+  .mundo-fig { width: 40%; margin: 0 3% 21% 0; }
+  .mundo-bilhete { grid-area: auto; width: auto; margin: -70px 8px 0; padding: 20px 18px; transform: rotate(-.5deg); }
+  .mundo-missoes { margin-top: 10px; }
+  .cap { grid-template-columns: 52px minmax(0, 1fr); gap: 12px; }
+  .cap-n { width: 52px; height: 52px; font-size: 1.2rem; }
+  .sumario::before { left: 13px; }
+  .cap > .btn, .cap > .cap-trava { grid-column: 2; justify-self: start; }
+  .foco-topo { padding: 8px 12px; gap: 8px; }
+  .foco-topo .marca { display: none; }
+  .fb-palavra { display: none; }
+  .palco { padding: 12px 10px 20px; }
+  .foco-corpo { padding: 24px 18px 22px 30px; background: linear-gradient(90deg, transparent 16px, rgba(200, 102, 74, .45) 16px 18px, transparent 18px), var(--grao) 0 0 / 384px, var(--folha); }
+  .fita-canto { width: 64px; }
+  .kicker-missao .kk-nome, .kicker-missao .kk-tit { display: none; }
+  .piso-dentro { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); min-height: 0; }
+  .piso-botoes { gap: 8px; }
+  .piso-botoes .btn { flex: 1 1 auto; padding: 0 14px; min-height: 48px; font-size: .98rem; }
+  .lado-base { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .lado-base .capy-vivo { max-width: 104px; }
+  .fala-corpo { width: 60px; height: 60px; }
+  .fala { gap: 12px; }
+  .ficha { grid-template-columns: 32px minmax(0, 1fr) 24px; gap: 10px; padding: 10px 12px; }
+  .ficha .l { width: 32px; height: 32px; }
+  .ficha .marc { width: 22px; height: 22px; }
+  .vitoria, .vitoria.meio { grid-template-columns: 1fr; }
+  .vitoria-fig img { width: 70px; }
+  .fim-prox { display: block; }
+  .lado-base.fala-na-folha .balao { display: none; }
+  .passo-dia { grid-template-columns: 34px minmax(0, 1fr); }
+  .passo-dia .fp-mundo, .passo-dia .fp-estado { grid-column: 2; justify-self: start; }
+  .feira-grande .feira-fig { width: 160px; }
+  /* no celular o papel fica em pé: a pintura gira 90° atrás do texto */
+  .certificado { aspect-ratio: 990 / 1400; padding: 16% 17% 20%; background: none; isolation: isolate; }
+  .certificado::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 141.4%; height: 70.7%; transform: translate(-50%, -50%) rotate(90deg);
+    background: url(../img/certificado-papel.webp) center / 100% 100% no-repeat; }
+  .certificado .cert-texto { font-size: .95rem; margin: 8px auto; }
+  .certificado h2 { font-size: 1.25rem; }
+  .certificado .cert-nome { font-size: 1.25rem; }
+  .certificado .cert-marca { display: none; }
+  .cert-temas { display: none; }
+  .cert-selo-cera { width: 64px; right: 4%; bottom: 2%; }
+  .cert-bloqueado { grid-template-columns: 1fr; }
+  .cb-iara { width: 58%; justify-self: end; margin: -10% 0 0; }
+  .cert-validacao { flex-direction: column; text-align: center; }
+  .cert-labs { grid-template-columns: 1fr; }
+  .rodape { padding: 22px 16px 34px; }
+}
+@media (max-width: 400px) {
+  .marca { font-size: .98rem; }
+  .topo-in { padding: 8px 10px; }
+  .voltar-cf { padding: 0 10px; }
+}
+@media (max-width: 374px) {
+  .topo .botao-icone, .topo .botao-icone.conta-btn { width: 40px; height: 40px; }
+  .lang-troca { padding: 0 8px; font-size: .9rem; }
+  .marca { font-size: .92rem; }
+  .voltar-cf { padding: 0 8px; }
+}
+@media (max-width: 340px) {
+  .topo .marca { display: none; }
+}
+@media (max-width: 380px) {
+  .lg-placa .lg-nome { font-size: .9rem; }
+  .placar dl { flex-wrap: wrap; }
+}
+
+/* ---------- celular e tablet: a Otter fica num canto, pequena; a fala de abertura vira um recado que se abre ao tocar ---------- */
+@media (max-width: 1020px) {
+  .palco { padding-bottom: 130px; }
+  .lado-base .capy-vivo { max-width: 96px; }
+  .lado-base.recolhido.tem-recado .capy-vivo::after { content: ""; position: absolute; top: -4px; right: 2px; width: 30px; height: 26px;
+    background: var(--creme); border: 2px solid var(--lapis); border-radius: 50% 50% 50% 8px; box-shadow: 0 2px 0 var(--lapis); }
+  .lado-base.recolhido.tem-recado .capy-vivo::before { content: "…"; position: absolute; z-index: 1; top: -9px; right: 9px; font: 700 1.1rem var(--sans); color: var(--terra-txt); }
+  .nota-pal.no-pe { margin: 0 0 20px; transform: none; }
+}
+@media (max-width: 760px) {
+  .certeza { display: grid; grid-template-columns: 1fr; }
+  .certeza legend { float: none; margin: 0 0 4px; }
+  .certeza label, .certeza button { width: 100%; justify-content: center; }
+}
+/* rótulos do mapa: nome longo quebra em duas linhas em vez de invadir o vizinho */
+.lg-placa { white-space: normal; max-width: 20cqw; line-height: 1.15; text-align: left; }
+.lg-placa .lg-n { flex: none; }
+@media (max-width: 760px) {
+  .lg-placa { max-width: 31cqw; padding: 3px 8px 3px 3px; gap: 4px; border-radius: 16px; }
+}
+/* celular e tablet: a Otter senta na própria barra de botões, à esquerda; nada de cobrir a pergunta ou o aparelho */
+@media (max-width: 1020px) {
+  .lado-base { left: 10px; right: auto; bottom: calc(6px + env(safe-area-inset-bottom)); z-index: 21; align-items: flex-start; }
+  .lado-base .capy-vivo, body:has(.lab) .lado-base .capy-vivo { max-width: 74px; }
+  .lado-base .balao { margin-bottom: 10px; }
+  .lado-base .balao::after { left: 22px; }
+  .piso-botoes { padding-left: 78px; }
+  .palco { padding-bottom: 40px; }
+}
+/* computador: a coluna do lado acompanha a rolagem, então a Otter nunca fica atrás da barra de botões */
+.otter-cabeca { display: none; }
+@media (min-width: 1021px) {
+  /* a coluna cabe entre o topo e a barra de botões (piso de ~78 px): balão rola por dentro e a Otter encolhe com a altura da tela */
+  .foco-lado { position: sticky; top: 84px; align-self: start; max-height: calc(100dvh - 84px - 104px); }
+  /* os cartões (palavras, metas) encolhem e rolam por dentro; a Otter e o balão ficam sempre à vista, menores em tela baixa */
+  .foco-lado > :not(.lado-base) { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .foco-lado > :not(.lado-base) > * { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+  .foco-lado > .lado-base { flex: none; position: static; margin-top: 0; }
+  .lado-base .balao { max-height: 22dvh; overflow-y: auto; }
+  .lado-base .capy-vivo { max-width: min(200px, 18dvh); }
+}
+/* celular e tablet: só a cabeça e os ombros, sentada na barra; o balão "…" pulsa quando há recado */
+@media (max-width: 1020px) {
+  .lado-base .capy-vivo, body:has(.lab) .lado-base .capy-vivo { display: none; }
+  .otter-cabeca { display: block; position: relative; width: 74px; height: 74px; padding: 0; border: 0; background: none; cursor: pointer; margin: 0 0 0 2px; }
+  .otter-cabeca img { width: 100%; height: 100%; display: block; }
+  .lado-base { left: 6px; bottom: calc(4px + env(safe-area-inset-bottom)); }
+  .lado-base.recolhido.tem-recado .otter-cabeca::after { content: ""; position: absolute; top: -10px; right: -12px; width: 34px; height: 28px;
+    background: var(--creme); border: 2px solid var(--lapis); border-radius: 50% 50% 50% 8px; box-shadow: 0 2px 0 var(--lapis); animation: recado 1.6s ease-in-out 3; }
+  .lado-base.recolhido.tem-recado .otter-cabeca::before { content: "…"; position: absolute; z-index: 1; top: -15px; right: -2px; font: 700 1.25rem var(--sans); color: var(--terra-txt); }
+  .lado-base .capy-vivo::after, .lado-base .capy-vivo::before { display: none; }
+  .piso-botoes { padding-left: 76px; flex-wrap: nowrap; }
+}
+@keyframes recado { 50% { transform: scale(1.18); } }
+/* placar como caderneta aberta: capa sálvia por trás, duas páginas pautadas, dobra no meio e fita marcadora */
+.placar.caderneta { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 12px; margin: 30px auto 0; max-width: 1060px;
+  background: var(--grao) 0 0 / 384px, var(--salvia-esc); border: 2px solid var(--lapis); border-radius: 14px 18px 14px 18px / 18px 14px 18px 14px; box-shadow: var(--sombra); }
+.placar.caderneta::after { content: ""; position: absolute; top: -6px; right: 22%; width: 22px; height: 64px; background: var(--terra-esc); border: 2px solid var(--lapis); border-top: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
+.cad-pag { padding: 18px 26px 20px; background: var(--grao) 0 0 / 384px, repeating-linear-gradient(transparent 0 31px, rgba(63, 107, 76, .22) 31px 33px), #fbf6ea; border: 2px solid var(--lapis); }
+.cad-esq { border-radius: 8px 2px 2px 8px; box-shadow: inset -18px 0 18px -16px rgba(59, 42, 31, .45); display: grid; gap: 12px; align-content: center; }
+.cad-dir { border-radius: 2px 8px 8px 2px; border-left: 0; box-shadow: inset 18px 0 18px -16px rgba(59, 42, 31, .45); display: grid; gap: 10px; align-content: center; }
+.cad-tit { margin: 0; font: 800 1.15rem var(--titulo); }
+.semana { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.semana li { display: grid; justify-items: center; gap: 4px; }
+.dia-casa { width: 100%; max-width: 46px; aspect-ratio: 1; border: 2px dashed rgba(90, 58, 38, .5); border-radius: 8px; display: grid; place-items: center; }
+.semana li.hoje .dia-casa { border-style: solid; border-color: var(--terra-esc); }
+.semana li.feito .dia-casa { border-style: solid; border-color: var(--lapis); background: #fff8ec; }
+.dia-casa img { width: 86%; height: auto; transform: rotate(-8deg); }
+.dia-nome { font-size: .95rem; color: var(--suave); }
+.semana li.hoje .dia-nome { color: var(--terra-txt); font-weight: 700; }
+.meta-depois { margin: 0; color: var(--suave); }
+@media (max-width: 760px) {
+  .placar.caderneta { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+  .cad-esq { border-radius: 8px 8px 2px 2px; box-shadow: inset 0 -18px 18px -16px rgba(59, 42, 31, .45); }
+  .cad-dir { border-radius: 2px 2px 8px 8px; border-left: 2px solid var(--lapis); border-top: 0; box-shadow: inset 0 18px 18px -16px rgba(59, 42, 31, .45); }
+  .cad-pag { padding: 16px 16px 18px; }
+  .placar.caderneta::after { top: auto; bottom: -44px; right: 14%; border-top: 2px solid var(--lapis); }
+  .placar.caderneta { margin-bottom: 40px; }
+}
+/* placas da trilha com a mesma largura, botão numa coluna própria */
+.cap { grid-template-columns: 70px minmax(0, 1fr) 200px; }
+.cap > .btn, .cap > .cap-trava { justify-self: start; }
+@media (max-width: 760px) { .cap { grid-template-columns: 52px minmax(0, 1fr); } }
+/* rodada 3 */
+.certeza[hidden] { display: none !important; }
+.certeza legend { float: none; display: block; width: 100%; margin: 0 0 8px; }
+.nota-pal > summary { position: relative; padding-right: 34px; }
+.nota-pal > summary::after { content: ""; position: absolute; right: 14px; top: 50%; width: 10px; height: 10px; margin-top: -8px; border-right: 2.5px solid var(--terra-txt); border-bottom: 2.5px solid var(--terra-txt); transform: rotate(45deg); transition: transform .2s; }
+.nota-pal[open] > summary::after { transform: rotate(225deg); margin-top: -2px; }
+@media (max-width: 1020px) {
+  .otter-cabeca { width: 60px; height: 60px; }
+  .lado-base { bottom: calc(5px + env(safe-area-inset-bottom)); }
+  .lado-base.recolhido.tem-recado .otter-cabeca::after { top: 0; right: -10px; width: 26px; height: 22px; }
+  .lado-base.recolhido.tem-recado .otter-cabeca::before { top: -6px; right: -3px; font-size: 1rem; }
+  .piso-botoes { padding-left: 70px; gap: 8px; }
+  .piso-botoes .btn { padding: 0 12px; }
+}
+@media (max-width: 760px) {
+  .lg-placa { flex-direction: column; gap: 0; padding: 2px 8px 4px; border-radius: 14px; text-align: center; }
+  .lg-placa .lg-n { width: 1.6em; height: 1.6em; margin-top: -14px; border: 2px solid var(--lapis); }
+}
+.faixa-lugar { display: block; width: calc(100% + 100px); max-width: none; height: 120px; object-fit: cover; object-position: 50% 62%; margin: -34px -38px 20px -62px; border-bottom: 2px solid var(--lapis); border-radius: 6px 12px 0 0; }
+.enunciado-com { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; align-items: start; }
+.enunciado-retrato { width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--lapis); box-shadow: 0 2px 0 var(--lapis); margin-top: 6px; }
+.nota-iara { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--lapis); vertical-align: middle; margin: -4px 8px -4px -4px; }
+@media (max-width: 760px) {
+  .faixa-lugar { display: none; }
+  .enunciado-com { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; }
+  .enunciado-retrato { width: 48px; height: 48px; }
+}
+/* rodada 4 */
+.cap-trava img { display: none; }
+.cap-trava::before { content: ""; width: 22px; height: 22px; background: var(--suave);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat; }
+.lado-metas:empty { display: none; }
+.lado-metas .lab-metas { transform: rotate(.4deg); }
+.lado-base .capy-vivo { filter: drop-shadow(0 8px 4px rgba(59, 42, 31, .22)); }
+.faixa-lugar { height: 140px; object-position: 50% 58%; }
+@media (max-width: 1020px) {
+  .otter-cabeca { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--lapis); background: var(--creme); overflow: visible; box-shadow: 0 2px 0 var(--lapis); margin-bottom: 4px; }
+  .otter-cabeca img { border-radius: 50%; }
+  .lado-base.recolhido.tem-recado .otter-cabeca::after { right: -22px; top: -8px; }
+  .lado-base.recolhido.tem-recado .otter-cabeca::before { right: -15px; top: -14px; }
+  .piso-botoes { padding-left: 78px; }
+}
+@media (max-width: 760px) {
+  .mundo-bilhete { margin: 12px 0 0; transform: none; }
+  .mundo-fig { margin-bottom: 3%; }
+}
+@media (min-width: 1021px) { body:has(.lado-metas .lab-metas) .lado-base .capy-vivo { max-width: 140px; } }
+/* rodada 5 */
+.lado-base.recolhido .balao { display: none; }
+@media (min-width: 1021px) {
+  .lado-base.recolhido.tem-recado .capy-vivo::after { content: ""; position: absolute; top: 4%; right: 8%; width: 40px; height: 34px; background: var(--creme); border: 2px solid var(--lapis); border-radius: 50% 50% 50% 8px; box-shadow: 0 2px 0 var(--lapis); animation: recado 1.6s ease-in-out 3; }
+  .lado-base.recolhido.tem-recado .capy-vivo::before { content: "…"; position: absolute; z-index: 3; top: calc(4% - 6px); right: calc(8% + 11px); font: 700 1.3rem var(--sans); color: var(--terra-txt); }
+}
+/* página do mundo: o bilhete fica abaixo da cena (nada do assunto escondido); a personagem no canto direito, que a pintura deixa livre */
+.mundo-bilhete { grid-area: auto; justify-self: stretch; width: auto; max-width: 820px; margin: -26px 28px 0; transform: rotate(-.4deg); }
+.mundo-missoes { margin-top: 26px; }
+.mundo-fig { width: 20%; margin: 0 2.5% 2% 0; }
+@media (max-width: 760px) {
+  .mundo-lugar { aspect-ratio: 5 / 2; }
+  .mundo-fig { width: 22%; margin: 0 2% 2% 0; }
+  .mundo-bilhete { margin: -14px 6px 0; }
+}
+.cap-tx { background-color: #845838; }
+.nota-iara { width: 42px; height: 42px; margin: -8px 8px -8px -6px; }
+.entrada > .capy-vivo { margin-bottom: 6%; }
+.arquivo { position: relative; }
+.arquivo-iara { display: block; width: 260px; height: auto; margin: 0 0 -6px auto; }
+@media (max-width: 760px) { .arquivo-iara { width: 200px; margin: 0 auto -4px; } }
+.placar-novo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; max-width: 1060px; margin: 30px auto 0; padding: 12px 20px; color: var(--suave);
+  background: var(--grao) 0 0 / 384px, repeating-linear-gradient(transparent 0 31px, rgba(63, 107, 76, .22) 31px 33px), #fbf6ea; border: 2px solid var(--lapis); border-left: 10px solid var(--salvia-esc); border-radius: 6px 12px 8px 14px; }
+.placar-novo img { width: 36px; height: 36px; transform: rotate(-8deg); }
+.placar-novo b { color: var(--tinta); }
+@media (max-width: 760px) {
+  .faixa-lugar { display: block; height: 64px; margin: -24px -18px 14px -30px; width: calc(100% + 48px); }
+}
+.faixa-lugar { object-position: 50% 45%; }
+/* celular e tablet: a caixa da Otter (balão + bicho) não pode engolir o toque nos botões da barra ao lado */
+@media (max-width: 1020px) {
+  .lado-base { pointer-events: none; }
+  .lado-base > * { pointer-events: auto; }
+}
+/* telas estreitas no laboratório: três botões ao lado da Otter. "Recomeçar" continua escrito (letra e folga menores);
+   para a Dica não sumir, quem encolhe é a cabeça da Otter na barra */
+@media (max-width: 400px) {
+  .piso-botoes { gap: 6px; padding-left: 60px; }
+  .piso-botoes .btn { flex: 1 1 auto; min-width: 0; padding: 0 8px; font-size: .9rem; }
+  .piso-botoes .lab-recomecar { flex: 0 1 auto; }
+  .otter-cabeca { width: 56px; height: 56px; }
+}
+@media (max-width: 340px) {
+  .piso-dentro { padding-left: 8px; padding-right: 8px; }
+  .piso-botoes { gap: 4px; padding-left: 50px; }
+  .piso-botoes .btn { padding: 0 6px; letter-spacing: -.01em; }
+  .otter-cabeca { width: 48px; height: 48px; }
+}
+
+/* =====================================================================================================
+   PORTO DE LUMA · camada do diorama (vem por último e manda nas regras acima)
+   ===================================================================================================== */
+body, body.em-foco { background: url(../img/carta-tile.webp) 0 0 / 640px repeat, var(--carta); }
+a { color: var(--salvia-txt); }
+a:hover { color: var(--marinho); }
+h1, h2, h3 { color: var(--marinho); }
+.kicker { color: var(--kicker); }
+code { background: var(--ocre-cl); }
+:focus-visible { outline-color: var(--marinho); }
+
+/* folha: papel creme recortado, preso por cima da carta; o volume é a sombra, não o contorno */
+.folha { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra); }
+
+/* botões: papel com a espessura de papelão por baixo. Amarelo = o passo principal; creme = os outros */
+.btn { border: 0; border-radius: 3px 5px 2px 4px; color: var(--marinho); background: var(--papel-creme), var(--creme); font-family: var(--titulo); font-weight: 800;
+  box-shadow: inset 0 -5px 0 rgba(58, 42, 31, .14), 0 4px 0 var(--kraft-esc), 0 6px 6px -1px rgba(23, 32, 46, .35); }
+.btn:hover { color: var(--marinho); transform: translateY(-1px); box-shadow: inset 0 -5px 0 rgba(58, 42, 31, .14), 0 5px 0 var(--kraft-esc), 0 8px 8px -1px rgba(23, 32, 46, .35); }
+.btn:active { transform: translateY(3px); box-shadow: inset 0 -3px 0 rgba(58, 42, 31, .14), 0 1px 0 var(--kraft-esc), 0 2px 3px rgba(23, 32, 46, .3); }
+.btn.ouro { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.btn.ouro:hover { background-color: var(--amarelo); color: #1b2a40; filter: brightness(1.03); }
+.btn.couro { background: var(--papel-creme), var(--creme); color: var(--marinho); }
+.btn.perigo { background: var(--papel-creme), var(--creme); color: var(--erro); box-shadow: inset 0 -5px 0 rgba(156, 58, 30, .14), 0 4px 0 var(--erro), 0 6px 6px -1px rgba(23, 32, 46, .3); }
+.botao-icone { border: 0; background: var(--papel-marinho), var(--marinho); color: var(--creme); box-shadow: 0 3px 0 #0f1d31, 0 5px 6px rgba(23, 32, 46, .35); }
+.botao-icone:hover { background: var(--papel-azul), var(--azul); }
+.tag { border: 0; border-radius: 1px; background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; box-shadow: var(--sombra-baixa); transform: rotate(-1.5deg); }
+.seg button { border: 0; border-radius: 2px; background: var(--papel-creme), var(--creme); color: var(--marinho); box-shadow: 0 2px 0 var(--kraft-esc); }
+.seg button[aria-pressed="true"] { background: var(--papel-marinho), var(--marinho); color: var(--creme); }
+
+/* topo: tira de papelão com a borda ondulada embaixo */
+.topo, .foco-topo { position: relative; z-index: 15; border-bottom: 0; background: var(--papelao), var(--kraft); box-shadow: 0 6px 10px rgba(23, 32, 46, .25); }
+.topo::after, .foco-topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: var(--ondulado); pointer-events: none; }
+.foco-topo { position: sticky; }
+.voltar-cf { position: relative; border: 0; border-radius: 0; padding: 0 14px 0 24px; background: var(--papel-creme), var(--creme); color: var(--marinho);
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); }
+.voltar-cf:hover { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.topo-in { filter: drop-shadow(1px 2px 0 rgba(23, 32, 46, .22)); }
+.marca { color: var(--marinho); }
+.marca b { color: var(--marinho); background: linear-gradient(transparent 58%, rgba(239, 180, 47, .9) 58%, rgba(239, 180, 47, .9) 90%, transparent 90%); padding: 0 2px; }
+.lang, .lang-troca { border: 0; border-radius: 2px; background: var(--papel-creme), var(--creme); color: var(--marinho); }
+.lang button { color: var(--marinho); }
+.lang button[aria-pressed="true"] { background: var(--papel-marinho), var(--marinho); color: var(--creme); }
+.botao-icone.conta-btn { background: var(--papel-creme), var(--creme); color: var(--marinho); box-shadow: 0 3px 0 var(--kraft-esc); }
+
+/* ---------- início: a maquete do porto numa base de papelão; o bilhete com o título preso com fita ---------- */
+.entrada-cena { border: 0; border-radius: 3px; padding: 10px 10px 20px; overflow: visible; background: var(--papelao), var(--kraft); box-shadow: var(--sombra); }
+.entrada-cena::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: var(--ondulado); }
+.entrada-cena img { box-shadow: inset 0 0 0 1px rgba(58, 42, 31, .3), 0 1px 3px rgba(23, 32, 46, .4); }
+.entrada > .capy-vivo { margin-bottom: 4.5%; }
+.entrada-bilhete { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra); }
+.entrada-bilhete::before { width: 128px; height: 34px; border: 0; background: url(../img/fita.webp) center / 100% 100% no-repeat; top: -16px; transform: translateX(-50%) rotate(-3deg); }
+.entrada-bilhete h1 span { color: var(--marinho); background: linear-gradient(transparent 60%, rgba(239, 180, 47, .9) 60%, rgba(239, 180, 47, .9) 90%, transparent 90%); }
+.slogan { color: var(--salvia-txt); }
+.proxima-missao span { color: var(--marinho); }
+
+/* placar: o diário de bordo (capa azul-marinho, páginas creme, fita amarela marcando) */
+.placar { border: 0; }
+.placar.caderneta { border: 0; border-radius: 4px 6px 4px 6px; background: var(--papel-marinho), var(--marinho); box-shadow: var(--sombra); }
+.placar.caderneta::after { border: 0; background: var(--papel-amarelo), var(--amarelo); box-shadow: 1px 2px 2px rgba(23, 32, 46, .35); }
+.cad-pag { border: 0; background: repeating-linear-gradient(transparent 0 31px, rgba(79, 127, 174, .25) 31px 32px), var(--papel-creme), var(--folha); }
+.cad-esq { box-shadow: inset -18px 0 18px -16px rgba(23, 32, 46, .45); }
+.cad-dir { border-left: 0; box-shadow: inset 18px 0 18px -16px rgba(23, 32, 46, .45); }
+.dia-casa { border: 2px dashed rgba(30, 53, 83, .4); border-radius: 50%; }
+.semana li.hoje .dia-casa { border-color: var(--marinho); }
+.semana li.feito .dia-casa { border-color: transparent; background: none; }
+.semana li.hoje .dia-nome { color: var(--marinho); }
+.regua-nivel { border: 0; height: 12px; border-radius: 1px; background: rgba(30, 53, 83, .14); box-shadow: inset 0 1px 2px rgba(23, 32, 46, .3); }
+.regua-nivel i { background: var(--papel-amarelo), var(--amarelo); border-right: 0; box-shadow: 1px 0 0 rgba(58, 42, 31, .35); }
+.placar-novo { border: 0; border-left: 10px solid var(--marinho); background: repeating-linear-gradient(transparent 0 31px, rgba(79, 127, 174, .25) 31px 32px), var(--papel-creme), var(--folha); box-shadow: var(--sombra-baixa); }
+
+/* mapa: a carta da baía na moldura de papelão; cada lugar é uma bandeirinha de papel num alfinete */
+.mapa { border: 0; border-radius: 3px; padding: 10px; background: var(--papelao), var(--kraft); box-shadow: var(--sombra); overflow: visible; }
+.mapa picture, .mapa-fundo { box-shadow: inset 0 0 0 1px rgba(58, 42, 31, .3); }
+.mapa-lugares { inset: 10px; }
+.lugar > a, .lugar > .lg-in { filter: drop-shadow(1.5px 2.5px 0 rgba(23, 32, 46, .28)) drop-shadow(2px 4px 3px rgba(23, 32, 46, .2)); }
+.lg-placa { border: 0; border-radius: 0; box-shadow: none; padding: 4px 16px 4px 5px; background: var(--papel-creme), var(--creme); color: var(--marinho);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%); }
+.lg-n { background: var(--papel-marinho), var(--marinho); color: var(--creme); font-family: var(--titulo); font-weight: 800; }
+.lg-bolinhas i { border: 0; width: 10px; height: 10px; background: rgba(30, 53, 83, .25); box-shadow: inset 1px 1px 1px rgba(0, 0, 0, .35); }
+.lg-bolinhas i.cheia { background: radial-gradient(circle at 35% 30%, #ffe08a, var(--amarelo) 55%, #b98316); box-shadow: 0 1px 1px rgba(23, 32, 46, .4); }
+.lugar.aceso .lg-placa { background: var(--papel-creme), var(--salvia-esc); background-blend-mode: multiply; color: #fbf6e8; }
+.lugar.aceso .lg-n { background: var(--papel-creme), var(--creme); color: var(--marinho); }
+.lugar.agora .lg-placa { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.lugar.agora .lg-n { background: var(--papel-marinho), var(--marinho); color: var(--amarelo); }
+.lugar.agora > a::before { border: 3px dashed var(--marinho); opacity: .75; }
+.lg-aqui { border: 0; border-radius: 1px; background: var(--papel-marinho), var(--marinho); color: var(--creme); }
+.lugar.fechado .lg-placa { background: var(--papel-creme), #e6dcc4; color: #4f4a42; border: 0; }
+.lugar.fechado .lg-n { background: #7c7468; color: #fbf6e8; }
+.lugar.fechado > a, .lugar.fechado > .lg-in { filter: drop-shadow(1px 1.5px 0 rgba(23, 32, 46, .2)); }
+.parte { border: 0; border-radius: 1px; background: var(--papel-creme), var(--creme); color: var(--marinho); box-shadow: var(--sombra-baixa); }
+.parte b { color: var(--kicker); }
+
+/* projeto final: a praça com bandeirinhas de papel penduradas num barbante */
+.feira { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra); padding-top: 34px; }
+.feira::before { top: 6px; left: 10px; right: 10px; height: 18px; border: 0; border-radius: 0;
+  background: linear-gradient(var(--barbante), var(--barbante)) 0 1px / 100% 2px no-repeat,
+    conic-gradient(from 150deg at 50% 100%, var(--marinho) 0 60deg, transparent 0) 0 3px / 36px 15px repeat-x,
+    conic-gradient(from 150deg at 50% 100%, var(--amarelo) 0 60deg, transparent 0) 18px 3px / 36px 15px repeat-x; filter: drop-shadow(1px 2px 1px rgba(23, 32, 46, .3)); }
+
+/* atalhos: objetos de papel numa prateleira de papelão */
+.pasta-obj::after { height: 16px; bottom: 6px; border: 0; background: var(--papelao), var(--kraft); box-shadow: 0 10px 0 -4px rgba(143, 108, 73, .9), 0 12px 10px -4px rgba(23, 32, 46, .35); }
+.pasta-tx b { color: var(--marinho); text-decoration-color: var(--amarelo); text-decoration-thickness: 4px; }
+
+/* ---------- mundo: o lugar em maquete na moldura de papelão, o bilhete preso com fita e as missões como etiquetas de carga ---------- */
+.mundo-lugar { border: 0; border-radius: 3px; padding: 9px; background: var(--papelao), var(--kraft); box-shadow: var(--sombra); }
+.mundo-bilhete { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra); }
+.mundo-bilhete::before { width: 120px; height: 32px; margin-left: -60px; border: 0; background: url(../img/fita.webp) center / 100% 100% no-repeat; }
+.sumario::before { opacity: .55; }
+.cap-n { border: 0; border-radius: 50%; color: var(--amarelo); background: var(--papel-marinho), var(--marinho); box-shadow: 0 3px 0 #0f1d31, 0 6px 8px rgba(23, 32, 46, .35); }
+.cap.concluida .cap-n { background: var(--papel-creme), var(--salvia-esc); background-blend-mode: multiply; color: #fbf6e8; }
+.cap.emAndamento .cap-n, .cap.disponivel .cap-n, .cap.nova .cap-n { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.cap-tx { color: var(--tinta); border: 0; border-radius: 0; padding: 14px 22px 14px 50px; background: var(--papel-creme), var(--creme); box-shadow: none;
+  clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 calc(100% - 22px), 0 22px); }
+.cap { filter: drop-shadow(2px 3px 0 rgba(23, 32, 46, .2)) drop-shadow(3px 6px 6px rgba(23, 32, 46, .16)); }
+.cap-tx::before { left: 14px; top: 50%; width: 22px; height: 22px; margin-top: -11px; box-shadow: none;
+  background: radial-gradient(circle, #3b4553 0 4px, #b58d5f 4.5px 9px, #8f6c49 9.5px 10.5px, transparent 11px); }
+.cap-tx::after { display: none; }
+.cap-tit { color: var(--marinho); }
+.cap-sit { color: var(--suave); }
+.cap-dom { color: var(--kicker); font-weight: 700; }
+.cap.travada .cap-tx { background: var(--papel-creme), #e6dcc4; color: #4f4a42; }
+.cap.travada .cap-sit { color: #4f4a42; }
+.cap.travada { filter: drop-shadow(1px 2px 0 rgba(23, 32, 46, .14)); }
+.cap.travada .cap-n { background: #7c7468; color: #fbf6e8; box-shadow: 0 2px 0 #4f4a42; }
+.cap-trava { color: var(--suave); }
+.cap-trava::before { background: var(--suave); }
+.placa { background: repeating-linear-gradient(transparent 0 31px, rgba(79, 127, 174, .3) 31px 32px) 0 52px, var(--papel-creme), var(--folha); }
+.placa::before { border-left-color: rgba(30, 53, 83, .35); }
+.placa-n { background: var(--papel-marinho), var(--marinho); }
+.dica-mundo { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra-baixa); }
+.dica-mundo > summary::after { border-color: var(--marinho); }
+.dica-vinheta, .vazio img { border: 0; background: none; border-radius: 0; }
+.ato-placa { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra-baixa); }
+.ato-placa:hover { background: var(--papel-amarelo), var(--ocre-cl); }
+.ato-vinhetas img { border: 0; border-radius: 0; background: none; }
+.ato-seta { color: var(--marinho); }
+
+/* ---------- caderneta de selos: o diário de bordo aberto com os carimbos ---------- */
+.cad-selo.falta .cad-carimbo::before { border-color: rgba(30, 53, 83, .45); }
+.cad-tx .selo-prog, .selo-prog { color: var(--salvia-txt); }
+
+/* a Otter viva: pisca de vez em quando (a pose com o olho fechado aparece num instante) */
+.cp-pisca { opacity: 0; animation: pisca 5.6s steps(1) infinite; }
+.capy-vivo.feliz .cp-pisca, .capy-vivo.pensa .cp-pisca, .capy-vivo.murcha .cp-pisca { animation: none; opacity: 0; }
+@keyframes pisca { 0%, 93% { opacity: 0; } 94%, 96% { opacity: 1; } 97%, 100% { opacity: 0; } }
+.capy-vivo { aspect-ratio: 560 / 285; }
+.capy-vivo.pensa .cp-respira { animation: inclina 1.2s ease-in-out 1, respira 3.8s ease-in-out 1.2s infinite; }
+@keyframes inclina { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-2deg); } }
+html.sem-movimento .cp-pisca { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cp-pisca { animation: none; } .cp-respira { animation: none !important; } }
+
+/* ---------- tela de foco (missão, revisão, teste, projeto): a mesa de operações ---------- */
+.foco-topo .marca { font-size: 1.15rem; }
+.fb-rot { color: var(--sepia); }
+/* progresso: barbante esticado com um alfinete por etapa */
+.fb-trilho { align-items: center; gap: 0; height: 30px; }
+.fb-trilho::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; transform: translateY(-50%) rotate(-.3deg); background: var(--barbante); box-shadow: 1px 2px 2px rgba(23, 32, 46, .3); }
+.fb-passo { position: relative; flex: 1; height: 30px; border: 0; border-radius: 0; background: none; }
+.fb-passo::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(58, 42, 31, .55); box-shadow: inset 1px 1px 1px rgba(0, 0, 0, .4); }
+.fb-passo.feito, .foco-barra.concluida .fb-passo { background: url(../img/alfinete.webp) center / 32px no-repeat; }
+.fb-passo.atual { background: url(../img/alfinete-azul.webp) center / 38px no-repeat; }
+.fb-passo.feito::after, .fb-passo.atual::after, .foco-barra.concluida .fb-passo::after { display: none; }
+.fb-passo.feito, .fb-passo.atual { filter: drop-shadow(2px 2px 1.5px rgba(23, 32, 46, .35)); }
+.foco-barra:not(.por-passos) .fb-trilho { height: 12px; border: 0; border-radius: 1px; background: rgba(30, 53, 83, .16); box-shadow: inset 0 1px 2px rgba(23, 32, 46, .3); overflow: visible; }
+.foco-barra:not(.por-passos) .fb-trilho::before { display: none; }
+.foco-barra:not(.por-passos) .fb-trilho i { background: var(--papel-amarelo), var(--amarelo); box-shadow: 1px 0 0 rgba(58, 42, 31, .35); }
+.foco-fechar { border: 0; color: var(--creme); background: var(--papel-marinho), var(--marinho); box-shadow: 0 3px 0 #0f1d31, 0 5px 6px rgba(23, 32, 46, .35); font-family: var(--titulo); font-size: 1.2rem; }
+.foco-fechar:hover { background: var(--papel-azul), var(--azul); color: #fff; }
+
+/* a folha da pergunta: papel creme com fita nos cantos e a janela do lugar em cima */
+.foco-corpo { border: 0; border-radius: var(--canto); padding: 34px 40px 30px; background: var(--papel-creme), var(--folha); box-shadow: var(--sombra); }
+.fita-canto { top: -12px; width: 112px; height: 30px; border: 0; background: url(../img/fita.webp) center / 100% 100% no-repeat; }
+.fita-canto.e { left: -18px; transform: rotate(-12deg); }
+.fita-canto.d { right: -16px; transform: rotate(10deg); }
+.faixa-lugar { width: calc(100% + 44px); margin: -16px -22px 22px; border: 0; border-radius: 0; padding: 6px; background: var(--papelao), var(--kraft);
+  box-shadow: inset 0 0 0 1px rgba(58, 42, 31, .35), 0 3px 6px -2px rgba(23, 32, 46, .4); }
+.foco-corpo h1 { color: var(--marinho); }
+.foco-corpo h2 { color: var(--marinho); }
+.kicker-missao { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.kicker-missao::before { content: ""; flex: none; width: 24px; height: 24px; background: url(../img/alfinete-azul.webp) center / 38px no-repeat; }
+.enunciado-retrato, .fala-corpo, .fp-cab img, .nota-iara { border: 0; box-shadow: none; background: none; }
+
+/* alternativas: etiquetas de carga presas por barbante (a marcada vira papel amarelo com o alfinete azul) */
+.fichas { gap: 14px; padding-left: 18px; filter: drop-shadow(2px 3px 0 rgba(23, 32, 46, .2)) drop-shadow(3px 6px 6px rgba(23, 32, 46, .14)); }
+.ficha { border: 0 !important; border-radius: 0; box-shadow: none; padding: 14px 18px 14px 50px !important; grid-template-columns: 38px minmax(0, 1fr) 26px;
+  background: var(--papel-creme), var(--creme); clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 calc(100% - 22px), 0 22px); }
+.fichas > :nth-child(odd) .ficha, .fichas > .ficha:nth-child(odd) { transform: rotate(-.3deg); }
+.fichas > :nth-child(even) .ficha, .fichas > .ficha:nth-child(even) { transform: rotate(.35deg); }
+.ficha::before { content: ""; position: absolute; left: 14px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%;
+  background: radial-gradient(circle, #3b4553 0 4px, #b58d5f 4.5px 9px, #8f6c49 9.5px 10.5px, transparent 11px); }
+.ficha:hover { transform: translateX(3px); background: var(--papel-creme), #fbf6e8; }
+.ficha .l { border: 2.5px solid var(--marinho); background: transparent; color: var(--marinho); transform: rotate(-6deg); }
+.ficha .marc { border: 2px solid rgba(30, 53, 83, .55); background: transparent; }
+.ficha:has(input:checked) { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.ficha:has(input:checked)::before { background: url(../img/alfinete-azul.webp) center / 34px no-repeat, radial-gradient(circle, #3b4553 0 4px, #b58d5f 4.5px 9px, transparent 9.5px); }
+.ficha:has(input:checked) .l { background: var(--marinho); border-color: var(--marinho); color: var(--amarelo); }
+.ficha:has(input:checked) .marc { background: var(--marinho); border-color: var(--marinho); box-shadow: inset 0 0 0 4px var(--amarelo); }
+.ficha:has(input:focus-visible) { outline: 0; box-shadow: inset 0 0 0 3px var(--marinho); }
+.ficha.certa { background: var(--papel-creme), #d3e1ee !important; background-blend-mode: multiply; color: var(--tinta); }
+.ficha.certa::before { background: url(../img/alfinete-azul.webp) center / 34px no-repeat !important; }
+.ficha.certa .l { background: var(--salvia-esc) !important; border-color: var(--salvia-esc) !important; color: #fff !important; }
+.ficha.certa .marc { background: var(--salvia-esc) !important; border-color: var(--salvia-esc) !important; }
+.ficha.errada { background: var(--papel-creme), #efe3cf !important; }
+.ficha.errada .ft { text-decoration: line-through; text-decoration-color: rgba(156, 58, 30, .7); text-decoration-thickness: 2px; }
+.ficha.errada .marc { border-color: var(--erro) !important; }
+.ficha.errada .marc::after { color: var(--erro); }
+/* outras formas de resposta, no mesmo papel */
+.item-cl, .ord-item, .ficha-cat, .tab-rolagem, .recibo, .no, .passo-dia { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--creme); box-shadow: var(--sombra-baixa); }
+.item-cl.errado { box-shadow: inset 4px 0 0 var(--erro), var(--sombra-baixa); }
+.gaveta-op, .cz, .ord-btn, .num-campo { border: 0; border-radius: 2px; background: var(--papel-creme), #fbf6e8; box-shadow: 0 2px 0 var(--kraft-esc), 0 3px 4px rgba(23, 32, 46, .22); color: var(--marinho); }
+.gaveta-op:has(input:checked), .cz:has(input:checked) { border: 0; padding: 0 14px; background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.gaveta-op:has(input:checked)::before { background: var(--marinho); }
+.ord-n { border: 0; background: var(--papel-marinho), var(--marinho); color: var(--amarelo); }
+.num-campo { box-shadow: inset 0 2px 3px rgba(23, 32, 46, .25); }
+.tab-papel th { background: rgba(79, 127, 174, .18); color: var(--marinho); }
+.nota-papel, .lamina-regra { border: 0; background: var(--papel-amarelo), #f7e0a0; box-shadow: var(--sombra); }
+.lamina-regra::before { border: 0; width: 110px; height: 30px; background: url(../img/fita.webp) center / 100% 100% no-repeat; }
+.nota-tit, .lr-tit { color: var(--marinho); }
+.no.destaque { background: var(--papel-amarelo), var(--amarelo); }
+.termo { border-left-color: var(--azul); background: rgba(79, 127, 174, .12); }
+
+/* retorno: bilhete alfinetado. Azul quando acerta, creme com a margem de ferrugem quando ainda não */
+.retorno { position: relative; border: 0; border-radius: var(--canto); padding: 20px 22px 16px; background: var(--papel-creme), var(--creme); box-shadow: var(--sombra); }
+.retorno::before { content: ""; position: absolute; left: 50%; top: -14px; width: 36px; height: 36px; margin-left: -18px; background: url(../img/alfinete.webp) center / 36px no-repeat; filter: drop-shadow(2px 2px 1px rgba(23, 32, 46, .35)); }
+.retorno.ok { background: var(--papel-creme), #d3e1ee; background-blend-mode: multiply; }
+.retorno.ok::before { background-image: url(../img/alfinete-azul.webp); }
+.retorno.ok .retorno-tit { color: var(--marinho); }
+.retorno.ok .retorno-tit::before { color: var(--salvia-esc); }
+.retorno.nao { background: var(--papel-creme), #f3e6d4; box-shadow: inset 6px 0 0 var(--erro), var(--sombra); }
+.retorno.nao .retorno-tit { color: var(--erro); }
+.retorno.aviso { background: var(--papel-amarelo), var(--ocre-cl); }
+.explica { border-top-color: rgba(30, 53, 83, .25); }
+
+/* coluna do lado: as palavras do caso num bilhete; a Otter de pé na base de papelão, com o recado alfinetado acima */
+.nota-pal { border: 0; border-radius: var(--canto); background: var(--papel-amarelo), var(--ocre-cl); box-shadow: var(--sombra); }
+.nota-pal > summary { color: var(--marinho); }
+.nota-pal > summary::after { border-color: var(--marinho); }
+.balao { border: 0; border-radius: var(--canto); padding: 20px 18px 14px; background: var(--papel-creme), var(--creme); box-shadow: var(--sombra); transform: rotate(1deg); }
+.balao::before { content: ""; position: absolute; left: 50%; top: -13px; width: 34px; height: 34px; margin-left: -17px; background: url(../img/alfinete.webp) center / 34px no-repeat; filter: drop-shadow(2px 2px 1px rgba(23, 32, 46, .35)); }
+.balao::after { display: none; }
+.balao-tit { color: var(--marinho); font-family: var(--titulo); font-weight: 800; }
+.cp-base { position: absolute; z-index: 0; left: 4%; right: 4%; bottom: -4px; height: 22px; background: var(--papelao), var(--kraft); box-shadow: 0 8px 10px -2px rgba(23, 32, 46, .35); }
+.cp-base::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: var(--ondulado); }
+.cp-base b { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%) rotate(-1.5deg); padding: 0 8px; font: 800 .62rem/1.5 var(--titulo); letter-spacing: .1em; color: var(--marinho); background: var(--creme); white-space: nowrap; }
+.capy-vivo .cp-respira { z-index: 1; }
+.entrada .cp-base, .capy-vivo:not(.no-palco):not(.no-chao) .cp-base { display: none; }
+.capy-vivo.no-chao { margin-bottom: 26px; }
+.capy-vivo.no-chao .cp-base { bottom: -20px; height: 24px; }
+.entrada > .capy-vivo { display: none; } /* a maquete do início já tem a Otter no cais: nada de duas lontras */
+.capy-vivo.no-palco { margin-bottom: 26px; }
+.capy-vivo.no-palco .cp-base { bottom: -20px; height: 24px; }
+@media (min-width: 1021px) { .lado-base .capy-vivo { max-width: min(290px, 34dvh); } }
+.lado-base .capy-vivo { filter: drop-shadow(0 4px 3px rgba(23, 32, 46, .2)); margin-bottom: 14px; }
+.fala-lamina { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--creme); box-shadow: var(--sombra-baixa); }
+.fala-lamina::before { display: none; }
+.fala-quem, .fala-davi .fala-quem, .fala-iara .fala-quem { color: var(--marinho); }
+.fala-davi .fala-lamina { background: var(--papel-amarelo), #f7e2a6; }
+.fala-iara .fala-lamina { background: var(--papel-creme), #d3e1ee; background-blend-mode: multiply; }
+
+/* barra de baixo: papel azul-marinho com a borda de papelão ondulado em cima */
+.piso-dentro { position: relative; border-top: 0; background: var(--papel-marinho), var(--marinho); box-shadow: 0 -6px 10px rgba(23, 32, 46, .25); }
+.piso-dentro::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; background: var(--ondulado); transform: scaleY(-1); }
+.sair-dialogo, .ajustes, .conta { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra); }
+dialog::backdrop, .sair-dialogo::backdrop, .ajustes::backdrop { background: rgba(23, 32, 46, .5); }
+.provedor { border: 0; border-radius: 2px; background: var(--papel-creme), var(--creme); box-shadow: 0 3px 0 var(--kraft-esc); color: var(--marinho); }
+.aj-linha input[type=checkbox] { accent-color: var(--marinho); }
+
+/* celular: só a cabeça da Otter, num medalhão na barra azul */
+@media (max-width: 1020px) {
+  .otter-cabeca { border: 0 !important; background: var(--papel-creme), var(--creme) !important; box-shadow: 0 0 0 3px var(--amarelo), 0 3px 6px rgba(0, 0, 0, .4) !important; }
+  .lado-base.recolhido.tem-recado .otter-cabeca::after { border: 0; background: var(--papel-amarelo), var(--amarelo); box-shadow: 1px 2px 2px rgba(0, 0, 0, .35); }
+  .lado-base.recolhido.tem-recado .otter-cabeca::before { color: var(--marinho); }
+}
+
+/* ---------- fim de missão: o lugar ganho como um carimbo; o Davi comemorando ---------- */
+.lugar-ganho { border: 0; border-radius: var(--canto); background: var(--papel-creme), #d3e1ee; background-blend-mode: multiply; box-shadow: var(--sombra); }
+.vitoria.meio .lugar-ganho { background: var(--papel-creme), var(--creme); }
+.fg-n { color: var(--suave); }
+.fg-nome { color: var(--marinho); }
+.fg-cont i { border: 0; background: rgba(30, 53, 83, .22); box-shadow: inset 1px 1px 1px rgba(0, 0, 0, .35); }
+.fg-cont i.cheia { background: radial-gradient(circle at 35% 30%, #ffe08a, var(--amarelo) 55%, #b98316); box-shadow: 0 1px 1px rgba(23, 32, 46, .4); }
+.vitoria-fig img { width: 110px; }
+.vitoria-fig figcaption { border: 0; border-radius: var(--canto); background: var(--papel-amarelo), #f7e2a6; box-shadow: var(--sombra-baixa); }
+.fim-xp { color: var(--marinho); }
+.vitoria:not(:has(.vitoria-fig)) .vitoria-tx { grid-column: 2; align-self: center; font-size: 1.08rem; }
+.fim-estrelas { color: #b98316; }
+.novas { border: 0; border-radius: var(--canto); background: var(--papel-amarelo), var(--ocre-cl); box-shadow: var(--sombra); }
+
+/* projeto final: a ficha de avaliação da capitania, com o carimbo da Mestra Iara */
+.iara-viva { aspect-ratio: 420 / 307; max-width: 240px; }
+.ficha-parecer { border: 0; border-radius: var(--canto); box-shadow: var(--sombra);
+  background: repeating-linear-gradient(transparent 0 29px, rgba(79, 127, 174, .25) 29px 30px), var(--papel-creme), var(--folha); padding-left: 32px; }
+.ficha-parecer::before { width: 34px; height: 34px; left: 50%; top: -14px; margin-left: -17px; border: 0; border-radius: 0; background: url(../img/alfinete-azul.webp) center / 34px no-repeat; }
+.fp-cab { border-bottom-color: var(--marinho); }
+.fp-carimbo { border-color: var(--erro); color: var(--erro); }
+.ficha-parecer.aprovado .fp-carimbo { border-color: var(--marinho); color: var(--marinho); }
+.passo-dia.pronto { background: var(--papel-creme), #d3e1ee; background-blend-mode: multiply; }
+.fp-n { color: var(--marinho); }
+.fp-estado { border: 0; border-radius: 1px; background: var(--papel-creme), var(--folha-2); }
+
+/* certificado: carta enrolada aberta, com o selo de cera */
+.certificado { filter: drop-shadow(3px 6px 0 rgba(23, 32, 46, .14)) drop-shadow(6px 14px 14px rgba(23, 32, 46, .25)); }
+.cert-marca { color: var(--marinho); }
+.cert-campo input { border: 0; border-radius: 2px; background: var(--papel-creme), #fbf6e8; box-shadow: inset 0 2px 3px rgba(23, 32, 46, .25); }
+.cb-iara { transform: none; }
+.cb-selo b { color: #1b2a40; text-shadow: none; }
+
+/* início no celular: a Otter fica dentro da maquete, no canto do cais */
+@media (max-width: 760px) {
+  .entrada-cena { padding: 7px 7px 14px; }
+  .entrada > .capy-vivo { transform: none; margin: 0 0 22% 6%; width: 46%; }
+  .fichas { padding-left: 10px; }
+  .ficha { padding: 12px 12px 12px 44px !important; grid-template-columns: 32px minmax(0, 1fr) 22px; }
+  .ficha::before { left: 11px; }
+  .foco-corpo { padding: 24px 18px 22px; background: var(--papel-creme), var(--folha); }
+  .faixa-lugar { width: calc(100% + 24px); margin: -12px -12px 16px; padding: 4px; height: 76px; }
+  .fita-canto { width: 80px; height: 24px; }
+  .fita-canto.e { left: -8px; } .fita-canto.d { right: -6px; }
+  .mundo-lugar { padding: 6px; }
+  .cap-tx { padding: 12px 14px 12px 44px; }
+  .mapa { padding: 6px; }
+  .mapa-lugares { inset: 6px; }
+}
+/* contraste alto: tira as texturas e põe contorno de tinta */
+html.contraste .folha, html.contraste .foco-corpo, html.contraste .ficha, html.contraste .btn, html.contraste .cap-tx, html.contraste .lg-placa { background-image: none; }
+html.contraste .ficha, html.contraste .btn, html.contraste .foco-corpo, html.contraste .folha { box-shadow: inset 0 0 0 2px #10203a; }
+@media (max-width: 760px) { .vitoria:not(:has(.vitoria-fig)) .vitoria-tx { grid-column: 1; } }
+@media (max-width: 760px) {
+  .lg-placa { clip-path: none; border-radius: 1px; padding: 3px 7px 4px; }
+  .lg-placa .lg-n { margin-top: 0; border: 0; width: 1.5em; height: 1.5em; }
+}
+@media (max-width: 860px) {
+  .caderneta { border: 0; border-left: 12px solid var(--marinho); border-radius: 2px 4px 4px 2px; box-shadow: var(--sombra);
+    background: repeating-linear-gradient(transparent 0 31px, rgba(79, 127, 174, .28) 31px 32px), var(--papel-creme), var(--folha); }
+}
+/* 404: a carta sem saída */
+.fora .fora-cena { border: 0; border-radius: 3px; padding: 8px; background: var(--papelao), var(--kraft); box-shadow: var(--sombra); }
+.fora .fora-bilhete { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra); }
+
+/* ============================================================================================
+   RODADA 3: correções depois da crítica independente. Camada final, vence as anteriores.
+   ============================================================================================ */
+/* a Otter: seis poses do mesmo bicho, sem pedestal (cada pose diz o que ela está fazendo) */
+.cp-base { display: none !important; }
+.capy-vivo.no-chao, .capy-vivo.no-palco { margin-bottom: 0; }
+.cp-aponta, .cp-preocupa { opacity: 0; }
+.capy-vivo.aponta .cp-corpo, .capy-vivo.aponta .cp-pisca { opacity: 0; animation: none; }
+.capy-vivo.aponta .cp-aponta { opacity: 1; }
+.capy-vivo.murcha .cp-pensa { opacity: 0; }
+.capy-vivo.murcha .cp-preocupa { opacity: 1; }
+.capy-vivo.aponta .cp-pisca { animation: none; opacity: 0; }
+
+/* mapa (item 9): o nome de cada parte fica na margem esquerda da sua faixa de cais, sem cobrir lugar nenhum;
+   o "você está aqui" sai do canal e fica ao lado da bandeirinha */
+.parte { transform: none; left: 1.6%; text-align: left; padding: 6px 12px; rotate: -1.5deg; }
+.parte-1 { top: 4%; left: 1.6%; } .parte-2 { top: 29.6%; left: 1.6%; } .parte-3 { top: 55.2%; left: 1.6%; } .parte-4 { top: 80.8%; left: 1.6%; }
+.lg-aqui { position: absolute; top: 10cqw; right: 100%; margin: 2px 8px 0 0; padding: 3px 10px; }
+.lugar > a, .lugar > .lg-in { position: relative; }
+
+/* item 44: um só jeito de botão no jogo inteiro. Todo controle é um cartão de papel com a espessura de papelão por baixo,
+   o mesmo canto levemente torto. Amarelo = o passo principal; creme = os outros; azul-marinho = o que está escolhido. */
+.botao-icone, .botao-icone.conta-btn, .foco-fechar, .lang, .lang-troca, .seg button, .cz, .voltar-cf {
+  border: 0; border-radius: 3px 5px 2px 4px; background: var(--papel-creme), var(--creme); color: var(--marinho);
+  box-shadow: inset 0 -4px 0 rgba(58, 42, 31, .12), 0 3px 0 var(--kraft-esc), 0 5px 5px -1px rgba(23, 32, 46, .3); }
+.voltar-cf { clip-path: none; padding: 0 14px 0 10px; }
+.botao-icone:hover, .foco-fechar:hover, .lang-troca:hover, .seg button:hover, .voltar-cf:hover { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.lang { overflow: hidden; }
+.lang button { border-radius: 0; }
+.lang button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--papel-marinho), var(--marinho); color: var(--creme); }
+.foco-fechar { font-family: var(--titulo); font-size: 1.2rem; }
+/* item 8: no celular o "Entrar" continua escrito (o crachá sozinho não diz o que faz) */
+@media (max-width: 760px) {
+  .botao-icone.conta-btn:not(.dentro) { width: auto; padding: 0 12px; }
+  .conta-btn:not(.dentro) .cb-tx { display: inline; }
+  .conta-btn:not(.dentro) svg { display: none; }
+  .topo-acoes { gap: 6px; }
+}
+/* item 7: no celular a maquete aparece inteira (farol, armazém, a Otter no cais) e o bilhete vem embaixo, sem cobrir nada */
+@media (max-width: 760px) {
+  .entrada-cena img { aspect-ratio: 4 / 5; object-fit: contain; object-position: 50% 50%; }
+  .entrada-bilhete { margin: 22px 4px 0; }
+}
+.cz:has(input:checked) { background: var(--papel-marinho), var(--marinho); color: var(--creme); font-weight: 700; }
+.cz:hover { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+
+/* item 13: a faixa do lugar no alto da pergunta tem gente: quem está no caso aparece no próprio lugar */
+.faixa-cena { position: relative; margin: -16px -22px 22px; width: calc(100% + 44px); }
+.faixa-cena .faixa-lugar { width: 100%; margin: 0; }
+.faixa-bicho { position: absolute; left: 7%; bottom: 10px; height: 78%; width: auto; filter: drop-shadow(3px 4px 2px rgba(23, 32, 46, .3)); }
+.faixa-cena.com-iara .faixa-bicho { height: 90%; bottom: 8px; }
+@media (max-width: 760px) {
+  .faixa-cena { margin: -24px -18px 14px -30px; width: calc(100% + 48px); }
+  .faixa-cena .faixa-lugar { display: block; height: 104px; margin: 0; width: 100%; }
+}
+/* o balão da Otter aponta para ela: rabicho de papel embaixo, na direção da cabeça */
+.balao::after { display: block; content: ""; position: absolute; left: auto; right: 26%; bottom: -16px; width: 26px; height: 18px; border: 0; transform: none; border-radius: 0;
+  background: var(--papel-creme), var(--creme); clip-path: polygon(0 0, 100% 0, 70% 100%); }
+/* apontando, a Otter da coluna do lado vira para a pergunta */
+.foco-lado .capy-vivo.aponta .cp-aponta { transform: scaleX(-1); }
+
+/* item 12: um só sinal de escolha. Sem alfinete e sem bolinha de rádio: a etiqueta marcada vira papel amarelo e a letra fica cheia */
+.fichas { padding-left: 0; }
+.ficha { padding: 14px 18px !important; grid-template-columns: 38px minmax(0, 1fr); }
+.ficha::before { display: none !important; }
+.ficha .marc { display: none; }
+.ficha.certa, .ficha.errada { grid-template-columns: 38px minmax(0, 1fr) 26px; }
+.ficha.certa .marc, .ficha.errada .marc { display: block; }
+/* item 18: acertou é vitória: o papel fica amarelo, o carimbo azul "CERTO" e a etiqueta certa também em amarelo */
+.ficha.certa { background: var(--papel-amarelo), var(--amarelo) !important; color: #1b2a40; }
+.ficha.certa .l { background: var(--marinho) !important; border-color: var(--marinho) !important; color: var(--amarelo) !important; }
+.ficha.certa .marc { background: var(--marinho) !important; border-color: var(--marinho) !important; }
+.retorno.ok { background: var(--papel-amarelo), #f6d27a; background-blend-mode: normal; padding-right: 120px; }
+.retorno.ok::after { content: var(--carimbo-certo, "CERTO!"); position: absolute; right: 16px; top: 14px; padding: 4px 10px; border: 3px solid var(--marinho); border-radius: 4px;
+  font: 900 1rem/1.1 var(--titulo); letter-spacing: .08em; color: var(--marinho); transform: rotate(-9deg); opacity: .85;
+  box-shadow: inset 0 0 0 2px rgba(239, 180, 47, .5); }
+:lang(en) .retorno.ok::after { content: "RIGHT!"; }
+.retorno.ok .retorno-tit { color: #1b2a40; }
+.retorno.ok .retorno-tit::before { content: "✓ "; color: var(--marinho); }
+.retorno.ok .explica { border-top-color: rgba(30, 53, 83, .3); }
+/* item 20: a dica vem junto do retorno, no mesmo papel */
+.retorno-dica { margin: 12px 0 8px; padding: 10px 14px 10px 14px; background: var(--papel-amarelo), var(--ocre-cl); box-shadow: 0 2px 3px rgba(23, 32, 46, .2); transform: rotate(-.4deg); }
+.retorno-dica p { margin: 0 0 4px; }
+.rd-tit { font: 800 .95rem var(--titulo); color: var(--marinho); }
+/* itens 15 e 19: o que aparece depois de responder rola para cima da barra de botões e nunca fica por baixo dela */
+.certeza, .retorno, .nota-pal.no-pe { scroll-margin-bottom: 130px; scroll-margin-top: 90px; }
+.foco-corpo { padding-bottom: 40px; }
+/* a certeza: legenda em cima, três cartões de papel iguais aos botões */
+.certeza legend { float: none; display: block; margin: 0 0 8px; font-weight: 700; color: var(--marinho); }
+/* item 16: no celular as alternativas são compactas e a pergunta aparece logo na primeira tela */
+@media (max-width: 760px) {
+  .ficha { padding: 10px 12px !important; gap: 10px; grid-template-columns: 30px minmax(0, 1fr); min-height: 0; }
+  .ficha.certa, .ficha.errada { grid-template-columns: 30px minmax(0, 1fr) 22px; }
+  .ficha .l { width: 30px; height: 30px; font-size: .9rem; }
+  .ficha .ft { line-height: 1.38; font-size: .97rem; }
+  .fichas { gap: 10px; }
+  .certeza { gap: 8px; }
+  .certeza .cz { flex: 1 1 0; justify-content: center; min-height: 44px; padding: 0 8px; text-align: center; }
+  .retorno.ok { padding-right: 18px; padding-top: 46px; }
+  .retorno.ok::after { top: 10px; right: 12px; font-size: .85rem; }
+}
+.balao::before { display: none; }
+.balao { z-index: 2; }
+@media (min-width: 1021px) { .lado-base .capy-vivo { margin-top: 0; } }
+.ficha.certa { background-blend-mode: normal !important; }
+@media (max-width: 760px) { .certeza { display: flex; flex-direction: row; flex-wrap: wrap; } .certeza legend { flex: 1 0 100%; } .certeza label.cz { width: auto; flex: 1 1 0; } }
+
+/* itens 21 a 23: o fim da missão é festa no próprio lugar. Papel picado caindo, o Davi comemorando;
+   quando o lugar acende, a Mestra Iara vem ver, um varal de lâmpadas acende por cima e a plaquinha diz "aceso" */
+.fim-cena { position: relative; margin: -16px -22px 20px; height: 210px; overflow: hidden; padding: 6px; background: var(--papelao), var(--kraft);
+  box-shadow: inset 0 0 0 1px rgba(58, 42, 31, .35), 0 3px 6px -2px rgba(23, 32, 46, .4); }
+.fc-lugar { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
+.fc-davi { position: absolute; left: 8%; bottom: 8px; height: 66%; width: auto; filter: drop-shadow(3px 4px 2px rgba(23, 32, 46, .3)); }
+.fc-iara { position: absolute; right: 6%; bottom: 6px; height: 84%; width: auto; filter: drop-shadow(3px 4px 2px rgba(23, 32, 46, .3)); }
+.fim-cena.acesa .fc-davi { left: 10%; }
+.fim-cena.acesa .fc-lugar { filter: saturate(1.15) brightness(1.06); }
+/* o lugar aceso: luz quente e um varal de lâmpadas de papel preso nas duas pontas da moldura */
+.fim-cena.acesa::before { content: ""; position: absolute; inset: 6px; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 70% 80% at 50% 30%, rgba(255, 214, 120, .38), transparent 70%); mix-blend-mode: screen; }
+.fim-cena.acesa::after { content: ""; position: absolute; z-index: 2; left: 6px; right: 6px; top: 6px; height: 34px; pointer-events: none;
+  background: radial-gradient(circle at 50% 70%, #ffe08a 0 5px, var(--amarelo) 5.5px 7px, transparent 7.5px) 0 0 / 48px 34px repeat-x,
+    linear-gradient(transparent 22px, rgba(58, 42, 31, .7) 22px 24px, transparent 24px);
+  filter: drop-shadow(0 0 6px rgba(255, 210, 110, .9)); }
+.fc-placa { position: absolute; z-index: 3; left: 50%; top: 44px; transform: translateX(-50%) rotate(-2deg); padding: 6px 16px; background: var(--papel-amarelo), var(--amarelo);
+  color: #1b2a40; font: 800 1.05rem var(--titulo); box-shadow: var(--sombra-baixa); white-space: nowrap; }
+.confete { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.confete i { position: absolute; top: -14px; width: 9px; height: 13px; border-radius: 1px;
+  background: var(--amarelo); box-shadow: 1px 1px 1px rgba(23, 32, 46, .3); animation: picado 3.4s linear infinite; }
+.confete i:nth-child(3n) { background: var(--marinho); width: 7px; }
+.confete i:nth-child(3n+1) { background: var(--creme); }
+.confete i:nth-child(4n) { background: var(--azul); height: 9px; }
+@keyframes picado { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(240px) rotate(540deg); } }
+/* sem movimento: o papel picado fica parado, espalhado pelo céu */
+html.sem-movimento .confete i { animation: none; top: var(--y); transform: rotate(var(--r)); }
+@media (prefers-reduced-motion: reduce) { .confete i { animation: none !important; top: var(--y); transform: rotate(var(--r)); } }
+.confete i:nth-child(1) { --y: 30%; } .confete i:nth-child(2) { --y: 58%; } .confete i:nth-child(3) { --y: 22%; } .confete i:nth-child(4) { --y: 46%; }
+.confete i:nth-child(5) { --y: 70%; } .confete i:nth-child(6) { --y: 34%; } .confete i:nth-child(7) { --y: 18%; } .confete i:nth-child(8) { --y: 52%; }
+.confete i:nth-child(9) { --y: 26%; } .confete i:nth-child(10) { --y: 64%; } .confete i:nth-child(11) { --y: 40%; } .confete i:nth-child(12) { --y: 20%; }
+.confete i:nth-child(13) { --y: 56%; } .confete i:nth-child(14) { --y: 32%; }
+.fim-xp { font-size: 2.2rem; margin: 6px 0 10px; }
+.fim-mundo h1 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.fim-marca { margin: 18px 0 0; padding: 12px 16px; background: var(--papel-creme), #fbf6e8; box-shadow: var(--sombra-baixa); border-left: 5px solid var(--azul); }
+.fim-marca.d3 { border-left-color: var(--amarelo); }
+.fim-marca .fim-nivel { color: var(--marinho); }
+.fim-marca .small { margin: 4px 0 0; color: var(--suave); }
+.fim-davi { margin: 0 0 6px; padding: 10px 14px; background: var(--papel-amarelo), #f7e2a6; box-shadow: var(--sombra-baixa); display: inline-block; }
+.fim .vitoria { margin: 14px 0 6px; }
+.fim-mundo .novas { margin: 6px 0 16px; }
+.fim-prox { display: block; margin-top: 16px; }
+@media (min-width: 1021px) { .fim-prox { display: none; } }
+@media (max-width: 760px) {
+  .fim-cena { height: 150px; margin: -24px -18px 16px -30px; }
+  .fc-davi { height: 62%; left: 4%; }
+  .fc-iara { height: 80%; right: 2%; }
+  .fc-placa { top: 38px; font-size: .92rem; }
+  .fim-xp { font-size: 1.8rem; }
+}
+
+/* página do mundo: quem conduz o mundo fica de pé no chão do lugar, no tamanho certo, acima do bilhete */
+.mundo-fig.otter { width: 34%; margin: 0 3% 5.5% 0; }
+.mundo-fig.davi { width: 14%; margin: 0 6% 5.5% 0; }
+.mundo-fig.iara { width: 26%; margin: 0 4% 5% 0; }
+@media (max-width: 760px) {
+  .mundo-fig.otter { width: 40%; margin-bottom: 7%; }
+  .mundo-fig.davi { width: 17%; margin-bottom: 7%; }
+  .mundo-fig.iara { width: 30%; margin-bottom: 6%; }
+}
+/* item 11: sem o ilhós que parecia botão de rádio; a marca da missão em palavras, sem estrelas vazias */
+.cap-tx::before { display: none !important; }
+.cap-tx { padding-left: 30px; }
+@media (max-width: 760px) { .cap-tx { padding-left: 26px; } }
+.cap-dom { color: var(--marinho); }
+
+/* itens 24, 26 e 28: caderneta dos selos e caderno de dicas são o mesmo caderno aberto, sem pauta cortando o texto,
+   as duas páginas começando na mesma altura. No celular, uma página só com a lombada azul-marinho à esquerda. */
+.caderneta { align-items: start; }
+.cad-folha + .cad-folha { padding-top: 0 !important; }
+.cad-selo { grid-template-columns: 84px minmax(0, 1fr); padding: 10px 0; }
+.cad-carimbo { width: 84px; height: 84px; }
+.cad-selo + .cad-selo { border-top: 1px dashed rgba(79, 127, 174, .35); }
+@media (max-width: 860px) {
+  .caderneta { padding: 18px 16px 18px 22px; background: var(--papel-creme), var(--folha) !important; }
+  .cad-selo { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
+  .cad-carimbo { width: 72px; height: 72px; }
+  .cad-carimbo .selo { width: 72px; height: 72px; }
+}
+.cad-carimbo .selo { width: 84px; height: 84px; margin: 0; }
+/* caderno de dicas */
+.caderno-dicas { padding: 6% 6.5% 7%; }
+.cad-trecho { padding: 0 0 18px; }
+.cad-trecho + .cad-trecho { padding-top: 16px; border-top: 1px dashed rgba(79, 127, 174, .35); }
+.cad-trecho-tit { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; margin: 0 0 8px; font-size: 1rem; }
+.cad-trecho-tit .dica-vinheta { width: 52px; height: 52px; border: 0; border-radius: 0; background: none; transform: rotate(-4deg); }
+.cad-trecho-tit b { display: block; font: 800 1.12rem var(--titulo); color: var(--marinho); }
+.cad-trecho-tit small { display: block; font: 400 .92rem var(--sans); color: var(--suave); }
+.cad-dicas { margin: 0; padding: 0 0 0 18px; display: grid; gap: 8px; }
+.cad-dicas li { line-height: 1.5; }
+.cad-dicas li::marker { color: var(--amarelo); }
+.cad-dicas li b { display: block; color: var(--marinho); font-weight: 700; }
+.cad-otter { margin: 10px 0 0; display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: end; gap: 8px; }
+.cad-otter img { width: 150px; height: auto; }
+.cad-otter figcaption { position: relative; align-self: center; padding: 10px 14px; background: var(--papel-amarelo), #f7e2a6; box-shadow: var(--sombra-baixa); transform: rotate(1.2deg); font-size: .95rem; }
+.cad-otter figcaption::before { content: ""; position: absolute; left: -12px; top: 50%; width: 14px; height: 18px; margin-top: -9px; background: inherit; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+.diario .vazio img { width: 180px; height: auto; }
+@media (max-width: 860px) {
+  .caderno-dicas { padding: 18px 16px 18px 22px; }
+  .cad-otter { grid-template-columns: 110px minmax(0, 1fr); }
+  .cad-otter img { width: 110px; }
+}
+.cad-otter { grid-template-columns: 230px minmax(0, 1fr); margin-top: 0; }
+.cad-otter img { width: 260px; margin: -40px -30px -6px -20px; }
+@media (max-width: 860px) { .cad-otter { grid-template-columns: 150px minmax(0, 1fr); } .cad-otter img { width: 180px; margin: -24px -20px -4px -14px; } }
+
+/* itens 29 a 31: certificado */
+/* r10 item 10: o campo do nome no papel creme dos campos do laboratório, com o vinco por dentro e a borda marinho */
+.cert-campo input { border: 2px solid var(--marinho); border-radius: 2px; background: var(--papel-creme), #fbf6e8; box-shadow: inset 0 2px 3px rgba(23, 32, 46, .3), inset 0 -2px 0 rgba(30, 53, 83, .5), 0 2px 0 rgba(58, 42, 31, .18);
+  color: var(--marinho); font: 700 1.08rem var(--sans); min-height: 50px; padding: 0 14px; }
+.cert-campo input:focus { outline: 3px solid var(--amarelo); outline-offset: 2px; }
+.certificado { padding: 7.5% 15% 8%; }
+.cert-tripulacao { display: flex; justify-content: center; gap: 10px; margin: 0 0 6px; }
+.cert-tripulacao img { width: 54px; height: 54px; filter: drop-shadow(1px 2px 1px rgba(23, 32, 46, .3)); }
+.cert-marca { margin-top: 0; }
+.cert-texto { margin: 8px auto; }
+.cert-temas { margin-bottom: 4px; }
+.cert-data { margin: 6px 0 0; }
+.cert-assina { display: flex; align-items: flex-end; justify-content: center; gap: 4px; margin: 2px auto 0; }
+.cert-assina img { width: 130px; height: auto; margin-bottom: -18px; }
+.cert-assina p { margin: 0; display: grid; text-align: left; border-top: 1.5px solid var(--marinho); padding-top: 2px; min-width: 190px; font-size: .9rem; line-height: 1.3; }
+.cert-assina b { color: var(--marinho); }
+.cert-assina span { color: var(--suave); font-size: .85rem; }
+.cert-assina { flex-direction: column; align-items: center; }
+.cert-assina p { text-align: center; }
+.cert-selo-cera { right: 8%; bottom: 9%; }
+/* os selos ganhos em linha centrada: nunca um selo sozinho na última linha */
+.cert-selos { display: flex; justify-content: center; gap: 12px 8px; }
+.cert-selos .kicker { text-align: center; }
+.cert-selo { width: 104px; }
+.cert-selo .selo img { width: 84px; height: 84px; }
+@media (max-width: 760px) {
+  .certificado { aspect-ratio: 990 / 1400; padding: 15% 13% 17%; background: url(../img/certificado-papel-cel.webp) center / 100% 100% no-repeat !important; }
+  .certificado::before { display: none !important; }
+  .cert-tripulacao img { width: 42px; height: 42px; }
+  .cert-assina img { width: 104px; margin-bottom: -14px; }
+  .cert-assina p { min-width: 150px; font-size: .82rem; }
+  .cert-selo-cera { width: 58px; right: 9%; bottom: 6.5%; }
+  .cert-selo { width: calc((100% - 24px) / 4); }
+  .cert-selo .selo img { width: 64px; height: 64px; }
+  .cert-selo small { font-size: .78rem; }
+}
+.cert-assina img { margin-bottom: -10px; }
+@media (max-width: 760px) {
+  .certificado { aspect-ratio: auto; min-height: 0; padding: 17% 12% 19%; }
+  .certificado .cert-texto { font-size: .9rem; line-height: 1.5; }
+  .cert-assina { align-items: center; margin: 2px auto 0; }
+  .cert-assina p { text-align: center; min-width: 140px; }
+  .cert-assina img { margin-bottom: -8px; }
+}
+/* r6 item 4: o selo de cera nunca cobre o texto da assinatura. No computador, o cargo da Iara quebra em duas linhas
+   e a linha da assinatura termina antes do selo; no celular, o selo sai da camada de cima e desce para o canto
+   inferior direito, abaixo da assinatura */
+.cert-assina p { max-width: 340px; }
+@media (max-width: 760px) {
+  .cert-assina p { max-width: none; }
+  .cert-selo-cera { position: relative; display: block; right: auto; bottom: auto; margin: 6px 0 -10px auto; }
+}
+/* r7 item 11: no celular tudo centrado, como no computador: a assinatura e o cargo no meio, e o selo de cera num
+   tamanho legível, centrado logo abaixo da assinatura (o papel em pé já vem sem a rosa dos ventos) */
+@media (max-width: 760px) {
+  .cert-selo-cera { width: 56px; margin: 10px auto 0; transform: rotate(-6deg); }
+}
+@media (max-width: 760px) { .foco-corpo:has(.lab) .faixa-cena .faixa-lugar { height: 64px; } .foco-corpo:has(.lab) .faixa-bicho { height: 84%; } }
+
+/* o papel picado: cada pedaço num ponto do céu (a política de segurança não deixa estilo em atributo) */
+.confete i:nth-child(1) { left: 4.0%; animation-delay: 0.00s; --r: 0deg; }
+.confete i:nth-child(2) { left: 10.8%; animation-delay: -0.37s; --r: 47deg; }
+.confete i:nth-child(3) { left: 17.6%; animation-delay: -0.74s; --r: 94deg; }
+.confete i:nth-child(4) { left: 24.4%; animation-delay: -1.11s; --r: 141deg; }
+.confete i:nth-child(5) { left: 31.2%; animation-delay: -1.48s; --r: 188deg; }
+.confete i:nth-child(6) { left: 38.0%; animation-delay: -1.85s; --r: 235deg; }
+.confete i:nth-child(7) { left: 44.8%; animation-delay: -2.22s; --r: 282deg; }
+.confete i:nth-child(8) { left: 51.6%; animation-delay: -2.59s; --r: 329deg; }
+.confete i:nth-child(9) { left: 58.4%; animation-delay: -2.96s; --r: 16deg; }
+.confete i:nth-child(10) { left: 65.2%; animation-delay: -3.33s; --r: 63deg; }
+.confete i:nth-child(11) { left: 72.0%; animation-delay: -3.70s; --r: 110deg; }
+.confete i:nth-child(12) { left: 78.8%; animation-delay: -4.07s; --r: 157deg; }
+.confete i:nth-child(13) { left: 85.6%; animation-delay: -4.44s; --r: 204deg; }
+.confete i:nth-child(14) { left: 92.4%; animation-delay: -4.81s; --r: 251deg; }
+/* o rabicho do balão fica fora da caixa (o balão rola por dentro quando a fala é longa): entre o balão e a Otter */
+.balao::after { display: none !important; }
+@media (min-width: 1021px) {
+  .lado-base > .balao { order: 0; }
+  .lado-base > .capy-vivo { order: 2; }
+  .lado-base > .otter-cabeca { order: 3; }
+  .lado-base::before { content: ""; order: 1; align-self: flex-end; width: 28px; height: 20px; margin: -17px 30% 0 0; position: relative; z-index: 3;
+    background: var(--papel-creme), var(--creme); clip-path: polygon(0 0, 100% 0, 75% 100%); filter: drop-shadow(1px 2px 1px rgba(23, 32, 46, .25)); }
+  .lado-base.sem-fala::before, .lado-base.recolhido::before, .lado-base:has(.balao:empty)::before { display: none; }
+}
+@media (min-width: 1021px) {
+  .lado-base::before { height: 46px; width: 34px; margin-bottom: -26px; clip-path: polygon(0 0, 100% 0, 85% 100%); }
+  .lado-base:has(.capy-vivo.aponta)::before { align-self: flex-start; margin-left: 24%; margin-right: 0; clip-path: polygon(0 0, 100% 0, 15% 100%); }
+}
+@media (max-width: 760px) {
+  .fim .vitoria, .fim .vitoria.meio { grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; }
+  .fim .lugar-ganho { min-width: 0; padding: 10px 14px 8px; }
+  .fim .lugar-ganho .fg-icone { width: 56px; height: 56px; }
+  .fim .vitoria:not(:has(.vitoria-fig)) .vitoria-tx { grid-column: 2; }
+}
+@media (max-width: 760px) {
+  .entrada-cena { width: min(100%, 330px); justify-self: center; }
+  .entrada-bilhete { margin-top: 18px; padding: 18px 18px 18px; }
+  .entrada-bilhete h1 { margin: 0; }
+}
+
+/* ============================================================================================
+   RODADA 4: acabamento depois da segunda crítica independente. Camada final, vence as anteriores.
+   ============================================================================================ */
+/* item 5: ninguém flutua. A Otter e a Mestra Iara da coluna do lado pisam num pedaço de cais de papelão */
+.cp-chao { display: none; }
+.lado-base .capy-vivo .cp-chao, .lado-base .iara-viva .cp-chao { display: block; position: absolute; z-index: 0; left: 3%; right: 3%; bottom: calc(2% - 12px); height: 15px;
+  background: var(--papelao), var(--kraft); border-radius: 2px 3px 2px 3px; box-shadow: 0 6px 8px -3px rgba(23, 32, 46, .4); }
+.lado-base .capy-vivo .cp-chao::after, .lado-base .iara-viva .cp-chao::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 7px; background: var(--ondulado); }
+.lado-base .capy-vivo .cp-respira, .lado-base .iara-viva img { z-index: 1; }
+.lado-base .capy-vivo { margin-bottom: 26px; }
+.lado-base .iara-viva { margin-bottom: 22px; }
+/* item 6: o rabicho do balão fica entre o balão e a Mestra Iara, nunca solto embaixo dela */
+@media (min-width: 1021px) { .lado-base > .iara-viva { order: 2; } }
+
+/* itens 7 e 8: o mesmo recorte do lugar na pergunta, no fim e no fim do mundo: faixa 3 por 1 que mostra o título do
+   quadro inteiro e o chão onde o Davi e a Mestra Iara pisam */
+.foco-corpo:not(:has(.lab)) .faixa-cena .faixa-lugar, .fc-lugar { height: auto; aspect-ratio: 3 / 1; object-fit: cover; object-position: 50% 12.5%; }
+.fim-cena { height: auto; }
+.foco-corpo:not(:has(.lab)) .faixa-bicho { bottom: 3px; height: 70%; }
+.foco-corpo:not(:has(.lab)) .faixa-cena.com-iara .faixa-bicho { bottom: calc(6px + 1%); height: 86%; }
+.fc-davi { bottom: 4px; height: 64%; }
+.fim-cena.acesa .fc-iara { right: 7%; bottom: calc(6px + 1.2%); height: 70%; }
+.fim-cena.acesa::after { height: 26px; background:
+  radial-gradient(circle at 50% 62%, #ffe08a 0 4.5px, var(--amarelo) 5px 6.5px, transparent 7px) 0 0 / 44px 26px repeat-x,
+  linear-gradient(transparent 14px, rgba(58, 42, 31, .7) 14px 16px, transparent 16px); }
+.fc-placa { top: auto; bottom: 9%; left: 50%; } /* a plaquinha fica embaixo, entre o Davi e a Mestra Iara: o título do quadro continua à vista */
+@media (max-width: 760px) {
+  .foco-corpo:not(:has(.lab)) .faixa-cena .faixa-lugar { height: auto; }
+  .fim-cena { height: auto; }
+  .fim-cena.acesa .fc-iara { right: 9%; height: 66%; }
+  .fim-cena.acesa .fc-davi { left: 5%; }
+  .fim-cena.acesa::after { height: 20px; background:
+    radial-gradient(circle at 50% 60%, #ffe08a 0 3.5px, var(--amarelo) 4px 5px, transparent 5.5px) 0 0 / 30px 20px repeat-x,
+    linear-gradient(transparent 11px, rgba(58, 42, 31, .7) 11px 12.5px, transparent 12.5px); }
+  .fc-placa { top: auto; bottom: 5%; font-size: .72rem; padding: 2px 8px; left: 47%; }
+}
+
+/* item 9: no computador o "você está aqui" fica à esquerda do desenho do lugar, longe da etiqueta */
+.lg-aqui { top: 2.4cqw; right: 100%; margin: 0 1.6cqw 0 0; }
+/* item 10: no celular também; as bolinhas de progresso sobem para o chão ao lado do alfinete, fora da etiqueta e do rio */
+@media (max-width: 760px) {
+  .lugar { transform: translate(-50%, -.8cqw); }
+  .lg-aqui { display: block; position: absolute; top: -6.6cqw; left: 50%; right: auto; margin: 0; transform: translateX(-50%) rotate(-2deg);
+    padding: 1px 7px; font-size: .7rem; line-height: 1.5; z-index: 2; }
+  .lg-bolinhas { position: absolute; top: calc(17cqw - 4.6cqw); left: calc(50% + 3.4cqw); margin: 0; gap: 2px; }
+  .lg-bolinhas i { width: 7px; height: 7px; }
+}
+
+/* item 11: a 404 mostra a placa no idioma da página */
+.fora-cena[hidden] { display: none !important; }
+
+/* item 12: no celular o medalhão da Otter mostra a reação: feliz no acerto, preocupada no erro */
+.otter-cabeca { position: relative; }
+.otter-cabeca .oc-feliz, .otter-cabeca .oc-preocupa { position: absolute; inset: 0; opacity: 0; transition: opacity .2s; }
+.capy-vivo.feliz ~ .otter-cabeca .oc-feliz, .capy-vivo.murcha ~ .otter-cabeca .oc-preocupa { opacity: 1; }
+@media (max-width: 1020px) {
+  .capy-vivo.feliz ~ .otter-cabeca { box-shadow: 0 0 0 4px var(--amarelo), 0 0 10px 3px rgba(255, 210, 110, .9), 0 3px 6px rgba(0, 0, 0, .4) !important; }
+  .capy-vivo.murcha ~ .otter-cabeca { box-shadow: 0 0 0 3px var(--marinho), 0 3px 6px rgba(0, 0, 0, .4) !important; }
+  .capy-vivo.feliz ~ .otter-cabeca .oc-feliz { animation: pula .6s ease-out 1; }
+}
+
+/* item 13: as palavras do caso têm a etiqueta do glossário, não um retrato fixo */
+.nota-iara { border-radius: 0; background: none; transform: rotate(-8deg); }
+
+/* item 14: caderno de dicas em duas páginas equilibradas, lidas em ordem; a continuação de um mundo repete só o título */
+.cad-cont { padding: 0 0 18px; }
+.cad-cont .cad-trecho-tit small::after { content: " · cont."; }
+.cad-cont + .cad-trecho { padding-top: 16px; border-top: 1px dashed rgba(79, 127, 174, .35); }
+.cad-folha > .cad-trecho:first-child { border-top: 0; padding-top: 0; }
+.cad-otter { margin-top: 12px; }
+@media (max-width: 860px) {
+  .cad-cont { margin-top: -10px; }
+  .cad-cont .cad-trecho-tit { display: none; }
+}
+
+/* item 15: no celular os selos do certificado em quatro colunas (4 + 3, nenhum sozinho), nome logo embaixo do selo e com folga entre os nomes */
+@media (max-width: 760px) {
+  .cert-selos { gap: 20px 8px; }
+  .cert-selo { width: calc((100% - 24px) / 4); gap: 3px; }
+  .cert-selo .selo { width: auto; height: auto; line-height: 0; }
+  .cert-selo .selo img { width: 60px; height: 60px; }
+  .cert-selo small { font-size: .76rem; line-height: 1.3; hyphens: none; }
+}
+
+/* item 17: o título do início sem palavra sozinha na segunda linha */
+.entrada-bilhete .kicker, .entrada-bilhete .slogan { text-wrap: balance; }
+
+/* Mundo 01 no celular: o bilhete vem logo abaixo da cena, a fita só no canto dele (não tapa o chão da ilustração) */
+@media (max-width: 760px) {
+  .mundo-bilhete { margin: 16px 6px 0; }
+  .mundo-bilhete::before { top: -12px; left: auto; right: 16px; width: 74px; height: 24px; margin-left: 0; transform: rotate(7deg); }
+}
+
+/* ============================================================================================
+   RODADA 5: depois da terceira crítica independente. Camada final, vence as anteriores.
+   ============================================================================================ */
+/* item 6: nada de tábua flutuando sob a Otter e a Mestra Iara: elas entram na coluna sem chão, só com a sombra do recorte */
+.lado-base .capy-vivo .cp-chao, .lado-base .iara-viva .cp-chao { display: none !important; }
+.lado-base .capy-vivo, .lado-base .iara-viva { margin-bottom: 0; }
+
+/* item 7: as alternativas são etiquetas de papel com o furo do barbante e a letra carimbada (o mesmo vocabulário do
+   laboratório); a certeza e as gavetas são carimbos de borda dupla em tinta azul-marinho */
+.fichas .ficha { padding-left: 40px !important; clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%); border-radius: 0; }
+.fichas .ficha::before { display: block !important; content: ""; position: absolute; left: 13px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%;
+  background: #8f6c49; box-shadow: inset 1px 1px 1px rgba(0, 0, 0, .45); }
+.fichas .ficha:has(input:checked)::before, .fichas .ficha.certa::before { width: 15px; height: 15px; left: 10px; margin-top: -7.5px; background: radial-gradient(circle at 35% 30%, #6d8fb8, var(--marinho) 70%) !important; box-shadow: 0 1px 1px rgba(0, 0, 0, .45); }
+.ficha .l { border-radius: 4px; border: 2px solid var(--marinho); background: transparent; color: var(--marinho);
+  box-shadow: inset 0 0 0 2px rgba(251, 246, 232, .9), inset 0 0 0 3px var(--marinho); transform: rotate(-6deg); font-family: var(--titulo); }
+.ficha:has(input:checked) .l, .ficha.certa .l { box-shadow: inset 0 0 0 2px var(--amarelo), inset 0 0 0 3px var(--amarelo); transform: rotate(-10deg) scale(1.06); }
+.certeza .cz, .gaveta-op { position: relative; min-height: 44px; padding: 6px 14px; border: 2px solid var(--marinho); border-radius: 4px;
+  background: var(--papel-creme), #fbf6e8; color: var(--marinho); font: 800 .84rem/1.15 var(--titulo); letter-spacing: .06em; text-transform: uppercase;
+  box-shadow: inset 0 0 0 3px #fbf6e8, inset 0 0 0 4px var(--marinho), 0 3px 0 var(--kraft-esc), 0 4px 6px rgba(23, 32, 46, .25); transform: rotate(-1.5deg); }
+.certeza .cz:nth-of-type(even), .gaveta-op:nth-child(even) { transform: rotate(1.2deg); }
+.certeza .cz:hover, .gaveta-op:hover { background: var(--papel-creme), #fffaf0; color: var(--marinho); }
+.certeza .cz:has(input:checked), .gaveta-op:has(input:checked) { padding: 6px 14px; border: 3px solid var(--marinho); background: var(--papel-amarelo), var(--amarelo); color: #1b2a40;
+  box-shadow: inset 0 0 0 2px var(--amarelo), inset 0 0 0 3px var(--marinho), 0 1px 0 var(--kraft-esc); transform: rotate(-3deg) translateY(2px); font-weight: 800; }
+.gaveta-op:has(input:checked)::before { display: none; }
+.certeza .cz:has(input:focus-visible), .gaveta-op:has(input:focus-visible) { outline: 3px solid var(--marinho); outline-offset: 3px; }
+.certeza .cz:has(input:disabled) { cursor: default; }
+
+/* A3: o item na gaveta errada tem o ✕ e o aviso escrito, não só a cor */
+.cl-aviso { display: inline-block; margin-left: 10px; padding: 1px 8px; border: 2px solid var(--erro); border-radius: 3px; color: var(--erro); background: #fbf1ec;
+  font: 800 .78rem/1.4 var(--titulo); letter-spacing: .04em; text-transform: uppercase; transform: rotate(-2deg); vertical-align: 1px; }
+
+/* A4: o raciocínio inteiro numa folha da própria pergunta (no balão ele ficava cortado) */
+.raciocinio { position: relative; margin: 18px 0 8px; padding: 16px 20px; background: var(--papel-creme), #fbf6e8; box-shadow: var(--sombra-baixa); border-radius: var(--canto);
+  border-left: 6px solid var(--amarelo); scroll-margin-bottom: 130px; }
+.rac-tit { margin: 0 0 8px; font: 800 1.1rem var(--titulo); color: var(--marinho); }
+.raciocinio .explica > :last-child { margin-bottom: 0; }
+
+/* item 8: fim de missão compacto no computador: o selo novo e o resumo lado a lado, inteiros acima da barra */
+@media (min-width: 761px) {
+  .fim { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; align-items: start; }
+  .fim > * { grid-column: 1 / -1; }
+  .fim:has(> .novas) > .novas { grid-column: 1; margin-top: 0; }
+  .fim:has(> .novas) > .vitoria { grid-column: 2; margin-top: 0; }
+  .fim .fim-cena { margin-bottom: 12px; }
+  .fim .fc-lugar { aspect-ratio: 4.4 / 1; object-position: 50% 22%; }
+  .fim .fc-davi { height: 78%; }
+  .fim .kicker { margin: 0; }
+  .fim h1 { margin: 2px 0 0; font-size: 1.9rem; }
+  .fim .fim-xp { margin: 0 0 12px; font-size: 1.6rem; }
+  .fim .novas { padding: 10px 14px; }
+  .fim .novas-lista .carimbo, .fim .novas-lista .selo { width: 72px; height: 72px; }
+  .fim .novas-nome b { font-size: 1.02rem; }
+  .fim:has(> .novas) .vitoria { grid-template-columns: auto minmax(0, 1fr); gap: 10px 14px; }
+  .fim:has(> .novas) .lugar-ganho { padding: 8px 12px 6px; }
+  .fim:has(> .novas) .lugar-ganho .fg-icone { width: 64px; height: 64px; }
+}
+
+/* item 9 e "Também": placas dos lugares fechados legíveis (número e nome em tinta escura sobre o papel) */
+.lugar.fechado .lg-placa { color: #2b2620; }
+.lugar.fechado .lg-n { background: #3d3832; color: #fffaf0; }
+@media (max-width: 760px) {
+  /* o número dentro da placa, colado no nome; o "você está aqui" embaixo da placa, longe do desenho do lugar */
+  .lg-placa { flex-direction: row; align-items: center; gap: 4px; max-width: none; white-space: nowrap; padding: 3px 7px 3px 3px; }
+  .lg-placa .lg-nome { font-size: .8rem; }
+  .lg-placa .lg-n { width: 1.55em; height: 1.55em; margin: 0; }
+  .lg-aqui { top: auto; bottom: -6.2cqw; transform: translateX(-50%) rotate(-2deg); }
+}
+
+/* item 10: selos ainda não ganhos: desenho e texto bem visíveis, só sem cor */
+.cad-selo.falta .selo { filter: grayscale(1) brightness(.62) contrast(1.15); opacity: .62; }
+.cad-selo.falta .selo-nome { color: #34312d; }
+.cad-selo.falta .selo-prog { color: #4b463f; }
+.cad-selo.falta .cad-tx p { color: #3c3934; }
+
+/* item 14: caderno de dicas: letra maior dentro do livro e a Otter grande, integrada ao pé da página */
+.caderno-dicas .cad-dicas li { font-size: 1.08rem; line-height: 1.55; }
+.caderno-dicas .cad-trecho-tit b { font-size: 1.22rem; }
+.caderno-dicas .cad-trecho-tit small { font-size: .98rem; }
+.caderno-dicas .cad-otter { grid-template-columns: 220px minmax(0, 1fr); align-items: end; margin-top: 16px; }
+.caderno-dicas .cad-otter img { width: 360px; max-width: none; margin: -70px -80px -10px -60px; }
+.caderno-dicas .cad-otter figcaption { font-size: 1rem; }
+.cad-uma { display: block; }
+.cad-uma .cad-otter { grid-template-columns: 170px minmax(0, 1fr); margin: 0 0 10px; }
+.cad-uma .cad-otter img { width: 290px; margin: -60px -90px -8px -34px; }
+.cad-aba { border-top: 1px dashed rgba(79, 127, 174, .45); }
+.cad-aba > summary { list-style: none; cursor: pointer; padding: 10px 30px 10px 0; margin: 0; position: relative; min-height: 44px; }
+.cad-aba > summary::-webkit-details-marker { display: none; }
+.cad-aba > summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 10px; height: 10px; margin-top: -8px; border-right: 3px solid var(--marinho); border-bottom: 3px solid var(--marinho); transform: rotate(45deg); transition: transform .15s; }
+.cad-aba[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+.cad-aba > summary:focus-visible { outline: 3px solid var(--marinho); outline-offset: 2px; }
+.cad-aba .cad-dicas { padding-bottom: 14px; }
+.cad-aba .cad-dicas li { font-size: 1.04rem; }
+.cad-aba .cad-trecho-tit { grid-template-columns: 44px minmax(0, 1fr); }
+.cad-aba .dica-vinheta { width: 44px; height: 44px; }
+
+/* item 15: projeto final: os dez passos em fichas (laboratórios carimbados) e as regras da nota em etiquetas */
+.pf-como h2 { margin-bottom: 10px; }
+.pf-passos { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; counter-reset: none; }
+.pf-passos li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px 6px 8px;
+  background: var(--papel-creme), #fbf6e8; box-shadow: var(--sombra-baixa); border-radius: var(--canto); }
+.pf-passos li:nth-child(odd) { transform: rotate(-.4deg); } .pf-passos li:nth-child(even) { transform: rotate(.4deg); }
+.pf-n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--papel-marinho), var(--marinho); color: var(--creme); font: 800 .82rem var(--titulo); }
+.pf-tema { font-weight: 700; color: var(--tinta); line-height: 1.3; }
+.pf-lab { padding: 1px 6px; border: 2px solid var(--marinho); border-radius: 3px; box-shadow: inset 0 0 0 1px #fbf6e8, inset 0 0 0 2px var(--marinho); color: var(--marinho);
+  font: 800 .66rem/1.5 var(--titulo); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-4deg); }
+.pf-passos li.lab { background: var(--papel-amarelo), #f7e2a6; }
+.pf-regras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pf-regras li { padding: 10px 12px; background: var(--papel-creme), #d3e1ee; background-blend-mode: multiply; box-shadow: var(--sombra-baixa); border-radius: var(--canto); font-size: .95rem; line-height: 1.4; }
+.pf-regras b { display: block; color: var(--marinho); font-family: var(--titulo); font-size: 1rem; margin-bottom: 2px; }
+@media (max-width: 760px) {
+  .pf-passos, .pf-regras { grid-template-columns: minmax(0, 1fr); }
+  /* a fala ocupa a largura toda: o retrato fica no canto da lâmina, não numa coluna estreita até o rodapé */
+  .fala { display: block; position: relative; padding-top: 10px; }
+  .fala .fala-corpo { position: absolute; z-index: 1; left: -6px; top: 0; width: 54px; height: 54px; }
+  .fala .fala-lamina { padding-top: 14px; }
+  .fala .fala-quem { margin-left: 46px; min-height: 30px; }
+}
+
+/* r4 item 7: no computador a coluna do lado desce até a barra de botões e o bicho pisa na borda de cima da barra
+   marinho (o "cais" da barra), em vez de flutuar no meio da coluna com uma faixa vazia embaixo */
+@media (min-width: 1021px) {
+  .foco:has(.piso-botoes:not(:empty)) .foco-lado { height: calc(100dvh - 84px - 88px); max-height: none; }
+  .foco:has(.piso-botoes:not(:empty)) .foco-lado > .lado-base { margin-top: auto; }
+  .foco:has(.piso-botoes:not(:empty)) .lado-base .capy-vivo,
+  .foco:has(.piso-botoes:not(:empty)) .lado-base .iara-viva { margin-bottom: 0; filter: drop-shadow(0 2px 2px rgba(23, 32, 46, .22)); }
+}
+
+/* r4 item 8: no celular os três carimbos de certeza têm a mesma altura (duas linhas fixas, fonte um pouco menor) */
+@media (max-width: 760px) {
+  .certeza { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 8px; }
+  .certeza legend { grid-column: 1 / -1; }
+  .certeza label.cz, .certeza label.cz:has(input:checked) { width: auto; display: flex; align-items: center; justify-content: center; text-align: center;
+    min-height: 54px; height: 100%; padding: 4px 6px; font-size: .74rem; letter-spacing: .03em; }
+}
+
+/* r4 item 9: no fim do mundo o varal de lâmpadas fica preso na borda de cima da moldura (fora do desenho) e a fita
+   "Mundo NN aceso" vai para o canto de cima à direita, na parede livre: o título do quadro e a base ficam inteiros */
+.fim-cena { overflow: visible; }
+.fim-cena .confete { overflow: hidden; }
+.fim-cena.acesa::after { top: -10px; }
+.fc-placa { top: 16px; bottom: auto; left: auto; right: 2.5%; transform: rotate(2deg); }
+@media (max-width: 760px) {
+  .fim-cena.acesa::after { top: -8px; }
+  .fc-placa { top: 10px; bottom: auto; left: auto; right: 2%; }
+}
+
+/* r4 item 10: no computador o "você está aqui" encosta no círculo tracejado do lugar atual, com uma setinha apontando
+   para ele (o círculo tem 13cqw e fica centrado no lugar) */
+@media (min-width: 761px) {
+  .lg-aqui { top: .3cqw; right: calc(50% + 6.5cqw + 8px); margin: 0; }
+  .lg-aqui::after { content: ""; position: absolute; left: 100%; top: 50%; margin-top: -7px; border: 7px solid transparent; border-left: 9px solid var(--marinho); border-right: 0; }
+}
+
+/* r4 item 11: selo ganho e selo que falta não se confundem. Ganho: carimbo batido sobre um disco de papel amarelo,
+   em tinta cheia, mais torto, com um pedaço de fita prendendo. Falta: só o "carimbo fantasma" em cinza dentro do
+   contorno tracejado, ainda legível (contraste acima de 3:1 com o papel) */
+.cad-selo.ganho .cad-carimbo { transform: rotate(calc(var(--g, -6deg) - 4deg)); }
+.cad-selo.ganho .cad-carimbo::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--papel-amarelo), var(--amarelo);
+  box-shadow: 0 2px 0 rgba(158, 112, 30, .55), 0 3px 5px rgba(23, 32, 46, .25); }
+.cad-selo.ganho .cad-carimbo::after { content: ""; position: absolute; z-index: 2; top: -6px; left: 50%; width: 52px; height: 16px; transform: translateX(-50%) rotate(-10deg);
+  background: url(../img/fita.webp) center / 100% 100% no-repeat; opacity: .95; }
+.cad-selo.ganho .selo { position: relative; z-index: 1; mix-blend-mode: multiply; opacity: 1; filter: saturate(1.3) contrast(1.15); }
+.cad-selo.falta .cad-carimbo { transform: rotate(var(--g, -6deg)) scale(.92); }
+.cad-selo.falta .cad-carimbo::before { border: 2px dashed rgba(60, 57, 52, .7); }
+.cad-selo.falta .selo { filter: grayscale(1) brightness(.8); opacity: .6; }
+.cad-selo.ganho .selo-prog { color: var(--marinho); font-weight: 800; }
+
+/* ============================================================================================
+   RODADA 5: crítica independente r5. Camada final, vence as anteriores.
+   ============================================================================================ */
+/* item 6: no fim do mundo o Davi e a Mestra Iara ficam na escala do jogo (bichos.ESCALA: a imagem do Davi tem 1/3,54
+   da altura da imagem da Iara). No computador a faixa fica mais alta para o Davi continuar legível; no celular a
+   faixa é baixa demais para os dois na mesma escala, e fica só o Davi */
+@media (min-width: 761px) {
+  .fim.fim-mundo .fc-lugar { aspect-ratio: 3.3 / 1; object-position: 50% 16%; }
+  /* a fita "Mundo NN aceso" sai de cima da cabeça da Iara e vai para o canto de cima à esquerda, na janela */
+  .fim-cena.acesa .fc-placa { right: auto; left: 3%; top: 14px; transform: rotate(-2deg); }
+  /* o resto do fim do mundo fica mais compacto para tudo continuar inteiro acima da barra */
+  .fim.fim-mundo .vitoria { margin: 6px 0 4px; }
+  .fim.fim-mundo .lugar-ganho { padding: 12px 16px 8px; }
+  .fim.fim-mundo .lugar-ganho .fg-icone { width: 58px; height: 58px; }
+  .fim.fim-mundo .fim-davi { margin: 8px 0; }
+}
+.fim-cena.acesa .fc-iara { height: 88%; bottom: 3px; right: 4%; }
+.fim .fim-cena.acesa .fc-davi { height: calc(88% / 3.54); bottom: 6px; left: 12%; }
+@media (max-width: 760px) { .fim-cena.acesa .fc-iara { display: none; } .fim .fim-cena.acesa .fc-davi { height: 62%; left: 6%; } }
+
+/* item 11: o lugar aceso é conquista: papel amarelo com halo de luz e um varal de lâmpadas como o da cena */
+.vitoria:not(.meio) .lugar-ganho { background: var(--papel-amarelo), #f7e2a6; background-blend-mode: normal;
+  box-shadow: 0 0 0 3px rgba(239, 180, 47, .4), 0 0 26px 8px rgba(255, 214, 110, .55), var(--sombra); }
+.vitoria:not(.meio) .lugar-ganho::before { content: ""; position: absolute; left: 6px; right: 6px; top: -9px; height: 20px; pointer-events: none;
+  background: radial-gradient(circle at 50% 62%, #fff3c4 0 3px, var(--amarelo) 3.5px 5px, transparent 5.5px) 0 0 / 22px 20px repeat-x,
+    linear-gradient(transparent 10px, rgba(58, 42, 31, .7) 10px 11.5px, transparent 11.5px); }
+.vitoria:not(.meio) .lugar-ganho .fg-n { color: #6b4a12; }
+
+/* item 12: no computador o rabicho do balão desce até a cabeça da Otter, que muda de lugar em cada pose
+   (--bx: meio da cabeça na largura; --by: alto da cabeça na altura do quadro comum das poses) */
+@media (min-width: 1021px) {
+  .lado-base:has(> .capy-vivo)::before { display: none; }
+  .lado-base > .capy-vivo { --bx: 87%; --by: 50%; --fresta: 18px; }
+  .lado-base > .capy-vivo.aponta { --bx: 13%; --by: 50%; }
+  .lado-base > .capy-vivo.feliz { --bx: 48%; --by: 10%; }
+  .lado-base > .capy-vivo.pensa { --bx: 47%; --by: 14%; }
+  .lado-base > .capy-vivo.murcha { --bx: 54%; --by: 30%; }
+  .lado-base > .capy-vivo::after { content: ""; position: absolute; z-index: 3; left: var(--bx); top: calc(-1 * var(--fresta) - 3px); width: 30px; margin-left: -15px;
+    height: calc(var(--fresta) + 3px + var(--by)); background: var(--papel-creme), var(--creme); clip-path: polygon(0 0, 100% 0, 50% 100%);
+    filter: drop-shadow(1px 2px 1px rgba(23, 32, 46, .25)); pointer-events: none; transition: left .25s, height .25s; }
+  .lado-base.sem-fala > .capy-vivo::after, .lado-base.recolhido > .capy-vivo::after, .lado-base:has(.balao:empty) > .capy-vivo::after { display: none; }
+}
+
+/* item 13: as opções de classificação são etiquetas de leitura fácil: caixa baixa, sem serifa, retas */
+.gaveta-op, .gaveta-op:nth-child(even) { font: 600 .98rem/1.3 var(--sans); letter-spacing: 0; text-transform: none; transform: none; }
+.gaveta-op:has(input:checked) { transform: translateY(1px); font-weight: 700; }
+.cl-aviso { text-transform: none; letter-spacing: 0; font-size: .86rem; }
+
+/* item 14: os lugares fechados também mostram os três pontinhos (vazios), um cadeado de papel e o desenho esmaecido */
+.lugar.fechado .lg-bolinhas { display: flex; }
+.lugar.fechado .lg-bolinhas i { background: rgba(30, 53, 83, .12); box-shadow: inset 0 0 0 1.5px rgba(30, 53, 83, .35); }
+.lg-cadeado { width: 1.25em; height: 1.25em; margin-left: 2px; flex: none; }
+.lugar.fechado > .lg-in::before { content: ""; position: absolute; left: 50%; top: 0; width: 14cqw; height: 11cqw; transform: translate(-50%, -30%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(239, 229, 203, .62), rgba(239, 229, 203, .5) 70%, transparent); pointer-events: none; }
+
+/* item 15: no celular os nomes dos lugares têm 13 px ou mais e o "você está aqui" fica acima do desenho, longe do nome */
+@media (max-width: 760px) {
+  .lg-placa, .lg-placa .lg-nome { font-size: 13px; }
+  .lg-placa .lg-n { font-size: 12px; }
+  .lugar.fechado > .lg-in::before { width: 28cqw; height: 22cqw; }
+  .lg-aqui { top: -7.5cqw; bottom: auto; transform: translate(-50%, -100%) rotate(-2deg); font-size: 13px; }
+}
+
+/* item 17: no certificado os selos são os mesmos selos ganhos da caderneta: carimbo sobre o disco de papel amarelo */
+.cert-selo .selo { position: relative; border-radius: 50%; }
+.cert-selo .selo::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--papel-amarelo), var(--amarelo);
+  box-shadow: 0 2px 0 rgba(158, 112, 30, .55), 0 3px 5px rgba(23, 32, 46, .25); }
+.cert-selo .selo img { position: relative; z-index: 1; mix-blend-mode: multiply; filter: saturate(1.3) contrast(1.15); }
+
+/* item 18: o certificado termina com respiro e o rodapé de todas as páginas */
+.pagina-cert > .acoes:last-of-type { margin-bottom: 56px; }
+
+/* r6 item 6: o papel picado não fica parado no céu cobrindo o título do quadro nem o rosto de ninguém. Ele cai uma
+   vez e assenta no chão do lugar (como confete de verdade); sem movimento, já aparece assentado. No celular a
+   Mestra Iara volta para a festa do lugar aceso, com o Davi em escala própria e a fita no canto de cima à esquerda */
+.fim-cena .confete i { top: var(--y); transform: rotate(var(--r)); animation: picado-chao 2.6s cubic-bezier(.35, .1, .6, 1) both; }
+@keyframes picado-chao { from { top: -14px; transform: rotate(0); opacity: 1; } to { top: var(--y); transform: rotate(var(--r)); opacity: 1; } }
+html.sem-movimento .fim-cena .confete i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .fim-cena .confete i { animation: none !important; } }
+.fim-cena .confete i:nth-child(odd) { --y: 90%; } .fim-cena .confete i:nth-child(even) { --y: 94%; }
+.fim-cena .confete i:nth-child(3n) { --y: 92%; } .fim-cena .confete i:nth-child(5n) { --y: 88%; }
+.fim-cena .confete i { animation-delay: calc(var(--d, 0) * 1s); }
+.fim-cena .confete i:nth-child(2n) { --d: .3; } .fim-cena .confete i:nth-child(3n) { --d: .6; } .fim-cena .confete i:nth-child(5n) { --d: .9; }
+@media (max-width: 760px) {
+  .fim-cena.acesa .fc-iara { display: block; right: 0; bottom: 3px; height: 72%; }
+  .fim .fim-cena.acesa .fc-davi { height: 46%; left: 5%; bottom: 5px; }
+  .fim-cena.acesa .fc-placa { left: 3%; right: auto; top: 10px; transform: rotate(-2deg); }
+}
+
+/* r6 item 17: a chave de idioma é a mesma em todas as páginas (jogo, ementa, aulas): o par PT | EN, com o idioma
+   atual marcado, também no celular. A troca de um botão só ("EN") deixa de aparecer */
+.lang-troca { display: none !important; }
+@media (max-width: 760px) {
+  .topo .lang { display: inline-flex; }
+  .topo .lang button { min-width: 40px; padding: 0 7px; }
+}
+@media (max-width: 374px) { .topo .lang button { min-width: 34px; padding: 0 5px; font-size: .85rem; } }
+
+/* fim do mundo no computador: a fita "Mundo NN aceso" no canto de cima à esquerda cobria o título do quadro nos
+   mundos em que ele fica à esquerda (3, 4, 7 e, no celular, também 1 e 9). Ela desce para o chão da cena, entre o
+   Davi e a Mestra Iara, onde nenhum dos 12 lugares tem letreiro */
+.fim-cena.acesa .fc-placa { left: 22%; right: auto; top: auto; bottom: 8%; transform: rotate(-2deg); }
+@media (max-width: 760px) { .fim-cena.acesa .fc-placa { left: 21%; bottom: 7%; } }
+
+/* r10 item 11: no Mundo 10 a placa "SENHA 047" fica no alto, à direita, onde a Mestra Iara comemora: ela (e o Davi, na
+   mesma escala) ficam um pouco menores, com a cabeça e o bico abaixo da placa, sem cobrir o número */
+.fim-cena.lugar-10.acesa .fc-iara { height: 66%; right: 3%; }
+.fim .fim-cena.lugar-10.acesa .fc-davi { height: calc(66% / 3.54); }
+@media (max-width: 760px) {
+  .fim-cena.lugar-10.acesa .fc-iara { height: 56%; right: 0; }
+}

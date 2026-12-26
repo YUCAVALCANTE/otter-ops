@@ -1,0 +1,1217 @@
+/* Otter.ops: o laboratório. Mesmo material do resto do jogo (camada "PORTO DE LUMA" de css/jogo.css): os aparelhos
+   ficam numa prancha de papelão com a borda ondulada, os cartões são papel creme presos com fita, os gráficos são
+   desenhados na carta náutica, as escolhas são fichas e carimbos de papel e os números se mudam com botões de papelão.
+   Só usa as variáveis e texturas de jogo.css (marinho, azul, amarelo, kraft, sépia; papel-creme/amarelo/azul/marinho,
+   kraft, ondulado, fita, alfinete, carta-tile). Contraste (texto ≥ 4,5:1): marinho sobre creme 11,9; lápis sobre creme
+   8,1; marinho sobre amarelo 7,4; creme sobre marinho 11,9; ferrugem (#9c3a1e) sobre creme 6,4. Nenhum texto fica
+   direto sobre o papelão: títulos e avisos vão numa tira de papel. */
+:root {
+  --lab-mar: var(--marinho);
+  --lab-azul: var(--azul);
+  --lab-azul-esc: #2f5a86;
+  --lab-txt: var(--lapis);
+  --lab-ruim: #9c3a1e;
+  --lab-ruim-cl: #f1dccb;
+  --lab-bom: #2f5a86;
+  --lab-bom-cl: #d3e1ee;
+  --lab-am-cl: #f6e3b0;
+  --lab-papel: var(--papel-creme), var(--creme);
+  --lab-papel-am: var(--papel-amarelo), var(--amarelo);
+  --lab-papel-mar: var(--papel-marinho), var(--marinho);
+  /* carta náutica só com os meridianos (sem os números de sondagem, que brigariam com os números do gráfico) */
+  --lab-carta-fundo: linear-gradient(rgba(79, 127, 174, .16) 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, rgba(79, 127, 174, .16) 1px, transparent 1px) 0 0 / 40px 40px, var(--papel-creme), #f3ead2;
+  --lab-espessura: inset 0 -4px 0 rgba(58, 42, 31, .14), 0 3px 0 var(--kraft-esc), 0 5px 5px -1px rgba(23, 32, 46, .32);
+}
+
+/* ---------- a moldura: lista "O que fazer", bancada com a Otter, recado ---------- */
+.lab { display: grid; gap: 16px; margin: 6px 0 18px; min-width: 0; }
+.lab-aparelho { min-width: 0; color: var(--lab-mar); font-family: var(--sans); }
+.lab :focus-visible { outline: 3px solid var(--marinho); outline-offset: 3px; box-shadow: 0 0 0 6px var(--amarelo); }
+
+/* a lista: bilhete amarelo alfinetado (no computador sobe para a coluna do lado) */
+.lab-metas { position: relative; padding: 18px 16px 12px; border-radius: var(--canto); background: var(--papel-amarelo), var(--ocre-cl); color: var(--marinho); box-shadow: var(--sombra); }
+.lab-metas::before { content: ""; position: absolute; left: 50%; top: -13px; width: 32px; height: 32px; margin-left: -16px; background: url(../img/alfinete-azul.webp) center / 32px no-repeat; filter: drop-shadow(2px 2px 1px rgba(23, 32, 46, .35)); pointer-events: none; }
+.lab-metas-tit { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: -6px 0 4px; list-style: none; cursor: pointer; font: 800 1.02rem/1.2 var(--titulo); color: var(--marinho); }
+.lab-metas-tit::-webkit-details-marker { display: none; }
+.lab-metas-tit::after { content: ""; width: 9px; height: 9px; margin-left: auto; border-right: 2.5px solid var(--marinho); border-bottom: 2.5px solid var(--marinho); transform: rotate(45deg) translate(-2px, -2px); }
+.lab-metas[open] > .lab-metas-tit::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.lab-metas-n { font: 700 .95rem var(--sans); }
+.lab-metas-lista { list-style: none; margin: 0; padding: 0 0 2px; display: grid; gap: 8px; font-size: .95rem; line-height: 1.35; }
+.lab-metas-lista li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; }
+.lab-check { width: 22px; height: 22px; margin-top: 1px; border-radius: 2px; background: var(--lab-papel); box-shadow: inset 0 0 0 2px var(--marinho); display: grid; place-items: center; }
+.lab-metas-lista li.feita .lab-check { background: var(--lab-papel-mar); box-shadow: none; }
+.lab-metas-lista li.feita .lab-check::after { content: ""; width: 10px; height: 5px; margin-top: -3px; border-left: 3px solid var(--amarelo); border-bottom: 3px solid var(--amarelo); transform: rotate(-45deg); }
+.lab-metas-lista li.feita > span:nth-child(2) { text-decoration: line-through; text-decoration-color: rgba(30, 53, 83, .55); text-decoration-thickness: 2px; }
+.lab-metas-lista li.cuidado .lab-check { border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%; box-shadow: inset 0 0 0 2px var(--marinho); }
+.lab-metas-lista li.cuidado .lab-check::after { content: "!"; font: 800 .85rem/1 var(--titulo); color: var(--marinho); }
+.lab-metas-lista li.cuidado.quebrada .lab-check { background: var(--lab-ruim-cl); box-shadow: inset 0 0 0 2px var(--lab-ruim); }
+.lab-metas-lista li.cuidado.quebrada .lab-check::after { content: "×"; color: var(--lab-ruim); font-size: 1.1rem; }
+.lab-metas-lista li.cuidado.quebrada > span:nth-child(2) { color: var(--lab-ruim); font-weight: 700; }
+.lab-metas-lista li.cuidado.cumprida .lab-check { background: var(--lab-papel-mar); box-shadow: none; }
+.lab-metas-lista li.cuidado.cumprida .lab-check::after { content: "✓"; color: var(--amarelo); }
+.lab-recado { margin: 0; padding: 10px 14px; border-radius: var(--canto); background: var(--lab-papel); box-shadow: inset 5px 0 0 var(--lab-ruim), var(--sombra-baixa); color: var(--lab-ruim); font-weight: 700; }
+.lab-recado:empty { display: none; }
+
+/* a bancada: a Otter de pé ao lado do aparelho (e o Davi ou a Mestra Iara quando o caso é deles), com o recado num bilhete */
+.lab-bancada { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 18px; margin: 4px 0 -30px; padding: 0 6px; z-index: 1; pointer-events: none; }
+.lab-bancada > * { pointer-events: auto; }
+.lab-bichos { order: 2; position: relative; display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 0; }
+/* olhando para o aparelho e para o bilhete (as figuras são desenhadas olhando para a direita) */
+.lab-otter img, .lab-par img { transform: scaleX(-1); }
+.lab-otter { position: relative; width: calc(var(--alt-bicho, 170px) * 1.38); height: var(--alt-bicho, 170px); overflow: hidden; filter: drop-shadow(2px 5px 3px rgba(23, 32, 46, .3)); }
+/* as poses ficam empilhadas na mesma casa da grade: a altura vem do próprio desenho (o designer pode trocar o arquivo) */
+.lab-otter img, .lab-par img { grid-area: 1 / 1; display: block; width: auto; height: var(--alt-bicho, 170px); max-width: none; align-self: end; transition: opacity .25s ease; }
+/* a lontra é desenhada num quadro largo, com o corpo à esquerda: espelhada, o corpo fica à direita, e a caixa mostra só ele */
+.lab-otter img { position: absolute; right: 0; bottom: 0; }
+.lab-otter-feliz, .lab-par-feliz, .lab-bancada.feliz .lab-otter-pensa, .lab-bancada.feliz .lab-par-corpo { opacity: 0; }
+.lab-bancada.feliz .lab-otter-feliz, .lab-bancada.feliz .lab-par-feliz { opacity: 1; }
+.lab-bancada.preocupada .lab-otter { animation: lab-balanca .5s ease-in-out 2; }
+@keyframes lab-balanca { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-3deg); } 70% { transform: rotate(2deg); } }
+.lab-par { position: relative; display: grid; align-items: end; margin-right: -12px; filter: drop-shadow(2px 5px 3px rgba(23, 32, 46, .3)); }
+.lab-davi { --alt-bicho: 104px; }
+.lab-iara { --alt-bicho: 168px; }
+.lab-fala { position: relative; align-self: center; justify-self: end; max-width: 52ch; margin-bottom: 40px; padding: 14px 18px 12px; border-radius: var(--canto); background: var(--lab-papel); box-shadow: var(--sombra); transform: rotate(-.6deg); }
+.lab-fala::before { content: ""; position: absolute; right: -14px; bottom: 20px; width: 16px; height: 22px; background: var(--creme); clip-path: polygon(0 0, 100% 60%, 0 100%); }
+.lab-fala-tx { position: relative; margin: 0; font-size: 1rem; line-height: 1.4; color: var(--tinta); }
+.lab-fala-placar { position: relative; margin: 6px 0 0; font: 800 .95rem/1.3 var(--titulo); color: var(--marinho); }
+.lab-bancada.feliz .lab-fala { background: var(--papel-creme), var(--lab-bom-cl); background-blend-mode: multiply; }
+.lab-bancada.feliz .lab-fala::before { background: #d3e1ee; }
+
+/* ---------- a prancha de papelão (como a moldura do mapa) com a borda ondulada embaixo ---------- */
+.lab-prancha { position: relative; padding: 46px 16px 22px; border-radius: 3px; color: var(--marinho); background: var(--papelao), var(--kraft); box-shadow: var(--sombra); }
+.lab-prancha::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: var(--ondulado); pointer-events: none; }
+.lab-aparelho .lab-prancha-tit, .lab-prancha-tit { position: absolute; top: -14px; left: 18px; right: 230px; margin: 0; font: 800 1.05rem/1.25 var(--titulo); pointer-events: none; }
+.lab-prancha-tit span { display: inline-block; max-width: 100%; padding: 6px 16px 7px; background: var(--lab-papel-am); color: #1b2a40; box-shadow: var(--sombra-baixa); transform: rotate(-1.2deg); border-radius: 1px; }
+.lab-prancha > * + * { margin-top: 16px; }
+.lab-secao { min-width: 0; }
+.lab-secao > h3, .lab-fig > figcaption, .lab-numeros-tit { display: inline-block; margin: 0 0 10px; padding: 3px 10px; font: 800 1rem/1.3 var(--titulo); color: var(--marinho); background: var(--lab-papel); box-shadow: var(--sombra-baixa); border-radius: 1px; transform: rotate(-.4deg); }
+.lab-numeros-tit { background: none; box-shadow: none; padding: 0; transform: none; }
+.lab-aparelho h2, .lab-aparelho h3 { color: var(--marinho); }
+.lab-ajuda { margin: 4px 0 0; font-size: .95rem; line-height: 1.4; color: var(--lab-txt); }
+.lab-prancha > .lab-ajuda { display: inline-block; margin-top: 0; padding: 6px 12px; background: var(--lab-papel); border-radius: 1px; box-shadow: var(--sombra-baixa); color: var(--tinta); }
+.lab-erro { margin: 4px 0 0; font-size: .95rem; color: var(--lab-ruim); font-weight: 700; }
+.lab-erro-tx { color: var(--lab-ruim); font-weight: 700; }
+.lab-ok { margin: 4px 0 0; color: var(--lab-bom); font-weight: 700; }
+.lab-acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* ---------- papel creme preso com fita ---------- */
+.lab-cartao { position: relative; list-style: none; padding: 14px 14px 12px; border-radius: var(--canto); background: var(--lab-papel); color: var(--marinho); box-shadow: var(--sombra-baixa); transform: rotate(var(--giro, 0deg)); min-width: 0; }
+.lab-cartao::before { content: ""; position: absolute; top: -11px; left: 50%; width: 76px; height: 22px; margin-left: -38px; background: url(../img/fita.webp) center / 100% 100% no-repeat; transform: rotate(-3deg); pointer-events: none; opacity: .92; }
+.lab-cartao.feito { background: var(--papel-creme), var(--lab-bom-cl); background-blend-mode: multiply; }
+.lab-cartoes { list-style: none; margin: 0; padding: 10px 0 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.lab-cartoes > li > p:first-child { margin-top: 0; }
+.qd-texto { margin: 0; font-weight: 700; overflow-wrap: break-word; line-height: 1.3; }
+.qd-texto small { font-weight: 400; color: var(--lab-txt); }
+
+/* ---------- botões de papelão (os mesmos do jogo: papel com a espessura do papelão por baixo) ---------- */
+.lab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 16px; border: 0; border-radius: 3px 5px 2px 4px;
+  background: var(--lab-papel); color: var(--marinho); font: 800 .95rem/1.2 var(--titulo); cursor: pointer; box-shadow: var(--lab-espessura); text-align: center; }
+.lab-btn:hover:not([disabled]) { transform: translateY(-1px); }
+.lab-btn:active:not([disabled]) { transform: translateY(3px); box-shadow: inset 0 -2px 0 rgba(58, 42, 31, .14), 0 0 0 var(--kraft-esc), 0 1px 2px rgba(23, 32, 46, .3); }
+.lab-btn.forte { background: var(--lab-papel-am); color: #1b2a40; }
+.lab-btn.perigo { color: var(--lab-ruim); box-shadow: inset 0 -4px 0 rgba(156, 58, 30, .14), 0 3px 0 var(--lab-ruim), 0 5px 5px -1px rgba(23, 32, 46, .3); }
+.lab-btn[aria-pressed="true"] { background: var(--lab-papel-mar); color: var(--creme); box-shadow: inset 0 3px 4px rgba(0, 0, 0, .35), 0 1px 0 #0f1d31; transform: translateY(2px); }
+.lab-btn[aria-pressed="true"]::before { content: ""; width: 9px; height: 5px; margin: -3px 2px 0 0; border-left: 2.5px solid var(--amarelo); border-bottom: 2.5px solid var(--amarelo); transform: rotate(-45deg); }
+.lab-btn[disabled] { opacity: .55; cursor: not-allowed; box-shadow: 0 1px 0 var(--kraft-esc); }
+.lab-btn.mini { padding: 0 12px; font-size: .92rem; }
+.lab-seg { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- fichas de papel (escolher tocando), carimbos de resposta e números ---------- */
+.lab-escolha, .lab-contador, .lab-alavanca { min-width: 0; margin: 0; }
+.lab-escolha-rot, .lab-campo label { display: block; margin: 0 0 6px; font: 700 .92rem/1.3 var(--sans); color: var(--marinho); }
+.lab-fichas { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+/* a ficha: etiqueta de papel com o furo do barbante; marcada, vira papel amarelo com o alfinete azul */
+.lab-ficha { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 6px 14px 6px 28px; border: 0; cursor: pointer; text-align: left;
+  font: 700 .95rem/1.2 var(--sans); color: var(--marinho); background: var(--lab-papel); box-shadow: 0 2px 0 var(--kraft-esc), 0 3px 5px rgba(23, 32, 46, .22);
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); filter: none; }
+.lab-ficha::before { content: ""; position: absolute; left: 11px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: #8f6c49; box-shadow: inset 1px 1px 1px rgba(0, 0, 0, .45); }
+.lab-ficha:hover { background: var(--papel-creme), #fbf6e8; }
+.lab-ficha.on { background: var(--lab-papel-am); color: #1b2a40; }
+.lab-ficha.on::before { width: 14px; height: 14px; left: 8px; margin-top: -7px; background: radial-gradient(circle at 35% 30%, #6d8fb8, var(--marinho) 70%); box-shadow: 0 1px 1px rgba(0, 0, 0, .45); }
+.lab-ficha small, .lab-carimbo small { font: 700 .8rem var(--sans); color: var(--lab-txt); }
+.lab-ficha.on small { color: #1b2a40; }
+.lab-ficha-tx { overflow-wrap: break-word; }
+/* o carimbo: tinta azul-marinho de borda dupla. Solto, é o carimbo em cima da mesa; escolhido, fica carimbado no papel (amarelo) */
+.lab-escolha-carimbo .lab-fichas { gap: 10px 12px; }
+.lab-carimbo { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; min-width: 64px; padding: 6px 12px; cursor: pointer;
+  border: 2px solid var(--marinho); outline: 1px solid var(--marinho); outline-offset: -6px; border-radius: 4px; background: var(--lab-papel); color: var(--marinho);
+  font: 800 .88rem/1.15 var(--titulo); letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 3px 0 var(--kraft-esc), 0 4px 6px rgba(23, 32, 46, .25); }
+.lab-carimbo:nth-child(odd) { transform: rotate(-1.5deg); } .lab-carimbo:nth-child(even) { transform: rotate(1.2deg); }
+.lab-carimbo:hover { background: var(--papel-creme), #fbf6e8; }
+.lab-carimbo small { letter-spacing: 0; text-transform: none; }
+.lab-carimbo.on { background: var(--lab-papel-am); color: #1b2a40; border-width: 3px; box-shadow: 0 1px 0 var(--kraft-esc), inset 0 0 0 2px rgba(30, 53, 83, .25); transform: rotate(-3deg) translateY(2px); }
+.lab-carimbo.on::after { content: ""; position: absolute; right: -9px; top: -9px; width: 22px; height: 22px; border-radius: 50%; background: var(--lab-papel-mar);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .4); -webkit-mask: none; }
+.lab-carimbo.on::before { content: ""; position: absolute; z-index: 1; right: -2px; top: -3px; width: 8px; height: 4px; border-left: 2.5px solid var(--amarelo); border-bottom: 2.5px solid var(--amarelo); transform: rotate(-45deg); }
+.lab-carimbo:focus-visible, .lab-ficha:focus-visible, .lab-numero:focus-visible { outline: 3px solid var(--marinho); outline-offset: 3px; }
+.lab-ficha:focus-visible { clip-path: none; }
+/* os números 1 a 5 (matriz) e os números da equipe (EAP): fichas redondas de papelão */
+.lab-numero { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 50%; cursor: pointer;
+  font: 800 1.05rem var(--titulo); color: var(--marinho); background: var(--lab-papel); box-shadow: inset 0 0 0 2px rgba(30, 53, 83, .35), 0 3px 0 var(--kraft-esc), 0 4px 5px rgba(23, 32, 46, .22); }
+.lab-numero.on { background: var(--lab-papel-mar); color: var(--amarelo); box-shadow: 0 1px 0 #0f1d31, inset 0 2px 3px rgba(0, 0, 0, .4); transform: translateY(2px); }
+.lab-escolha-numero .lab-fichas { gap: 8px; }
+
+/* contador: − e + de papelão com o número numa janelinha de papel */
+.lab-contador-in { display: inline-flex; align-items: center; gap: 8px; }
+.lab-mm { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 3px 5px 2px 4px; cursor: pointer;
+  font: 800 1.35rem/1 var(--titulo); color: var(--marinho); background: var(--lab-papel); box-shadow: var(--lab-espessura); }
+.lab-mm:active:not([disabled]) { transform: translateY(3px); box-shadow: 0 1px 0 var(--kraft-esc); }
+.lab-mm[disabled] { opacity: .45; cursor: not-allowed; box-shadow: 0 1px 0 var(--kraft-esc); }
+.lab-contador-v { min-width: 5.2em; flex: 0 1 auto; min-height: 44px; display: inline-grid; place-items: center; padding: 0 10px; font: 800 1.05rem/1.1 var(--titulo); color: var(--marinho); text-align: center;
+  background: var(--papel-creme), #fbf6e8; box-shadow: inset 0 2px 3px rgba(23, 32, 46, .28); border-radius: 2px; font-variant-numeric: tabular-nums; }
+.lab-contador-v.sem-valor { color: var(--lab-txt); font-weight: 700; }
+
+/* alavanca: um trilho cavado no papelão e o puxador azul-marinho */
+.lab-alavancas { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.lab-alavanca { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--canto); background: var(--lab-papel); box-shadow: var(--sombra-baixa); }
+.lab-alavanca .lab-escolha-rot { margin: 0; }
+.lab-alavanca-v { font: 800 1.2rem var(--titulo); color: var(--marinho); font-variant-numeric: tabular-nums; }
+.lab-alavanca-v.sem-valor { font: 700 .95rem var(--sans); color: var(--lab-txt); }
+.lab-alavanca-linha { display: flex; align-items: center; gap: 10px; }
+.lab-alavanca input[type=range] { flex: 1; min-width: 0; height: 44px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.lab-alavanca input[type=range]::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--papelao), var(--kraft); box-shadow: inset 0 2px 3px rgba(23, 32, 46, .45); }
+.lab-alavanca input[type=range]::-moz-range-track { height: 12px; border-radius: 6px; background: var(--papelao), var(--kraft); box-shadow: inset 0 2px 3px rgba(23, 32, 46, .45); }
+.lab-alavanca input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 36px; margin-top: -12px; border-radius: 4px; background: var(--lab-papel-mar); box-shadow: 0 3px 0 #0f1d31, 0 5px 6px rgba(23, 32, 46, .35), inset 0 0 0 3px rgba(239, 180, 47, .9); }
+.lab-alavanca input[type=range]::-moz-range-thumb { width: 30px; height: 36px; border: 0; border-radius: 4px; background: var(--marinho); box-shadow: 0 3px 0 #0f1d31, inset 0 0 0 3px rgba(239, 180, 47, .9); }
+
+/* campo de conta (valor agregado) e bilhete escrito (gatilho): papel com o vinco por dentro */
+.lab-campo { display: grid; gap: 2px; margin: 0; min-width: 0; }
+.lab-num-linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lab-aparelho input[type=text] { min-height: 44px; padding: 6px 12px; border: 0; border-radius: 2px; background: var(--papel-creme), #fbf6e8; box-shadow: inset 0 2px 3px rgba(23, 32, 46, .3), inset 0 -2px 0 rgba(30, 53, 83, .5);
+  color: var(--marinho); font: 700 1.05rem var(--sans); width: 100%; max-width: 100%; }
+.lab-aparelho .lab-num-in.curto { width: 6.5em; } .lab-aparelho .lab-num-in.medio { width: 9.5em; } .lab-aparelho .lab-num-in.longo { width: min(22em, 100%); flex: 1 1 10em; }
+.lab-sufixo { font-weight: 700; }
+.lab-bilhete { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.lab-bilhete .lab-escolha-rot { margin: 0; flex: 1 1 100%; }
+.lab-bilhete-tx { font: italic 700 1rem var(--sans); color: var(--tinta); }
+.lab-linha-campos { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; margin-top: 8px; }
+.lab-ordem { display: inline-flex; gap: 8px; flex: none; }
+.lab-gaveta { padding: 0 14px; border-radius: var(--canto); background: var(--lab-papel); box-shadow: var(--sombra-baixa); }
+.lab-gaveta > summary { min-height: 48px; display: flex; align-items: center; gap: 8px; font: 800 1rem var(--titulo); color: var(--marinho); cursor: pointer; list-style: none; }
+.lab-gaveta > summary::-webkit-details-marker { display: none; }
+.lab-gaveta > summary::after { content: ""; width: 8px; height: 8px; margin-left: auto; border-right: 2.5px solid var(--marinho); border-bottom: 2.5px solid var(--marinho); transform: rotate(45deg); }
+.lab-gaveta[open] > summary::after { transform: rotate(-135deg); }
+.lab-gaveta[open] { padding-bottom: 14px; }
+
+/* sanfona: a linha do registro é um cartão; o cabeçalho abre e fecha; o resumo vai em selinhos */
+.lab-sanfona { padding: 0; }
+.lab-sanfona-cab { display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 6px 10px; align-items: center; width: 100%; min-height: 52px; padding: 14px 14px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: inherit; }
+.lab-sanfona-tit { grid-column: 1; font-weight: 700; line-height: 1.3; overflow-wrap: break-word; }
+.lab-sanfona-resumo { grid-column: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+.lab-sanfona-seta { grid-column: 2; grid-row: 1 / span 2; width: 10px; height: 10px; border-right: 2.5px solid var(--marinho); border-bottom: 2.5px solid var(--marinho); transform: rotate(45deg); justify-self: center; }
+.lab-sanfona.aberta .lab-sanfona-seta { transform: rotate(-135deg); }
+.lab-sanfona.aberta { box-shadow: var(--sombra); }
+.lab-sanfona-cab:hover .lab-sanfona-tit { text-decoration: underline; text-decoration-color: var(--amarelo); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.lab-sanfona-corpo { display: grid; gap: 14px; padding: 0 14px 16px; border-top: 2px dashed rgba(30, 53, 83, .28); padding-top: 12px; margin: 0 4px; }
+.lab-sanfona-corpo > .lab-ajuda:first-child { margin-top: 0; }
+/* rodada 8, item 4: controles que ficam à vista com a linha fechada (▲ ▼ das etapas), ao lado do cabeçalho */
+.lab-sanfona.com-lado { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.lab-sanfona.com-lado > .lab-sanfona-cab { grid-column: 1; grid-row: 1; }
+.lab-sanfona.com-lado > .lab-sanfona-lado { grid-column: 2; grid-row: 1; align-self: center; padding: 16px 12px 8px 0; }
+.lab-sanfona.com-lado > .lab-sanfona-corpo { grid-column: 1 / -1; }
+.lab-sanfona.com-lado .lab-sanfona-cab { padding-right: 6px; }
+.lab-selo { display: inline-block; padding: 2px 8px; font: 700 .8rem/1.4 var(--sans); color: var(--marinho); background: rgba(79, 127, 174, .16); border-radius: 1px; }
+.lab-selo.on { background: var(--marinho); color: var(--creme); }
+.lab-selo.carimbado { background: var(--lab-papel-am); color: #1b2a40; box-shadow: inset 0 0 0 1.5px var(--marinho); text-transform: uppercase; letter-spacing: .05em; font-family: var(--titulo); }
+.lab-selo.ruim, .lab-selo.z-alta { background: var(--lab-ruim-cl); color: var(--lab-ruim); }
+.lab-selo.z-media { background: var(--lab-am-cl); color: #5a3d00; }
+.lab-selo.z-baixa { background: var(--lab-bom-cl); color: var(--lab-azul-esc); }
+
+/* ---------- painel de números: bilhete creme alfinetado, com cada número em destaque ---------- */
+.lab-numeros { position: relative; padding: 18px 16px 14px; border-radius: var(--canto); background: var(--lab-papel); box-shadow: var(--sombra-baixa); }
+.lab-numeros::before { content: ""; position: absolute; left: 22px; top: -12px; width: 30px; height: 30px; background: url(../img/alfinete.webp) center / 30px no-repeat; filter: drop-shadow(2px 2px 1px rgba(23, 32, 46, .35)); }
+.lab-numeros dl { margin: 0; display: grid; gap: 12px 16px; grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr)); }
+.lab-num { min-width: 0; border-top: 2px dashed rgba(30, 53, 83, .3); padding-top: 6px; }
+.lab-num dt { font-size: .88rem; color: var(--lab-txt); line-height: 1.3; overflow-wrap: anywhere; }
+.lab-num dd { margin: 2px 0 0; font: 800 1.15rem/1.25 var(--titulo); color: var(--marinho); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.lab-num.forte dd { font-size: 1.32rem; }
+.lab-num.forte { border-top: 4px solid var(--amarelo); }
+.lab-num.ruim dd { color: var(--lab-ruim); }
+.lab-num.bom dd { color: var(--lab-bom); }
+.lab-num.atencao dd { color: #6e4800; }
+.lab-num.largo { grid-column: 1 / -1; }
+
+/* ---------- gráficos na carta náutica, numa moldura de papelão ---------- */
+.lab-fig { margin: 0; min-width: 0; }
+.lab-carta { position: relative; padding: 10px; border-radius: 2px; color: var(--marinho); overflow: hidden; background: var(--lab-carta-fundo);
+  box-shadow: 0 0 0 6px var(--kraft), 0 0 0 7px rgba(58, 42, 31, .35), var(--sombra-baixa); margin: 7px; }
+.lab-svg { display: block; width: 100%; height: auto; max-height: 360px; overflow: visible; }
+.lab-svg .eixo-grade { stroke: rgba(30, 53, 83, .22); stroke-width: 1; }
+.lab-svg .eixo-tx { fill: var(--marinho); font: 700 12px var(--sans); }
+.lab-svg .eixo-tx.alerta, .lab-svg .eixo-tx.espec { fill: var(--lab-ruim); }
+.lab-svg .eixo-tx.lim { fill: var(--marinho); font-weight: 800; }
+.lab-legenda { list-style: none; margin: 8px 0 0; padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .9rem; color: var(--marinho); background: var(--lab-papel); border-radius: 1px; box-shadow: var(--sombra-baixa); }
+.lab-legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.lab-legenda i { display: inline-block; width: 22px; height: 12px; border: 1.5px solid var(--marinho); border-radius: 1px; }
+.lab-tab-alt { margin-top: 8px; font-size: .92rem; }
+.lab-tab-alt > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-weight: 700; cursor: pointer; color: var(--marinho); background: var(--lab-papel); border-radius: 1px; box-shadow: var(--sombra-baixa); }
+.lab-tab-rolagem { max-width: 100%; overflow-x: auto; margin-top: 8px; background: var(--lab-papel); border-radius: 2px; box-shadow: var(--sombra-baixa); }
+.lab-tab-rolagem table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.lab-tab-rolagem th, .lab-tab-rolagem td { padding: 6px 8px; border-bottom: 1px solid rgba(30, 53, 83, .18); text-align: left; white-space: nowrap; color: var(--tinta); }
+.lab-tab-rolagem thead th { background: rgba(79, 127, 174, .18); color: var(--marinho); }
+
+/* ---------- quadro (escopo, Kanban, partes interessadas) ---------- */
+.qd-colunas { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); align-items: start; }
+.qd-col { min-width: 0; padding: 12px 10px; border-radius: 2px; background: rgba(246, 239, 220, .55); box-shadow: inset 0 0 0 2px rgba(58, 42, 31, .35), inset 0 3px 8px rgba(58, 42, 31, .2); display: grid; gap: 10px; align-content: start; }
+.qd-col.trabalho { background: rgba(211, 225, 238, .6); }
+.qd-col-tit { display: inline-block; justify-self: start; margin: 0; padding: 3px 10px; font: 800 1rem/1.25 var(--titulo); color: #1b2a40; background: var(--lab-papel-am); box-shadow: var(--sombra-baixa); transform: rotate(-.8deg); }
+.qd-col-cab { display: grid; gap: 6px; }
+.qd-wip { margin: 0; font-size: .88rem; font-weight: 700; color: var(--marinho); }
+.qd-wip.cheio { color: var(--lab-ruim); }
+.qd-lista { list-style: none; margin: 0; padding: 8px 0 0; display: grid; gap: 16px; }
+.qd-vazio { list-style: none; padding: 8px 4px; font-size: .92rem; font-style: italic; color: var(--tinta); }
+.qd-cartao { padding: 0; }
+.qd-cartao.pego { background: var(--lab-papel-am); transform: rotate(0deg) translateY(-3px); box-shadow: var(--sombra), 0 0 0 3px var(--marinho); }
+.qd-cartao.classe-expresso { box-shadow: inset 6px 0 0 var(--lab-ruim), var(--sombra-baixa); }
+.qd-pegar { display: grid; gap: 4px; width: 100%; min-height: 48px; padding: 14px 12px 10px; border: 0; background: none; color: inherit; font: 700 .95rem/1.3 var(--sans); text-align: left; cursor: pointer; border-radius: inherit; }
+.qd-pegar[disabled] { cursor: default; }
+.qd-detalhe, .qd-resta, .qd-idade { font-size: .86rem; font-weight: 400; color: var(--lab-txt); }
+.qd-selo { justify-self: start; padding: 1px 8px; background: var(--lab-ruim); color: #fff; font-size: .8rem; font-weight: 700; border-radius: 1px; }
+.qd-por { width: 100%; }
+.qd-pego-li { list-style: none; margin-top: -8px; }
+.qd-pego-barra { display: grid; gap: 10px; padding: 12px; border-radius: var(--canto); background: var(--papel-creme), var(--lab-bom-cl); background-blend-mode: multiply; box-shadow: var(--sombra-baixa); }
+.qd-pego-barra .lab-fichas { gap: 8px; }
+.qd-pego-barra > .lab-btn { justify-self: start; }
+.qd-kanban { display: grid; gap: 16px; }
+.qd-col.bandeja .qd-lista { grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr)); gap: 16px 14px; }
+.qd-col.bandeja.monte { background: rgba(246, 239, 220, .4); }
+.qd-col.bandeja.monte .qd-pego-li { grid-column: 1 / -1; margin-top: 0; }
+.qd-col.bandeja.entregue { background: rgba(211, 225, 238, .55); }
+.qd-col.entregue .qd-cartao::before { display: none; }
+.qd-col.entregue .qd-pegar { min-height: 44px; padding: 8px; font-size: .9rem; }
+.qd-grade-moldura { display: grid; gap: 16px; }
+.qd-monte .qd-col { background: rgba(246, 239, 220, .5); }
+.qd-monte .qd-lista { grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); }
+.qd-grade { display: grid; grid-template-columns: 32px minmax(0, 1fr); grid-template-rows: auto auto; gap: 6px; }
+.qd-eixo-y, .qd-eixo-x { margin: 0; font-weight: 800; font-family: var(--titulo); color: var(--marinho); }
+.qd-eixo-y { grid-row: 1; grid-column: 1; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; align-self: center; padding: 8px 2px; background: var(--lab-papel); box-shadow: var(--sombra-baixa); }
+.qd-eixo-x { grid-row: 2; grid-column: 2; justify-self: center; padding: 2px 10px; background: var(--lab-papel); box-shadow: var(--sombra-baixa); }
+.qd-quadrantes { grid-row: 1; grid-column: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; background: var(--lab-carta-fundo); box-shadow: 0 0 0 5px var(--kraft), 0 0 0 6px rgba(58, 42, 31, .35); }
+.qd-quadrantes .qd-col { border-radius: 0; background: none; box-shadow: none; min-height: 150px; }
+.qd-quadrantes .qd-col:nth-child(1), .qd-quadrantes .qd-col:nth-child(2) { border-bottom: 2px dashed rgba(30, 53, 83, .5); }
+.qd-quadrantes .qd-col:nth-child(odd) { border-right: 2px dashed rgba(30, 53, 83, .5); }
+.qd-quadrantes .q-alto-alto { background: rgba(239, 180, 47, .2); }
+.qd-mudancas { list-style: none; margin: 0; padding: 10px 0 0; display: grid; gap: 18px; }
+.qd-mudanca { display: grid; gap: 10px; }
+.qd-impacto { margin: 0; padding: 8px 10px; background: var(--papel-amarelo), var(--lab-am-cl); border-radius: 1px; color: var(--tinta); }
+.qd-sim { display: grid; gap: 14px; }
+.cfd-faixa { stroke: var(--marinho); stroke-width: .8; }
+.cfd-faixa.f0, .cfd-cor.f0 { fill: #1e3553; background: #1e3553; }
+.cfd-faixa.f1, .cfd-cor.f1 { fill: #4f7fae; background: #4f7fae; }
+.cfd-faixa.f2, .cfd-cor.f2 { fill: #efb42f; background: #efb42f; }
+.cfd-faixa.f3, .cfd-cor.f3 { fill: #c49a66; background: #c49a66; }
+.cfd-faixa.f4, .cfd-cor.f4 { fill: #9bbbd8; background: #9bbbd8; }
+.cfd-faixa.f5, .cfd-cor.f5 { fill: #8f6c49; background: #8f6c49; }
+
+/* ---------- EAP: a árvore pendurada por barbante ---------- */
+.eap-mesa { display: grid; gap: 18px; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
+.eap-arvore { min-width: 0; padding: 14px 12px; border-radius: 2px; background: var(--lab-carta-fundo); box-shadow: 0 0 0 5px var(--kraft), 0 0 0 6px rgba(58, 42, 31, .35); margin: 6px; }
+.eap-raiz > .lab-cartao { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--lab-papel-am); }
+.eap-ramo { list-style: none; margin: 0 0 0 12px; padding: 4px 0 0 22px; border-left: 3px solid #c7ad80; display: grid; gap: 14px; }
+.eap-ramo > li { position: relative; padding-top: 12px; }
+.eap-ramo > li::before { content: ""; position: absolute; left: -22px; top: 34px; width: 20px; height: 3px; background: var(--barbante); }
+.eap-no { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 8px 10px; }
+.eap-no.pego, .eap-solta.pego { background: var(--lab-papel-am); box-shadow: var(--sombra), 0 0 0 3px var(--marinho); }
+.eap-pegar { min-height: 44px; flex: 1 1 10em; padding: 6px 4px; border: 0; background: none; color: inherit; font: 700 1rem var(--sans); text-align: left; cursor: pointer; }
+.eap-pert { font-size: .88rem; color: var(--lab-txt); }
+.eap-monte { list-style: none; margin: 0; padding: 10px 0 0; display: grid; gap: 16px; }
+.eap-solta { padding: 4px 8px; }
+.eap-est { list-style: none; margin: 0; padding: 10px 0 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.eap-est-nome { margin: 0; font: 800 1.02rem var(--titulo); }
+.eap-est-campos { display: grid; gap: 10px; margin-top: 10px; }
+.eap-est-campos .lab-escolha { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); align-items: center; gap: 8px; }
+.eap-est-campos .lab-escolha-rot { margin: 0; }
+.eap-est-res { margin: 8px 0 0; font-weight: 700; font-size: .92rem; }
+
+/* ---------- rede (Gantt) ---------- */
+.gantt .lab-carta { padding: 10px 12px 12px; }
+.gantt-regua { position: relative; margin: 0 0 6px calc(36% + 12px); font: 700 .82rem/1 var(--sans); }
+.gantt-marcas, .gantt-prazo-linha { position: relative; height: 20px; }
+.gantt-prazo-linha { height: 24px; margin-top: 2px; }
+.gantt-marcas span { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; color: var(--marinho); }
+.gantt-marcas span.zero { transform: none; }
+.gantt-marcas span.fim { transform: translateX(-100%); }
+.gantt-prazo-linha .prazo { position: absolute; top: 0; padding: 4px 8px 4px 10px; white-space: nowrap; color: #fff; background: var(--lab-ruim); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 50%, 100% 100%, 0 100%); border-left: 2px solid var(--lab-ruim); }
+.gantt-prazo-linha .prazo.a-esquerda { transform: translateX(-100%); padding: 4px 10px 4px 8px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 6px 50%); }
+.gantt-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.gantt-linha { display: grid; grid-template-columns: 36% minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 6px 0; border-bottom: 1px dashed rgba(30, 53, 83, .28); }
+.gantt-rot { display: grid; min-width: 0; line-height: 1.25; }
+.gantt-nome { font-weight: 700; font-size: .95rem; overflow-wrap: anywhere; color: var(--marinho); }
+.gantt-id { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-right: 6px; padding: 0 4px; border-radius: 1px; background: var(--marinho); color: var(--creme); font-size: .8rem; }
+.gantt-linha.critica .gantt-id { background: var(--lab-ruim); }
+.gantt-info { font-size: .84rem; color: var(--tinta); }
+.gantt-acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.gantt-acoes:empty { display: none; }
+.leg-critica { background: var(--lab-ruim); }
+.leg-folga { background: rgba(79, 127, 174, .22); border-style: dashed !important; }
+.leg-prazo { border: 0 !important; border-top: 3px dashed var(--lab-ruim) !important; height: 0 !important; }
+.rede-deps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rede-deps li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; padding: 6px 0; border-bottom: 1px dashed rgba(30, 53, 83, .3); }
+.rede-deps li > span:first-child { font-weight: 700; overflow-wrap: anywhere; }
+.rede-deps li > .rede-par { grid-column: 1 / -1; }
+.rede-deps li > .lab-btn + .lab-btn { grid-column: 2; }
+.rede-deps small { font-weight: 400; color: var(--lab-txt); }
+.rede-par { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; padding: 10px; background: var(--papel-amarelo), var(--lab-am-cl); border-radius: 1px; }
+.rede-risco { margin: 6px 0; font-size: .95rem; }
+.rede-opcao, .rede-evento { display: grid; gap: 8px; align-content: start; }
+
+/* ---------- recursos ---------- */
+.rec-mesa { display: grid; gap: 18px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+.rec-pessoas { display: grid; gap: 20px; padding-top: 8px; }
+.rec-pessoa h3 { margin: 0 0 2px; font: 800 1.02rem/1.3 var(--titulo); }
+.rec-pessoa h3 small { font: 400 .9rem var(--sans); color: var(--lab-txt); }
+.rec-pessoa.sobre { box-shadow: inset 0 0 0 3px var(--lab-ruim), var(--sombra-baixa); }
+.rec-pessoa .lab-carta { margin-top: 10px; padding: 6px; }
+.rec-barra { fill: var(--azul); }
+.rec-barra.sobre { fill: var(--lab-ruim); }
+.rec-cap { stroke: var(--amarelo); stroke-width: 3; }
+.rec-ausente { fill: rgba(156, 58, 30, .15); }
+.rec-tarefas { margin: 6px 0 0; font-size: .92rem; font-weight: 700; }
+.rec-lista { list-style: none; margin: 0; padding: 10px 0 0; display: grid; gap: 16px; }
+.rec-tarefa.alerta { box-shadow: inset 5px 0 0 var(--lab-ruim), var(--sombra-baixa); }
+.rec-datas { margin: 4px 0 0; font-size: .92rem; }
+
+/* ---------- riscos ---------- */
+.rk-mesa { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.rk-fig { padding: 12px; border-radius: var(--canto); background: var(--lab-papel); box-shadow: var(--sombra-baixa); }
+.rk-fig > figcaption { box-shadow: none; padding: 0; background: none; transform: none; }
+.rk-matriz-moldura { display: grid; grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 4px; }
+.rk-eixo-y { grid-row: 1; grid-column: 1; margin: 0; writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 700; text-align: center; align-self: center; }
+.rk-matriz { grid-row: 1; grid-column: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 3px; background: var(--kraft); box-shadow: inset 0 0 0 1px rgba(58, 42, 31, .4); }
+.rk-num-x { grid-row: 2; grid-column: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); text-align: center; font-weight: 700; font-size: .88rem; }
+.rk-eixo-x { grid-row: 3; grid-column: 2; margin: 0; text-align: center; font-weight: 700; }
+.rk-casa { position: relative; aspect-ratio: 1; min-height: 40px; padding: 3px; display: flex; flex-wrap: wrap; align-content: flex-end; gap: 2px; border-radius: 1px; }
+.rk-casa.z-baixa { background: var(--papel-creme), var(--lab-bom-cl); background-blend-mode: multiply; }
+.rk-casa.z-media { background: var(--papel-amarelo), var(--lab-am-cl); }
+.rk-casa.z-alta { background: var(--papel-creme), #e9c2ad; background-blend-mode: multiply; }
+
+/* os itens são alfinetes de cabeça redonda espetados na casa */
+.rk-alfinete { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font: 800 .75rem var(--sans);
+  background: radial-gradient(circle at 35% 30%, #c86a4b, var(--lab-ruim) 60%); box-shadow: 1px 2px 0 rgba(23, 32, 46, .45); }
+.rk-alfinete.t-oportunidade { background: radial-gradient(circle at 35% 30%, #7aa3cc, var(--lab-azul-esc) 60%); }
+.rk-alfinete.t-problema { background: radial-gradient(circle at 35% 30%, #4a6a91, var(--marinho) 60%); }
+.rk-itens { list-style: none; margin: 0; padding: 10px 0 0; display: grid; gap: 16px; }
+.rk-n { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: var(--lab-ruim); color: #fff; font-size: .8rem; vertical-align: 1px; }
+.rk-item.t-oportunidade .rk-n { background: var(--lab-azul-esc); }
+.rk-item.t-problema .rk-n { background: var(--marinho); }
+.rk-avaliar { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.rk-res { margin: 0; font-weight: 700; font-size: .92rem; }
+.rk-res:empty { display: none; }
+
+/* ---------- processo ---------- */
+.bp-fig .lab-carta { padding: 6px; }
+.bp-fig .lab-svg { max-height: none; max-width: 660px; margin: 0 auto; }
+.bp-raia.r0 { fill: rgba(248, 242, 226, .7); stroke: var(--marinho); stroke-width: 1; }
+.bp-raia.r1 { fill: rgba(239, 180, 47, .14); stroke: var(--marinho); stroke-width: 1; }
+.bp-raia-tx { fill: var(--marinho); font-weight: 800; font-family: var(--sans); }
+.bp-tarefa { fill: #f8f2e2; stroke: var(--marinho); stroke-width: 2; filter: drop-shadow(1px 2px 0 rgba(23, 32, 46, .3)); }
+.bp-tarefa.paralela { stroke-dasharray: 5 3; }
+.bp-evento { fill: #f8f2e2; stroke: var(--marinho); stroke-width: 2; }
+.bp-evento.evento_fim { stroke-width: 4.5; }
+.bp-evento.evento_intermediario { stroke-width: 2; stroke-dasharray: 3 2; }
+.bp-gateway { fill: var(--amarelo); stroke: var(--marinho); stroke-width: 2; }
+.bp-sinal { fill: var(--marinho); font: 800 16px var(--sans); }
+.bp-tx { fill: var(--marinho); font-weight: 700; font-family: var(--sans); }
+.bp-seta { fill: none; stroke: var(--marinho); stroke-width: 1.8; }
+.bp-seta.passagem { stroke: var(--lab-ruim); stroke-width: 2.4; stroke-dasharray: 6 3; }
+.bp-ponta { fill: var(--marinho); }
+.leg-passagem { border: 0 !important; border-top: 3px dashed var(--lab-ruim) !important; height: 0 !important; }
+.vsm-espera, .leg-espera { fill: var(--amarelo); background: var(--amarelo); stroke: var(--marinho); stroke-width: .8; }
+.vsm-trabalho, .leg-trabalho { fill: var(--azul); background: var(--azul); }
+.vsm-lote, .leg-lote { fill: var(--lab-ruim); background: var(--lab-ruim); opacity: .75; }
+.bp-lista { list-style: none; margin: 0; padding: 10px 0 0; display: grid; gap: 14px; }
+.bp-n { display: inline-grid; place-items: center; min-width: 26px; height: 26px; margin-right: 8px; padding: 0 4px; border-radius: 50%; background: var(--marinho); color: var(--creme); font-size: .85rem; vertical-align: 1px; }
+.bp-item.fora { background: var(--papel-creme), #e6dcc4; }
+.bp-item.fora .lab-sanfona-tit { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(156, 58, 30, .7); color: #4f4a42; }
+.bp-item.fora .bp-n { background: #7c7468; }
+.bp-ordem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.bp-ordem .lab-escolha-rot { margin: 0; }
+.lab-selo.c-desperdicio { background: var(--lab-ruim-cl); color: var(--lab-ruim); box-shadow: inset 0 0 0 1.5px var(--lab-ruim); }
+.bp-lote { max-width: 420px; }
+
+/* ---------- controle ---------- */
+.ctl-base { fill: rgba(239, 180, 47, .22); stroke: none; }
+.ctl-linha { fill: none; stroke: var(--marinho); stroke-width: 2; }
+.ctl-ponto { fill: #f8f2e2; stroke: var(--marinho); stroke-width: 2; }
+.ctl-marcado { stroke: var(--lab-ruim); stroke-width: 3.5; stroke-linecap: round; }
+.ctl-centro { stroke: var(--azul); stroke-width: 2; }
+.ctl-limite { fill: none; stroke: var(--marinho); stroke-width: 2; stroke-dasharray: 7 4; }
+.ctl-espec { stroke: var(--lab-ruim); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; }
+.leg-base { background: rgba(239, 180, 47, .45); }
+.leg-limite { border: 0 !important; border-top: 3px dashed var(--marinho) !important; height: 0 !important; }
+.leg-espec { border: 0 !important; border-top: 3px dotted var(--lab-ruim) !important; height: 0 !important; }
+.leg-marcado { border-color: var(--lab-ruim) !important; background: linear-gradient(45deg, transparent 42%, var(--lab-ruim) 42% 58%, transparent 58%); }
+.ctl-pontos { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; padding-top: 4px; }
+.lab-btn.ctl-pt { flex-direction: column; gap: 0; padding: 4px 6px; line-height: 1.05; white-space: nowrap; }
+.ctl-pt small { font: 400 .82rem var(--sans); }
+.lab-btn.ctl-pt[aria-pressed="true"] { background: var(--papel-creme), var(--lab-ruim-cl); background-blend-mode: multiply; color: var(--lab-ruim); box-shadow: inset 0 0 0 2px var(--lab-ruim); transform: none; }
+.lab-btn.ctl-pt[aria-pressed="true"]::before { content: none; }
+.ctl-pt[aria-pressed="true"] b::after { content: " ✕"; }
+.par-barra { fill: var(--azul); stroke: var(--marinho); }
+.par-barra.vital { fill: var(--amarelo); }
+.par-acum { fill: none; stroke: var(--lab-ruim); stroke-width: 2.2; }
+.par-ponto { fill: #f8f2e2; stroke: var(--lab-ruim); stroke-width: 2; }
+.par-80 { stroke: var(--lab-ruim); stroke-dasharray: 3 3; }
+.par-lista { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 16px; }
+.par-lista > li { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.par-lista > li .qd-texto { flex: 1 1 10em; }
+.par-lista > li.vital { background: var(--lab-papel-am); }
+
+/* ---------- linha ---------- */
+.lin-cap { fill: var(--azul); stroke: var(--marinho); }
+.lin-perda { fill: rgba(156, 58, 30, .16); stroke: var(--lab-ruim); stroke-dasharray: 3 2; }
+.lin-demanda { stroke: var(--amarelo); stroke-width: 4; }
+.lab-svg .eixo-tx.demanda { fill: var(--marinho); font-weight: 800; }
+.lab-svg .eixo-tx.nome { font-weight: 800; }
+.lin-ritmo { stroke: var(--marinho); stroke-width: 3; stroke-dasharray: 6 3; }
+.leg-cap { background: var(--azul); }
+.leg-perda { background: rgba(156, 58, 30, .16); border-style: dashed !important; }
+.leg-demanda { background: var(--amarelo); }
+.leg-ritmo { border: 0 !important; border-top: 3px dashed var(--marinho) !important; height: 0 !important; }
+.lin-estacoes { list-style: none; margin: 0; padding: 10px 0 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); }
+.lin-estacao { display: grid; gap: 8px; align-content: start; }
+.lin-estacao.marcada { background: var(--lab-papel-am); box-shadow: var(--sombra), 0 0 0 3px var(--marinho); }
+.lin-estacao.mercado { background: var(--papel-creme), var(--lab-bom-cl); background-blend-mode: multiply; }
+.lin-melhorias { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
+.lin-melhorias li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px dashed rgba(30, 53, 83, .35); }
+.lin-melhorias small { color: var(--lab-txt); }
+.lab-linha-campos > .lab-cartao { flex: 1 1 260px; display: grid; gap: 8px; }
+.sim-ideal { stroke: var(--marinho); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.sim-real { fill: none; stroke: var(--azul); stroke-width: 3; }
+.sim-parada { fill: var(--lab-ruim); }
+.leg-real { background: var(--azul); } .leg-ideal { border: 0 !important; border-top: 2px dashed var(--marinho) !important; height: 0 !important; } .leg-parada { background: var(--lab-ruim); height: 5px !important; }
+
+/* ---------- fila ---------- */
+.fila-topo { display: grid; gap: 14px; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.fila-contador { padding: 12px 14px; border-radius: var(--canto); background: var(--lab-papel); box-shadow: var(--sombra-baixa); }
+.fila-contador .lab-contador-v { min-width: 8.5em; font-size: 1.2rem; }
+.fila-desenho { padding: 6px; }
+.fila-balcao { fill: #8f6c49; stroke: var(--marinho); stroke-width: 2; }
+.fila-atendente { fill: var(--amarelo); stroke: var(--marinho); stroke-width: 2; }
+.fila-pessoa { fill: var(--azul); stroke: var(--marinho); stroke-width: 1; }
+.fila-curva { fill: none; stroke: var(--marinho); stroke-width: 2.5; }
+.fila-agora { fill: var(--amarelo); stroke: var(--marinho); stroke-width: 2.5; }
+.fila-barra { fill: var(--azul); }
+.lab-prancha > .lab-ajuda.fila-supoe { display: block; }
+
+/* ---------- painel ---------- */
+.pn-campos { list-style: none; margin: 0; padding: 12px 0 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+.pn-campo.ok { background: var(--papel-creme), var(--lab-bom-cl); background-blend-mode: multiply; }
+.pn-campo.nao { box-shadow: inset 5px 0 0 var(--lab-ruim), var(--sombra-baixa); }
+.pn-vp { fill: none; stroke: var(--marinho); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.pn-va { fill: none; stroke: var(--azul); stroke-width: 3; }
+.pn-cr { fill: none; stroke: var(--lab-ruim); stroke-width: 3; }
+.pn-ont { stroke: var(--amarelo); stroke-width: 3; }
+.leg-vp { border: 0 !important; border-top: 3px dashed var(--marinho) !important; height: 0 !important; } .leg-va { background: var(--azul); } .leg-cr { background: var(--lab-ruim); } .leg-ont { background: var(--amarelo); }
+.pn-ind.escolhido { background: var(--lab-papel-am); box-shadow: var(--sombra), 0 0 0 3px var(--marinho); }
+.pn-antes { margin: 6px 0; font-size: .95rem; }
+.pn-antes small { color: var(--lab-txt); }
+.pn-inds > li { display: grid; gap: 10px; align-content: start; }
+
+/* ---------- na missão: a Otter da bancada substitui a da coluna; a lista "O que fazer" nunca rola escondida ---------- */
+@media (min-width: 1021px) {
+  body:has(.foco-corpo .lab-bancada) .lado-base .capy-vivo { display: none; }
+  .foco-lado:has(.lado-metas .lab-metas) > .lado-metas { flex: none; }
+  .foco-lado:has(.lado-metas .lab-metas) > .lado-metas > .lab-metas { overflow: visible; max-height: none; }
+  .lado-metas .lab-metas { transform: rotate(.4deg); }
+}
+
+/* ---------- telas médias e estreitas ---------- */
+@media (max-width: 900px) {
+  .eap-mesa, .rec-mesa, .rk-mesa { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1020px) {
+  /* a barra de botões fica presa no pé da tela: o fim do aparelho e o retorno nunca ficam atrás dela */
+  .foco-corpo:has(.lab) { scroll-padding-bottom: 120px; }
+  .foco-corpo .retorno { scroll-margin-top: 96px; }
+}
+@media (max-width: 600px) {
+  .lab { gap: 14px; }
+  .lab-bancada { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; margin-bottom: -22px; padding: 0; }
+  .lab-otter { --alt-bicho: 92px; }
+  .lab-par { display: none; }
+  .lab-par { margin-right: -16px; }
+  .lab-fala { margin-bottom: 26px; padding: 10px 12px 9px; }
+  .lab-fala-tx { font-size: .92rem; }
+  .lab-fala-placar { font-size: .9rem; }
+  .lab-prancha { padding: 44px 10px 18px; }
+  .lab-aparelho .lab-prancha-tit { left: 10px; right: 112px; }
+  .lab-sanfona-cab { min-height: 48px; }
+  .bp-lista, .rk-itens, .rec-lista { gap: 12px; }
+  .lab-prancha-tit span { font-size: .98rem; padding: 5px 12px; }
+  .lab-carta { padding: 5px; margin: 6px 5px; box-shadow: 0 0 0 4px var(--kraft), 0 0 0 5px rgba(58, 42, 31, .35); }
+  .lab-tab-rolagem th, .lab-tab-rolagem td { white-space: normal; padding: 5px 5px; }
+  .gantt-regua { margin-left: 0; }
+  .gantt-linha { grid-template-columns: minmax(0, 1fr); }
+  .fila-topo { grid-template-columns: minmax(0, 1fr); }
+  .lab-numeros { padding: 16px 12px 12px; }
+  .lab-numeros dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+  .lab-num dd { font-size: 1.05rem; }
+  .lab-num.forte dd { font-size: 1.15rem; }
+  .eap-ramo { padding-left: 14px; margin-left: 6px; }
+  .eap-ramo > li::before { left: -14px; width: 12px; }
+  .eap-est-campos .lab-escolha { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .qd-quadrantes .qd-col { min-height: 110px; padding: 6px; }
+  .qd-grade { grid-template-columns: 24px minmax(0, 1fr); }
+  .qd-col.bandeja .qd-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+  .qd-pegar { padding: 12px 9px 8px; font-size: .9rem; }
+  .lab-cartao { padding: 12px 10px 10px; }
+  .lab-sanfona { padding: 0; }
+  .lab-sanfona-cab { padding: 12px 10px 10px; }
+  .lab-sanfona-corpo { padding: 10px 8px 14px; margin: 0 2px; }
+  .rk-alfinete { width: 18px; height: 18px; font-size: .68rem; }
+  .rk-fig { padding: 10px 8px; }
+  .lab-ficha { padding: 6px 10px 6px 24px; font-size: .9rem; }
+  .lab-ficha::before { left: 9px; }
+  .lab-carimbo { min-width: 0; padding: 6px 9px; font-size: .8rem; }
+  .lab-contador-v { min-width: 4.6em; }
+  .fila-contador .lab-contador-v { min-width: 0; flex: 1; }
+  .fila-contador .lab-contador-in { display: flex; }
+  .ctl-pontos { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+}
+@media (max-width: 360px) {
+  .lab-numeros dl { grid-template-columns: minmax(0, 1fr); }
+  .lab-btn { padding: 0 10px; }
+  .lab-otter { --alt-bicho: 80px; }
+  .lab-contador-in { gap: 6px; }
+  .lab-contador-v { min-width: 4em; padding: 0 6px; }
+}
+
+/* ---------- movimento: só para quem não pediu menos ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .lab-cartao { transition: transform .18s ease, background-color .18s ease; }
+  .lab-btn, .lab-mm, .lab-ficha, .lab-carimbo, .lab-numero { transition: transform .08s ease, background-color .12s ease; }
+  .lab-carimbo.on { animation: lab-carimba .22s ease-out 1; }
+  @keyframes lab-carimba { 0% { transform: rotate(-3deg) translateY(-6px) scale(1.08); } 100% { transform: rotate(-3deg) translateY(2px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-cartao, .lab-btn, .lab-otter img, .lab-par img { transition: none; }
+  .lab-bancada.preocupada .lab-otter { animation: none; }
+  .lab-btn:active:not([disabled]) { transform: none; }
+}
+.sem-movimento .lab-cartao, .sem-movimento .lab-btn, .sem-movimento .lab-otter img { transition: none; }
+.sem-movimento .lab-carimbo.on, .sem-movimento .lab-bancada.preocupada .lab-otter { animation: none; }
+/* alto contraste do jogo: tira as texturas e engrossa as bordas */
+.contraste .lab-prancha, .contraste .lab-cartao, .contraste .lab-carta, .contraste .lab-numeros, .contraste .lab-ficha, .contraste .lab-carimbo, .contraste .lab-btn { background-image: none; }
+.contraste .lab-cartao { box-shadow: inset 0 0 0 2px var(--marinho); transform: none; }
+.contraste .lab-cartao::before { display: none; }
+
+/* riscos sem painel de exposição: a matriz fica do tamanho dela, sem meia prancha vazia ao lado */
+/* as palavras do caso, quando descem para dentro do laboratório no celular */
+.lab .nota-mais > summary { display: flex; align-items: center; min-height: 44px; }
+/* avisos soltos numa seção da prancha também vão numa tira de papel (nunca texto direto no papelão) */
+.lab-secao > .lab-ajuda { display: inline-block; padding: 6px 12px; background: var(--lab-papel); border-radius: 1px; box-shadow: var(--sombra-baixa); color: var(--tinta); }
+.lab-campo-num .lab-num-linha { flex-wrap: nowrap; }
+.lab-campo-num .lab-num-in { flex: 1 1 auto; min-width: 0; }
+.lab-campo-num .lab-btn { flex: none; }
+/* o título da prancha não passa por baixo dos bichos da bancada */
+@media (min-width: 601px) {
+  .lab:has(.lab-bichos.com-davi) .lab-aparelho .lab-prancha-tit { right: 330px; }
+  .lab:has(.lab-bichos.com-iara) .lab-aparelho .lab-prancha-tit { right: 390px; }
+}
+/* nós da árvore: nome e "Tirar" na mesma linha; no celular as peças soltas ficam em duas colunas */
+.eap-no { flex-wrap: wrap; }
+.eap-no > .eap-pegar { flex: 1 1 7.5em; min-width: 0; overflow-wrap: anywhere; }
+.eap-no > .lab-btn { flex: none; }
+.eap-no.pego { flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .eap-monte { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+  .eap-solta .eap-pegar { font-size: .92rem; }
+  .eap-ramo { gap: 10px; }
+}
+/* celular, laboratório feito: sobra papel embaixo do retorno para ele subir acima do recado da Otter */
+@media (max-width: 1020px) { .foco-corpo:has(.lab.travado) { padding-bottom: 190px; } }
+.lab-campo > * { min-width: 0; }
+.lab-campo { grid-template-columns: minmax(0, 1fr); }
+
+/* =====================================================================================================================
+   Rodada 3: gráficos no material e acabamento
+   ===================================================================================================================== */
+/* o SVG das texturas e filtros (laboratorio.js, garantirDefs): existe na página, mas não ocupa lugar nem aparece */
+.lab-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+/* item 18: nada de hifenização automática no laboratório (rótulos, títulos, botões, cartões); palavra longa demais
+   desce inteira e só quebra se não couber de jeito nenhum */
+.lab, .lab * { hyphens: manual; -webkit-hyphens: manual; }
+.lab h2, .lab h3, .lab-btn, .lab-ficha, .lab-carimbo, .lab-escolha-rot, .lab-campo label, .qd-col-tit, .lab-selo, .lab-num dt, .lab-legenda li, figcaption { hyphens: none; -webkit-hyphens: none; overflow-wrap: break-word; }
+
+/* ---------- item 35: traço de nanquim, eixos a lápis, barras de papel recortado ---------- */
+.lab-svg .eixo-grade { stroke: rgba(30, 53, 83, .16); stroke-dasharray: 1 3; stroke-linecap: round; }
+.lab-svg .eixo-mao path { fill: none; stroke: var(--lapis); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lab-svg .eixo-tx { font-family: var(--titulo); }
+/* rótulos soltos no gráfico: um halo de papel por baixo das letras (o lugar já foi escolhido sem colisão) */
+.lab-svg .eixo-tx.rot { paint-order: stroke; stroke: #f6efdc; stroke-width: 4px; stroke-linejoin: round; font-weight: 800; }
+.ctl-linha, .ctl-centro, .ctl-limite, .ctl-espec, .pn-vp, .pn-va, .pn-cr, .pn-ont, .fila-curva, .sim-real, .sim-ideal, .par-acum, .par-80, .lin-demanda, .lin-ritmo, .rec-cap, .bp-seta, .fila-seta { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ctl-linha { stroke-width: 2.2; }
+.ctl-ponto, .par-ponto { stroke-width: 1.8; }
+.ctl-base { fill: url(#lab-pap-amarelo) #efb42f; opacity: .32; }
+/* barras e áreas: papel recortado com textura e sombra de papel colado */
+.lin-cap, .rec-barra, .par-barra, .fila-barra, .cfd-faixa, .vsm-trabalho, .vsm-espera, .vsm-lote { filter: url(#lab-recorte); stroke: none; }
+.lin-cap, .rec-barra, .par-barra, .fila-barra, .vsm-trabalho { fill: url(#lab-pap-azul) var(--azul); }
+.rec-barra.sobre, .vsm-lote { fill: url(#lab-pap-ferrugem) var(--lab-ruim); opacity: 1; }
+.par-barra.vital, .vsm-espera { fill: url(#lab-pap-amarelo) var(--amarelo); }
+.lin-perda { fill: url(#lab-pap-ferrugem) var(--lab-ruim); opacity: .28; stroke: none; filter: url(#lab-recorte); }
+.rec-ausente { fill: url(#lab-pap-ferrugem) var(--lab-ruim); opacity: .16; }
+.cfd-faixa.f0 { fill: url(#lab-pap-marinho) #1e3553; } .cfd-faixa.f1 { fill: url(#lab-pap-azul) #4f7fae; } .cfd-faixa.f2 { fill: url(#lab-pap-amarelo) #efb42f; }
+.cfd-faixa.f3 { fill: url(#lab-pap-kraft) #c49a66; } .cfd-faixa.f4 { fill: url(#lab-pap-ceu) #9bbbd8; } .cfd-faixa.f5 { fill: url(#lab-pap-sepia) #8f6c49; }
+.lab-legenda i { background-image: var(--grao); background-size: 120px; }
+.leg-cap, .leg-real, .leg-va, .leg-trabalho { background-color: var(--azul); background-image: url(../img/papel-azul.webp); background-size: 160px; }
+.leg-demanda, .leg-ont, .leg-espera, .leg-base { background-color: var(--amarelo); background-image: url(../img/papel-amarelo.webp); background-size: 160px; }
+.leg-critica { background-color: var(--lab-ruim); }
+
+/* ---------- item 25 e 26: o Gantt em tiras de papel; marcos inteiros; régua até depois do fim ---------- */
+.gantt-trilho { min-width: 0; }
+.gantt-faixa { position: relative; height: 28px; margin: 0 9px 0 0;
+  background: repeating-linear-gradient(90deg, rgba(30, 53, 83, .13) 0 1px, transparent 1px var(--passo, 20%)); }
+.gantt-faixa > span { position: absolute; top: 4px; height: 20px; }
+.gantt-barra { min-width: 5px; border-radius: 2px 3px 2px 4px; background: url(../img/papel-azul.webp) 0 0 / 200px, var(--azul);
+  box-shadow: inset 0 0 0 1.5px rgba(30, 53, 83, .55), 1px 2px 0 rgba(58, 42, 31, .3), 0 3px 4px -1px rgba(23, 32, 46, .35); clip-path: polygon(0 4%, 3% 0, 97% 2%, 100% 0, 99% 96%, 96% 100%, 2% 98%, 0 100%); }
+.gantt-barra.critica { background: var(--grao) 0 0 / 160px, var(--lab-ruim); }
+.gantt-barra.tirada { background: transparent; box-shadow: inset 0 0 0 2px var(--marinho); clip-path: none; outline: 2px dashed rgba(30, 53, 83, .5); outline-offset: -2px; }
+.gantt-folga { top: 9px !important; height: 10px !important; background: repeating-linear-gradient(135deg, rgba(79, 127, 174, .35) 0 3px, transparent 3px 6px); border: 1.5px dashed var(--azul); border-radius: 2px; }
+.gantt-marco { top: 7px !important; width: 15px; height: 15px !important; margin-left: -7.5px; transform: rotate(45deg); background: url(../img/papel-amarelo.webp) 0 0 / 120px, var(--amarelo);
+  box-shadow: inset 0 0 0 1.5px var(--marinho), 2px 2px 2px rgba(23, 32, 46, .35); }
+.gantt-prazo { top: -4px !important; height: 36px !important; width: 0; border-left: 2.5px dashed var(--lab-ruim); margin-left: -1px; }
+.gantt-regua { margin-right: 9px; }
+@media (max-width: 600px) { .gantt-faixa, .gantt-regua { margin-right: 6px; margin-left: 8px; } }
+
+/* ---------- itens 23 e 24: a fila de gente de papel no tablado do cais ---------- */
+.fila-tablado { fill: url(#lab-pap-kraft) var(--kraft); filter: url(#lab-recorte); }
+.fila-balcao { fill: url(#lab-pap-sepia) #8f6c49; filter: url(#lab-recorte); }
+.fila-balcao-tampo { fill: url(#lab-pap-marinho) var(--marinho); filter: url(#lab-recorte); }
+.fila-pessoa { filter: url(#lab-recorte); stroke: none; }
+.fila-pessoa > path, .fila-pessoa > circle { fill: url(#lab-pap-azul) var(--azul); }
+.fila-pessoa.t1 > path, .fila-pessoa.t1 > circle { fill: url(#lab-pap-marinho) var(--marinho); }
+.fila-pessoa.t2 > path, .fila-pessoa.t2 > circle { fill: url(#lab-pap-sepia) #8f6c49; }
+.fila-pessoa .bone { fill: url(#lab-pap-amarelo) var(--amarelo) !important; }
+.fila-pessoa .mala, .fila-pessoa .mala rect { fill: url(#lab-pap-amarelo) var(--amarelo); }
+.fila-pessoa .mala path { stroke: var(--marinho); stroke-width: 1.4; }
+.fila-pessoa.atendente > path, .fila-pessoa.atendente > circle { fill: url(#lab-pap-marinho) var(--marinho); }
+.fila-n { fill: var(--creme); font-weight: 800; }
+.fila-seta { fill: none; stroke: var(--lab-ruim); stroke-width: 2.5; }
+.fila-desenho .lab-svg { max-height: 150px; }
+.fila-topo { grid-template-columns: minmax(0, 1fr); }
+.fila-topo > .fila-contador { justify-self: start; }
+.fila-desenho { margin: 7px; }
+
+/* ---------- item 34: a lousa do porto (controle) e a planilha pautada (painel) ---------- */
+.lab-numeros.lousa { background: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, .06), transparent 60%), var(--grao) 0 0 / 300px, #23332f;
+  box-shadow: inset 0 0 0 6px #8f6c49, inset 0 0 0 8px #5f4630, 0 3px 0 #5f4630, var(--sombra-baixa); padding: 22px 22px 16px; color: #f3efe3; }
+.lab-numeros.lousa::before { display: none; }
+.lab-numeros.lousa .lab-numeros-tit { color: #f3efe3; font-family: var(--titulo); }
+.lab-numeros.lousa .lab-num { border-top: 2px dashed rgba(243, 239, 227, .35); }
+.lab-numeros.lousa .lab-num dt { color: #e4dfd0; }
+.lab-numeros.lousa .lab-num dd { color: #fbf7ea; }
+.lab-num.sem-valor dd { font: italic 700 .98rem/1.3 var(--sans); color: var(--lab-txt); }
+.lab-numeros.lousa .lab-num.sem-valor dd { color: #e8d9a8; font-style: italic; letter-spacing: .02em; }
+.pn-planilha { position: relative; margin-top: 12px; padding: 14px 16px 10px 54px; border-radius: 2px; color: var(--marinho);
+  background: linear-gradient(90deg, transparent 40px, rgba(156, 58, 30, .5) 40px 42px, transparent 42px), var(--papel-creme), var(--creme); box-shadow: var(--sombra-baixa); }
+.pn-planilha::before { content: ""; position: absolute; left: 14px; top: 14px; bottom: 14px; width: 12px;
+  background: radial-gradient(circle, #8f6c49 0 4px, transparent 4.5px) 0 0 / 12px 46px repeat-y; opacity: .7; }
+.pn-planilha-tit { margin: 0 0 6px; font: 800 1.05rem/1.3 var(--titulo); color: var(--marinho); border-bottom: 3px double rgba(30, 53, 83, .5); padding-bottom: 6px; }
+.pn-planilha .pn-campos { padding: 0; gap: 0; grid-template-columns: minmax(0, 1fr); }
+.pn-planilha .pn-campo { padding: 10px 0 8px; border-bottom: 1px solid rgba(79, 127, 174, .45); background: none; box-shadow: none; }
+.pn-planilha .pn-campo.ok, .pn-planilha .pn-campo.nao { background: none; box-shadow: none; }
+.pn-planilha .lab-campo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: end; gap: 4px 14px; }
+.pn-planilha .lab-campo label { margin: 0; font: 700 .92rem/1.3 var(--sans); }
+.pn-planilha .lab-num-linha { gap: 10px; }
+.lab-aparelho .pn-planilha input[type=text] { background: transparent; box-shadow: inset 0 -2px 0 var(--marinho); border-radius: 0; padding: 6px 4px 2px; font: italic 700 1.12rem var(--titulo); }
+.lab-aparelho .pn-planilha input[type=text]:focus-visible { background: rgba(239, 180, 47, .18); }
+.pn-planilha .lab-btn { min-width: 44px; padding: 0 10px; border: 2px solid var(--marinho); outline: 1px solid var(--marinho); outline-offset: -5px; border-radius: 3px; background: transparent;
+  box-shadow: none; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; transform: rotate(-2deg); }
+.pn-planilha .lab-btn:active:not([disabled]) { transform: rotate(-2deg) translateY(1px); box-shadow: none; }
+/* A2: o carimbo "Conferir" tem contorno fino próprio; com foco do teclado ele ganha o mesmo anel do resto do laboratório */
+.pn-planilha .lab-btn:focus-visible { outline: 3px solid var(--marinho); outline-offset: 3px; box-shadow: 0 0 0 6px var(--amarelo); }
+.pn-confere { justify-self: end; display: inline-block; margin: 6px 0 0; padding: 2px 10px; border: 2.5px solid var(--lab-bom); border-radius: 3px; font: 800 .85rem var(--titulo); letter-spacing: .08em; text-transform: uppercase; color: var(--lab-bom); transform: rotate(-4deg); }
+.pn-refaz { margin: 6px 0 0; font-size: .92rem; }
+.pn-campo { display: grid; }
+@media (max-width: 600px) {
+  .pn-planilha { padding: 12px 10px 8px 34px; background: linear-gradient(90deg, transparent 24px, rgba(156, 58, 30, .5) 24px 26px, transparent 26px), var(--papel-creme), var(--creme); }
+  .pn-planilha::before { left: 6px; width: 10px; }
+  .pn-planilha .lab-campo { grid-template-columns: minmax(0, 1fr); }
+  .lab-numeros.lousa { padding: 18px 14px 12px; }
+}
+
+/* ---------- item 36: cada tipo de papel com a sua fixação (fita, clipe, alfinete ou nada) ---------- */
+/* clipe de metal: no registro (riscos, processo, tarefas), nas estimativas e nos indicadores */
+.lab-sanfona::before, .eap-est-linha::before, .pn-ind::before, .rk-fig::before { content: ""; position: absolute; top: -15px; left: auto; right: 52px; width: 11px; height: 26px; margin: 0;
+  background: none; border: 2.2px solid #6c7887; border-radius: 6px; transform: rotate(-6deg); opacity: 1; box-shadow: 1px 1px 0 rgba(23, 32, 46, .25); pointer-events: none; }
+.lab-sanfona::after, .eap-est-linha::after, .pn-ind::after, .rk-fig::after { content: ""; position: absolute; top: -10px; right: 55px; width: 5px; height: 16px; border: 2px solid #6c7887; border-bottom: 0; border-radius: 4px 4px 0 0; transform: rotate(-6deg); pointer-events: none; }
+.rk-fig { position: relative; }
+.rk-fig::before { right: 16px; } .rk-fig::after { right: 19px; }
+.rk-fig > figcaption { padding-right: 24px; }
+/* alfinete: as estações da linha, as fichas das pessoas e as mudanças possíveis */
+.lin-estacao::before, .rec-pessoa::before, .qd-mudanca::before { top: -12px; left: 50%; width: 30px; height: 30px; margin-left: -15px; background: url(../img/alfinete.webp) center / 30px no-repeat; transform: none; filter: drop-shadow(2px 2px 1px rgba(23, 32, 46, .35)); opacity: 1; }
+.lin-estacao:nth-child(even)::before, .rec-pessoa:nth-child(even)::before { background-image: url(../img/alfinete-azul.webp); }
+/* sem fixação: cartões do quadro (soltos na coluna), peças da árvore (penduradas no barbante), Pareto e campos */
+.qd-cartao::before, .eap-no::before, .eap-solta::before, .par-lista > li::before, .pn-campo::before { display: none; }
+.qd-cartao { border-radius: 1px 2px 6px 1px; box-shadow: 0 1px 0 rgba(58, 42, 31, .25), 2px 4px 5px -2px rgba(23, 32, 46, .35); }
+.qd-cartao::after { content: ""; position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; background: linear-gradient(135deg, transparent 50%, rgba(58, 42, 31, .16) 50%); border-radius: 0 0 6px 0; pointer-events: none; }
+
+/* ---------- item 20: estações da linha uma por faixa, sem buracos entre os cartões ---------- */
+.lin-estacoes { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.lin-estacao { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: 8px 18px; padding-top: 18px; }
+.lin-estacao > :not(.lin-melhorias) { grid-column: 1; }
+.lin-estacao > .lin-melhorias { grid-column: 2; grid-row: 1 / span 4; margin: 0; }
+.lin-estacao > .lab-btn { justify-self: start; }
+.lin-estacao:not(:has(.lin-melhorias)) { grid-template-columns: minmax(0, 1fr) auto; }
+.lin-estacao:not(:has(.lin-melhorias)) > .lab-btn { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.lin-melhorias li:first-child { border-top: 0; padding-top: 0; }
+@media (max-width: 600px) {
+  .lin-estacao, .lin-estacao:not(:has(.lin-melhorias)) { grid-template-columns: minmax(0, 1fr); }
+  .lin-estacao > .lin-melhorias, .lin-estacao:not(:has(.lin-melhorias)) > .lab-btn { grid-column: 1; grid-row: auto; }
+  .lin-melhorias li:first-child { border-top: 1px dashed rgba(30, 53, 83, .35); padding-top: 8px; }
+}
+
+/* ---------- itens 29 a 31: riscos ---------- */
+.rk-mesa { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.rk-mesa.com-registro { grid-template-columns: minmax(230px, .78fr) minmax(0, 1.22fr); }
+.rk-mesa.com-registro > .rk-fig { position: sticky; top: 90px; }
+.rk-lado { display: grid; gap: 16px; align-content: start; }
+.rk-z { position: absolute; top: 3px; left: 5px; font: 800 1.05rem/1 var(--titulo); color: var(--marinho); }
+.rk-casa { min-height: 44px; }
+@media (max-width: 900px) { .rk-mesa, .rk-mesa.com-registro { grid-template-columns: minmax(0, 1fr); } .rk-mesa.com-registro > .rk-fig { position: relative; top: 0; } }
+@media (max-width: 600px) { .rk-z { font-size: .92rem; top: 2px; left: 3px; } }
+
+/* ---------- item 38: a ficha de cada pessoa com espaço ---------- */
+.rec-pessoa { display: grid; gap: 8px; padding: 18px 16px 14px; }
+.rec-pessoa > * { margin: 0; }
+.rec-pessoa .lab-carta { margin: 6px 7px; }
+.rec-nome { font: 800 1.12rem/1.2 var(--titulo); color: var(--marinho); }
+.rec-cap-tx { font-size: .92rem; color: var(--lab-txt); }
+.rec-sabe, .rec-tarefas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 400; }
+.rec-rot { font: 700 .88rem var(--sans); color: var(--marinho); margin-right: 2px; }
+.rec-tarefas .lab-selo { white-space: normal; }
+.rec-util { font-size: .9rem; }
+.rec-pessoas { gap: 26px; }
+
+/* ---------- item 33: quadro no celular com uma coluna larga ---------- */
+@media (max-width: 600px) {
+  .qd-col.bandeja.monte .qd-lista, .qd-monte .qd-lista { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .qd-pegar { padding: 12px 12px 10px; font-size: .95rem; }
+}
+
+/* ---------- itens 5, 29 e 32, A1 (rodada 4) e item 14 (rodada 5): a faixa do lugar numa etapa de laboratório ---------- */
+/* Na etapa de laboratório a faixa sai também no computador: a tira baixa do lugar virava uma fatia sem sentido (chão,
+   base de prateleira, monitor cortado), e quem está no caso já aparece inteiro na bancada, sentado ao lado do aparelho
+   (a Otter, e o Davi ou a Mestra Iara). Assim fica igual nos dez aparelhos, e o aparelho sobe na primeira tela.
+   As etapas sem laboratório continuam com a faixa larga do lugar. */
+.foco-corpo:has(.lab) .faixa-cena { display: none; }
+/* a bancada um pouco mais baixa no computador: a Otter continua inteira, e o aparelho sobe */
+@media (min-width: 601px) { .lab-otter { --alt-bicho: 140px; } .lab-iara { --alt-bicho: 140px; } .lab-davi { --alt-bicho: 90px; } .lab-fala { margin-bottom: 34px; } }
+.contraste .lab-cartao::after, .contraste .rk-fig::before, .contraste .rk-fig::after { display: none; }
+
+/* ---------- A1 (rodada 4): no celular o aparelho aparece na primeira tela ---------- */
+@media (max-width: 760px) {
+  /* "O que fazer" e "Palavras do caso", fechados, dividem uma fileira; o que se abre ocupa a largura toda */
+  .lab:has(> .nota-pal) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
+  .lab > * { grid-column: 1 / -1; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > :is(.lab-metas, .nota-pal) { grid-column: auto; align-self: stretch; margin: 0; transform: none; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .lab-metas { padding: 12px 12px 6px; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .lab-metas > .lab-metas-tit { margin: 0; flex-wrap: wrap; font-size: .98rem; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .nota-pal { display: flex; flex-direction: column; justify-content: center; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .nota-pal > summary { min-height: 44px; padding: 10px 30px 10px 12px; display: block; line-height: 1.3; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .nota-pal > summary img { display: none; }
+}
+@media (max-width: 600px) {
+  /* o bilhete da Otter ocupa a largura toda e ela fica de pé no canto dele: o recado cabe em poucas linhas */
+  .lab-bancada { display: block; margin: 2px 0 -16px; }
+  /* item 13 (rodada 5): a margem direita do bilhete passa dos bigodes da Otter com folga (nenhuma palavra fica sob a cabeça dela) */
+  .lab-fala { max-width: none; margin: 0 0 20px; padding: 10px 134px 10px 12px; transform: rotate(-.4deg); }
+  .lab-fala::before { display: none; }
+  .lab-bichos { position: absolute; right: -4px; bottom: 0; z-index: 2; }
+  .lab-otter { --alt-bicho: 92px; }
+}
+@media (max-width: 360px) { .lab-otter { --alt-bicho: 72px; } .lab-fala { padding-right: 104px; } .lab-fala-tx { font-size: .88rem; line-height: 1.35; } }
+
+/* ---------- item 13 (rodada 4): eixos legíveis em todos os gráficos ---------- */
+/* o tamanho na tela é fixo (14 px no computador, 13 px no celular): o laboratorio.js mede a escala do desenho (--esc-svg) */
+.lab-svg { --fs-eixo: 14px; }
+.lab-svg .eixo-tx { font-size: clamp(11px, calc(var(--fs-eixo) / var(--esc-svg, 1)), 24px); }
+.gantt-regua { font-size: .875rem; }
+@media (max-width: 600px) { .lab-svg { --fs-eixo: 13px; } .gantt-regua { font-size: .8125rem; } }
+
+/* ---------- item 12 (rodada 4): os números dos itens na matriz de riscos ---------- */
+.rk-alfinete { width: 24px; height: 24px; font-size: .84rem; position: relative; z-index: 1; }
+.rk-casa { align-content: flex-end; justify-content: flex-end; }
+.rk-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; padding: 6px 10px; border: 1.5px dashed rgba(30, 53, 83, .45); border-radius: 2px; font-weight: 700; font-size: .92rem; color: var(--marinho); }
+.rk-fila-rot { margin-right: 2px; }
+.rk-chave { display: inline-block; vertical-align: -6px; }
+.rk-lado-largo { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+@media (max-width: 600px) { .rk-alfinete { width: 22px; height: 22px; font-size: .8rem; } .rk-casa { padding: 2px; gap: 1px; } }
+
+/* ---------- item 11 (rodada 4): ligar tarefas tocando nas barras do Gantt ---------- */
+/* o bilhete de passos fica acima do Gantt: 1 toque na que vem antes, 2 toque na que depende, 3 carimbe o tipo e ligue */
+.rede-nova { display: grid; gap: 12px; margin: 0 0 10px; padding: 10px 12px 12px; border-radius: 1px; background: var(--lab-papel); box-shadow: var(--sombra-baixa); }
+.rede-nova.pronta { background: var(--papel-amarelo), var(--lab-am-cl); }
+.rede-passo { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: .98rem; line-height: 1.35; color: var(--marinho); }
+.rede-passo-n { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--lab-papel-mar); color: var(--creme); font: 800 .9rem/1 var(--titulo); }
+.rede-nova > * { min-width: 0; }
+.rede-defasagem { padding-top: 12px; border-top: 1.5px dashed rgba(30, 53, 83, .4); }
+.rede-nova-botoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+/* a barra inteira é o botão: área de toque alta, sem aparência de campo */
+.gantt-tocar { display: block; width: 100%; min-height: 44px; margin: 0; padding: 8px 0; border: 0; border-radius: 3px; background: transparent; cursor: pointer; font: inherit; color: inherit; text-align: left; }
+.gantt-tocar:hover .gantt-faixa { background-color: rgba(239, 180, 47, .16); }
+.gantt-tocar.alvo .gantt-faixa { box-shadow: inset 0 0 0 2px rgba(30, 53, 83, .35); border-radius: 2px; }
+.gantt-tocar.alvo .gantt-faixa::after { content: "＋"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font: 800 1rem/1 var(--sans); color: var(--marinho); }
+.gantt-tocar.origem .gantt-faixa, .gantt-tocar.destino .gantt-faixa { background-color: rgba(239, 180, 47, .38); box-shadow: inset 0 0 0 2px var(--marinho); border-radius: 2px; }
+.gantt-tocar.origem .gantt-faixa::after, .gantt-tocar.destino .gantt-faixa::after { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); padding: 1px 6px; background: var(--lab-papel-mar); color: var(--creme); font: 800 .78rem/1.3 var(--sans); border-radius: 2px; }
+.gantt-tocar.origem .gantt-faixa::after { content: "de"; }
+.gantt-tocar.destino .gantt-faixa::after { content: "para"; }
+:lang(en) .gantt-tocar.origem .gantt-faixa::after { content: "from"; }
+:lang(en) .gantt-tocar.destino .gantt-faixa::after { content: "to"; }
+
+/* ---------- rodada 6: diagrama de rede (atividade no nó), com barbantes de dependência ---------- */
+.rede-rolagem { max-width: 100%; overflow-x: auto; }
+.rede-rolagem:focus-visible { outline: 3px solid var(--marinho); outline-offset: 2px; }
+.rede-diagrama { position: relative; min-width: min-content; padding: 6px 4px 10px; }
+.rede-fios { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 0; }
+.rede-fio { fill: none; stroke: #8f6c49; stroke-width: 2; stroke-linecap: round; }
+.rede-fio.critica { stroke: var(--lab-ruim); stroke-width: 3.2; }
+.rede-ponta { fill: #8f6c49; } .rede-ponta.critica { fill: var(--lab-ruim); }
+.rede-fios-tx { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.rede-fio-tag { position: absolute; transform: translate(-50%, -50%); padding: 1px 6px; white-space: nowrap; font: 800 .8rem/1.3 var(--sans); color: var(--marinho); background: var(--papel-amarelo), var(--amarelo); border-radius: 2px; box-shadow: 0 1px 2px rgba(23, 32, 46, .35); }
+.rede-fio-tag.critica { color: #fff; background: var(--lab-ruim); }
+.rede-camadas { position: relative; z-index: 1; display: grid; gap: 34px; }
+.rede-camada { display: flex; justify-content: center; align-items: stretch; gap: 16px; }
+.rede-vao { flex: 0 0 14px; }
+.rede-no { position: relative; flex: 0 1 172px; min-width: 116px; display: grid; grid-template-rows: auto auto auto; align-self: start; margin: 0; padding: 0; border: 0; border-radius: 3px 4px 2px 5px;
+  background: var(--lab-papel); color: var(--marinho); box-shadow: 0 0 0 1.5px var(--marinho), 0 3px 0 var(--kraft-esc), 0 5px 6px rgba(23, 32, 46, .25); font: 400 .82rem/1.25 var(--sans); text-align: center; }
+button.rede-no { cursor: pointer; min-height: 44px; }
+button.rede-no:hover { background: var(--papel-creme), #fbf6e8; transform: translateY(-1px); }
+.rede-no-nome { order: 2; padding: 5px 6px; font: 700 .86rem/1.25 var(--sans); overflow-wrap: break-word; hyphens: auto; }
+.rede-no-id { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-right: 5px; padding: 0 4px; border-radius: 1px; background: var(--marinho); color: var(--creme); font: 800 .76rem/1 var(--sans); vertical-align: 1px; }
+.rede-no-cedo, .rede-no-tarde { display: grid; grid-template-columns: 1fr 1.3fr 1fr; font-variant-numeric: tabular-nums; }
+.rede-no-cedo { order: 1; border-bottom: 1.5px solid rgba(30, 53, 83, .55); }
+.rede-no-tarde { order: 3; border-top: 1.5px solid rgba(30, 53, 83, .55); }
+.rede-no-cel { padding: 3px 2px; font-weight: 700; white-space: nowrap; }
+.rede-no-cel + .rede-no-cel { border-left: 1px solid rgba(30, 53, 83, .35); }
+.rede-no-cel.dur { background: rgba(79, 127, 174, .16); }
+.rede-no-cel.folga { font-weight: 800; }
+.rede-no-cel.folga.tem { background: repeating-linear-gradient(135deg, rgba(79, 127, 174, .28) 0 3px, transparent 3px 6px); }
+.rede-no.critica { box-shadow: 0 0 0 3px var(--lab-ruim), 0 3px 0 var(--kraft-esc), 0 5px 6px rgba(23, 32, 46, .25); }
+.rede-no.critica .rede-no-id { background: var(--lab-ruim); }
+.rede-no.critica .rede-no-cel.folga { color: var(--lab-ruim); }
+.rede-no.marco { background: var(--papel-amarelo), var(--lab-am-cl); }
+.rede-no.tirada { background: transparent; box-shadow: 0 0 0 2px var(--marinho); outline: 2px dashed rgba(30, 53, 83, .5); outline-offset: 2px; }
+.rede-no.alvo { box-shadow: 0 0 0 2px var(--marinho), 0 0 0 5px rgba(239, 180, 47, .7), 0 3px 0 var(--kraft-esc); }
+.rede-no.origem, .rede-no.destino { background: var(--papel-amarelo), var(--amarelo); box-shadow: 0 0 0 3px var(--marinho), 0 3px 0 var(--kraft-esc); }
+.rede-no.origem::after, .rede-no.destino::after { position: absolute; top: -12px; right: -8px; padding: 1px 6px; background: var(--lab-papel-mar); color: var(--creme); font: 800 .76rem/1.3 var(--sans); border-radius: 2px; }
+.rede-no.origem::after { content: "de"; } .rede-no.destino::after { content: "para"; }
+:lang(en) .rede-no.origem::after { content: "from"; } :lang(en) .rede-no.destino::after { content: "to"; }
+.rede-leg { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 16px; margin-top: 10px; }
+.rede-leg .lab-legenda { flex: 1 1 260px; margin: 0; }
+.rede-chave { flex: none; display: grid; }
+.rede-chave .rede-no { flex: none; width: 236px; min-width: 0; font-size: .76rem; box-shadow: 0 0 0 1.5px var(--marinho), var(--sombra-baixa); }
+.rede-chave .rede-no-cel { font-weight: 600; white-space: normal; line-height: 1.15; }
+.rede-chave .rede-no-nome { font-style: italic; }
+.leg-fio { border: 0 !important; border-top: 2px solid #8f6c49 !important; height: 0 !important; position: relative; }
+.rede-siglas { margin: 10px 0 0; padding: 6px 10px; font-size: .9rem; line-height: 1.45; color: var(--tinta); background: var(--lab-papel); border-radius: 1px; box-shadow: var(--sombra-baixa); }
+.rede-siglas b { color: var(--marinho); }
+.lab-gaveta > .rede-siglas { box-shadow: none; padding: 0 0 8px; background: none; border-bottom: 1px dashed rgba(30, 53, 83, .3); margin: 0 0 4px; }
+.rede-dep-tx { display: grid; gap: 2px; min-width: 0; }
+.rede-dep-de { font-weight: 700; overflow-wrap: anywhere; }
+.rede-deps small { font-size: .86rem; }
+/* Gantt: rótulo curto (nome + "10 d · folga 0") e pelo menos 60% da largura para as barras */
+.gantt-linha { grid-template-columns: minmax(0, 34%) minmax(0, 1fr); }
+.gantt-regua { margin-left: calc(34% + 12px); }
+.gantt-info { white-space: nowrap; }
+@media (min-width: 1021px) { .gantt-linha { grid-template-columns: minmax(0, 28%) minmax(0, 1fr); } .gantt-regua { margin-left: calc(28% + 12px); } }
+@media (min-width: 761px) { .rede-deps { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); column-gap: 24px; } }
+@media (max-width: 600px) {
+  .rede-camadas { gap: 30px; }
+  .rede-camada { gap: 10px; }
+  .rede-no { flex-basis: 150px; min-width: 112px; font-size: .8rem; }
+  .rede-no-nome { font-size: .82rem; padding: 4px 5px; }
+  .rede-chave .rede-no { width: 100%; }
+  .rede-chave { flex: 1 1 100%; }
+  .gantt-linha { grid-template-columns: minmax(0, 1fr); }
+  .gantt-regua { margin-left: 8px; }
+}
+
+/* ---------- rodada 6, item 21: no computador o laboratório usa a largura toda ----------
+   A folha (.caderno) ocupa as duas colunas; os bilhetes da coluna do lado ficam presos no canto de cima à direita da
+   folha, e a prancha do aparelho tem um recorte em L em volta deles. Abaixo dos bilhetes, o aparelho se abre na largura
+   inteira. --lab-recuo (largura do recorte) e --lab-recuo-h (altura, a partir do alto da prancha) são medidos em
+   laboratorio.js. O recado da Otter (balão da dica) fica preso no canto de baixo, acima da barra de botões. */
+@media (min-width: 1021px) {
+  .palco:has(.foco-corpo .lab-aparelho) > .caderno { grid-column: 1 / -1; grid-row: 1; }
+  body .foco .palco:has(.foco-corpo .lab-aparelho) > .foco-lado { grid-column: 2; grid-row: 1; position: relative; top: auto; height: auto; max-height: none; align-self: start; z-index: 3; margin: 26px 22px 0 0; }
+  .palco:has(.foco-corpo .lab-aparelho) > .foco-lado > :not(.lado-base) > * { overflow: visible; max-height: none; }
+  body .foco .palco:has(.foco-corpo .lab-aparelho) > .foco-lado > .lado-base { position: fixed; z-index: 18; top: auto; bottom: 104px; right: max(24px, calc((100vw - 1180px) / 2 + 40px)); width: 300px; margin: 0; align-items: flex-end; }
+  .palco:has(.foco-corpo .lab-aparelho) .foco-corpo > :is(.kicker, h1, p, .enunciado-com, .faixa-cena) { margin-right: var(--lab-recuo, 0px); }
+  .palco:has(.foco-corpo .lab-aparelho) .lab-bancada { margin-right: var(--lab-recuo, 0px); }
+  /* o recorte: a prancha flutua um espaço vazio do tamanho dos bilhetes no canto de cima; tudo que vem dentro dela
+     contorna esse espaço e, depois dele, ocupa a largura toda */
+  .palco:has(.foco-corpo .lab-aparelho) .lab-aparelho { filter: drop-shadow(0 4px 6px rgba(23, 32, 46, .3)); }
+  .palco:has(.foco-corpo .lab-aparelho) .lab-prancha { box-shadow: none;
+    clip-path: polygon(-2px -30px, calc(100% - var(--lab-recuo, 0px) + 14px) -30px, calc(100% - var(--lab-recuo, 0px) + 14px) calc(var(--lab-recuo-h, 0px) - 14px), calc(100% + 2px) calc(var(--lab-recuo-h, 0px) - 14px), calc(100% + 2px) calc(100% + 14px), -2px calc(100% + 14px)); }
+  .palco:has(.foco-corpo .lab-aparelho) .lab-prancha::before { content: ""; float: right; width: max(0px, calc(var(--lab-recuo, 0px) - 16px)); height: var(--lab-flutua, max(0px, calc(var(--lab-recuo-h, 0px) - 46px))); margin-left: 0; }
+  /* especificidade zero: quem já é grade ou flex (e por isso já contorna o recorte) continua como está */
+  :where(.palco:has(.foco-corpo .lab-aparelho) .lab-prancha > *) { display: flow-root; }
+}
+@media (min-width: 1021px) {
+  /* rodada 8, item 5: a peça alta começa no alto; só o que fica embaixo dos bilhetes se afasta (medido em laboratorio.js) */
+  .palco:has(.foco-corpo .lab-aparelho) .lab-prancha .lab-desce { margin-top: var(--lab-desce, 0px) !important; }
+  .palco:has(.foco-corpo .lab-aparelho) .lab-prancha .lab-vao::before { content: ""; grid-column: var(--vao-col, -2) / -1; grid-row: 1; height: var(--vao-h, 0px); pointer-events: none; }
+  .rede-mesa:not(.empilha) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px 20px; align-items: start; }
+}
+.rede-mesa { min-width: 0; }
+.rede-mesa > * + * { margin-top: 16px; }
+@media (min-width: 1021px) { .rede-mesa:not(.empilha) > * + * { margin-top: 0; } }
+
+/* ---------- rodada 6, item 22: no celular o aparelho começa na primeira tela ----------
+   título do enunciado menor (o texto inteiro continua lá), bilhetes recolhidos numa linha só e o recado da Otter num
+   balão de uma linha, que abre ao tocar */
+@media (max-width: 600px) {
+  .foco-corpo:has(.lab) h1 { font-size: 1.22rem; line-height: 1.28; margin: 2px 0 10px; }
+  .foco-corpo:has(.lab) .kicker-missao { margin-bottom: 2px; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .lab-metas { padding: 6px 10px 4px; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .lab-metas > .lab-metas-tit { position: relative; display: block; min-height: 0; padding: 4px 24px 2px 0; font-size: .88rem; line-height: 1.2; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .lab-metas > .lab-metas-tit::after { position: absolute; right: 4px; top: 50%; margin-top: -7px; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .lab-metas > .lab-metas-tit .lab-metas-n { display: inline-block; font-size: .86rem; white-space: pre; }
+  .lab:not(:has(> .lab-metas[open], > .nota-pal[open])) > .nota-pal > summary { min-height: 40px; padding: 6px 34px 6px 10px; font-size: .88rem; line-height: 1.2; }
+  .lab-fala.recolhe { margin: 0 0 14px; padding: 0 74px 0 0; transform: none; background: none; box-shadow: none; }
+  .lab-fala.recolhe > summary { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 30px 6px 12px; list-style: none; cursor: pointer; border-radius: var(--canto); background: var(--lab-papel); box-shadow: var(--sombra-baixa); transform: rotate(-.4deg); }
+  .lab-fala.recolhe > summary::-webkit-details-marker { display: none; }
+  .lab-fala.recolhe > summary::after { content: ""; position: absolute; right: 12px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2.5px solid var(--marinho); border-bottom: 2.5px solid var(--marinho); transform: rotate(45deg); }
+  .lab-fala.recolhe[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+  /* rodada 8, item 5: recolhido mostra só um rótulo curto e inteiro; aberto, a frase completa vem embaixo dele */
+  .lab-fala.recolhe > summary .lab-fala-rot { min-width: 0; font: 800 .95rem/1.25 var(--titulo); color: var(--marinho); }
+  .lab-fala.recolhe > .lab-fala-tx, .lab-fala.recolhe[open] > .lab-fala-placar { margin: 0; padding: 10px 12px 4px; font-size: .92rem; background: var(--lab-papel); box-shadow: var(--sombra-baixa); }
+  .lab-fala.recolhe > .lab-fala-tx { margin-top: 6px; border-radius: var(--canto) var(--canto) 0 0; }
+  .lab-fala.recolhe[open] > .lab-fala-placar { padding: 2px 12px 10px; font-size: .88rem; border-radius: 0 0 var(--canto) var(--canto); clip-path: inset(0 -8px -8px -8px); }
+  .lab-fala.recolhe > .lab-fala-placar { margin: 6px 0 0 12px; font-size: .88rem; }
+  .lab-fala.recolhe:not([open]) > .lab-fala-placar { display: none; }
+  .lab-bancada:has(.lab-fala.recolhe) { display: block; margin: 0 0 -6px; }
+  .lab-fala.recolhe { min-width: 0; max-width: 100%; }
+  .lab-bancada:has(.lab-fala.recolhe) .lab-otter { --alt-bicho: 62px; }
+  .lab-bancada:has(.lab-fala.recolhe) .lab-par { display: none; }
+}
+@media (max-width: 600px) { .foco-corpo:has(.lab) > h1 + p { margin: -4px 0 10px; font-size: .9rem; line-height: 1.4; } }
+/* processo: ramos dos gateways e o aviso de "mapa como está agora" */
+.bp-ramo { fill: var(--marinho); font-weight: 800; font-family: var(--sans); paint-order: stroke; stroke: #f8f2e2; stroke-width: 4px; stroke-linejoin: round; }
+.bp-ramo.nao { fill: var(--lab-ruim); }
+.bp-seta.bp-nao { stroke: var(--lab-ruim); stroke-width: 2; stroke-dasharray: none; }
+.bp-avisos { margin: 0 0 10px; padding: 8px 12px; border-radius: 1px; background: var(--papel-creme), var(--lab-ruim-cl); background-blend-mode: multiply; box-shadow: inset 5px 0 0 var(--lab-ruim), var(--sombra-baixa); color: var(--tinta); font-size: .92rem; line-height: 1.4; }
+.bp-avisos p { margin: 0 0 4px; color: var(--lab-ruim); }
+.bp-avisos ul { margin: 0; padding-left: 18px; }
+.lab-legenda i.leg-gw { position: relative; isolation: isolate; display: inline-grid; place-items: center; width: 22px; height: 22px; border: 0; background: none; font: 800 .85rem/1 var(--sans); font-style: normal; color: var(--marinho); }
+.lab-legenda i.leg-gw::before { content: ""; position: absolute; inset: 3px; z-index: -1; transform: rotate(45deg); background: var(--amarelo); border: 2px solid var(--marinho); }
+.bp-mesa, .bp-controles { min-width: 0; }
+.bp-controles > * + *, .bp-mesa > * + * { margin-top: 16px; }
+@media (min-width: 1021px) {
+  .bp-mesa { display: grid; grid-template-columns: minmax(0, 7fr) minmax(300px, 5fr); gap: 18px 20px; align-items: start; }
+  .bp-mesa > * + * { margin-top: 0; }
+  .bp-controles .lab-cartoes { grid-template-columns: minmax(0, 1fr); }
+}
+/* itens 25 e 26: eixo é eixo (reto, fino, lápis claro), não parece série de dados */
+.lab-svg .eixo-mao path { stroke: rgba(58, 42, 31, .55); stroke-width: 1.2; stroke-linecap: square; }
+.leg-rec-barra { background: var(--azul); } .leg-rec-sobre { background: var(--lab-ruim); }
+.leg-rec-cap { border: 0 !important; border-top: 3px solid var(--amarelo) !important; height: 0 !important; }
+.leg-rec-ausente { background: rgba(156, 58, 30, .15); border-color: rgba(156, 58, 30, .5) !important; }
+.rec-legenda { margin: 0 0 12px; }
+.lab-svg .pn-ont-tx { fill: #6e4800; }
+.leg-ont { border: 0 !important; border-top: 3px solid var(--amarelo) !important; height: 0 !important; }
+.leg-fila-curva { border: 0 !important; border-top: 3px solid var(--marinho) !important; height: 0 !important; }
+.leg-fila-agora { width: 12px !important; height: 12px !important; border-radius: 50% !important; background: var(--amarelo); border: 2px solid var(--marinho) !important; }
+.leg-fila-barra { background: var(--azul); }
+.rk-fila { flex-wrap: nowrap; }
+.rk-fila-pinos { display: inline-flex; flex-wrap: nowrap; gap: 6px; }
+.rk-fila-rot { white-space: nowrap; }
+.rk-leg .rk-chave { display: inline-flex; vertical-align: middle; margin: 0 2px; }
+@media (max-width: 360px) { .rk-fila { flex-wrap: wrap; } }
+@media (min-width: 1021px) {
+  .palco:has(.foco-corpo .lab-aparelho) .rec-mesa { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .palco:has(.foco-corpo .lab-aparelho) .rec-pessoas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
+}
+.lab > * { min-width: 0; }
+.lab-bancada:has(.lab-fala.recolhe) .lab-fala-tx { display: block; }
+
+/* ---------- rodada 7, item 7: o instrumento aparece na primeira tela ----------
+   o cartão de números vira uma faixa (título e valores na mesma linha, quebrando só se faltar largura); no computador o
+   cabeçalho da etapa fica mais baixo e os bichos menores, para o aparelho começar acima da dobra */
+.lab-numeros:not(.lousa) { display: block; padding: 8px 14px 7px 44px; line-height: 1.5; }
+.lab-numeros:not(.lousa)::before { left: 8px; top: 50%; margin-top: -16px; }
+.lab-numeros:not(.lousa) .lab-numeros-tit { display: inline; margin: 0 18px 0 0; font-size: .98rem; white-space: nowrap; }
+.lab-numeros:not(.lousa) dl { display: inline; margin: 0; }
+.lab-numeros:not(.lousa) .lab-num { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; max-width: 100%; vertical-align: baseline; border: 0; padding: 0; margin: 0 20px 0 0; }
+.lab-numeros:not(.lousa) .lab-num:last-child { margin-right: 0; }
+.lab-numeros:not(.lousa) .lab-num dt { font-size: .86rem; overflow-wrap: normal; }
+.lab-numeros:not(.lousa) .lab-num dd { margin: 0; font-size: 1.06rem; overflow-wrap: normal; }
+.lab-numeros:not(.lousa) .lab-num.forte dd { font-size: 1.12rem; box-shadow: inset 0 -4px 0 var(--amarelo); }
+.lab-numeros:not(.lousa) .lab-num.largo { display: flex; width: 100%; margin-right: 0; }
+.lab-prancha > .lab-prancha-tit + * { margin-top: 0; }
+@media (max-width: 600px) {
+  .lab-numeros:not(.lousa) { padding: 7px 10px 6px 36px; line-height: 1.45; }
+  .lab-numeros:not(.lousa)::before { left: 4px; }
+  .lab-numeros:not(.lousa) .lab-numeros-tit { margin-right: 12px; }
+  .lab-numeros:not(.lousa) .lab-numeros-tit { font-size: .92rem; }
+  .lab-numeros:not(.lousa) .lab-num { margin-right: 14px; }
+  .lab-numeros:not(.lousa) .lab-num dt { font-size: .8rem; }
+  .lab-numeros:not(.lousa) .lab-num dd { font-size: .94rem; }
+  .lab-numeros:not(.lousa) .lab-numeros-tit { font-size: .9rem; }
+}
+@media (min-width: 1021px) {
+  .foco-corpo:has(.lab) h1 { font-size: 1.5rem; line-height: 1.22; margin: 2px 0 8px; max-width: 40ch; }
+  .foco-corpo:has(.lab) > .apoio { margin: 0 0 6px; font-size: .92rem; }
+  .lab-bancada .lab-otter, .lab-bancada .lab-iara { --alt-bicho: 108px; }
+  .lab-bancada .lab-davi { --alt-bicho: 70px; }
+  .lab-bancada .lab-fala { margin-bottom: 26px; padding: 10px 16px 9px; }
+  .lab-bancada .lab-fala-tx { font-size: .95rem; }
+}
+@media (max-width: 600px) {
+  .foco-corpo:has(.lab) h1 { font-size: 1.12rem; line-height: 1.26; margin-bottom: 8px; }
+  .rec-legenda { gap: 2px 12px; padding: 5px 8px; font-size: .82rem; margin: 14px 0 0; }
+  .rec-pessoa { padding-top: 14px; }
+  .rec-legenda i { width: 16px; height: 10px; }
+}
+
+/* ---------- rodada 7, item 8: nada de vão de papelão ----------
+   as grades não esticam a linha pela altura da coluna mais alta; o que sobra ao lado vai para a coluna mais curta */
+.lab-prancha :is(.rede-mesa, .bp-mesa, .rec-mesa, .rk-mesa, .eap-mesa, .lin-mesa) { align-items: start; }
+.bp-esquerda { min-width: 0; }
+.bp-esquerda > * + * { margin-top: 18px; }
+.rede-direita, .rec-direita, .lin-mesa { min-width: 0; }
+.rede-direita > * + *, .rec-direita > * + * { margin-top: 14px; }
+.rede-leg-lado { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.rede-leg-lado > * { margin: 0; }
+.rede-leg-lado .rede-leg { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; flex: 1 1 100%; margin: 0; }
+.lin-mesa > * + * { margin-top: 16px; }
+@media (min-width: 1021px) {
+  .lin-mesa { display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr); gap: 16px 20px; align-items: start; }
+  .lin-mesa > * + * { margin-top: 0; }
+  .lin-mesa > .lab-numeros { margin-top: 34px; }
+  .bp-controles > .lab-numeros { margin-top: 6px; }
+  .rec-direita .rec-legenda { flex-direction: column; align-items: flex-start; margin-top: 18px; }
+}
+/* item 13: o botão "É o gargalo" fica sempre no mesmo lugar, embaixo dos números da estação */
+.lin-estacao:not(:has(.lin-melhorias)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.lin-estacao:not(:has(.lin-melhorias)) > .lab-btn { grid-column: 1; grid-row: auto; align-self: start; }
+.lin-estacao > .lab-btn { justify-self: start; }
+@media (max-width: 760px) { .lin-estacao:not(:has(.lin-melhorias)) { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- rodada 7, item 9: BPMN com fluxo de sequência sólido ----------
+   a passagem de bastão (troca de raia) é seta sólida em cor de cobre, com um bastão amarelo junto da ponta */
+.bp-seta.passagem { stroke: #8a4b12; stroke-width: 2.4; stroke-dasharray: none; }
+.bp-ponta.passa { fill: #8a4b12; }
+.bp-bastao { fill: var(--amarelo); stroke: var(--marinho); stroke-width: 1.4; }
+.lab-legenda i.leg-passagem { position: relative; width: 26px; height: 12px !important; border: 0 !important; background: linear-gradient(#8a4b12, #8a4b12) center / 100% 2.5px no-repeat !important; }
+.lab-legenda i.leg-passagem::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 7px; margin: -3.5px 0 0 -6px; border-radius: 4px; background: var(--amarelo); border: 1.4px solid var(--marinho); box-sizing: border-box; }
+.lab-legenda li:has(> i.leg-gw) { align-items: center; }
+.lab-legenda i.leg-gw { flex: 0 0 22px; width: 22px; height: 22px; padding: 0; line-height: 22px; text-align: center; overflow: visible; font-size: .9rem; }
+.lab-legenda i.leg-gw::before { inset: 4px; }
+
+/* ---------- rodada 7, item 10: "Onde o pedido passa o tempo" com números, minutos e totais ---------- */
+.lab-svg .vsm-min { font-size: 12px; font-weight: 800; }
+.vsm-selo rect { fill: var(--marinho); }
+.vsm-selo text { fill: #fbf7ea; font: 800 12px var(--sans); }
+.lab-svg .vsm-total { font-size: 12.5px; font-weight: 800; }
+.lab-svg .vsm-divisa { stroke: rgba(30, 53, 83, .3); stroke-width: 1; stroke-dasharray: 2 3; }
+.lab-svg .vsm-chave path { fill: none; stroke: var(--marinho); stroke-width: 1.4; }
+.vsm-totais { margin: 8px 0 0; padding: 6px 10px; background: var(--lab-papel); box-shadow: var(--sombra-baixa); border-radius: 1px; font-size: .92rem; color: var(--tinta); }
+.vsm-totais strong { font: 800 1rem/1.2 var(--titulo); color: var(--marinho); }
+.vsm-n-leg { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 50%; font: 800 .78rem/1 var(--sans); color: #fbf7ea; background: var(--marinho); }
+
+/* ---------- rodada 7, item 11: o valor escrito em cima da barra que passou da capacidade ---------- */
+.lab-svg .rec-valor { font-size: 10.5px; font-weight: 800; paint-order: stroke; stroke: #f8f2e2; stroke-width: 3px; stroke-linejoin: round; }
+.rec-pessoas + .rec-legenda { margin: 16px 0 0; }
+@media (max-width: 600px) {
+  /* no celular a faixa de números dispensa o título à vista (ele continua para o leitor de tela): uma linha a menos */
+  .lab-numeros:not(.lousa) > .lab-numeros-tit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lab-fig > figcaption, .lab-secao > h3 { font-size: .94rem; }
+}
+@media (max-width: 600px) {
+  .lab-numeros.lousa { padding: 10px 12px 8px; }
+  .lab-numeros.lousa .lab-numeros-tit { margin-bottom: 4px; font-size: .92rem; }
+  .lab-numeros.lousa dl { gap: 4px 12px; }
+  .lab-numeros.lousa .lab-num { padding-top: 3px; }
+  .lab-numeros.lousa .lab-num dt { font-size: .78rem; line-height: 1.2; }
+  .lab-numeros.lousa .lab-num dd { font-size: .92rem; margin-top: 0; }
+  .rec-pessoa { gap: 5px; }
+  .rec-pessoa .rec-nome { margin: 0; }
+}
+@media (max-width: 600px) {
+  /* no celular a etiqueta do título entra no fluxo da prancha: título de duas ou três linhas empurra o conteúdo, em vez
+     de ficar por cima dele (e o alto da prancha fica só do tamanho que a etiqueta pede) */
+  .lab-prancha { padding-top: 0; }
+  .lab-aparelho .lab-prancha-tit, .lab-prancha-tit { position: relative; top: -14px; left: auto; right: auto; margin: 0 100px -2px -2px; }
+}
+/* EAP em tela bem estreita: um respiro acima da árvore (a primeira peça não fica cortada pela barra de baixo) */
+@media (max-width: 360px) { .lab-aparelho.lab-eap .eap-mesa { margin-top: 8px; } }
+
+/* ---------- rodada 8: a parte de agir vem primeiro ---------- */
+/* item 1, painel: planilha e Curva S lado a lado no computador; no celular o gráfico baixo, os dados e a planilha */
+.pn-mesa { min-width: 0; }
+.pn-mesa > * + * { margin-top: 16px; }
+.pn-planilha .lab-campo > .lab-ajuda { grid-column: 1 / -1; margin: 4px 0 0; padding: 0; font-size: .86rem; background: none; box-shadow: none; color: var(--lab-txt, var(--tinta)); }
+.lab-prancha > .pn-planilha { margin-top: 12px; }
+@media (min-width: 1021px) {
+  .pn-mesa { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 16px 20px; align-items: start; }
+  .pn-mesa > * + * { margin-top: 0; }
+  .pn-mesa > .pn-planilha { margin-top: 0; }
+  .pn-mesa .pn-planilha { padding-left: 44px; }
+  .pn-mesa .pn-planilha::before { left: 10px; }
+  .pn-mesa .pn-planilha .lab-campo { grid-template-columns: minmax(0, 1fr) minmax(200px, .85fr); }
+  /* as faixas de números contornam os bilhetes (nunca correm por baixo deles) */
+  .palco:has(.foco-corpo .lab-aparelho) .lab-prancha > .lab-numeros:not(.lousa) { display: flow-root; }
+  .pn-mesa .pn-fig .lab-legenda { gap: 4px 14px; }
+}
+@media (max-width: 600px) {
+  .pn-fig .lab-carta { padding: 4px; }
+  .pn-legenda.curta { flex-wrap: wrap; gap: 2px 12px; padding: 4px 8px; font-size: .84rem; }
+  .pn-legenda.curta i { width: 18px; }
+  .pn-amostra { display: inline-block; width: 16px; height: 9px; margin-right: 5px; vertical-align: 1px; border-radius: 1px; }
+  .pn-amostra.leg-vp { width: 16px; }
+  .lab-prancha > .pn-dados { padding-top: 5px; padding-bottom: 4px; }
+  .lab-prancha > .pn-dados dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+  .lab-prancha > .pn-dados .lab-num { margin: 0; column-gap: 4px; }
+  .lab-prancha > .pn-dados .lab-num dd { font-size: .9rem; }
+}
+@media (min-width: 375px) and (max-width: 600px) {
+  .lab-prancha > .pn-dados dl { grid-template-columns: repeat(2, max-content); column-gap: 10px; }
+  .pn-planilha .pn-planilha-tit { display: none; }
+  .lab-prancha > .pn-planilha { padding-top: 4px; }
+  .pn-planilha .pn-campo { padding: 6px 0 6px; }
+}
+
+/* itens 3, 6 e 7, controle: o botão de calcular dentro da lousa, os limites numa linha e a base como chave sob o eixo */
+.lousa-falta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-top: 10px; border-top: 2px dashed rgba(243, 239, 227, .35); }
+.lousa-falta p { flex: 1 1 260px; margin: 0; color: #e8d9a8; font: italic 600 .95rem/1.4 var(--sans); }
+.lousa-falta .lab-btn { flex: none; }
+.lousa-acoes { margin-top: 10px; }
+.lab-numeros.lousa .lab-btn.forte:focus-visible { outline: 3px solid #fbf7ea; outline-offset: 3px; }
+@media (min-width: 761px) {
+  .lab-numeros.lousa dl { grid-template-columns: repeat(min(var(--n-lousa, 4), 5), minmax(0, 1fr)); }
+}
+@media (min-width: 1021px) {
+  .lab-numeros.lousa { padding: 16px 18px 12px; }
+  .lab-numeros.lousa .lab-numeros-tit { margin-bottom: 6px; }
+  .lab-numeros.lousa dl { gap: 8px 14px; }
+}
+@media (max-width: 760px) {
+  .lab-numeros.lousa dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.lab-svg .ctl-base, .ctl-base { fill: none; stroke: #b07a12; stroke-width: 2; opacity: 1; stroke-linejoin: round; }
+.lab-legenda i.leg-base { position: relative; height: 7px !important; background: none !important; border: 2px solid #b07a12 !important; border-top: 0 !important; border-radius: 0; }
+/* item 2, processo: no celular o mapa numa janela baixa, com "Ver o mapa inteiro" por cima da borda de baixo */
+.bp-fig.recolhida .lab-carta { position: relative; max-height: 92px; overflow: hidden; }
+.bp-fig.recolhida .lab-carta::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: linear-gradient(rgba(248, 242, 226, 0), rgba(248, 242, 226, .95)); pointer-events: none; }
+.bp-fig .bp-mapa-btn { display: flex; margin: 8px auto 0; }
+.bp-fig.recolhida .bp-mapa-btn { position: relative; z-index: 2; margin-top: -48px; }
+@media (max-width: 600px) { .lab-processo .bp-mesa > .bp-controles { margin-top: 10px; } .lab-processo .bp-controles > .lab-secao > h3 { margin-bottom: 6px; } }
+/* item 4, recursos: no celular a carga de quem faz a tarefa aberta aparece dentro dela, junto da escolha */
+.rec-carga-tarefa { display: grid; gap: 4px; }
+.rec-carga-tarefa > .rec-rot { margin: 0; font: 700 .86rem/1.3 var(--sans); color: var(--marinho); }
+.rec-carga-tarefa .lab-carta { margin: 0; }
+.lab-prancha > .lab-numeros.lousa + .lab-fig { margin-top: 22px; }
+/* rodada 8, item 2: no celular o cartão da estação é baixo: o nome e "É o gargalo" na mesma linha, os números embaixo,
+   para a primeira estação aparecer inteira (com o botão) na primeira tela */
+@media (max-width: 760px) {
+  .lin-estacao, .lin-estacao:not(:has(.lin-melhorias)) { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding-top: 14px; }
+  .lin-estacao > .qd-texto { grid-column: 1; grid-row: 1; align-self: center; margin: 0; }
+  .lin-estacao > .lab-btn, .lin-estacao:not(:has(.lin-melhorias)) > .lab-btn { grid-column: 2; grid-row: 1; align-self: center; justify-self: end; }
+  .lin-estacao > .lab-ajuda { grid-column: 1 / -1; margin: 0; }
+  .lin-estacao > .lin-melhorias { grid-column: 1 / -1; grid-row: auto; }
+  .lin-estacoes { gap: 16px; }
+}

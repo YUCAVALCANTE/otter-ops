@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Riscos e respostas: aula grátis com exercícios</title>
+<meta name="description" content="Aula grátis do Otter.ops, mundo 05: Identificar riscos e escolher respostas proporcionais. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.">
+<link rel="canonical" href="https://yucavalcante.com/otter-ops/aulas/05/">
+<meta name="theme-color" content="#efe5cb">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="preload" href="../../fontes/fraunces-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fontes/atkinson-luma-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="article">
+<meta property="og:title" content="Riscos e respostas: aula grátis com exercícios">
+<meta property="og:description" content="Aula grátis do Otter.ops, mundo 05: Identificar riscos e escolher respostas proporcionais. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.">
+<meta property="og:url" content="https://yucavalcante.com/otter-ops/aulas/05/">
+<meta property="og:image" content="https://yucavalcante.com/otter-ops/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=24">
+<link rel="stylesheet" href="../../css/aula.css?v=10">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Riscos e respostas",
+  "description": "Aula grátis do Otter.ops, mundo 05: Identificar riscos e escolher respostas proporcionais. Três situações do porto de Luma, com a ideia, as palavras do caso, a regra e um exercício comentado.",
+  "url": "https://yucavalcante.com/otter-ops/aulas/05/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Risco",
+   "Problema",
+   "Causa, evento, efeito",
+   "Incerteza não-evento",
+   "Valor monetário esperado (VME)",
+   "Árvore de decisão",
+   "Apetite a risco",
+   "Limite de risco",
+   "Escalar",
+   "Gatilho",
+   "Risco residual",
+   "Risco secundário"
+  ],
+  "image": "https://yucavalcante.com/otter-ops/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Otter.ops · Curso de gestão de projetos e processos grátis",
+   "url": "https://yucavalcante.com/otter-ops/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Otter.ops",
+    "item": "https://yucavalcante.com/otter-ops/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/otter-ops/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Riscos e respostas",
+    "item": "https://yucavalcante.com/otter-ops/aulas/05/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+    <a class="marca" href="../../">Otter<b>.ops</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><span class="lang lang-aula" role="group" aria-label="Idioma / Language"><span class="lang-atual" aria-current="true">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus">EN</a></span><a class="btn ouro mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in com-sumario">
+  <nav class="aula-sumario" aria-label="Nesta aula">
+    <div class="sumario-folha">
+      <p class="kicker">Nesta aula</p>
+      <ol class="sumario-missoes"><li><a href="#c0"><span>05.1</span> O que pode acontecer, e o que já aconteceu</a></li><li><a href="#c1"><span>05.2</span> Quanto pesa cada risco</a></li><li><a href="#c2"><span>05.3</span> Responder sem exagerar</a></li></ol>
+      <p class="kicker">Palavras do caso</p>
+      <ul class="sumario-termos"><li><a href="#t0">Risco</a></li><li><a href="#t0">Problema</a></li><li><a href="#t0">Causa, evento, efeito</a></li><li><a href="#t0">Incerteza não-evento</a></li><li><a href="#t1">Valor monetário esperado (VME)</a></li><li><a href="#t1">Árvore de decisão</a></li><li><a href="#t1">Apetite a risco</a></li><li><a href="#t1">Limite de risco</a></li><li><a href="#t2">Escalar</a></li><li><a href="#t2">Gatilho</a></li><li><a href="#t2">Risco residual</a></li><li><a href="#t2">Risco secundário</a></li></ul>
+      <p><a class="btn ouro mini" href="../../#/mundo/5">Jogar esta aula</a></p>
+    </div>
+  </nav>
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Otter.ops</a> › <a href="../">Aulas</a> › Mundo 05</nav>
+  <img class="aula-cena cena-05" src="../../img/lugar-05.webp" alt="" width="1200" height="480">
+  <header class="aula-topo">
+    <p class="kicker">Aula grátis · Mundo 05 · Riscos</p>
+    <h1>Riscos e respostas</h1>
+    <p class="sub">Ao final, você sabe identificar riscos e escolher respostas proporcionais.</p>
+    <p><a class="btn ouro" href="../../#/mundo/5">Jogar esta aula</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 05.1</p>
+      <h2 id="c0">O que pode acontecer, e o que já aconteceu</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-otter.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Otter, a coordenadora do porto</span> No Farol, o Davi mostra o registro de riscos da temporada de chuvas: “chuva”, “fornecedor”, “atraso”, “a bomba de drenagem queimou hoje” e “tudo pode dar errado”. Cinco linhas, nenhum dono, nenhuma data. A Otter lembra que a temporada vai de março a maio e que, nos últimos 10 anos, o rio passou da cota 4,5 m em 3 deles. Antes de discutir quanto cada coisa pesa, é preciso escrever direito o que pode acontecer.</p>
+      </div>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-iara.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Mestra Iara, capitã do porto, representa a Prefeitura de Luma, patrocinadora do projeto</span> “Chuva” não é risco. E se chover, quem faz o quê?</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>Um <strong>risco</strong> é um evento ou condição incerta que, se ocorrer, afeta pelo menos um objetivo do projeto (prazo, custo, qualidade, segurança). Ele tem dois sentidos:</p>
+      <ul class="lista-ideia"><li><strong>ameaça</strong>, se o efeito é negativo;</li><li><strong>oportunidade</strong>, se é positivo (um desconto, uma verba, uma técnica mais rápida). Oportunidade também se gerencia, senão ela passa.</li></ul>
+      <p>Um <strong>problema</strong> (issue) já aconteceu: não tem probabilidade, tem solução, prazo e dono, e vai para o registro de problemas. Risco que se materializa vira problema.</p>
+      <p>Para escrever um risco que dê para gerenciar, use <strong>causa, evento e efeito</strong>: “Devido a [causa conhecida], pode ocorrer [evento incerto], o que levaria a [efeito nos objetivos]”. “Chuva” não é risco, é causa; “atraso” não é risco, é efeito. O <strong>registro de riscos</strong> guarda, para cada um: descrição, probabilidade, impacto, <strong>dono</strong> (uma pessoa, não “a equipe”), resposta, <strong>gatilho</strong> (o sinal de que está para acontecer) e situação.</p>
+      <p>Nem toda incerteza cabe numa linha de evento:</p>
+      <ul class="lista-ideia"><li><strong>Variabilidade</strong>: a produtividade da Turma do Concreto oscila entre 18 e 26 m³ por dia. Não “acontece ou não”: sempre varia. Trata-se com estimativa de três pontos, reservas e pulmões.</li><li><strong>Ambiguidade</strong>: a portaria nova da Capitania pede “sinalização adequada” sem dizer qual. Trata-se com consulta, protótipo, decisão registrada e elaboração progressiva.</li><li><strong>Riscos emergentes</strong> (os desconhecidos): ninguém consegue listá-los; contra eles valem a reserva gerencial e a capacidade de reagir (resiliência).</li></ul>
+      <p>Por fim, há os <strong>riscos individuais</strong> e o <strong>risco geral do projeto</strong>: a exposição do projeto inteiro, que é mais do que a soma das linhas.</p>
+      
+      <h3 id="t0">Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Risco</dt><dd>Evento ou condição incerta que, se ocorrer, afeta um objetivo; pode ser ameaça ou oportunidade.</dd></div>
+          <div><dt>Problema</dt><dd>Algo que já aconteceu e precisa de solução; não se gerencia com probabilidade.</dd></div>
+          <div><dt>Causa, evento, efeito</dt><dd>Forma de escrever o risco: devido a uma causa, pode ocorrer um evento, levando a um efeito nos objetivos.</dd></div>
+          <div><dt>Incerteza não-evento</dt><dd>Variabilidade (o valor sempre oscila) e ambiguidade (não se sabe o que vale); pedem tratamento diferente do registro de eventos.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Escreva risco como <strong>causa, evento e efeito</strong>, com um dono; o que já aconteceu é <strong>problema</strong>, e incerteza que não é evento (variabilidade, ambiguidade) pede outro tratamento.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>Um risco se materializou. O que acontece com ele?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Continua no registro de riscos com probabilidade 100%, para que o histórico da análise fique completo e comparável</li><li><span class="letra">B)</span> Sai do registro, porque risco que aconteceu mostra que a análise falhou e deve ser refeita do zero pela equipe inteira do projeto</li><li><span class="letra">C)</span> Vira um problema: sai a probabilidade, entram a solução, o prazo e o dono, e se aplica o plano de contingência, se havia um pronto</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> Isso. Risco que acontece vira problema; a lição vai para as lições aprendidas.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">What might happen, and what already has. Write a risk as <strong>cause, event and effect</strong>, with an owner; what has already happened is an <strong>issue</strong>, and uncertainty that isn&#x27;t an event (variability, ambiguity) needs different handling.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 05.2</p>
+      <h2 id="c1">Quanto pesa cada risco</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-davi.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Davi, assistente de projetos</span> O Davi deu nota “média” para todos os riscos da temporada, “para ninguém se assustar”. Agora a Otter precisa decidir como concretar as estacas: em março sem proteção, em março com lona, bombas e drenagem (R$ 17.000), ou adiando para abril, com 10 dias de custo indireto a R$ 2.000. Chove forte em 40% dos marços e em 10% dos abris. E a Prefeitura deixou um recado: nenhuma perda isolada acima de R$ 30.000 sem aprovação dela.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>Avaliar risco é dar a cada um um peso comparável:</p>
+      <ul class="lista-ideia"><li><strong>Probabilidade e impacto</strong> em escala de 1 a 5, com uma <strong>régua definida antes</strong> (impacto em R$, em dias, em segurança, em imagem). Sem régua, cada um usa a sua e a nota vira opinião.</li><li>A <strong>matriz</strong> cruza as duas e pinta zonas de prioridade. Cuidado: a escala é <strong>ordinal</strong>. 4 × 2 e 2 × 4 dão 8, mas não são o mesmo risco; multiplicar posições é uma aproximação. E impacto <strong>catastrófico</strong> (vida, perda do cais) merece atenção mesmo com probabilidade baixa, por isso a matriz do Cais 3 nunca deixa impacto 5 na zona baixa.</li><li><strong>Valor monetário esperado</strong> (VME) = probabilidade × impacto em R$. Ele permite comparar e somar riscos e dimensionar a reserva de contingência de muitos riscos juntos. Mas <strong>o VME não é o que se vai perder</strong>: num risco isolado se perde zero ou o valor cheio.</li><li><strong>Árvore de decisão</strong>: um quadrado para cada decisão, um círculo para cada acaso, resultados nas pontas. Calcule o VME de cada ramo de trás para a frente (custo certo + probabilidade × perda) e compare.</li></ul>
+      <p>E quem decide não é só a conta:</p>
+      <ul class="lista-ideia"><li><strong>Apetite a risco</strong> é o quanto a organização aceita buscar ou suportar, em termos qualitativos (“baixo apetite para segurança e para a data de inauguração; moderado para custo”).</li><li><strong>Limite de risco</strong> é a medida concreta que traduz o apetite: “nenhuma perda isolada acima de R$ 30.000 sem aprovação”. Uma opção com VME um pouco melhor pode ser recusada porque o pior caso dela passa do limite.</li></ul>
+      <p>Quando os VME estão próximos, a diferença está dentro da margem de erro das estimativas; aí o pior caso e o limite costumam decidir.</p>
+      
+      <h3 id="t1">Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Valor monetário esperado (VME)</dt><dd>Probabilidade × impacto em R$. Serve para comparar e somar riscos; não é o valor que se vai perder.</dd></div>
+          <div><dt>Árvore de decisão</dt><dd>Diagrama de decisões e acasos; o VME de cada ramo, calculado de trás para a frente, mostra a melhor opção pela média.</dd></div>
+          <div><dt>Apetite a risco</dt><dd>Quanto risco a organização aceita buscar ou suportar, dito em termos qualitativos.</dd></div>
+          <div><dt>Limite de risco</dt><dd>Medida concreta acima da qual um risco não é aceito sem decisão superior.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> A matriz <strong>ordena</strong>, o VME <strong>mede</strong>, e o <strong>limite de risco</strong> decide quais opções são aceitáveis: com VME próximos, olhe o pior caso.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>Qual é a diferença entre apetite e limite de risco?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> Apetite vale para oportunidades e limite vale para ameaças, porque só as ameaças podem causar perdas que precisam de um teto</li><li><span class="letra">B)</span> Apetite é definido pela equipe do projeto e limite pelo fornecedor, que é quem arca com as perdas previstas em contrato</li><li><span class="letra">C)</span> Apetite é a disposição geral, dita em palavras; limite é a medida concreta que diz até onde se aceita sem decisão superior</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> Isso. Apetite em palavras, limite em números.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">How much each risk weighs. The matrix <strong>ranks</strong>, EMV <strong>measures</strong>, and the <strong>risk threshold</strong> decides which options are acceptable: with close EMVs, look at the worst case.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 05.3</p>
+      <h2 id="c2">Responder sem exagerar</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-otter.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Otter, a coordenadora do porto</span> Com a matriz pronta, o Davi quer “mitigar tudo”: ensecadeira mais alta, seguro, vigas de outro fornecedor e lona para cada chuvisco. A soma passa de R$ 60 mil, e o orçamento de respostas é R$ 15.000. A Otter pede uma resposta proporcional para cada linha, um dono com nome, um gatilho que avise a hora de agir e uma reserva para o que sobrar. E lembra que uma das ameaças nem é do projeto para resolver.</p>
+      </div>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/retrato-iara.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Mestra Iara, capitã do porto, representa a Prefeitura de Luma, patrocinadora do projeto</span> Quem foi avisado? E quando a régua subir, quem liga para quem?</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>Cada risco recebe uma <strong>estratégia de resposta</strong> proporcional ao que ele pesa.</p>
+      <p>Para <strong>ameaças</strong>:</p>
+      <ul class="lista-ideia"><li><strong>Escalar</strong>: a ameaça está fora da autoridade ou do escopo do projeto (uma regra da Prefeitura); passa a ser gerida por quem pode decidir, e o projeto deixa de acompanhá-la.</li><li><strong>Evitar</strong>: mudar o plano para eliminar a ameaça ou isolar o objetivo dela.</li><li><strong>Transferir</strong>: passar o impacto financeiro e a gestão para um terceiro (seguro, contrato). Cuidado: transfere-se o dinheiro, não o evento nem o atraso.</li><li><strong>Mitigar</strong>: reduzir probabilidade ou impacto.</li><li><strong>Aceitar</strong>: ativamente (reserva e plano de contingência prontos) ou passivamente (só registrar e revisar).</li></ul>
+      <p>Para <strong>oportunidades</strong>: <strong>escalar</strong>, <strong>explorar</strong> (garantir que aconteça), <strong>compartilhar</strong> (dividir com quem pode capturá-la melhor), <strong>melhorar</strong> (aumentar probabilidade ou benefício) e <strong>aceitar</strong>.</p>
+      <p>Toda resposta tem um <strong>dono</strong> (uma pessoa) e, quando cabe, um <strong>gatilho</strong>: o sinal concreto de que o risco está para acontecer (“régua do rio acima de 4,2 m”).</p>
+      <p>Depois da resposta sobram duas coisas:</p>
+      <ul class="lista-ideia"><li><strong>Risco residual</strong>: o que fica depois da resposta (os 10% de chance que a ensecadeira não elimina).</li><li><strong>Risco secundário</strong>: o risco novo que a própria resposta cria (a ensecadeira mais alta estreita o canal da Cooperativa).</li></ul>
+      <p>A <strong>reserva de contingência</strong>, dentro da linha de base de custos, cobre os riscos identificados que foram aceitos ou que sobraram como residuais (a soma dos VME residuais é um bom ponto de partida). A <strong>reserva gerencial</strong>, fora da linha de base, cobre o que ninguém identificou e é liberada pelo patrocinador.</p>
+      <p>Regra de proporção: uma resposta vale a pena quando reduz a exposição mais do que custa, ou quando é exigida pelo limite de risco.</p>
+      
+      <h3 id="t2">Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Escalar</dt><dd>Passar a ameaça ou oportunidade a quem tem autoridade sobre ela, fora do projeto; o projeto deixa de acompanhá-la.</dd></div>
+          <div><dt>Gatilho</dt><dd>Sinal concreto e observável de que o risco está para acontecer e a resposta deve começar.</dd></div>
+          <div><dt>Risco residual</dt><dd>O que sobra do risco depois da resposta.</dd></div>
+          <div><dt>Risco secundário</dt><dd>Risco novo criado pela própria resposta; precisa de registro, dono e resposta.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Resposta proporcional, com <strong>dono</strong> e <strong>gatilho</strong>: compare o custo com a redução do VME, escale o que não é seu e registre o <strong>residual</strong> e o <strong>secundário</strong>.</p>
+      <div class="exercicio-aula">
+        <h3>Exercício</h3>
+        <p>Qual a diferença entre reserva de contingência e reserva gerencial?</p>
+        <ol class="alternativas"><li><span class="letra">A)</span> A de contingência é usada pela equipe sem pedir a ninguém; a gerencial só pode ser usada para pagar horas extras dos gerentes do projeto e da obra</li><li><span class="letra">B)</span> As duas são a mesma reserva com nomes diferentes: contingência no vocabulário de obra e gerencial no vocabulário de escritório e de diretoria</li><li><span class="letra">C)</span> A de contingência cobre riscos identificados, dentro da linha de base de custos; a gerencial cobre o imprevisto, fora dela, com o patrocinador</li></ol>
+        <details class="resposta-aula"><summary>Ver a resposta comentada</summary><p><strong>Resposta: C.</strong> Isso. Contingência: riscos conhecidos, dentro da linha de base. Gerencial: desconhecidos, fora dela.</p></details>
+      </div>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Responding without overdoing it. A proportionate response, with an <strong>owner</strong> and a <strong>trigger</strong>: compare the cost with the EMV reduction, escalate what isn&#x27;t yours and record the <strong>residual</strong> and <strong>secondary</strong> risks.</p></details>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../04/">‹ Mundo 04</a> <a href="../06/">Mundo 06 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p class="slogan">Planeje. Melhore. Entregue.</p>
+  <p>Otter.ops faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O porto de Luma, seus personagens, empresas e números são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/otter-ops/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/otter-ops">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,219 @@
+/* Otter.ops: páginas estáticas das aulas e o 404, no mesmo material do jogo (carta náutica, papelão, papel recortado). */
+.aula-in { max-width: 900px; margin: 0 auto; padding: 18px 28px 0; }
+.trilha { font-size: 1rem; color: var(--suave); margin: 10px 0 18px; }
+.trilha a { display: inline-flex; align-items: center; min-height: 44px; }
+.aula-cena { display: block; width: 100%; height: auto; aspect-ratio: 5 / 2; object-fit: cover; border: 2px solid var(--lapis); border-radius: 22px 26px 20px 24px / 24px 20px 26px 22px; box-shadow: var(--sombra); }
+.aula-topo { position: relative; margin: -30px 22px 30px; padding: 24px 28px 22px; background: var(--grao) 0 0 / 384px, var(--folha); border: 2px solid var(--lapis);
+  border-radius: 8px 14px 10px 16px / 14px 8px 16px 10px; box-shadow: var(--sombra); transform: rotate(-.4deg); }
+.aula-topo::before { content: ""; position: absolute; top: -12px; left: 50%; width: 96px; height: 26px; margin-left: -48px; background: rgba(226, 168, 75, .6); border: 1px solid rgba(90, 58, 38, .2); transform: rotate(2deg); }
+.aula-topo.sem-cena { margin: 18px 0 30px; }
+.aula-topo h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 4px 0 10px; }
+.aula-topo .sub { color: var(--suave); }
+.aula-topo .btn { margin: 6px 8px 0 0; }
+.capitulo { position: relative; margin: 0 0 30px; padding: 26px 30px 24px 56px; border: 2px solid var(--lapis); border-radius: 8px 14px 10px 16px / 14px 8px 16px 10px; box-shadow: var(--sombra);
+  background: linear-gradient(90deg, transparent 34px, rgba(200, 102, 74, .45) 34px 36px, transparent 36px), var(--grao) 0 0 / 384px, var(--folha); }
+.capitulo .kicker { margin: 0 0 6px; }
+.capitulo h2 { font-size: 1.4rem; margin-top: 0; }
+.capitulo h3 { font: 700 1.05rem var(--sans); color: var(--terra-txt); margin: 18px 0 6px; }
+.caso-fala { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: start; margin: 8px 0 12px; }
+.caso-retrato { width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--lapis); box-shadow: 0 2px 0 var(--lapis); }
+.caso { margin: 0; padding: 12px 16px; background: var(--grao) 0 0 / 384px, var(--creme); border: 2px solid var(--lapis); border-radius: 18px 20px 18px 6px; }
+.caso-quem { display: block; font-weight: 700; color: var(--terra-txt); }
+.lista-ideia { padding-left: 22px; }
+.termos { margin: 0; padding: 12px 16px; background: var(--grao) 0 0 / 384px, var(--ocre-cl); border: 2px solid var(--lapis); border-radius: 6px 10px 8px 12px; transform: rotate(.3deg); }
+.termos div { margin: 0 0 8px; }
+.termos div:last-child { margin: 0; }
+.termos dt { font-weight: 700; }
+.termos dd { margin: 0; }
+.regra-aula { padding: 12px 16px; margin-top: 18px; border: 2px solid var(--lapis); border-left: 8px solid var(--salvia-esc); background: var(--grao) 0 0 / 384px, #fbf6ea; border-radius: 6px 10px 8px 12px; }
+.regra-aula span, .em-ingles summary { font-weight: 700; color: var(--terra-txt); }
+.em-ingles { margin-top: 12px; color: var(--suave); }
+.em-ingles summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.indice { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.indice a { display: flex; gap: 16px; align-items: center; padding: 10px 6px; text-decoration: none; color: var(--tinta); border-bottom: 2px dashed var(--linha); }
+.indice a:hover strong { text-decoration: underline; }
+.indice .num { flex: none; width: 64px; height: 64px; }
+.ind-nome { font: 700 .95rem var(--sans); color: var(--terra-txt); }
+.vizinhos { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 0; }
+.vizinhos a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+/* 404 */
+.fora { display: grid; justify-items: center; padding-top: 30px; min-height: 60vh; }
+.fora-cena { display: block; width: min(960px, 100%); height: auto; border: 2px solid var(--lapis); border-radius: 22px 26px 20px 24px / 24px 20px 26px 22px; box-shadow: var(--sombra); }
+.fora-bilhete { margin: -40px 16px 0; max-width: 680px; text-align: center; position: relative; z-index: 1; transform: rotate(-.6deg); }
+.fora-bilhete[hidden], .links[hidden] { display: none !important; }
+.fora-botoes { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.fora-bilhete::before { display: none; }
+@media (max-width: 760px) {
+  .aula-in { padding: 12px 14px 0; }
+  .aula-cena { aspect-ratio: 4 / 3; }
+  .aula-topo { margin: -24px 6px 24px; padding: 20px 18px; }
+  .capitulo { padding: 20px 16px 18px 30px; background: linear-gradient(90deg, transparent 14px, rgba(200, 102, 74, .45) 14px 16px, transparent 16px), var(--grao) 0 0 / 384px, var(--folha); }
+  .caso-fala { grid-template-columns: 52px minmax(0, 1fr); }
+  .caso-retrato { width: 52px; height: 52px; }
+}
+/* exercício da aula: a pergunta de revisão da missão, com a resposta comentada num bloco que abre */
+.exercicio-aula { margin-top: 18px; padding: 14px 18px; background: var(--papel-creme), var(--creme); box-shadow: var(--sombra-baixa); border-radius: 2px 4px 2px 3px; }
+.exercicio-aula h3 { margin-top: 0; }
+.alternativas { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.alternativas .letra { font-weight: 700; color: var(--marinho); }
+.resposta-aula summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--marinho); }
+
+/* Rodada 5 (item 19): as aulas no papel do jogo: folhas com fita e sombra de recorte, sem a borda marinho grossa nem o
+   canto redondo de "caixa de site"; a fala do caso é a lâmina azul-clara do jogo e o glossário uma etiqueta amarela presa com fita */
+.aula-cena, .fora-cena { border: 0; border-radius: 2px 4px 2px 3px; box-shadow: var(--sombra); }
+.aula-topo { border: 0; border-radius: 2px 4px 2px 3px; background: var(--papel-creme), var(--creme); }
+.aula-topo::before { top: -13px; width: 120px; height: 28px; margin-left: -60px; border: 0; background: url(../img/fita.webp) center / 100% 100% no-repeat; }
+.capitulo { border: 0; border-radius: 2px 4px 2px 3px; box-shadow: var(--sombra);
+  background: linear-gradient(90deg, transparent 34px, rgba(200, 102, 74, .4) 34px 36px, transparent 36px), var(--papel-creme), #fbf6e8; }
+.capitulo::before { content: ""; position: absolute; top: -12px; right: 40px; width: 96px; height: 26px; background: url(../img/fita.webp) center / 100% 100% no-repeat; transform: rotate(4deg); pointer-events: none; }
+.caso { border: 0; border-radius: 2px 4px 2px 3px; background: var(--papel-creme), #d3e1ee; background-blend-mode: multiply; box-shadow: var(--sombra-baixa); }
+.caso-quem { color: var(--marinho); }
+.caso-retrato { border: 0; box-shadow: 0 2px 4px rgba(23, 32, 46, .3); }
+.termos { position: relative; border: 0; border-radius: 1px; background: var(--papel-amarelo), #f7e2a6; box-shadow: var(--sombra-baixa); padding: 18px 18px 14px; transform: rotate(-.4deg); }
+.termos::before { content: ""; position: absolute; top: -11px; left: 24px; width: 84px; height: 24px; background: url(../img/fita.webp) center / 100% 100% no-repeat; transform: rotate(-5deg); }
+.termos dt { color: var(--marinho); font-family: var(--titulo); font-weight: 800; }
+.regra-aula { border: 0; border-left: 6px solid var(--amarelo); border-radius: 1px; background: var(--papel-creme), #fbf6e8; box-shadow: var(--sombra-baixa); }
+.regra-aula span, .em-ingles summary, .capitulo h3, .ind-nome { color: var(--marinho); }
+@media (max-width: 760px) {
+  .capitulo { background: linear-gradient(90deg, transparent 14px, rgba(200, 102, 74, .4) 14px 16px, transparent 16px), var(--papel-creme), #fbf6e8; }
+  .capitulo::before { right: 20px; }
+  /* item 20: o retrato fica no canto da fala e o diálogo ocupa a largura toda */
+  .caso-fala { display: block; position: relative; padding-top: 8px; }
+  .caso-fala .caso-retrato { position: absolute; z-index: 1; left: -8px; top: 0; width: 50px; height: 50px; }
+  .caso-fala .caso { padding-top: 12px; }
+  .caso-fala .caso-quem { margin-left: 40px; min-height: 28px; }
+}
+/* "Também": a 404 no celular sem o vazio antes do rodapé */
+@media (max-width: 760px) { .fora { min-height: 0; padding-top: 16px; padding-bottom: 8px; } .fora + .rodape, .fora ~ footer { margin-top: 24px; } }
+
+/* Rodada r5. Item 32: o mesmo seletor "PT | EN" do jogo e da ementa (aqui PT é a página atual e EN leva à ementa em inglês) */
+.lang-aula > a, .lang-aula > span { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; min-width: 44px; padding: 0 10px;
+  font: 700 .9rem var(--sans); color: var(--marinho); text-decoration: none; }
+.lang-aula > .lang-atual { background: var(--papel-marinho), var(--marinho); color: var(--creme); }
+.lang-aula > a:hover { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.lang-aula-cel { text-decoration: none; }
+@media (max-width: 760px) { .topo-acoes .lang-aula { display: none; } .topo-acoes .lang-aula-cel { display: inline-flex; align-items: center; } }
+@media (min-width: 761px) { .topo-acoes .lang-aula-cel { display: none; } }
+.quem-aula { font-size: .98rem; color: var(--suave); }
+.quem-aula b { color: var(--marinho); }
+
+/* item 31: no computador largo a coluna da aula ganha, à direita, um sumário fixo com as três missões e as palavras do
+   caso; os dois juntos ficam centrados na página */
+.aula-sumario { display: none; }
+@media (min-width: 1180px) {
+  .aula-in.com-sumario { max-width: 1150px; display: grid; grid-template-columns: minmax(0, 860px) 250px; column-gap: 34px; align-items: start; }
+  .aula-in.com-sumario > * { grid-column: 1; }
+  .aula-in.com-sumario > .aula-sumario { display: block; grid-column: 2; grid-row: 1 / span 40; align-self: stretch; }
+  .sumario-folha { position: sticky; top: 96px; margin-top: 64px; padding: 20px 18px 16px; background: var(--papel-creme), #fbf6e8; box-shadow: var(--sombra-baixa); border-radius: 2px 4px 2px 3px; }
+  .sumario-folha::before { content: ""; position: absolute; top: -12px; left: 50%; width: 90px; height: 24px; margin-left: -45px; background: url(../img/fita.webp) center / 100% 100% no-repeat; transform: rotate(-3deg); }
+  .sumario-folha .kicker { margin: 0 0 6px; }
+  .sumario-missoes, .sumario-termos { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 2px; }
+  .sumario-missoes a, .sumario-termos a { display: flex; gap: 8px; align-items: baseline; min-height: 32px; padding: 4px 0; color: var(--marinho); text-decoration: none; font-weight: 700; line-height: 1.3; }
+  .sumario-missoes a:hover, .sumario-termos a:hover { text-decoration: underline; }
+  .sumario-missoes span { flex: none; font: 800 .85rem var(--titulo); color: var(--terra-txt); }
+  .sumario-termos a { font-weight: 400; min-height: 28px; padding: 2px 0; }
+  .sumario-folha .btn { margin: 0; }
+}
+
+/* item 19: a 404 inteira na primeira tela do computador, com o mesmo rodapé do celular à vista */
+@media (min-width: 761px) {
+  .fora { min-height: 0; padding-top: 18px; padding-bottom: 8px; }
+  .fora-cena { width: min(820px, 100%); }
+  .fora-bilhete { margin-top: -46px; padding: 18px 26px 16px; }
+  .fora-bilhete h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); }
+  .fora + .rodape, .fora ~ footer { margin-top: 18px; }
+}
+
+/* r6 item 5: no celular a cena da aula é recortada em 4:3 (640 de 1200 de largura); o recorte centrado cortava o
+   título do quadro (“GRAMA · CAIS 3”). Em cada mundo cujo quadro fica fora do meio, o recorte acompanha o quadro
+   inteiro; no Mundo 7, o quadro do processo é mais largo que 640 e a cena fica um pouco mais baixa */
+@media (max-width: 760px) {
+  .aula-cena.cena-02, .aula-cena.cena-03, .aula-cena.cena-04, .aula-cena.cena-12 { object-position: 0% 50%; }
+  .aula-cena.cena-09 { object-position: 6% 50%; }
+  .aula-cena.cena-07 { aspect-ratio: 8 / 5; object-position: 4.6% 50%; }
+}
+
+/* r6 item 17: no celular a aula mostra o mesmo par PT | EN do jogo e da ementa, não só “EN” */
+@media (max-width: 760px) {
+  .topo-acoes .lang-aula { display: inline-flex; }
+  .topo-acoes .lang-aula-cel { display: none; }
+  .lang-aula > a, .lang-aula > span { min-width: 40px; padding: 0 7px; }
+}
+
+/* r6 item 18: a rede do caso desenhada na aula, no papel do laboratório. Fichas creme (atividade no nó: em cima
+   início cedo, duração e fim cedo; embaixo início tarde, folga total e fim tarde), setas de barbante, caminho
+   crítico em ferrugem e o mini-Gantt com a linha do prazo. Deitada no computador, em pé no celular */
+.rd-fig { margin: 18px 0 20px; padding: 16px 16px 12px; background: var(--grao) 0 0 / 384px, #dcc49c; box-shadow: var(--sombra-baixa); border-radius: 2px 4px 2px 3px; position: relative; }
+.rd-fig::before { content: ""; position: absolute; top: -11px; left: 50%; width: 92px; height: 24px; margin-left: -46px; background: url(../img/fita.webp) center / 100% 100% no-repeat; transform: rotate(-2deg); }
+.rd-cabeca { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-bottom: 6px; }
+.rd-chave { width: 300px; max-width: 100%; height: auto; }
+.rd-ler { margin: 0; font: 700 .9rem/1.6 var(--sans); color: var(--marinho); }
+.rd-amostra { display: inline-block; width: 26px; height: 4px; margin: 0 4px 0 0; vertical-align: middle; background: #8f6c49; border-radius: 2px; }
+.rd-amostra.critica { height: 5px; background: #9c3a1e; }
+.rd-li { display: inline-block; white-space: nowrap; margin-right: 14px; }
+.rd-desenho { margin: 6px 0; }
+.rd-svg { display: block; width: 100%; height: auto; max-width: 100%; }
+.rd-cel { display: none; }
+@media (max-width: 760px) {
+  .rd-pc { display: none; }
+  .rd-cel { display: block; }
+  .rd-fig { margin-left: -8px; margin-right: -4px; padding: 14px 8px 10px; }
+  .rd-chave { width: 280px; }
+}
+.rd-sombra { fill: rgba(23, 32, 46, .2); }
+.rd-papel { fill: #fbf6e8; stroke: #3a4656; stroke-width: 1.2; }
+.rd-no.critica .rd-papel { stroke: #9c3a1e; stroke-width: 2.6; }
+.rd-div { stroke: rgba(30, 53, 83, .6); stroke-width: 1.3; }
+.rd-div.fino { stroke-width: 1; }
+.rd-no.critica .rd-div { stroke: rgba(156, 58, 30, .7); }
+.rd-folga-zero { fill: #9c3a1e; }
+.rd-num { font: 700 12.5px var(--sans); fill: #1e3553; font-variant-numeric: tabular-nums; }
+.rd-num.dur { fill: #3a2a1f; }
+.rd-no.critica .rd-num.folga { fill: #fff8ee; }
+.rd-chave .rd-num.folga { font-size: 11px; }
+.rd-nome { font: 700 11px var(--sans); fill: #1f2a38; }
+.rd-gantt .rd-nome { font-size: 12px; }
+.rd-id { fill: #1e3553; }
+.rd-id-t { font: 800 10.5px var(--sans); fill: #f8f2e2; }
+.rd-leg { font: 600 11px var(--sans); fill: #1e3553; }
+.rd-fio { fill: none; stroke: #8f6c49; stroke-width: 2.4; stroke-linecap: round; }
+.rd-fio-fiapo { fill: none; stroke: #d9bf94; stroke-width: 1; stroke-dasharray: 2 4; }
+.rd-fio.critica { stroke: #9c3a1e; stroke-width: 3; }
+.rd-fio-fiapo.critica { stroke: #e0a48c; }
+.rd-ponta { fill: #8f6c49; }
+.rd-ponta.critica { fill: #9c3a1e; }
+.rd-grade { stroke: rgba(30, 53, 83, .22); stroke-width: 1; }
+.rd-eixo { font: 600 11px var(--sans); fill: #1e3553; }
+.rd-barra { fill: #4f7fae; stroke: #1e3553; stroke-width: 1; }
+.rd-barra.critica { fill: #9c3a1e; stroke: #6e2814; }
+.rd-folga-barra { fill: none; stroke: #4f7fae; stroke-width: 1.4; stroke-dasharray: 3 2; }
+.rd-lista { fill: #9c3a1e; opacity: .28; }
+.rd-prazo { stroke: #1e3553; stroke-width: 2.4; stroke-dasharray: 6 3; }
+.rd-prazo-t, .rd-fim-t { font: 800 11.5px var(--sans); fill: #1e3553; }
+.rd-fim { stroke: #9c3a1e; stroke-width: 2.4; }
+.rd-fim-t { fill: #9c3a1e; }
+.rd-fig figcaption { margin: 8px 0 4px; font-size: .95rem; color: #1f2a38; }
+.rd-tabela summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--marinho); }
+.rd-rola { overflow-x: auto; }
+.rd-tabela table { border-collapse: collapse; width: 100%; font-size: .88rem; background: #fbf6e8; font-variant-numeric: tabular-nums; }
+.rd-tabela th, .rd-tabela td { padding: 4px 6px; border: 1px solid rgba(30, 53, 83, .3); text-align: center; }
+.rd-tabela tbody th { text-align: left; font-weight: 600; }
+.rd-tabela tr.critica th, .rd-tabela tr.critica td { color: #7d2d16; font-weight: 700; }
+.rd-cel .rd-nome { font-size: 10.5px; }
+
+/* r7 item 9: a cena da aula na mesma base de papelão das outras telas (a imagem com borda de kraft), e no índice das
+   aulas o recorte do porto começa no alto: o sol e o farol inteiros, o cais e a primeira faixa de água embaixo */
+.aula-cena { box-sizing: border-box; padding: 10px 10px 18px; background: var(--papelao), var(--kraft); }
+.aula-cena.cena-porto { aspect-ratio: 2 / 1; object-position: 50% 0%; }
+@media (max-width: 760px) {
+  .aula-cena { padding: 7px 7px 12px; }
+  .aula-cena.cena-porto { aspect-ratio: 16 / 10; }
+}
+/* r10 item 6: no índice das aulas o recorte do porto termina na água logo abaixo da balsa e da boia (antes do barquinho
+   de papel), e o cartão de título não sobe mais sobre a cena: nenhum objeto fica fatiado pela borda */
+.aula-cena.cena-porto { box-sizing: content-box; width: calc(100% - 20px); aspect-ratio: 1600 / 828; }
+.aula-cena.cena-porto + .aula-topo { margin-top: 22px; }
+@media (max-width: 760px) {
+  .aula-cena.cena-porto { width: calc(100% - 14px); aspect-ratio: 1600 / 828; }
+  .aula-cena.cena-porto + .aula-topo { margin-top: 18px; }
+}
