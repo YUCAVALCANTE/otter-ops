@@ -1,57 +1,98 @@
-// Otter.ops: o laboratório. Desenha cada aparelho simulado a partir do estado (lab-modelos.js), dispara as ações
-// e mostra as metas da missão se cumprindo ao vivo. Tudo funciona com mouse, toque e só teclado.
+// Otter.ops: o laboratório. Desenha cada aparelho de gestão a partir do estado (lab-modelos.js), dispara as ações
+// e mostra as metas da missão se cumprindo ao vivo. Tudo funciona com mouse, toque e só teclado: nada depende de
+// arrastar (pegar um cartão é tocar nele e depois tocar em "Pôr aqui", ou escolher o destino numa lista).
+// Os gráficos são SVG desenhados aqui, sempre com uma tabela dos mesmos números ao lado (para leitor de tela e para quem
+// prefere ler os números). A página tem CSP sem estilo em linha: posições e giros vão por el.style.setProperty.
 import { tx, L, praToque } from './i18n.js';
-import { h, rico, anunciar } from './ui.js';
+import { h, s, rico, anunciar } from './ui.js';
 import * as M from './lab-modelos.js';
 
 let serie = 0;
 const nid = p => `${p}-${++serie}`;
-const ico = (nome, extra = '') => h('span', { class: `lab-ico ico-${nome} ${extra}`, 'aria-hidden': 'true' });
 const btn = (rot, fn, attrs = {}) => h('button', { type: 'button', class: `lab-btn ${attrs.class || ''}`, onclick: fn, ...Object.fromEntries(Object.entries(attrs).filter(([k]) => k !== 'class')) }, rot);
-// no celular e no tablet as dicas falam em tocar; com mouse, em clicar (e só aí citam Enter e setas)
-const toque = () => matchMedia('(pointer: coarse)').matches; // (o mesmo critério de praToque, em i18n.js)
+const toque = () => matchMedia('(pointer: coarse)').matches;
+const estreito = () => matchMedia('(max-width: 600px)').matches;
 const campo = (rot, input, ajuda) => { const id = input.id || nid('c'); input.id = id; return h('div', { class: 'lab-campo' }, h('label', { for: id }, rot), input, ajuda ? h('p', { class: 'lab-ajuda' }, ajuda) : null); };
-const numBR = v => (typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(2)).replace('.', L(',', '.')) : v);
+const estilo = (el, props) => { for (const [k, v] of Object.entries(props)) el.style.setProperty(k, v); return el; };
+// cada cartão de papel tem um giro pequeno e fixo (sai do id, para não pular a cada redesenho)
+const giro = id => { let n = 0; for (const c of String(id)) n = (n * 31 + c.charCodeAt(0)) % 997; return `${((n % 7) - 3) * 0.45}deg`; };
+const papel = (id, attrs, ...filhos) => estilo(h(attrs.tag || 'div', { ...attrs, tag: null, class: `lab-cartao ${attrs.class || ''}` }, ...filhos), { '--giro': giro(id) });
+
+// números no jeito de cada idioma
+const loc = () => L('pt-BR', 'en');
+const fmt = (v, casas = 1) => (typeof v === 'number' && isFinite(v) ? v.toLocaleString(loc(), { maximumFractionDigits: casas, minimumFractionDigits: 0 }) : '—');
+const fmtFixo = (v, casas = 2) => (typeof v === 'number' && isFinite(v) ? v.toLocaleString(loc(), { maximumFractionDigits: casas, minimumFractionDigits: casas }) : '—');
+const rs = v => (typeof v === 'number' && isFinite(v) ? `${v < 0 ? '−' : ''}R$ ${Math.abs(Math.round(v)).toLocaleString(loc())}` : '—');
+const pct = (v, casas = 0) => (typeof v === 'number' && isFinite(v) ? `${(v * 100).toLocaleString(loc(), { maximumFractionDigits: casas })}%` : '—');
+// número digitado: em português "1.250,5"; em inglês "1,250.5" (e "1.142" é um vírgula cento e quarenta e dois)
+const lerNum = s0 => {
+  if (L('pt', 'en') === 'pt') return M.lerNumero(s0);
+  let t = String(s0 ?? '').trim().replace(/\s|R\$|%/g, '').replace('−', '-');
+  if (!t) return NaN;
+  t = /,/.test(t) && /\./.test(t) ? t.replace(/,/g, '') : /,\d{3}(\D|$)/.test(t) ? t.replace(/,/g, '') : t.replace(',', '.');
+  return parseFloat(t);
+};
+const un = (e, padrao) => tx(e.unidade) || padrao;
+
+// as opções do laboratório: permite (botões), mostrar (painéis extras), ajuda (texto)
+const pode = (ex, acao) => !ex.permite || ex.permite.includes(acao);
+const usaMeta = (ex, ...nomes) => (ex.metas || []).some(m => nomes.includes(m.c[0]));
+const mostra = (ex, k, ...metasQuePedem) => (ex.mostrar || []).includes(k) || usaMeta(ex, ...metasQuePedem);
+
+// painel de números: etiquetas de papel com o valor grande e o nome embaixo
+const numeros = (titulo, itens) => h('section', { class: 'lab-numeros', 'aria-label': titulo },
+  h('h3', { class: 'lab-numeros-tit' }, titulo),
+  h('dl', {}, itens.filter(Boolean).map(([rot, val, cls]) => h('div', { class: `lab-num ${cls || ''}` }, h('dt', {}, rot), h('dd', {}, val)))));
+// tabela com os números do gráfico (alternativa textual), recolhida para não pesar a tela
+const tabelaAlt = (legenda, colunas, linhas, aberta = false) => h('details', { class: 'lab-tab-alt', open: aberta || null },
+  h('summary', {}, L('Ver os números em tabela', 'See the numbers as a table')),
+  h('div', { class: 'lab-tab-rolagem', tabindex: '0', role: 'region', 'aria-label': legenda },
+    h('table', {}, h('caption', { class: 'visualmente-oculto' }, legenda), h('thead', {}, h('tr', {}, colunas.map(c => h('th', { scope: 'col' }, c)))),
+      h('tbody', {}, linhas.map(l => h('tr', {}, l.map((c, k) => (k ? h('td', {}, c) : h('th', { scope: 'row' }, c)))))))));
+const svgFig = (rotulo, w, hh, ...filhos) => s('svg', { viewBox: `0 0 ${w} ${hh}`, class: 'lab-svg', role: 'img', 'aria-label': rotulo, preserveAspectRatio: 'xMidYMid meet' }, s('title', {}, rotulo), ...filhos);
+const esc = (v, a, b, c, d) => (b === a ? c : c + ((v - a) / (b - a)) * (d - c));
+const grupoBotoes = (rotulo, opcoes, atual, fn, k) => h('div', { class: 'lab-seg', role: 'group', 'aria-label': rotulo },
+  opcoes.map(([v, r]) => btn(r, () => fn(v), { 'aria-pressed': String(atual === v), 'data-k': `${k}-${v}` })));
+const seletor = (rot, opcoes, valor, fn, k, attrs = {}) => campo(rot, h('select', { 'data-k': k, onchange: ev => fn(ev.target.value), ...attrs },
+  opcoes.map(([v, r]) => h('option', { value: v, selected: String(v) === String(valor) || null }, r))));
+// campo de número com botão de confirmar (Enter também confirma)
+function campoNum(rot, valor, fn, k, { sufixo, largura = 'curto', ajuda } = {}) {
+  const inp = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'data-k': k, value: valor ?? '', class: `lab-num-in ${largura}`,
+    onkeydown: ev => { if (ev.key === 'Enter') { ev.preventDefault(); fn(inp.value); } } });
+  const id = nid('n'); inp.id = id;
+  return h('div', { class: 'lab-campo lab-campo-num' }, h('label', { for: id }, rot),
+    h('span', { class: 'lab-num-linha' }, inp, sufixo ? h('span', { class: 'lab-sufixo' }, sufixo) : null, btn(L('OK', 'OK'), () => fn(inp.value), { 'data-k': `${k}-ok`, 'aria-label': `${L('Confirmar', 'Confirm')}: ${rot}` })),
+    ajuda ? h('p', { class: 'lab-ajuda' }, ajuda) : null);
+}
+const sobeDesce = (rotulo, k, i, n, fn) => h('span', { class: 'lab-ordem' },
+  btn(h('span', { 'aria-hidden': 'true' }, '▲'), () => fn(-1), { class: 'mini', disabled: i === 0 || null, 'aria-label': `${L('Subir', 'Move up')}: ${rotulo}`, 'data-k': `${k}-sobe` }),
+  btn(h('span', { 'aria-hidden': 'true' }, '▼'), () => fn(1), { class: 'mini', disabled: i === n - 1 || null, 'aria-label': `${L('Descer', 'Move down')}: ${rotulo}`, 'data-k': `${k}-desce` }));
+const trocar = (lista, i, d) => { const l = [...lista]; const j = i + d; if (j < 0 || j >= l.length) return l; [l[i], l[j]] = [l[j], l[i]]; return l; };
 
 const MSGS = {
-  nomeVazio: ['Dê um nome antes de confirmar.', 'Give it a name before confirming.'],
-  nomeExiste: ['Já existe um item com esse nome aqui.', 'There is already an item with that name here.'],
-  nomeInvalido: ['Nomes de arquivo não podem ter \\ / : * ? " < > |', 'File names can\'t contain \\ / : * ? " < > |'],
-  dentroDeSi: ['Uma pasta não cabe dentro dela mesma.', 'A folder can\'t go inside itself.'],
-  zipNome: ['O arquivo compactado precisa terminar em .zip e ter algo dentro.', 'The compressed file must end in .zip and contain something.'],
-  semDestino: ['Falta para quem mandar.', 'Who is it going to?'],
-  enderecoInvalido: ['Um dos endereços não parece um e-mail (nome@dominio).', 'One of the addresses doesn\'t look like an email (name@domain).'],
-  grande: ['Os anexos passam do limite deste serviço de e-mail. Mande um arquivo menor ou um link.', 'The attachments are over this email service\'s limit. Send a smaller file or a link.'],
-  semAssunto: ['Escreva um assunto: é o que a pessoa lê antes de abrir.', 'Write a subject: it\'s what the person reads before opening.'],
-  enviado: ['Enviado.', 'Sent.'],
-  exportado: ['Arquivo exportado.', 'File exported.'],
-  assinarSoPdf: ['A assinatura vai num PDF: exporte primeiro.', 'The signature goes on a PDF: export first.'],
-  camposFaltando: ['Há campos obrigatórios em branco.', 'Some required fields are blank.'],
-  assinado: ['Documento assinado eletronicamente.', 'Document signed electronically.'],
-  sincronizouApagar: ['Apagado da nuvem: a sincronização apaga também nos outros aparelhos. Fica 30 dias na lixeira.', 'Deleted from the cloud: syncing deletes it on your other devices too. It stays 30 days in the bin.'],
-  naoConfere: ['As duas senhas não são iguais.', 'The two passwords don\'t match.'],
-  'senha:curta': ['Curta demais: use pelo menos 15 caracteres. Uma frase com palavras soltas é fácil de lembrar.', 'Too short: use at least 15 characters. A phrase of loose words is easy to remember.'],
-  'senha:vazada': ['Essa senha está em listas de senhas vazadas. Os golpistas tentam essas primeiro.', 'That password is on leaked-password lists. Scammers try those first.'],
-  'senha:repetida': ['Você já usa essa senha em outro lugar. Se um site vazar, os outros caem junto.', 'You already use that password elsewhere. If one site leaks, the others fall too.'],
-  'senha:pessoal': ['Tem dado pessoal (nome, ano, bicho, cidade): é a primeira coisa que alguém tenta.', 'It has personal data (name, year, pet, town): that\'s the first thing anyone tries.'],
-  'senha:sequencia': ['Tem sequência ou repetição de teclado (123456, qwerty, aaaa).', 'It has a keyboard sequence or repetition (123456, qwerty, aaaa).'],
-  senhaTrocada: ['Senha trocada.', 'Password changed.'],
-  codigoErrado: ['Código errado. Confira no aparelho e digite de novo.', 'Wrong code. Check the device and type it again.'],
-  duasEtapasLigada: ['Verificação em duas etapas ligada. Guarde os códigos de recuperação.', 'Two-step verification is on. Keep the recovery codes.'],
-  chaveCriada: ['Chave de acesso criada: este celular confirma que é você com o dedo ou o rosto.', 'Passkey created: this phone confirms it\'s you with your finger or face.'],
-  pixInvalido: ['Código Pix não reconhecido.', 'Pix code not recognised.'],
-  pixEnviado: ['Pix enviado.', 'Pix sent.'],
-  contestado: ['Contestação aberta pelo MED: o banco analisa em até 7 dias.', 'Dispute opened through MED: the bank reviews it within 7 days.'],
-  contestadoForaMed: ['Pedido registrado, mas o MED só vale para golpe, fraude ou coação. Para Pix errado, fale com quem recebeu.', 'Request logged, but MED only covers scams, fraud or coercion. For a mistaken Pix, contact the recipient.'],
-  pedidoVazio: ['Escolha ao menos uma peça do pedido.', 'Pick at least one piece of the request.'],
+  limiteCheio: ['Essa coluna já está no limite de WIP: termine algo antes de puxar mais.', 'That column is at its WIP limit: finish something before pulling more.'],
+  paiFora: ['Pendure primeiro a peça de cima na árvore.', 'Hang the parent piece on the tree first.'],
+  dentroDeSi: ['Uma peça não cabe embaixo dela mesma.', 'A piece can\'t go under itself.'],
+  estimativaInvalida: ['Confira: otimista ≤ mais provável ≤ pessimista, todos números.', 'Check: optimistic ≤ most likely ≤ pessimistic, all numbers.'],
+  ligacaoInvalida: ['Escolha duas tarefas diferentes.', 'Pick two different tasks.'],
+  ciclo: ['Essa ligação fecha um círculo (uma tarefa esperando ela mesma). Não foi feita.', 'That link closes a loop (a task waiting for itself). Not made.'],
+  naoComprime: ['Essa tarefa não dá para comprimir.', 'That task can\'t be crashed.'],
+  noMinimo: ['Essa tarefa já está na duração mínima.', 'That task is already at its minimum duration.'],
+  semLigacao: ['Não há ligação entre essas tarefas.', 'There is no link between those tasks.'],
+  respostaNaoCabe: ['Essa resposta não serve para esse tipo de item.', 'That response doesn\'t fit this kind of item.'],
+  naoRemove: ['Essa etapa não dá para tirar.', 'That step can\'t be removed.'],
+  naoJunta: ['Essas etapas não dá para juntar.', 'Those steps can\'t be merged.'],
+  naoParalelo: ['Essas etapas não podem correr ao mesmo tempo.', 'Those steps can\'t run at the same time.'],
+  basePequena: ['A base precisa de pelo menos dois pontos.', 'The baseline needs at least two points.'],
+  numeroInvalido: ['Escreva um número (ex.: 0,92 ou 12500).', 'Type a number (e.g. 0.92 or 12500).'],
 };
 const msgTx = k => (MSGS[k] ? L(...MSGS[k]) : '');
 
-// ---------- a casca: metas, recomeçar, recado ----------
+// ---------- a moldura: metas, começar de novo, recado ----------
 export function laboratorio(ex) {
   let e = M.criar(ex.aparelho, ex.cenario);
   let travado = false;
-  const ui = {};  // estado só da tela (seleção, painéis abertos) que sobrevive ao redesenho
+  const ui = {};  // estado só da tela (cartão pego, painel aberto) que sobrevive ao redesenho
   const tela = h('div', { class: `lab-aparelho lab-${ex.aparelho}` });
   const recado = h('p', { class: 'lab-recado', role: 'status', 'aria-live': 'polite' });
   const lista = h('ul', { class: 'lab-metas-lista' });
@@ -59,13 +100,14 @@ export function laboratorio(ex) {
   const contagem = h('span', { class: 'lab-metas-n' });
   const metas = h('details', { class: 'lab-metas', open: !matchMedia('(max-width: 760px)').matches },
     h('summary', { class: 'lab-metas-tit' }, L('O que fazer', 'What to do'), contagem), lista);
-  const recomecar = h('button', { type: 'button', class: 'btn couro lab-recomecar', onclick: () => { if (travado) return; e = M.criar(ex.aparelho, ex.cenario); avisou = false; for (const k of Object.keys(ui)) if (k !== 'redesenhar') delete ui[k]; desenhar(); recado.textContent = L('Laboratório recomeçado do zero.', 'Lab restarted from scratch.'); } }, L('Recomeçar', 'Start over'));
-  const raiz = h('div', { class: 'lab' }, metas, tela, recado);
+  const recomecar = h('button', { type: 'button', class: 'btn couro lab-recomecar', onclick: () => { if (travado) return; e = M.criar(ex.aparelho, ex.cenario); avisou = false; for (const k of Object.keys(ui)) if (k !== 'redesenhar') delete ui[k]; desenhar(); recado.textContent = L('Laboratório recomeçado do zero.', 'Lab restarted from scratch.'); } }, L('Começar de novo', 'Start over'));
+  const ajuda = ex.ajuda ? rico(praToque(ex.ajuda), 'p', { class: 'lab-ajuda-tx' }) : null;
+  const raiz = h('div', { class: 'lab' }, metas, ajuda, tela, recado);
   let avisou = false;
 
-  // metas "não" (cuidados) nunca começam verdes: ficam neutras, com o escudo; quebrou, ficam em terracota;
-  // só viram "cumprido" quando o laboratório se confere (verificação final) com todas as metas boas feitas
-  // meta que já vem cumprida no cenário inicial ("manter as fotos", "não pôr o CPF") também é um cuidado: não nasce verde
+  // metas "não" (cuidados) nunca começam verdes: ficam neutras, com o escudo; quebrou, ficam em vermelho;
+  // só viram "cumprido" quando o laboratório se confere com todas as metas boas feitas.
+  // Meta que já vem cumprida no cenário inicial também é um cuidado: não nasce verde.
   const jaVemCumprida = M.situacao(ex.aparelho, M.criar(ex.aparelho, ex.cenario), ex.metas);
   const cuidado = ex.metas.map((m, i) => !!m.nao || !!jaVemCumprida[i]);
   function pintarMetas(fim = false) {
@@ -84,12 +126,11 @@ export function laboratorio(ex) {
     const antes = ex.metas.map(m => M.cumpre(ex.aparelho, e, m));
     M.aplicar(ex.aparelho, e, acao);
     if (op.render !== false) desenhar(op.foco);
-    else pintarMetas();
     const depois = pintarMetas();
-    if (e.msg) recado.textContent = msgTx(e.msg);
+    recado.textContent = e.msg ? msgTx(e.msg) : '';
     const quebrou = ex.metas.findIndex((m, i) => cuidado[i] && antes[i] && !depois[i]);
     if (quebrou >= 0) {
-      recado.textContent = `${L('Opa: ', 'Oops: ')}${tx(ex.metas[quebrou].alerta || ex.metas[quebrou].t)} ${L('Use Recomeçar para tentar de novo.', 'Use Start over to try again.')}`;
+      recado.textContent = `${L('Opa: ', 'Oops: ')}${tx(ex.metas[quebrou].alerta || ex.metas[quebrou].t)} ${L('Use “Começar de novo” para tentar outra vez.', 'Use “Start over” to try again.')}`;
       raiz.dispatchEvent(new CustomEvent('lab-alerta', { bubbles: true, detail: { meta: quebrou } }));
     } else if (depois.every(Boolean) && !avisou) {
       avisou = true;
@@ -103,8 +144,10 @@ export function laboratorio(ex) {
   // os testes automáticos aplicam a solução do conteúdo pelo mesmo caminho dos cliques (ver testes/ajudante.mjs)
   raiz.aplicarAcao = acao => disparar(acao);
   function desenhar(foco) {
-    const ativo = foco || document.activeElement?.closest?.('.lab-aparelho') === tela && document.activeElement.getAttribute('data-k');
+    const ativo = foco || (document.activeElement?.closest?.('.lab-aparelho') === tela && document.activeElement.getAttribute('data-k'));
+    const abertos = [...tela.querySelectorAll('details[data-k]')].filter(d => d.open).map(d => d.getAttribute('data-k'));
     tela.replaceChildren(APARELHOS[ex.aparelho](e, disparar, ex, ui));
+    abertos.forEach(k => { const d = tela.querySelector(`details[data-k="${CSS.escape(k)}"]`); if (d) d.open = true; });
     if (ativo) tela.querySelector(`[data-k="${CSS.escape(ativo)}"]`)?.focus({ preventScroll: true });
     pintarMetas();
   }
@@ -116,567 +159,790 @@ export function laboratorio(ex) {
       const sit = pintarMetas(true);
       if (sit.every(Boolean)) return { ok: true, detalhe: 'lab ok' };
       const q = ex.metas.findIndex((m, i) => cuidado[i] && !sit[i]);
-      if (q >= 0) return { ok: false, msg: `${tx(ex.metas[q].alerta || ex.metas[q].t)} ${L('Recomece e tente sem isso.', 'Start over and try without that.')}`, detalhe: `lab nao ${q}` };
+      if (q >= 0) return { ok: false, msg: `${tx(ex.metas[q].alerta || ex.metas[q].t)} ${L('Comece de novo e tente sem isso.', 'Start over and try without that.')}`, detalhe: `lab nao ${q}` };
       const falta = ex.metas.filter((m, i) => !sit[i]);
       return { ok: false, quase: falta.length === 1, msg: L(`Falta: ${tx(falta[0].t).replace(/\*\*|`/g, '')}`, `Still to do: ${tx(falta[0].t).replace(/\*\*|`/g, '')}`), detalhe: `lab falta ${falta.length}` };
     },
-    travar() { travado = true; raiz.classList.add('travado'); raiz.querySelectorAll('button, input, select, textarea').forEach(x => { x.disabled = true; }); },
+    travar() { travado = true; raiz.classList.add('travado'); raiz.querySelectorAll('.lab-aparelho button, .lab-aparelho input, .lab-aparelho select, .lab-aparelho textarea').forEach(x => { x.disabled = true; }); },
     estado: () => e,
   };
 }
 
-// moldura de computador (janela com barra de título) ou de celular
-const janela = (titulo, ...corpo) => h('div', { class: 'lab-tela-pc' }, h('div', { class: 'lab-janela' },
-  h('div', { class: 'lab-barra-tit' }, h('span', { class: 'lab-tit-tx' }, titulo), h('span', { class: 'lab-controles', 'aria-hidden': 'true' }, h('i', { class: 'c-min' }), h('i', { class: 'c-max' }), h('i', { class: 'c-fechar' }))), ...corpo));
-// serviço web (e-mail, nuvem, conta, assistente): a mesma janela de navegador do laboratório do navegador, com a aba e o endereço
-const janelaWeb = (aba, host, caminho, ...corpo) => janela(L('Navegador', 'Browser'),
-  h('div', { class: 'nav-abas', 'aria-hidden': 'true' }, h('span', { class: 'nav-aba atual' }, h('i', { class: 'aba-fav' }), h('span', { class: 'aba-tx' }, aba), h('b', {}, '×')), h('span', { class: 'nav-aba-mais' }, '+')),
-  h('div', { class: 'nav-barra web-barra', 'aria-hidden': 'true' }, h('span', { class: 'web-seta' }, '←'), h('span', { class: 'nav-recarregar' }, '⟳'),
-    h('span', { class: 'lab-url' }, h('span', { class: 'lab-cadeado' }), h('span', { class: 'url-tx' }, `https://${host}`, h('span', { class: 'url-caminho' }, caminho))), h('span', { class: 'nav-perfil' }, h('i'))),
-  ...corpo);
-const fone = (...corpo) => h('div', { class: 'lab-fone' }, h('div', { class: 'lab-fone-topo', 'aria-hidden': 'true' }, h('span', {}, '9:41'), h('span', { class: 'lab-fone-camera' }), h('span', {}, '▮▮▮ 78%')), h('div', { class: 'lab-fone-tela', tabindex: '0', role: 'region', 'aria-label': L('Tela do celular', 'Phone screen') }, ...corpo));
+// a prancha de papelão onde cada aparelho é montado, com o título escrito numa tira de papel
+const prancha = (titulo, ...corpo) => h('div', { class: 'lab-prancha' }, h('h2', { class: 'lab-prancha-tit' }, h('span', {}, titulo)), ...corpo);
+const secao = (titulo, ...corpo) => h('section', { class: 'lab-secao' }, titulo ? h('h3', {}, titulo) : null, ...corpo);
 
-// =================================================================== arquivos
-function nomeVisivel(e, n) {
-  const nome = tx(n.nome);
-  if (n.filhos || e.extensoes) return nome;
-  return nome.replace(/\.[a-z0-9]{1,5}$/i, '');
-}
-const ROT_TIPO = { pasta: ['Pasta', 'Folder'], pdf: ['Documento PDF', 'PDF document'], imagem: ['Imagem', 'Image'], texto: ['Documento de texto', 'Text document'], planilha: ['Planilha', 'Spreadsheet'], audio: ['Áudio', 'Audio'], video: ['Vídeo', 'Video'], zip: ['Arquivo compactado', 'Compressed file'], programa: ['Programa (aplicativo)', 'Program (application)'], slides: ['Apresentação', 'Presentation'], outro: ['Arquivo', 'File'] };
-function APARELHO_ARQ(e, disparar, ex, ui) {
-  const A = M.helpers.ARQ;
-  const pasta = A.no(e, e.atual)?.n || e.raiz;
-  const sel = ui.sel && A.no(e, ui.sel) ? ui.sel : null;
-  const permite = new Set(ex.permite || ['criarPasta', 'renomear', 'mover', 'apagar', 'lixeira']);
-  const itens = (e.busca ? A.todos(e).filter(n => n.id !== 'raiz' && M.norm(tx(n.nome)).includes(M.norm(e.busca))) : pasta.filhos);
-  const caminho = A.caminho(e, pasta.id);
-  const pedir = (tipo, id) => { ui.painel = { tipo, id }; disparar({ a: 'menu', id, via: 'painel' }, { foco: 'painel' }); };
-  const fecharPainel = () => { ui.painel = null; };
-  const teclas = (ev, n) => {
-    const k = ev.key, ctrl = ev.ctrlKey || ev.metaKey;
-    if (k === 'Enter') { ev.preventDefault(); disparar({ a: 'abrir', id: n.id, via: 'enter' }); }
-    else if (k === 'F2' && permite.has('renomear')) { ev.preventDefault(); ui.sel = n.id; ui.painel = { tipo: 'renomear', id: n.id }; disparar({ a: 'menu', id: n.id, via: 'teclado' }, { foco: 'painel' }); }
-    else if (k === 'Delete' && permite.has('apagar')) { ev.preventDefault(); disparar({ a: 'apagar', id: n.id, via: 'teclado' }, { foco: 'lista' }); }
-    else if ((k === 'ContextMenu' || (k === 'F10' && ev.shiftKey))) { ev.preventDefault(); ui.sel = n.id; ui.menu = n.id; disparar({ a: 'menu', id: n.id, via: 'teclado' }, { foco: 'menu0' }); }
-    else if (ctrl && /^[cxv]$/i.test(k)) { ev.preventDefault(); disparar(k.toLowerCase() === 'v' ? { a: 'colar', via: 'teclado' } : { a: k.toLowerCase() === 'c' ? 'areaCopiar' : 'areaRecortar', id: n.id, via: 'teclado' }, { foco: `it-${n.id}` }); }
-    else if (ctrl && /^z$/i.test(k)) { ev.preventDefault(); disparar({ a: 'desfazer', via: 'teclado' }); }
-    else if (k === 'Backspace' && !ev.target.matches('input')) { ev.preventDefault(); disparar({ a: 'subir', via: 'teclado' }); }
+// =================================================================== quadro
+function APARELHO_QUADRO(e, disparar, ex, ui) {
+  const kanban = e.modo === 'kanban', grade = e.modo === 'grade';
+  const trab = kanban ? e.colunas.slice(1, -1).map(c => c.id) : [];
+  const nomeCol = c => tx(c.nome);
+  const pego = ui.pego && e.cartoes.some(c => c.id === ui.pego) ? ui.pego : null;
+  const marcas = ex.cenario.marcas || (kanban ? [{ k: 'classe', v: 'expresso', nome: { pt: 'Expresso (passa na frente)', en: 'Expedite (jumps the queue)' } }] : []);
+  const moverPara = (id, col) => { ui.pego = null; disparar({ a: 'mover', id, col }, { foco: `cartao-${id}` }); };
+  const cartaoEl = c => {
+    const resta = kanban && c.sim && trab.includes(c.col) ? c.sim.resta[c.col] : null;
+    const idade = kanban && trab.includes(c.col) && e.dia ? e.dia - (c.sim?.inicio ?? 0) : null;
+    const rot = `${tx(c.texto)}${c.classe ? ` (${c.classe})` : ''}`;
+    return papel(c.id, { tag: 'li', class: `qd-cartao${pego === c.id ? ' pego' : ''}${c.classe ? ` classe-${c.classe}` : ''}` },
+      h('button', { type: 'button', class: 'qd-pegar', 'data-k': `cartao-${c.id}`, 'aria-pressed': String(pego === c.id), disabled: !pode(ex, 'mover') && !marcas.length || null,
+        'aria-label': pego === c.id ? `${rot}. ${L('Pego: escolha a coluna onde pôr', 'Picked: choose the column to put it in')}` : `${rot}. ${L('Pegar este cartão', 'Pick up this card')}`,
+        onclick: () => { ui.pego = pego === c.id ? null : c.id; ui.redesenhar(`cartao-${c.id}`); } },
+        h('span', { class: 'qd-texto' }, tx(c.texto)),
+        c.detalhe ? h('span', { class: 'qd-detalhe' }, tx(c.detalhe)) : null,
+        c.classe ? h('span', { class: 'qd-selo' }, c.classe) : null,
+        resta != null ? h('span', { class: 'qd-resta' }, resta > 0 ? L(`faltam ${resta} d aqui`, `${resta} d left here`) : L('pronto, esperando vaga', 'done, waiting for space')) : null,
+        idade != null ? h('span', { class: 'qd-idade' }, L(`idade ${idade} d`, `age ${idade} d`)) : null));
   };
-  const linha = n => {
-    const tipo = M.tipoArq(n);
-    const li = h('li', { class: `arq-item${sel === n.id ? ' sel' : ''} tipo-${tipo}`, draggable: 'true' });
-    const b = h('button', { type: 'button', class: 'arq-bt', 'data-k': `it-${n.id}`, 'aria-pressed': String(sel === n.id),
-      // sem aria-label: o nome acessível é o próprio texto visível (nome, tipo, tamanho), com vírgulas escondidas entre eles
-      onclick: () => { ui.sel = n.id; ui.menu = null; disparar({ a: 'menu', id: n.id, via: 'selecionar' }, { foco: `it-${n.id}` }); },
-      ondblclick: () => disparar({ a: 'abrir', id: n.id, via: 'duploClique' }),
-      oncontextmenu: ev => { ev.preventDefault(); ui.sel = n.id; ui.menu = n.id; disparar({ a: 'menu', id: n.id, via: 'botaoDireito' }, { foco: 'menu0' }); },
-      onkeydown: ev => teclas(ev, n),
-      // no celular, tocar e segurar abre o mesmo menu do botão direito (o iPhone não dispara contextmenu)
-      onpointerdown: ev => { if (ev.pointerType !== 'touch') return; clearTimeout(ui.segura); ui.segura = setTimeout(() => { ui.sel = n.id; ui.menu = n.id; disparar({ a: 'menu', id: n.id, via: 'botaoDireito' }, { foco: 'menu0' }); }, 600); },
-      onpointerup: () => clearTimeout(ui.segura), onpointercancel: () => clearTimeout(ui.segura), onpointermove: () => clearTimeout(ui.segura) },
-    ico(tipo), h('span', { class: 'arq-nome' }, nomeVisivel(e, n)), h('span', { class: 'visualmente-oculto' }, ', '), h('span', { class: 'arq-tipo' }, L(...ROT_TIPO[tipo])), h('span', { class: 'visualmente-oculto' }, ', '), h('span', { class: 'arq-tam' }, n.filhos ? `${n.filhos.length} ${n.filhos.length === 1 ? L('item', 'item') : L('itens', 'items')}` : M.tamanhoTx(n.tam || 0)));
-    li.append(b);
-    li.addEventListener('dragstart', ev => { ev.dataTransfer.setData('text/plain', n.id); ev.dataTransfer.effectAllowed = 'move'; });
-    if (n.filhos) {
-      li.addEventListener('dragover', ev => { ev.preventDefault(); li.classList.add('alvo'); });
-      li.addEventListener('dragleave', () => li.classList.remove('alvo'));
-      li.addEventListener('drop', ev => { ev.preventDefault(); const id = ev.dataTransfer.getData('text/plain'); if (id && id !== n.id) disparar({ a: 'mover', id, para: n.id, via: 'arrastar' }); });
-    }
-    if (ui.menu === n.id) li.append(menuContexto(n));
-    return li;
+  const colEl = (col, extra = '') => {
+    const cartoes = e.cartoes.filter(c => c.col === col.id).sort((a, b) => a._ordem - b._ordem);
+    const ehTrab = trab.includes(col.id);
+    const cheio = col.limite && cartoes.length >= col.limite;
+    const tit = h('div', { class: 'qd-col-cab' }, h('h3', { class: 'qd-col-tit' }, nomeCol(col)),
+      kanban && ehTrab ? h('p', { class: `qd-wip${cheio ? ' cheio' : ''}` }, col.limite ? L(`WIP ${cartoes.length} de ${col.limite}`, `WIP ${cartoes.length} of ${col.limite}`) : L(`WIP ${cartoes.length} · sem limite`, `WIP ${cartoes.length} · no limit`),
+        col.capacidade ? L(` · faz ${col.capacidade}/dia`, ` · does ${col.capacidade}/day`) : '') : null,
+      !ehTrab && col.limite ? h('p', { class: 'qd-wip' }, L(`limite ${col.limite}`, `limit ${col.limite}`)) : null);
+    const por = pego && pode(ex, 'mover') && e.cartoes.find(c => c.id === pego).col !== col.id
+      ? btn(L('Pôr aqui', 'Put here'), () => moverPara(pego, col.id), { class: 'qd-por forte', 'data-k': `por-${col.id}`, 'aria-label': `${L('Pôr aqui', 'Put here')}: ${nomeCol(col)}`, disabled: cheio || null }) : null;
+    const lim = kanban && ehTrab && pode(ex, 'limite') ? seletor(L('Limite de WIP', 'WIP limit'), [[0, L('sem limite', 'no limit')], ...Array.from({ length: 8 }, (_, i) => [i + 1, String(i + 1)])], col.limite || 0,
+      v => disparar({ a: 'limite', col: col.id, n: +v }), `lim-${col.id}`) : null;
+    return h('section', { class: `qd-col ${extra}${ehTrab ? ' trabalho' : ''}`, 'aria-label': nomeCol(col) }, tit, lim,
+      h('ul', { class: 'qd-lista' }, cartoes.map(cartaoEl), cartoes.length ? null : h('li', { class: 'qd-vazio' }, L('vazio', 'empty'))), por);
   };
-  const menuContexto = n => h('ul', { class: 'arq-menu', role: 'menu', 'aria-label': L('Menu do item', 'Item menu') },
-    [['abrir', L('Abrir', 'Open'), () => disparar({ a: 'abrir', id: n.id, via: 'menu' })],
-      permite.has('renomear') && ['renomear', L('Renomear', 'Rename'), () => { ui.menu = null; pedir('renomear', n.id); }],
-      permite.has('mover') && ['mover', L('Mover para…', 'Move to…'), () => { ui.menu = null; pedir('mover', n.id); }],
-      permite.has('copiar') && ['copiar', L('Copiar para…', 'Copy to…'), () => { ui.menu = null; pedir('copiar', n.id); }],
-      permite.has('apagar') && ['apagar', L('Mover para a lixeira', 'Move to bin'), () => { ui.menu = null; disparar({ a: 'apagar', id: n.id, via: 'menu' }); }],
-      ['fechar', L('Fechar menu', 'Close menu'), () => { ui.menu = null; disparar({ a: 'menu', id: n.id, via: 'fecharMenu' }); }]]
-      .filter(Boolean).map(([k, rot, fn], i) => h('li', { role: 'none' }, h('button', { type: 'button', role: 'menuitem', 'data-k': `menu${i}`, onclick: fn,
-        onkeydown: ev => { if (ev.key === 'Escape') { ui.menu = null; disparar({ a: 'menu', id: n.id, via: 'fecharMenu' }, { foco: `it-${n.id}` }); } } }, rot))));
-  // painel de renomear / mover / copiar / nova pasta / compactar
-  let painel = null;
-  if (ui.painel) {
-    const P = ui.painel, alvo = P.id && A.no(e, P.id)?.n;
-    if (P.tipo === 'renomear' && alvo) {
-      const inp = h('input', { type: 'text', value: tx(alvo.nome), 'data-k': 'painel', autocomplete: 'off', spellcheck: 'false' });
-      painel = h('form', { class: 'arq-painel', onsubmit: ev => { ev.preventDefault(); fecharPainel(); disparar({ a: 'renomear', id: alvo.id, nome: inp.value, via: 'painel' }, { foco: `it-${alvo.id}` }); } },
-        campo(L('Novo nome (com a extensão)', 'New name (with the extension)'), inp, L('A extensão é o final depois do ponto, como .pdf ou .jpg. Ela diz que tipo de arquivo é.', 'The extension is the ending after the dot, like .pdf or .jpg. It says what kind of file it is.')),
-        h('div', { class: 'arq-painel-bts' }, h('button', { type: 'submit', class: 'lab-btn forte' }, L('Renomear', 'Rename')), btn(L('Cancelar', 'Cancel'), () => { fecharPainel(); disparar({ a: 'menu', id: alvo.id, via: 'cancelar' }); })));
-    } else if ((P.tipo === 'mover' || P.tipo === 'copiar') && alvo) {
-      const pastas = A.todos(e).filter(n => n.filhos && n.id !== alvo.id && !A.caminho(e, n.id).some(x => x.id === alvo.id));
-      painel = h('div', { class: 'arq-painel', role: 'group', 'aria-label': P.tipo === 'mover' ? L('Mover para', 'Move to') : L('Copiar para', 'Copy to') },
-        h('p', { class: 'arq-painel-tit' }, `${P.tipo === 'mover' ? L('Mover', 'Move') : L('Copiar', 'Copy')} “${nomeVisivel(e, alvo)}” ${L('para:', 'to:')}`),
-        h('ul', { class: 'arq-destinos' }, pastas.map((n, i) => h('li', {}, h('button', { type: 'button', class: 'lab-btn', 'data-k': i ? `dest-${n.id}` : 'painel', onclick: () => { fecharPainel(); disparar({ a: P.tipo, id: alvo.id, para: n.id, via: 'painel' }); } },
-          ico('pasta'), A.caminho(e, n.id).map(x => tx(x.nome)).join(' › '))))),
-        btn(L('Cancelar', 'Cancel'), () => { fecharPainel(); disparar({ a: 'menu', id: alvo.id, via: 'cancelar' }); }));
-    } else if (P.tipo === 'nova') {
-      const inp = h('input', { type: 'text', 'data-k': 'painel', autocomplete: 'off' });
-      painel = h('form', { class: 'arq-painel', onsubmit: ev => { ev.preventDefault(); fecharPainel(); disparar({ a: 'criarPasta', em: e.atual, nome: inp.value, via: 'painel' }); } },
-        campo(L('Nome da nova pasta', 'New folder name'), inp), h('div', { class: 'arq-painel-bts' }, h('button', { type: 'submit', class: 'lab-btn forte' }, L('Criar pasta', 'Create folder')), btn(L('Cancelar', 'Cancel'), () => { fecharPainel(); disparar({ a: 'menu', via: 'cancelar' }); })));
-    } else if (P.tipo === 'zip') {
-      const marc = new Set(); const inp = h('input', { type: 'text', 'data-k': 'painel', value: L('pacote.zip', 'bundle.zip'), autocomplete: 'off' });
-      painel = h('form', { class: 'arq-painel', onsubmit: ev => { ev.preventDefault(); fecharPainel(); disparar({ a: 'compactar', em: e.atual, ids: [...marc], nome: inp.value, via: 'painel' }); } },
-        h('fieldset', {}, h('legend', {}, L('O que vai dentro do .zip', 'What goes inside the .zip')), pasta.filhos.filter(n => !n.filhos).map(n => { const id = nid('z'); return h('div', { class: 'lab-check-linha' }, h('input', { type: 'checkbox', id, onchange: ev => (ev.target.checked ? marc.add(n.id) : marc.delete(n.id)) }), h('label', { for: id }, `${tx(n.nome)} · ${M.tamanhoTx(n.tam || 0)}`)); })),
-        campo(L('Nome do arquivo compactado', 'Compressed file name'), inp), h('div', { class: 'arq-painel-bts' }, h('button', { type: 'submit', class: 'lab-btn forte' }, L('Compactar', 'Compress')), btn(L('Cancelar', 'Cancel'), () => { fecharPainel(); disparar({ a: 'menu', via: 'cancelar' }); })));
-    }
+  let quadro;
+  if (grade) {
+    const g = id => e.colunas.find(c => c.id === id) || { id, nome: id };
+    const outras = e.colunas.filter(c => !/^q-/.test(c.id));
+    quadro = h('div', { class: 'qd-grade-moldura' },
+      outras.length ? h('div', { class: 'qd-monte' }, outras.map(c => colEl(c, 'monte'))) : null,
+      h('div', { class: 'qd-grade' },
+        h('p', { class: 'qd-eixo-y' }, h('span', {}, tx(e.grade?.y) || L('Interesse', 'Interest')), ' →'),
+        h('div', { class: 'qd-quadrantes' }, ['q-baixo-alto', 'q-alto-alto', 'q-baixo-baixo', 'q-alto-baixo'].map(id => colEl(g(id), `quad ${id}`))),
+        h('p', { class: 'qd-eixo-x' }, h('span', {}, tx(e.grade?.x) || L('Poder', 'Power')), ' →')));
+  } else if (kanban) {
+    // no Kanban a fila e o "Entregue" viram bandejas largas (em cima e embaixo) e as colunas de trabalho ficam lado a lado
+    const meio = e.colunas.slice(1, -1);
+    quadro = h('div', { class: 'qd-kanban' }, colEl(e.colunas[0], 'bandeja'),
+      h('div', { class: `qd-colunas n${meio.length}` }, meio.map(c => colEl(c))), colEl(e.colunas.at(-1), 'bandeja entregue'));
+  } else quadro = h('div', { class: `qd-colunas n${e.colunas.length}` }, e.colunas.map(c => colEl(c)));
+
+  // o cartão pego: mover por lista e marcas (classe de serviço etc.)
+  const cp = pego ? e.cartoes.find(c => c.id === pego) : null;
+  const barraPego = cp ? h('div', { class: 'qd-pego-barra', role: 'group', 'aria-label': L('Cartão pego', 'Picked card') },
+    h('p', {}, h('strong', {}, L('Pego: ', 'Picked: ')), tx(cp.texto)),
+    pode(ex, 'mover') ? seletor(L('Mover para', 'Move to'), e.colunas.map(c => [c.id, nomeCol(c)]), cp.col, v => moverPara(cp.id, v), 'pego-col') : null,
+    pode(ex, 'marcar') ? marcas.map(m => btn(tx(m.nome), () => disparar({ a: 'marcar', id: cp.id, k: m.k, v: cp[m.k] === m.v ? null : m.v }), { 'aria-pressed': String(cp[m.k] === m.v), 'data-k': `marca-${m.k}-${m.v}` })) : null,
+    btn(L('Soltar', 'Put down'), () => { ui.pego = null; ui.redesenhar(`cartao-${cp.id}`); }, { 'data-k': 'soltar' })) : null;
+
+  // pedidos de mudança: ver o impacto antes de decidir
+  const mudancas = e.mudancas.length ? secao(L('Pedidos de mudança', 'Change requests'), h('ul', { class: 'qd-mudancas' }, e.mudancas.map(m => papel(m.id, { tag: 'li', class: 'qd-mudanca' },
+    h('p', { class: 'qd-texto' }, tx(m.texto)),
+    e.vistos[m.id] ? h('p', { class: 'qd-impacto' }, h('strong', {}, L('Impacto: ', 'Impact: ')), tx(m.impacto))
+      : pode(ex, 'verImpacto') ? btn(L('Ver impacto', 'See impact'), () => disparar({ a: 'verImpacto', id: m.id }, { foco: `dec-${m.id}-aprovar` }), { 'data-k': `imp-${m.id}` }) : null,
+    pode(ex, 'decidir') ? grupoBotoes(L('Decisão', 'Decision'), [['aprovar', L('Aprovar', 'Approve')], ['recusar', L('Recusar', 'Reject')], ['adiar', L('Adiar', 'Defer')]], e.decisoes[m.id],
+      v => disparar({ a: 'decidir', id: m.id, v }), `dec-${m.id}`) : null)))) : null;
+
+  // simulação do Kanban
+  let sim = null;
+  if (kanban) {
+    const k = M.kanbanMetricas(e);
+    const nDias = e.diasSim;
+    sim = h('div', { class: 'qd-sim' },
+      h('div', { class: 'lab-acoes' },
+        pode(ex, 'passarDia') ? btn(L('Passar 1 dia', 'Run 1 day'), () => disparar({ a: 'passarDia' }), { class: 'forte', 'data-k': 'dia1' }) : null,
+        pode(ex, 'passarDias') ? btn(L(`Passar ${nDias} dias`, `Run ${nDias} days`), () => disparar({ a: 'passarDias', n: nDias }), { class: 'forte', 'data-k': 'diasN' }) : null,
+        pode(ex, 'reiniciarSim') && e.dia ? btn(L('Voltar ao dia 0', 'Back to day 0'), () => disparar({ a: 'reiniciarSim' }), { 'data-k': 'dia0' }) : null),
+      numeros(L(`Dia ${e.dia}`, `Day ${e.dia}`), [
+        [L('Entregues', 'Delivered'), String(k.entregues)],
+        [L('Vazão', 'Throughput'), e.dia ? L(`${fmt(k.vazao, 2)} por dia`, `${fmt(k.vazao, 2)} per day`) : '—'],
+        [L('Lead time médio', 'Average lead time'), k.lead != null ? L(`${fmt(k.lead)} dias`, `${fmt(k.lead)} days`) : '—'],
+        [L('Tempo de ciclo médio', 'Average cycle time'), k.ciclo != null ? L(`${fmt(k.ciclo)} dias`, `${fmt(k.ciclo)} days`) : '—'],
+        [L('Em andamento (WIP)', 'In progress (WIP)'), L(`${k.wipAgora} agora · máx. ${k.wipMax}`, `${k.wipAgora} now · max ${k.wipMax}`)],
+        [L('Item mais velho em andamento', 'Oldest item in progress'), e.dia ? L(`${k.idadeMax} dias`, `${k.idadeMax} days`) : '—'],
+        mostra(ex, 'little') && e.dia && k.vazao ? [L('Lei de Little: WIP médio ÷ vazão', 'Little\'s Law: average WIP ÷ throughput'), L(`${fmt(k.wipMedio / k.vazao)} dias`, `${fmt(k.wipMedio / k.vazao)} days`), 'largo'] : null,
+      ]),
+      e.historico.length ? cfd(e) : null);
   }
-  const aberto = e.aberto && A.no(e, e.aberto)?.n;
-  const visor = aberto ? h('div', { class: `arq-visor tipo-${M.tipoArq(aberto)}`, role: 'dialog', 'aria-label': tx(aberto.nome) },
-    ico(M.tipoArq(aberto), 'grande'), h('p', { class: 'arq-visor-nome' }, tx(aberto.nome)),
-    h('p', {}, M.tipoArq(aberto) === 'programa' ? L('Este arquivo é um PROGRAMA: abrir instala ou executa alguma coisa no aparelho. Foto, boleto e comprovante nunca são programas.', 'This file is a PROGRAM: opening it installs or runs something on the device. Photos, bills and receipts are never programs.')
-      : aberto.mostra ? tx(aberto.mostra) : L('Arquivo aberto no programa certo para ele.', 'File opened in the right program for it.')),
-    btn(L('Fechar', 'Close'), () => disparar({ a: 'fechar' }), { 'data-k': 'visor' })) : null;
-  const lixeira = ui.lixeira ? h('section', { class: 'arq-lixeira', 'aria-label': L('Lixeira', 'Bin') },
-    h('p', { class: 'arq-painel-tit' }, ico('lixeira'), L('Lixeira', 'Bin'), ` · ${e.lixeira.length}`),
-    e.lixeira.length ? h('ul', {}, e.lixeira.map(n => h('li', {}, ico(M.tipoArq(n)), h('span', {}, tx(n.nome)), btn(L('Restaurar', 'Restore'), () => disparar({ a: 'restaurar', id: n.id, via: 'lixeira' }), { 'data-k': `rest-${n.id}` }))))
-      : h('p', { class: 'lab-ajuda' }, L('Vazia.', 'Empty.')),
-    e.lixeira.length && permite.has('esvaziar') ? btn(L('Esvaziar a lixeira', 'Empty the bin'), () => disparar({ a: 'esvaziar' }), { class: 'perigo' }) : null,
-    btn(L('Voltar às pastas', 'Back to folders'), () => { ui.lixeira = false; disparar({ a: 'menu', via: 'lixeira' }); }, { 'data-k': 'sair-lixeira' })) : null;
-  const busca = h('input', { type: 'search', class: 'arq-busca', 'data-k': 'busca', value: e.busca, placeholder: L('Buscar pelo nome', 'Search by name'), 'aria-label': L('Buscar arquivos pelo nome', 'Search files by name'),
-    onkeydown: ev => { if (ev.key === 'Enter') disparar({ a: 'buscar', termo: ev.target.value }); }, onsearch: ev => disparar({ a: 'buscar', termo: ev.target.value }) });
-  const chk = nid('ext');
-  return janela(h('span', { class: 'tit-com-ico' }, ico('pasta', 'tit-ico'), L('Explorador de arquivos', 'File Explorer')),
-    h('div', { class: 'arq-barra' },
-      btn(h('span', {}, '↑ ', L('Subir', 'Up')), () => disparar({ a: 'subir', via: 'botao' }), { disabled: pasta.id === 'raiz' && !e.busca, 'data-k': 'subir', 'aria-label': L('Subir uma pasta', 'Up one folder') }),
-      h('nav', { class: 'arq-caminho', tabindex: '0', 'aria-label': L('Caminho da pasta', 'Folder path') }, h('ol', {}, caminho.map((n, i) => h('li', {}, i < caminho.length - 1
-        ? h('button', { type: 'button', class: 'lab-link', onclick: () => disparar({ a: 'abrir', id: n.id, via: 'caminho' }) }, tx(n.nome))
-        : h('span', { 'aria-current': 'location' }, e.busca ? L(`Busca: “${e.busca}”`, `Search: “${e.busca}”`) : tx(n.nome)))))),
-      busca),
-    h('div', { class: 'arq-ferr', role: 'toolbar', 'aria-label': L('Ações', 'Actions') },
-      permite.has('criarPasta') && btn(h('span', {}, ico('pasta-mais'), L('Nova pasta', 'New folder')), () => { ui.painel = { tipo: 'nova' }; disparar({ a: 'menu', via: 'nova' }, { foco: 'painel' }); }, { 'data-k': 'nova' }),
-      permite.has('renomear') && btn(h('span', {}, ico('lapis'), L('Renomear', 'Rename')), () => pedir('renomear', sel), { disabled: !sel, 'data-k': 'b-ren' }),
-      permite.has('mover') && btn(L('Mover para…', 'Move to…'), () => pedir('mover', sel), { disabled: !sel, 'data-k': 'b-mov' }),
-      permite.has('copiar') && btn(L('Copiar para…', 'Copy to…'), () => pedir('copiar', sel), { disabled: !sel, 'data-k': 'b-cop' }),
-      permite.has('apagar') && btn(h('span', {}, ico('lixeira'), L('Apagar', 'Delete')), () => disparar({ a: 'apagar', id: sel, via: 'botao' }), { disabled: !sel, 'data-k': 'b-apa' }),
-      permite.has('compactar') && btn(L('Compactar…', 'Compress…'), () => { ui.painel = { tipo: 'zip' }; disparar({ a: 'menu', via: 'zip' }, { foco: 'painel' }); }, { 'data-k': 'b-zip' }),
-      permite.has('desfazer') && btn(L('Desfazer', 'Undo'), () => disparar({ a: 'desfazer', via: 'botao' }), { 'data-k': 'b-des' }),
-      permite.has('extensoes') && h('span', { class: 'lab-check-linha' }, h('input', { type: 'checkbox', id: chk, checked: e.extensoes, 'data-k': 'ext', onchange: ev => disparar({ a: 'extensoes', v: ev.target.checked }) }), h('label', { for: chk }, L('Mostrar extensões', 'Show extensions')))),
-    // barra lateral como no Windows: os lugares principais e a lixeira, sempre à mão
-    h('div', { class: 'arq-corpo' },
-    h('nav', { class: 'arq-lado', 'aria-label': L('Lugares', 'Places') }, h('ul', {},
-      [e.raiz, ...e.raiz.filhos.filter(n => n.filhos)].map(n => h('li', {}, h('button', { type: 'button', class: `arq-lugar${!ui.lixeira && pasta.id === n.id ? ' atual' : ''}`, 'aria-current': !ui.lixeira && pasta.id === n.id ? 'location' : null,
-        onclick: () => { ui.lixeira = false; disparar({ a: 'abrir', id: n.id, via: 'lado' }); } }, ico(n.id === 'raiz' ? 'computador' : 'pasta'), h('span', {}, tx(n.nome))))),
-      permite.has('lixeira') ? h('li', { class: 'arq-lado-lix' }, h('button', { type: 'button', class: `arq-lugar${ui.lixeira ? ' atual' : ''}`, 'data-k': 'b-lix', 'aria-pressed': String(!!ui.lixeira),
-        onclick: () => { ui.lixeira = !ui.lixeira; disparar({ a: 'menu', via: 'lixeira' }, { foco: 'sair-lixeira' }); } }, ico('lixeira'), h('span', {}, L(`Lixeira (${e.lixeira.length})`, `Bin (${e.lixeira.length})`)))) : null)),
-    h('div', { class: 'arq-principal' },
-    painel, lixeira || h('ul', { class: 'arq-lista', 'data-k': 'lista', tabindex: '-1', 'aria-label': L('Conteúdo da pasta', 'Folder contents'),
-      ondragover: ev => ev.preventDefault() }, itens.length ? itens.map(linha) : h('li', { class: 'arq-vazio' }, e.busca ? L('Nada com esse nome.', 'Nothing with that name.') : L('Pasta vazia.', 'Empty folder.'))),
-    visor)),
-    e.area ? h('p', { class: 'lab-ajuda arq-area' }, L(`Na área de transferência: ${tx(A.no(e, e.area.id)?.n.nome || '')} (${e.area.modo === 'mover' ? 'recortado' : 'copiado'}). ${toque() ? '“Colar aqui” põe na pasta aberta.' : 'Ctrl+V (ou “Colar aqui”) cola na pasta aberta.'}`, `On the clipboard: ${tx(A.no(e, e.area.id)?.n.nome || '')} (${e.area.modo === 'mover' ? 'cut' : 'copied'}). ${toque() ? '“Paste here” puts it in the open folder.' : 'Ctrl+V (or “Paste here”) pastes into the open folder.'}`)) : null,
-    e.area && permite.has('colar') ? btn(L('Colar aqui', 'Paste here'), () => disparar({ a: 'colar', via: 'botao' }), { 'data-k': 'b-colar' }) : null,
-    h('div', { class: 'lab-tarefas', 'aria-hidden': 'true' }, h('span', { class: 'tf-iniciar' }, h('i'), h('i'), h('i'), h('i')), h('span', { class: 'tf-busca' }, L('Pesquisar', 'Search')), h('span', { class: 'tf-app atual' }, ico('pasta')), h('span', { class: 'tf-hora' }, '9:41')));
+  return prancha(tx(e.titulo) || L('Quadro', 'Board'),
+    pode(ex, 'mover') ? h('p', { class: 'lab-ajuda' }, toque() ? L('Toque num cartão para pegá-lo e depois em “Pôr aqui” na coluna certa.', 'Tap a card to pick it up, then tap “Put here” on the right column.')
+      : L('Clique num cartão (ou Tab e Enter) para pegá-lo e depois em “Pôr aqui” na coluna certa.', 'Click a card (or Tab and Enter) to pick it up, then “Put here” on the right column.')) : null,
+    mudancas, quadro, barraPego, sim);
+}
+// diagrama de fluxo cumulativo: uma faixa por coluna, empilhadas de "Entregue" (embaixo) até a fila (em cima)
+function cfd(e) {
+  const W = estreito() ? 320 : 560, H = estreito() ? 190 : 210, m = { l: 34, r: 8, t: 10, b: 26 };
+  const dias = [{ dia: 0, cols: e.inicioSim ? Object.fromEntries(e.colunas.map(c => [c.id, e.inicioSim.filter(x => x.col === c.id).length])) : {} }, ...e.historico];
+  const cols = [...e.colunas].reverse();
+  const total = Math.max(1, ...dias.map(d => cols.reduce((s0, c) => s0 + (d.cols[c.id] || 0), 0)));
+  const x = i => esc(i, 0, Math.max(1, dias.length - 1), m.l, W - m.r), y = v => esc(v, 0, total, H - m.b, m.t);
+  const camadas = [];
+  let base = dias.map(() => 0);
+  cols.forEach((c, k) => {
+    const topo = dias.map((d, i) => base[i] + (d.cols[c.id] || 0));
+    const pts = [...topo.map((v, i) => `${x(i)},${y(v)}`), ...[...base].map((v, i) => [i, v]).reverse().map(([i, v]) => `${x(i)},${y(v)}`)].join(' ');
+    camadas.push(s('polygon', { points: pts, class: `cfd-faixa f${k % 6}` }));
+    base = topo;
+  });
+  const marcas = [];
+  for (let v = 0; v <= total; v += Math.max(1, Math.ceil(total / 4))) marcas.push(s('g', {}, s('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: 'eixo-grade' }), s('text', { x: m.l - 5, y: y(v) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, String(v))));
+  const passo = Math.max(1, Math.ceil((dias.length - 1) / 6));
+  for (let i = 0; i < dias.length; i += passo) marcas.push(s('text', { x: x(i), y: H - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, String(dias[i].dia)));
+  const rot = L('Diagrama de fluxo cumulativo: cartões em cada coluna, dia a dia', 'Cumulative flow diagram: cards in each column, day by day');
+  return h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Fluxo cumulativo (CFD)', 'Cumulative flow (CFD)')),
+    h('div', { class: 'lab-carta' }, svgFig(rot, W, H, marcas, camadas)),
+    h('ul', { class: 'lab-legenda' }, cols.map((c, k) => h('li', {}, h('i', { class: `cfd-cor f${k % 6}`, 'aria-hidden': 'true' }), tx(c.nome)))),
+    tabelaAlt(rot, [L('Dia', 'Day'), ...e.colunas.map(c => tx(c.nome))], dias.map(d => [String(d.dia), ...e.colunas.map(c => String(d.cols[c.id] || 0))])));
 }
 
-// =================================================================== navegador
-function APARELHO_NAV(e, disparar, ex, ui) {
-  const atual = e.atual || '';
-  const naBusca = atual.startsWith('busca:') || M.dominio(atual) === e.motor;
-  const pag = naBusca ? null : e.paginas[atual];
-  const barra = h('input', { type: 'text', class: 'nav-endereco', 'data-k': 'endereco', value: atual.startsWith('busca:') ? (e.termo || '') : atual.replace(/^https:\/\//, ''), autocomplete: 'off', spellcheck: 'false',
-    'aria-label': L('Barra de endereço: digite um endereço ou uma pesquisa', 'Address bar: type an address or a search'), inputmode: 'url' });
-  const ir = ev => { ev.preventDefault(); disparar({ a: 'ir', url: barra.value }, { foco: 'endereco' }); };
-  const dom = M.dominio(atual);
-  const info = e.info && !naBusca ? h('div', { class: 'nav-info', role: 'note' },
-    h('p', {}, L('Você está em: ', 'You are on: '), h('b', { class: 'nav-dom' }, dom)),
-    h('p', { class: 'lab-ajuda' }, L('Leia o domínio de trás para frente, a partir da primeira barra: o que manda é o final. “igara.gov.br” é do governo; “igara.gov.br.cadastro-online.exemplo” é de quem registrou “cadastro-online.exemplo”.', 'Read the domain backwards from the first slash: the ending is what counts. “igara.gov.br” is the government; “igara.gov.br.cadastro-online.exemplo” belongs to whoever registered “cadastro-online.exemplo”.')),
-    pag?.info ? rico(pag.info, 'p', { class: 'lab-ajuda' }) : null) : null;
-  let corpo;
-  if (naBusca) {
-    const q = h('input', { type: 'search', class: 'busca-campo', 'data-k': 'busca', value: e.termo || '', 'aria-label': L('Pesquisar no Buscaí', 'Search on Buscaí') });
-    corpo = h('div', { class: 'nav-buscador' },
-      h('form', { class: 'busca-form', role: 'search', onsubmit: ev => { ev.preventDefault(); disparar({ a: 'buscar', termo: q.value }, { foco: 'busca' }); } },
-        h('span', { class: 'busca-logo', 'aria-hidden': 'true' }, 'Busca', h('b', {}, 'í')), q, h('button', { type: 'submit', class: 'lab-btn forte' }, L('Pesquisar', 'Search'))),
-      e.resultados ? h('ol', { class: 'busca-res', 'aria-label': L('Resultados', 'Results') }, e.resultados.lista.length ? e.resultados.lista.map(r => h('li', { class: r.patrocinado ? 'anuncio' : '' },
-        r.patrocinado ? h('p', { class: 'busca-patro' }, L('Patrocinado', 'Sponsored')) : null,
-        h('p', { class: 'busca-url' }, M.dominio(r.url) + (new URL(`https://${r.url.replace(/^https?:\/\//, '')}`).pathname.replace(/\/$/, '').replace(/\//g, ' › '))),
-        h('button', { type: 'button', class: 'lab-link busca-tit', 'data-k': `r-${r.url}`, onclick: () => disparar({ a: 'clicar', url: r.url, via: r.patrocinado ? 'anuncio' : 'resultado' }, { foco: 'endereco' }) }, tx(r.titulo)),
-        h('p', { class: 'busca-desc' }, tx(r.desc))))
-        : h('li', { class: 'busca-nada' }, L('Nenhum resultado. Tente outras palavras.', 'No results. Try other words.'))) : h('p', { class: 'lab-ajuda' }, (toque() ? L('Digite o que procura e toque em Pesquisar.', 'Type what you\'re looking for and tap Search.') : L('Digite o que procura e clique em Pesquisar (ou aperte Enter).', 'Type what you\'re looking for and click Search (or press Enter).'))));
-  } else if (!pag) {
-    corpo = h('div', { class: 'nav-pagina erro' }, h('p', { class: 'nav-erro' }, L('Não foi possível encontrar este site.', 'This site can\'t be reached.')), h('p', { class: 'lab-ajuda' }, L('Confira se o endereço foi digitado certinho.', 'Check the address was typed correctly.')));
-  } else {
-    const blocos = (pag.blocos || []).map((b, i) => {
-      if (b.h) return h('h2', {}, tx(b.h));
-      if (b.p) return rico(b.p, 'p');
-      if (b.aviso) return h('p', { class: `nav-aviso ${b.tom || ''}` }, tx(b.aviso));
-      if (b.lista) return h('ul', {}, b.lista.map(x => rico(x, 'li')));
-      if (b.link) return h('p', {}, h('button', { type: 'button', class: 'lab-link', 'data-k': `l-${i}`, onclick: () => disparar({ a: 'clicar', url: b.link.url, via: b.link.via || 'link' }, { foco: 'endereco' }) }, tx(b.link.rot)));
-      if (b.botao) return h('p', {}, h('button', { type: 'button', class: `nav-botao ${b.botao.falso ? 'chamativo' : ''}`, 'data-k': `b-${i}`,
-        onclick: () => (b.botao.baixar ? disparar({ a: 'baixar', arquivo: b.botao.baixar, falso: !!b.botao.falso }) : disparar({ a: 'clicar', url: b.botao.url, via: b.botao.falso ? 'anuncio' : 'link' }, { foco: 'endereco' })) }, tx(b.botao.rot)),
-        b.botao.nota ? h('small', { class: 'nav-nota' }, tx(b.botao.nota)) : null);
-      if (b.form) {
-        const vals = ui.vals || {};
-        const f = h('form', { class: 'nav-form', onsubmit: ev => { ev.preventDefault();
-          const faltam = b.form.campos.filter(c => c.obrig && !String(vals[c.id] ?? '').trim());
-          if (faltam.length) { ui.faltam = faltam.map(c => c.id); ui.vals = vals; ui.redesenhar(`f-${faltam[0].id}`); return; }
-          ui.faltam = null; disparar({ a: 'enviar', form: b.form.id, dados: vals }); } },
-        b.form.campos.map(c => {
-          const id = nid('f'); const erro = ui.faltam?.includes(c.id);
-          const inp = c.opcoes ? h('select', { id, 'data-k': `f-${c.id}`, onchange: ev => { vals[c.id] = ev.target.value; } }, h('option', { value: '' }, L('Escolha…', 'Choose…')), c.opcoes.map(o => h('option', { value: o.v, selected: vals[c.id] === o.v }, tx(o.rot))))
-            : h('input', { id, type: c.tipo === 'data' ? 'text' : 'text', 'data-k': `f-${c.id}`, inputmode: c.tipo === 'cpf' || c.tipo === 'tel' ? 'numeric' : null, placeholder: c.ex ? tx(c.ex) : null, value: vals[c.id] ?? '', autocomplete: 'off', 'aria-invalid': erro ? 'true' : null, oninput: ev => { vals[c.id] = ev.target.value; } });
-          return h('div', { class: `lab-campo${erro ? ' erro' : ''}` }, h('label', { for: id }, tx(c.rot), c.obrig ? h('span', { class: 'obrig' }, ' *') : null), inp,
-            erro ? h('p', { class: 'lab-erro' }, L('Campo obrigatório.', 'Required field.')) : c.ajuda ? h('p', { class: 'lab-ajuda' }, tx(c.ajuda)) : null);
-        }),
-        h('button', { type: 'submit', class: 'lab-btn forte' }, tx(b.form.enviar || L('Enviar', 'Send'))));
-        return f;
-      }
-      return null;
+// =================================================================== eap
+function APARELHO_EAP(e, disparar, ex, ui) {
+  const P = M.helpers.EAP;
+  const nome = p => tx(p.nome);
+  const pego = ui.pego && e.pecas.some(p => p.id === ui.pego) ? ui.pego : null;
+  const soltas = e.pecas.filter(p => !P.naArvore(e, p.id));
+  const pendurar = (id, pai) => { ui.pego = null; disparar({ a: 'colocar', id, pai }, { foco: `peca-${id}` }); };
+  const alvoPor = (paiId, rotPai) => (pego && pego !== paiId && pode(ex, 'colocar') && e.nos[pego] !== paiId
+    ? btn(L('Pôr aqui embaixo', 'Put under here'), () => pendurar(pego, paiId), { class: 'mini forte', 'data-k': `por-${paiId}`, 'aria-label': `${L('Pendurar', 'Hang')} ${nome(e.pecas.find(p => p.id === pego))} ${L('embaixo de', 'under')} ${rotPai}` }) : null);
+  const ramo = paiId => {
+    const filhos = P.filhos(e, paiId).filter(f => P.naArvore(e, f.id));
+    return filhos.length ? h('ul', { class: 'eap-ramo' }, filhos.map(f => h('li', {},
+      papel(f.id, { class: `eap-no${pego === f.id ? ' pego' : ''}` },
+        h('button', { type: 'button', class: 'eap-pegar', 'data-k': `peca-${f.id}`, 'aria-pressed': String(pego === f.id), onclick: () => { ui.pego = pego === f.id ? null : f.id; ui.redesenhar(`peca-${f.id}`); },
+          'aria-label': `${nome(f)}. ${pego === f.id ? L('Pega: escolha onde pendurar', 'Picked: choose where to hang it') : L('Pegar para mudar de lugar', 'Pick up to move it')}` }, nome(f)),
+        e.estimativas[f.id] ? h('span', { class: 'eap-pert' }, `PERT ${fmt(M.pert(e.estimativas[f.id]))}`) : null,
+        alvoPor(f.id, nome(f)),
+        pode(ex, 'tirar') ? btn(L('Tirar', 'Remove'), () => disparar({ a: 'tirar', id: f.id }, { foco: `peca-${f.id}` }), { class: 'mini', 'data-k': `tirar-${f.id}`, 'aria-label': `${L('Tirar da árvore', 'Take off the tree')}: ${nome(f)}` }) : null),
+      ramo(f.id)))) : null;
+  };
+  const arvore = h('div', { class: 'eap-arvore' },
+    h('div', { class: 'eap-raiz' }, papel(e.raiz.id, { class: 'eap-no raiz' }, h('strong', {}, tx(e.raiz.nome)), alvoPor(e.raiz.id, tx(e.raiz.nome)))),
+    ramo(e.raiz.id));
+  const monte = secao(L('Peças soltas', 'Loose pieces'), soltas.length ? h('ul', { class: 'eap-monte' }, soltas.map(p => papel(p.id, { tag: 'li', class: `eap-solta${pego === p.id ? ' pego' : ''}` },
+    h('button', { type: 'button', class: 'eap-pegar', 'data-k': `peca-${p.id}`, 'aria-pressed': String(pego === p.id), disabled: !pode(ex, 'colocar') || null,
+      onclick: () => { ui.pego = pego === p.id ? null : p.id; ui.redesenhar(`peca-${p.id}`); }, 'aria-label': `${nome(p)}. ${pego === p.id ? L('Pega: escolha onde pendurar', 'Picked: choose where to hang it') : L('Pegar', 'Pick up')}` }, nome(p)))))
+    : h('p', { class: 'lab-ajuda' }, L('Todas as peças estão na árvore.', 'Every piece is on the tree.')));
+  const pp = pego ? e.pecas.find(p => p.id === pego) : null;
+  const destinos = [[e.raiz.id, tx(e.raiz.nome)], ...e.pecas.filter(p => p.id !== pego && P.naArvore(e, p.id)).map(p => [p.id, nome(p)])];
+  const barra = pp ? h('div', { class: 'qd-pego-barra', role: 'group', 'aria-label': L('Peça pega', 'Picked piece') },
+    h('p', {}, h('strong', {}, L('Pega: ', 'Picked: ')), nome(pp)),
+    seletor(L('Pendurar embaixo de', 'Hang under'), [['', L('escolha…', 'choose…')], ...destinos], '', v => v && pendurar(pp.id, v), 'pego-pai'),
+    btn(L('Soltar', 'Put down'), () => { ui.pego = null; ui.redesenhar(`peca-${pp.id}`); }, { 'data-k': 'soltar' })) : null;
+
+  // estimativas de três pontos
+  let est = null;
+  if (e.estimar.length) {
+    const t = M.eapTotais(e);
+    est = secao(L('Estimativas de três pontos', 'Three-point estimates'),
+      h('ul', { class: 'eap-est' }, e.estimar.map(id => {
+        const p = e.pecas.find(x => x.id === id) || { id, nome: id }; const v = e.estimativas[id] || {}; const d = e.dados[id];
+        const ins = {};
+        const cx = (k, rot) => { const inp = h('input', { type: 'text', inputmode: 'decimal', class: 'lab-num-in curto', 'data-k': `est-${id}-${k}`, value: v[k] ?? '', 'aria-label': `${rot}: ${nome(p)}` }); ins[k] = inp; return h('label', { class: 'eap-est-cx' }, h('span', {}, rot), inp); };
+        return papel(id, { tag: 'li', class: 'eap-est-linha' },
+          h('p', { class: 'eap-est-nome' }, nome(p)),
+          d ? h('p', { class: 'lab-ajuda' }, L(`O que a equipe disse: otimista ${fmt(d.o)}, mais provável ${fmt(d.m)}, pessimista ${fmt(d.p)}`, `What the team said: optimistic ${fmt(d.o)}, most likely ${fmt(d.m)}, pessimistic ${fmt(d.p)}`)) : null,
+          pode(ex, 'estimar') ? h('div', { class: 'eap-est-campos' }, cx('o', L('Otimista', 'Optimistic')), cx('m', L('Mais provável', 'Most likely')), cx('p', L('Pessimista', 'Pessimistic')),
+            btn(L('Guardar', 'Save'), () => disparar({ a: 'estimar', id, o: lerNum(ins.o.value), m: lerNum(ins.m.value), p: lerNum(ins.p.value) }), { 'data-k': `est-${id}-ok`, 'aria-label': `${L('Guardar estimativa', 'Save estimate')}: ${nome(p)}` })) : null,
+          e.estimativas[id] ? h('p', { class: 'eap-est-res' }, `PERT (o+4m+p)/6 = ${fmt(M.pert(v), 2)} · ${L('desvio', 'std dev')} (p−o)/6 = ${fmt(M.desvioPert(v), 2)}`) : null);
+      })),
+      numeros(L('Somando os pacotes estimados', 'Adding up the estimated packages'), [
+        [L('Pacotes estimados', 'Packages estimated'), `${t.n} / ${e.estimar.length}`],
+        [L('Total PERT', 'PERT total'), t.n ? fmt(t.total, 1) : '—'],
+        [L('Desvio total √(Σ variâncias)', 'Total std dev √(Σ variances)'), t.n ? fmt(t.desvio, 2) : '—'],
+        t.n ? [L('Faixa de ~95% (±2 desvios)', '~95% range (±2 std dev)'), `${fmt(t.total - 2 * t.desvio, 1)} a ${fmt(t.total + 2 * t.desvio, 1)}`, 'largo'] : null,
+      ]));
+  }
+  const reservas = e.reservasLig && pode(ex, 'reserva') ? secao(L('Reservas', 'Reserves'), h('div', { class: 'lab-linha-campos' },
+    campoNum(L('Reserva de contingência (riscos conhecidos)', 'Contingency reserve (known risks)'), e.reservas.contingencia, v => disparar({ a: 'reserva', tipo: 'contingencia', v: lerNum(v) }), 'res-cont'),
+    campoNum(L('Reserva gerencial (o que ninguém previu)', 'Management reserve (the unforeseen)'), e.reservas.gerencial, v => disparar({ a: 'reserva', tipo: 'gerencial', v: lerNum(v) }), 'res-ger'))) : null;
+  return prancha(L('Estrutura analítica do projeto (EAP)', 'Work breakdown structure (WBS)'),
+    pode(ex, 'colocar') ? h('p', { class: 'lab-ajuda' }, L('Pegue uma peça e escolha embaixo de quem ela fica. O que não é do projeto fica fora da árvore.', 'Pick a piece and choose what it hangs under. What isn\'t part of the project stays off the tree.')) : null,
+    h('div', { class: 'eap-mesa' }, arvore, monte), barra, est, reservas);
+}
+
+// =================================================================== rede
+const TIPOS_DEP = () => ([['TI', L('término → início (TI)', 'finish → start (FS)')], ['II', L('início → início (II)', 'start → start (SS)')], ['TT', L('término → término (TT)', 'finish → finish (FF)')], ['IT', L('início → término (IT)', 'start → finish (SF)')]]);
+const siglaDep = t => L(t, { TI: 'FS', II: 'SS', TT: 'FF', IT: 'SF' }[t] || t);
+function APARELHO_REDE(e, disparar, ex, ui) {
+  const r = M.calcular.rede(e);
+  const nomeT = id => tx(e.tarefas.find(t => t.id === id)?.nome) || id;
+  const unidade = un(e, L('dias', 'days'));
+  if (r.ciclo) return prancha(L('Cronograma em rede', 'Network schedule'), h('p', { class: 'lab-erro' }, L('A rede tem um círculo de dependências: desfaça a última ligação.', 'The network has a dependency loop: undo the last link.')));
+  const verCriticas = mostra(ex, 'criticas') || !usaMeta(ex, 'marcouCriticas');
+  const verFolgas = mostra(ex, 'folgas');
+  const escalaFim = Math.max(r.fim, e.prazo || 0, ...e.tarefas.map(t => r.LF[t.id] || 0)) || 1;
+  const pc = v => `${(v / escalaFim) * 100}%`;
+  // Gantt: uma linha por tarefa (nome em HTML, barra em SVG), com a folga em tracejado e a linha do prazo
+  const linhas = r.tarefas.map(t => {
+    const crit = verCriticas && r.criticas.includes(t.id);
+    const comp = e.compressao[t.id] || 0, max = M.helpers.REDE.maxCompressao(e, t.id);
+    const W = 1000, alt = 26;
+    const barra = s('svg', { viewBox: `0 0 ${W} ${alt}`, preserveAspectRatio: 'none', class: 'gantt-svg', 'aria-hidden': 'true', focusable: 'false' },
+      e.prazo ? s('line', { x1: (e.prazo / escalaFim) * W, x2: (e.prazo / escalaFim) * W, y1: 0, y2: alt, class: 'gantt-prazo' }) : null,
+      verFolgas && r.TF[t.id] > 0 ? s('rect', { x: (r.EF[t.id] / escalaFim) * W, y: 8, width: (r.TF[t.id] / escalaFim) * W, height: 10, class: 'gantt-folga' }) : null,
+      t.dur > 0 ? s('rect', { x: (r.ES[t.id] / escalaFim) * W, y: 4, width: Math.max(4, (t.dur / escalaFim) * W), height: 18, rx: 3, class: `gantt-barra${crit ? ' critica' : ''}${t.tirada ? ' tirada' : ''}` })
+        : s('rect', { x: (r.ES[t.id] / escalaFim) * W - 6, y: 7, width: 12, height: 12, class: 'gantt-marco', transform: `rotate(45 ${(r.ES[t.id] / escalaFim) * W} 13)` }));
+    const info = [`${L('dura', 'takes')} ${fmt(t.dur)} ${t.dur === 1 ? unidade.replace(/s$/, '') : unidade}`, `${L('início', 'start')} ${fmt(r.ES[t.id])} · ${L('fim', 'finish')} ${fmt(r.EF[t.id])}`,
+      verFolgas ? `${L('folga total', 'total float')} ${fmt(r.TF[t.id])} · ${L('livre', 'free')} ${fmt(r.FF[t.id])}` : null].filter(Boolean);
+    return h('li', { class: `gantt-linha${crit ? ' critica' : ''}` },
+      h('div', { class: 'gantt-rot' }, h('span', { class: 'gantt-nome' }, t.id !== tx(t.nome) ? h('b', { class: 'gantt-id' }, t.id) : null, tx(t.nome), t.tirada ? L(' (cortada)', ' (cut)') : ''),
+        h('span', { class: 'gantt-info' }, info.join(' · ')), crit ? h('span', { class: 'visualmente-oculto' }, L(', no caminho crítico', ', on the critical path')) : null),
+      h('div', { class: 'gantt-trilho' }, barra),
+      h('div', { class: 'gantt-acoes' },
+        max && pode(ex, 'comprimir') ? btn(L(`Comprimir 1 ${unidade.replace(/s$/, '')} (${rs(t.comprimir.custoDia)})`, `Crash 1 ${unidade.replace(/s$/, '')} (${rs(t.comprimir.custoDia)})`), () => disparar({ a: 'comprimir', id: t.id, dias: 1 }), { class: 'mini', disabled: comp >= max || null, 'data-k': `comp-${t.id}`, 'aria-label': `${L('Comprimir 1 dia', 'Crash 1 day')}: ${tx(t.nome)} (${comp}/${max})` }) : null,
+        comp && pode(ex, 'descomprimir') ? btn(L(`Desfazer −${comp}`, `Undo −${comp}`), () => disparar({ a: 'descomprimir', id: t.id }), { class: 'mini', 'data-k': `desc-${t.id}`, 'aria-label': `${L('Desfazer compressão', 'Undo crashing')}: ${tx(t.nome)}` }) : null,
+        pode(ex, 'marcarCritica') && (ex.permite || usaMeta(ex, 'marcouCriticas')) ? h('label', { class: 'lab-check-linha' }, h('input', { type: 'checkbox', checked: !!e.marcadas[t.id] || null, 'data-k': `crit-${t.id}`, onchange: ev => disparar({ a: 'marcarCritica', id: t.id, v: ev.target.checked }) }), L('crítica', 'critical')) : null));
+  });
+  const regua = h('div', { class: 'gantt-regua', 'aria-hidden': 'true' }, Array.from({ length: Math.floor(escalaFim / 10) + 1 }, (_, i) => estilo(h('span', {}, String(i * 10)), { left: pc(i * 10) })),
+    e.prazo ? estilo(h('span', { class: 'prazo' }, L(`prazo ${e.prazo}`, `deadline ${e.prazo}`)), { left: pc(e.prazo) }) : null);
+  const gantt = h('figure', { class: 'lab-fig gantt' }, h('figcaption', {}, L(`Cronograma (Gantt), em ${unidade}`, `Schedule (Gantt), in ${unidade}`)),
+    h('div', { class: 'lab-carta' }, regua, h('ul', { class: 'gantt-lista' }, linhas)),
+    h('ul', { class: 'lab-legenda' }, verCriticas ? h('li', {}, h('i', { class: 'leg-critica', 'aria-hidden': 'true' }), L('caminho crítico', 'critical path')) : null,
+      verFolgas ? h('li', {}, h('i', { class: 'leg-folga', 'aria-hidden': 'true' }), L('folga', 'float')) : null, e.prazo ? h('li', {}, h('i', { class: 'leg-prazo', 'aria-hidden': 'true' }), L('prazo', 'deadline')) : null),
+    tabelaAlt(L('Datas de cada tarefa', 'Dates of each task'), [L('Tarefa', 'Task'), L('Duração', 'Duration'), L('Início cedo', 'Early start'), L('Fim cedo', 'Early finish'), L('Início tarde', 'Late start'), L('Fim tarde', 'Late finish'), ...(verFolgas ? [L('Folga total', 'Total float'), L('Folga livre', 'Free float')] : []), ...(verCriticas ? [L('Crítica', 'Critical')] : [])],
+      r.tarefas.map(t => [tx(t.nome), fmt(t.dur), fmt(r.ES[t.id]), fmt(r.EF[t.id]), fmt(r.LS[t.id]), fmt(r.LF[t.id]), ...(verFolgas ? [fmt(r.TF[t.id]), fmt(r.FF[t.id])] : []), ...(verCriticas ? [r.criticas.includes(t.id) ? L('sim', 'yes') : L('não', 'no')] : [])])));
+
+  // ligações
+  const opsT = e.tarefas.map(t => [t.id, `${t.id !== tx(t.nome) ? `${t.id} · ` : ''}${tx(t.nome)}`]);
+  ui.nova = ui.nova || { de: e.tarefas[0]?.id, para: e.tarefas[1]?.id, tipo: 'TI', def: 0 };
+  const nova = ui.nova;
+  const ligacoes = h('details', { class: 'lab-gaveta', 'data-k': 'gav-deps', open: (pode(ex, 'ligar') && (ex.permite || usaMeta(ex, 'ligado', 'depsCertas'))) || null },
+    h('summary', {}, L(`Ligações entre tarefas (${e.deps.length})`, `Links between tasks (${e.deps.length})`)),
+    h('ul', { class: 'rede-deps' }, e.deps.map(d => h('li', {}, h('span', {}, `${nomeT(d.de)} → ${nomeT(d.para)}`, h('small', {}, ` ${siglaDep(d.tipo)}${d.def ? ` ${d.def > 0 ? '+' : ''}${d.def}` : ''}`)),
+      pode(ex, 'paralelizar') && d.tipo === 'TI' && (ex.permite || usaMeta(ex, 'fimAte')) ? btn(L('Paralelizar', 'Fast-track'), () => { ui.par = `${d.de}>${d.para}`; ui.redesenhar(`par-def-${d.de}-${d.para}`); }, { class: 'mini', 'data-k': `par-${d.de}-${d.para}`, 'aria-label': `${L('Paralelizar', 'Fast-track')}: ${nomeT(d.de)} → ${nomeT(d.para)}` }) : null,
+      ui.par === `${d.de}>${d.para}` ? campoNum(L('Começar quantos dias depois do início?', 'Start how many days after the start?'), '', v => { ui.par = null; disparar({ a: 'paralelizar', de: d.de, para: d.para, def: lerNum(v) || 0 }); }, `par-def-${d.de}-${d.para}`) : null,
+      pode(ex, 'desligar') ? btn(L('Desligar', 'Unlink'), () => disparar({ a: 'desligar', de: d.de, para: d.para }), { class: 'mini', 'data-k': `desl-${d.de}-${d.para}`, 'aria-label': `${L('Desligar', 'Unlink')}: ${nomeT(d.de)} → ${nomeT(d.para)}` }) : null))),
+    pode(ex, 'ligar') ? h('div', { class: 'rede-nova' },
+      seletor(L('De', 'From'), opsT, nova.de, v => { nova.de = v; }, 'nova-de'),
+      seletor(L('Para', 'To'), opsT, nova.para, v => { nova.para = v; }, 'nova-para'),
+      seletor(L('Tipo', 'Type'), TIPOS_DEP(), nova.tipo, v => { nova.tipo = v; }, 'nova-tipo'),
+      campo(L('Defasagem (− antecipa)', 'Lag (− = lead)'), h('input', { type: 'text', inputmode: 'numeric', class: 'lab-num-in curto', value: nova.def, 'data-k': 'nova-def', oninput: ev => { nova.def = lerNum(ev.target.value) || 0; } })),
+      btn(L('Ligar', 'Link'), () => disparar({ a: 'ligar', de: nova.de, para: nova.para, tipo: nova.tipo, def: nova.def }), { class: 'forte', 'data-k': 'nova-ok' })) : null);
+
+  const eventos = e.eventos.length ? secao(L('Notícias do cais', 'News from the dock'), h('ul', { class: 'lab-cartoes' }, e.eventos.map(ev => papel(ev.id, { tag: 'li', class: `rede-evento${e.ocorridos.includes(ev.id) ? ' feito' : ''}` },
+    h('p', {}, tx(ev.texto)),
+    e.ocorridos.includes(ev.id) ? h('p', { class: 'lab-ok' }, L('Já entrou no cronograma.', 'Already in the schedule.'))
+      : pode(ex, 'evento') ? btn(L('Pôr no cronograma', 'Put in the schedule'), () => disparar({ a: 'evento', id: ev.id }), { class: 'forte', 'data-k': `ev-${ev.id}` }) : null)))) : null;
+  const opcoes = e.opcoes.length ? secao(L('Opções para recuperar o prazo', 'Options to recover the deadline'), h('ul', { class: 'lab-cartoes' }, e.opcoes.map(o => {
+    const on = e.aplicadas.includes(o.id);
+    return papel(o.id, { tag: 'li', class: `rede-opcao${on ? ' feito' : ''}` }, h('p', { class: 'qd-texto' }, tx(o.nome)),
+      h('p', { class: 'lab-ajuda' }, `${L('Custo', 'Cost')}: ${rs(o.custo || 0)}`, o.escopo ? L(' · corta escopo', ' · cuts scope') : ''),
+      o.risco ? h('p', { class: 'rede-risco' }, h('strong', {}, L('Risco: ', 'Risk: ')), tx(o.risco)) : null,
+      on ? (pode(ex, 'desfazerOpcao') ? btn(L('Desfazer', 'Undo'), () => disparar({ a: 'desfazerOpcao', id: o.id }), { 'data-k': `op-${o.id}` }) : null)
+        : pode(ex, 'aplicarOpcao') ? btn(L('Aplicar', 'Apply'), () => disparar({ a: 'aplicarOpcao', id: o.id }), { class: 'forte', 'data-k': `op-${o.id}` }) : null);
+  }))) : null;
+  const registro = e.mudancas.length ? secao(L('Registro de mudanças', 'Change log'), h('ul', { class: 'lab-cartoes' }, e.mudancas.map(m => papel(m.id, { tag: 'li', class: e.registros.includes(m.id) ? 'feito' : '' },
+    h('p', {}, tx(m.texto)), e.registros.includes(m.id) ? h('p', { class: 'lab-ok' }, L('Registrado', 'Logged'))
+      : pode(ex, 'registrarMudanca') ? btn(L('Registrar', 'Log it'), () => disparar({ a: 'registrarMudanca', id: m.id }), { 'data-k': `reg-${m.id}` }) : null)))) : null;
+  const custos = mostra(ex, 'custos', 'custoAte') || e.multa || e.indireto || e.opcoes.length || e.tarefas.some(t => t.comprimir);
+  return prancha(L('Cronograma em rede', 'Network schedule'), eventos,
+    numeros(L('O projeto agora', 'The project now'), [
+      [L('Fim do projeto', 'Project finish'), `${fmt(r.fim)} ${unidade}`, e.prazo != null && r.fim > e.prazo ? 'ruim' : ''],
+      e.prazo != null ? [L('Prazo', 'Deadline'), `${fmt(e.prazo)} ${unidade}`] : null,
+      e.prazo != null ? [L('Atraso', 'Delay'), r.atraso ? `${fmt(r.atraso)} ${unidade}` : L('nenhum', 'none'), r.atraso ? 'ruim' : 'bom'] : null,
+      custos ? [L('Compressões', 'Crashing'), rs(r.custoComp)] : null,
+      custos && e.opcoes.length ? [L('Opções', 'Options'), rs(r.custoOpc)] : null,
+      custos && (e.multa || e.indireto) ? [L('Multa + indireto do atraso', 'Penalty + overhead of delay'), rs(r.custoAtraso + r.custoIndireto)] : null,
+      custos ? [L('Custo total', 'Total cost'), rs(r.custo), 'forte'] : null,
+      custos && e.orcamento != null ? [L('Orçamento', 'Budget'), rs(e.orcamento)] : null,
+    ]),
+    gantt, ligacoes, opcoes, registro);
+}
+
+// =================================================================== recursos
+function APARELHO_RECURSOS(e, disparar, ex, ui) {
+  const r = M.calcular.recursos(e);
+  const unidade = un(e, L('dias', 'days'));
+  const nomeP = id => tx(e.pessoas.find(p => p.id === id)?.nome) || '—';
+  const nDias = Math.max(e.dias, r.fim);
+  const W = 320, H = 120, ml = 24, mr = 4, mt = 8, mb = 18;
+  const pessoas = e.pessoas.map(p => {
+    const util = p.cap * e.foco, carga = r.carga[p.id];
+    const maxY = Math.max(p.cap, ...carga) || 1;
+    const bw = (W - ml - mr) / nDias;
+    const y = v => esc(v, 0, maxY, H - mb, mt);
+    const barras = Array.from({ length: nDias }, (_, i) => i + 1).map(d => {
+      const aus = (p.ausente || []).includes(d), sobre = r.sobre[p.id].includes(d);
+      return s('g', {}, aus ? s('rect', { x: ml + (d - 1) * bw, y: mt, width: bw, height: H - mb - mt, class: 'rec-ausente' }) : null,
+        carga[d] ? s('rect', { x: ml + (d - 1) * bw + 1, y: y(carga[d]), width: Math.max(1, bw - 2), height: H - mb - y(carga[d]), class: `rec-barra${sobre ? ' sobre' : ''}` }) : null,
+        (d === 1 || d % 5 === 0) ? s('text', { x: ml + (d - 0.5) * bw, y: H - 5, class: 'eixo-tx', 'text-anchor': 'middle' }, String(d)) : null);
     });
-    const enviado = e.enviados.filter(x => x.url === atual).pop();
-    corpo = h('div', { class: `nav-pagina ${pag.estilo || ''}` },
-      pag.marca ? h('div', { class: 'nav-marca', style: null }, tx(pag.marca)) : null,
-      h('h2', { class: 'nav-titulo' }, tx(pag.titulo)),
-      enviado && pag.recibo ? h('div', { class: 'nav-recibo', role: 'status' }, rico(pag.recibo, 'p')) : blocos);
-  }
-  const tituloAba = naBusca ? 'Buscaí' : pag ? tx(pag.titulo) : L('Página não encontrada', 'Page not found');
-  return janela(L('Navegador', 'Browser'),
-    h('div', { class: 'nav-abas', 'aria-hidden': 'true' }, h('span', { class: 'nav-aba atual' }, h('i', { class: 'aba-fav' }), h('span', { class: 'aba-tx' }, tituloAba), h('b', {}, '×')), h('span', { class: 'nav-aba-mais' }, '+')),
-    h('form', { class: 'nav-barra', onsubmit: ir },
-      btn('←', () => disparar({ a: 'voltar' }), { 'aria-label': L('Voltar', 'Back'), disabled: !e.pilha.length, 'data-k': 'voltar' }),
-      h('button', { type: 'button', class: 'lab-btn nav-cadeado', 'aria-label': L('Informações do site', 'Site information'), 'aria-expanded': String(!!e.info), 'data-k': 'info', onclick: () => disparar({ a: 'info' }), disabled: naBusca }, ico('ajustes')),
-      h('span', { class: 'nav-recarregar', 'aria-hidden': 'true' }, '⟳'),
-      barra, h('button', { type: 'submit', class: 'lab-btn forte' }, L('Ir', 'Go')),
-      h('span', { class: 'nav-perfil', 'aria-hidden': 'true' }, h('i'))),
-    info, corpo,
-    e.baixados.length ? h('div', { class: 'nav-downloads', role: 'status' }, ico('baixar'), L('Baixado: ', 'Downloaded: '), e.baixados.map(b => b.arquivo).join(', ')) : null);
+    const rot = L(`Carga de ${tx(p.nome)} por dia, em horas; capacidade útil ${fmt(util)} h`, `${tx(p.nome)}'s load per day, in hours; usable capacity ${fmt(util)} h`);
+    const svg = svgFig(rot, W, H, s('line', { x1: ml, x2: W - mr, y1: y(util), y2: y(util), class: 'rec-cap' }), s('text', { x: ml - 4, y: y(util) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(util)), barras);
+    const tarefas = e.tarefas.filter(t => t.pessoa === p.id);
+    return papel(p.id, { class: `rec-pessoa${r.sobre[p.id].length ? ' sobre' : ''}` },
+      h('h3', {}, tx(p.nome), h('small', {}, ` · ${fmt(p.cap)} h/${L('dia', 'day')}${e.foco !== 1 ? ` × ${L('foco', 'focus')} ${fmt(e.foco, 2)} = ${fmt(util)} h` : ''}`)),
+      h('p', { class: 'lab-ajuda' }, L('Sabe: ', 'Skills: '), (p.habilidades || []).join(', ') || '—', (p.ausente || []).length ? L(` · ausente nos dias ${p.ausente.join(', ')}`, ` · away on days ${p.ausente.join(', ')}`) : ''),
+      h('div', { class: 'lab-carta' }, svg),
+      r.sobre[p.id].length ? h('p', { class: 'lab-erro' }, L(`Sobrecarga nos dias ${r.sobre[p.id].join(', ')}`, `Overload on days ${r.sobre[p.id].join(', ')}`)) : null,
+      h('p', { class: 'rec-tarefas' }, tarefas.length ? tarefas.map(t => tx(t.nome)).join(' · ') : L('sem tarefas', 'no tasks')),
+      h('p', { class: 'lab-ajuda' }, L(`Utilização até o fim: ${pct(r.utilizacao[p.id])}`, `Utilisation to the end: ${pct(r.utilizacao[p.id])}`)),
+      tabelaAlt(rot, [L('Dia', 'Day'), L('Horas', 'Hours'), L('Situação', 'Status')], Array.from({ length: nDias }, (_, i) => i + 1).map(d => [String(d), fmt(carga[d]), (p.ausente || []).includes(d) ? L('ausente', 'away') : r.sobre[p.id].includes(d) ? L('sobrecarga', 'overload') : 'ok'])));
+  });
+  const tarefas = h('ul', { class: 'rec-lista' }, e.tarefas.map(t => {
+    const fimT = t.inicio + t.dur - 1;
+    const habOk = !t.pessoa || (e.pessoas.find(p => p.id === t.pessoa)?.habilidades || []).includes(t.hab);
+    return papel(t.id, { tag: 'li', class: 'rec-tarefa' },
+      h('p', { class: 'qd-texto' }, tx(t.nome)),
+      h('p', { class: 'lab-ajuda' }, `${fmt(t.dur)} ${t.dur === 1 ? unidade.replace(/s$/, '') : unidade} · ${fmt(t.horas_dia)} h/${L('dia', 'day')} · ${L('pede', 'needs')} ${t.hab}`, (t.preds || []).length ? ` · ${L('depois de', 'after')} ${t.preds.map(id => tx(e.tarefas.find(x => x.id === id)?.nome) || id).join(', ')}` : ''),
+      h('p', { class: 'rec-datas' }, L(`Dias ${t.inicio} a ${fimT}`, `Days ${t.inicio} to ${fimT}`), ` · ${L('folga', 'float')} ${fmt(r.folga[t.id])}`, !habOk ? h('strong', { class: 'lab-erro-tx' }, L(' · não sabe fazer', ' · lacks the skill')) : null),
+      h('div', { class: 'lab-linha-campos' },
+        pode(ex, 'atribuir') ? seletor(L('Quem faz', 'Who does it'), [['', L('ninguém', 'nobody')], ...e.pessoas.map(p => [p.id, `${tx(p.nome)}${(p.habilidades || []).includes(t.hab) ? '' : L(' (não sabe)', ' (no skill)')}`])], t.pessoa || '',
+          v => disparar(v ? { a: 'atribuir', tarefa: t.id, pessoa: v } : { a: 'soltar', tarefa: t.id }), `pes-${t.id}`) : h('p', {}, L('Quem faz: ', 'Who: '), nomeP(t.pessoa)),
+        pode(ex, 'mover') ? seletor(L('Começa no dia', 'Starts on day'), Array.from({ length: Math.max(1, e.dias - t.dur + 1) }, (_, i) => [i + 1, String(i + 1)]), t.inicio, v => disparar({ a: 'mover', tarefa: t.id, inicio: +v }), `ini-${t.id}`) : null));
+  }));
+  return prancha(L('Equipes e capacidade', 'Teams and capacity'),
+    numeros(L('O plano agora', 'The plan now'), [
+      [L('Fim', 'Finish'), L(`dia ${r.fim}`, `day ${r.fim}`), e.prazo != null && r.fim > e.prazo ? 'ruim' : ''],
+      e.prazo != null ? [L('Prazo', 'Deadline'), L(`dia ${e.prazo}`, `day ${e.prazo}`)] : null,
+      [L('Pessoas sobrecarregadas', 'People overloaded'), String(Object.values(r.sobre).filter(l => l.length).length), Object.values(r.sobre).some(l => l.length) ? 'ruim' : 'bom'],
+      e.foco !== 1 ? [L('Fator de foco', 'Focus factor'), pct(e.foco)] : null,
+    ]),
+    h('div', { class: 'rec-mesa' }, secao(L('Carga de cada pessoa', 'Each person\'s load'), h('div', { class: 'rec-pessoas' }, pessoas)), secao(L('Tarefas', 'Tasks'), tarefas)));
 }
 
-// =================================================================== e-mail
-function APARELHO_MAIL(e, disparar, ex, ui) {
-  const pasta = e.pasta;
-  const msgs = e.caixa.filter(m => (m.pasta || 'entrada') === pasta);
-  const aberta = e.caixa.find(m => m.id === e.aberta);
-  const PASTAS = [['entrada', L('Entrada', 'Inbox')], ['spam', 'Spam'], ['enviados', L('Enviados', 'Sent')], ['lixeira', L('Lixeira', 'Bin')]];
-  const lateral = h('nav', { class: 'mail-pastas', 'aria-label': L('Pastas', 'Folders') },
-    btn(h('span', {}, ico('lapis'), L('Escrever', 'Compose')), () => disparar({ a: 'novo' }, { foco: 'para' }), { class: 'forte', 'data-k': 'novo' }),
-    h('ul', {}, PASTAS.map(([k, rot]) => h('li', {}, h('button', { type: 'button', class: `lab-btn${pasta === k ? ' atual' : ''}`, 'aria-current': pasta === k ? 'true' : null, 'data-k': `p-${k}`, onclick: () => disparar({ a: 'pasta', v: k }) },
-      rot, k === 'enviados' ? ` (${e.enviados.length})` : ` (${e.caixa.filter(m => (m.pasta || 'entrada') === k).length})`)))));
-  let centro;
-  if (e.rascunho) {
-    const r = e.rascunho;
-    const f = (c, rot, ajuda, tipo = 'text') => { const i = h(tipo === 'area' ? 'textarea' : 'input', { 'data-k': c, value: tipo === 'area' ? null : r[c], rows: tipo === 'area' ? 5 : null, autocomplete: 'off', spellcheck: c === 'corpo' ? 'true' : 'false', oninput: ev => disparar({ a: 'campo', c, v: ev.target.value }, { render: false }) }); if (tipo === 'area') i.value = r[c]; return campo(rot, i, ajuda); };
-    const total = r.anexos.reduce((s, x) => s + (x.tam || 0), 0);
-    centro = h('form', { class: 'mail-escrever', 'aria-label': L('Nova mensagem', 'New message'), onsubmit: ev => { ev.preventDefault(); disparar({ a: 'enviar' }, { foco: 'novo' }); } },
-      f('para', L('Para', 'To'), L('Quem precisa agir ou responder.', 'Who needs to act or reply.')),
-      f('cc', L('Cc (com cópia)', 'Cc (carbon copy)'), L('Quem só precisa saber. Todo mundo vê esses endereços.', 'Who just needs to know. Everyone sees these addresses.')),
-      f('cco', L('Cco (cópia oculta)', 'Bcc (blind copy)'), L('Ninguém vê quem está aqui: bom para mandar a muita gente sem expor os e-mails.', 'Nobody sees who is here: good for sending to many people without exposing their emails.')),
-      f('assunto', L('Assunto', 'Subject')),
-      f('corpo', L('Mensagem', 'Message'), null, 'area'),
-      h('fieldset', { class: 'mail-anexos' }, h('legend', {}, L(`Anexos · ${M.tamanhoTx(total)} de ${M.tamanhoTx(e.limite)}`, `Attachments · ${M.tamanhoTx(total)} of ${M.tamanhoTx(e.limite)}`)),
-        r.anexos.length ? h('ul', { class: 'mail-anexados' }, r.anexos.map(x => h('li', {}, ico(M.tipoArq(x)), `${x.nome} · ${M.tamanhoTx(x.tam || 0)} `, btn(L('Tirar', 'Remove'), () => disparar({ a: 'tirarAnexo', nome: x.nome }), { 'aria-label': `${L('Tirar', 'Remove')} ${x.nome}` })))) : null,
-        h('p', { class: 'lab-ajuda' }, L('Arquivos deste computador:', 'Files on this computer:')),
-        h('ul', { class: 'mail-disp' }, e.arquivos.map(x => h('li', {}, btn(h('span', {}, ico(M.tipoArq(x)), `${x.nome} · ${M.tamanhoTx(x.tam || 0)}`), () => disparar({ a: 'anexar', nome: x.nome }), { 'data-k': `ax-${x.nome}`, disabled: r.anexos.some(y => y.nome === x.nome), 'aria-label': `${L('Anexar', 'Attach')} ${x.nome}, ${M.tamanhoTx(x.tam || 0)}` }))))),
-      h('div', { class: 'mail-acoes' }, h('button', { type: 'submit', class: 'lab-btn forte', 'data-k': 'enviar' }, L('Enviar', 'Send')), btn(L('Descartar', 'Discard'), () => disparar({ a: 'descartar' }))));
-  } else if (pasta === 'enviados') {
-    centro = h('div', { class: 'mail-lista' }, e.enviados.length ? h('ul', {}, e.enviados.map(r => h('li', { class: 'mail-item' }, h('b', {}, L('Para: ', 'To: '), r.para || '—'), r.cc ? ` · Cc: ${r.cc}` : '', r.cco ? L(` · Cco: ${M.listaEmails(r.cco).length} pessoas`, ` · Bcc: ${M.listaEmails(r.cco).length} people`) : '', h('span', {}, ` · ${r.assunto}`), r.anexos.length ? L(` · anexo: ${r.anexos.map(x => x.nome).join(', ')}`, ` · attached: ${r.anexos.map(x => x.nome).join(', ')}`) : ''))) : h('p', { class: 'lab-ajuda' }, L('Nada enviado ainda.', 'Nothing sent yet.')));
-  } else {
-    const leitura = aberta ? h('article', { class: 'mail-ler', 'aria-label': tx(aberta.assunto) },
-      h('h2', {}, tx(aberta.assunto)),
-      h('p', { class: 'mail-de' }, L('De: ', 'From: '), h('b', {}, tx(aberta.de.nome)), ' ',
-        ui[`rem-${aberta.id}`] ? h('span', { class: 'mail-end' }, `<${aberta.de.email}>`) : btn(L('ver endereço', 'show address'), () => { ui[`rem-${aberta.id}`] = true; disparar({ a: 'remetente', id: aberta.id }); }, { class: 'mini', 'data-k': 'rem' })),
-      aberta.para ? h('p', { class: 'mail-para' }, L('Para: ', 'To: '), aberta.para, aberta.cc ? ` · Cc: ${aberta.cc}` : '') : null,
-      ...(tx(aberta.corpo).split('\n').map(p => rico(p, 'p'))),
-      (aberta.links || []).map((k, i) => h('p', {}, h('button', { type: 'button', class: 'lab-link mail-link', 'data-k': `lk-${i}`, onclick: () => { ui[`lk-${aberta.id}`] = k; disparar({ a: 'link', id: aberta.id, url: k.url }); } }, tx(k.rot)))),
-      ui[`lk-${aberta.id}`] ? h('p', { class: 'nav-aviso perigo' }, L(`Você tocou no link. Ele levaria para ${M.dominio(ui[`lk-${aberta.id}`].url)}.`, `You tapped the link. It would take you to ${M.dominio(ui[`lk-${aberta.id}`].url)}.`)) : null,
-      (aberta.anexos || []).length ? h('p', { class: 'mail-anexo-lido' }, '📎 ', aberta.anexos.map(x => `${x.nome} (${M.tamanhoTx(x.tam || 0)})`).join(', ')) : null,
-      h('div', { class: 'mail-acoes' },
-        btn(L('Responder', 'Reply'), () => disparar({ a: 'responder', id: aberta.id }, { foco: 'corpo' }), { 'data-k': 'resp' }),
-        btn(L('Responder a todos', 'Reply all'), () => disparar({ a: 'responderTodos', id: aberta.id }, { foco: 'corpo' }), { 'data-k': 'respT' }),
-        btn(L('Encaminhar', 'Forward'), () => disparar({ a: 'encaminhar', id: aberta.id }, { foco: 'para' }), { 'data-k': 'enc' }),
-        pasta === 'spam' ? btn(L('Não é spam', 'Not spam'), () => disparar({ a: 'naoSpam', id: aberta.id }), { 'data-k': 'nspam' }) : btn(L('Marcar como spam', 'Mark as spam'), () => disparar({ a: 'spam', id: aberta.id }), { 'data-k': 'spam' }),
-        btn(L('Apagar', 'Delete'), () => disparar({ a: 'apagar', id: aberta.id }), { 'data-k': 'apagar' }))) : (msgs.length ? h('div', { class: 'mail-vazio' }, h('span', { class: 'ico ico-balao', 'aria-hidden': 'true' }), h('p', {}, (toque() ? L('Toque numa mensagem da lista para ler aqui.', 'Tap a message in the list to read it here.') : L('Clique numa mensagem da lista para ler aqui.', 'Click a message in the list to read it here.')))) : null);
-    centro = h('div', { class: 'mail-centro' },
-      h('ul', { class: 'mail-lista', 'aria-label': L('Mensagens', 'Messages') }, msgs.length ? msgs.map(m => h('li', {}, h('button', { type: 'button', class: `mail-item${m.lida ? '' : ' nova'}${e.aberta === m.id ? ' sel' : ''}`, 'data-k': `m-${m.id}`, 'aria-pressed': String(e.aberta === m.id), onclick: () => disparar({ a: 'abrir', id: m.id }, { foco: 'rem' }) },
-        h('span', { class: 'mail-avatar', 'aria-hidden': 'true' }, (tx(m.de.nome).trim()[0] || '?').toUpperCase()), h('b', {}, tx(m.de.nome)), h('span', { class: 'mail-ass' }, tx(m.assunto)),
-        h('span', { class: 'mail-trecho', 'aria-hidden': 'true' }, tx(m.corpo || '').replace(/\s+/g, ' ').slice(0, 70)), h('small', {}, tx(m.data || '')))))
-        : h('li', { class: 'lab-ajuda' }, L('Nenhuma mensagem aqui.', 'No messages here.'))),
-      leitura);
+// =================================================================== riscos
+const TIPOS_RISCO = () => ([['risco', L('Risco (ameaça)', 'Risk (threat)')], ['oportunidade', L('Oportunidade', 'Opportunity')], ['problema', L('Problema (já aconteceu)', 'Issue (already happened)')]]);
+const NOMES_RESP = () => ({ evitar: L('Evitar', 'Avoid'), mitigar: L('Mitigar', 'Mitigate'), transferir: L('Transferir', 'Transfer'), escalar: L('Escalar', 'Escalate'), aceitar: L('Aceitar', 'Accept'),
+  explorar: L('Explorar', 'Exploit'), melhorar: L('Melhorar', 'Enhance'), compartilhar: L('Compartilhar', 'Share'), resolver: L('Resolver', 'Resolve') });
+const NOME_ZONA = () => ({ alta: L('alta', 'high'), media: L('média', 'medium'), baixa: L('baixa', 'low') });
+function APARELHO_RISCOS(e, disparar, ex, ui) {
+  const R = M.helpers.RISCOS, c = M.calcular.riscos(e);
+  const verVme = mostra(ex, 'vme', 'exposicaoAte');
+  const n = e.escala;
+  const num0 = id => e.itens.findIndex(x => x.id === id) + 1;
+  // matriz probabilidade × impacto: zona escrita em cada casa (não só a cor) e os itens como alfinetes numerados
+  const casas = [];
+  for (let p = n; p >= 1; p--) for (let i = 1; i <= n; i++) {
+    const z = M.zonaRisco(p, i, e.zonas);
+    const aqui = e.itens.filter(x => R.pEf(x) === p && x.i === i);
+    casas.push(h('div', { class: `rk-casa z-${z}`, role: 'img', 'aria-label': `${L('probabilidade', 'probability')} ${p}, ${L('impacto', 'impact')} ${i}: ${L('zona', 'zone')} ${NOME_ZONA()[z]}${aqui.length ? `; ${aqui.map(x => tx(x.texto)).join('; ')}` : ''}` },
+      h('span', { class: 'rk-z', 'aria-hidden': 'true' }, NOME_ZONA()[z][0].toUpperCase()), aqui.map(x => h('span', { class: `rk-alfinete t-${R.tipoDe(x)}`, 'aria-hidden': 'true' }, String(num0(x.id))))));
   }
-  const dominioMail = (String(e.eu).split('@')[1] || 'correio.igara.net');
-  const nomePasta = (PASTAS.find(([k]) => k === pasta) || PASTAS[0])[1];
-  return janelaWeb(`${nomePasta} · ${e.eu}`, dominioMail, `/${M.norm(nomePasta).replace(/[^a-z]+/g, '-')}`, h('div', { class: 'mail-busca', 'aria-hidden': 'true' }, L('Pesquisar e-mail', 'Search mail')), h('div', { class: 'mail' }, lateral, centro));
+  const matriz = h('figure', { class: 'lab-fig rk-fig' }, h('figcaption', {}, L('Matriz de probabilidade e impacto', 'Probability and impact matrix')),
+    h('div', { class: 'rk-matriz-moldura' }, h('p', { class: 'rk-eixo-y' }, L('Probabilidade →', 'Probability →')),
+      h('div', { class: 'rk-matriz', role: 'group', 'aria-label': L('Matriz de riscos', 'Risk matrix') }, casas),
+      h('div', { class: 'rk-num-x', 'aria-hidden': 'true' }, Array.from({ length: n }, (_, i) => h('span', {}, String(i + 1)))),
+      h('p', { class: 'rk-eixo-x' }, L('Impacto →', 'Impact →'))),
+    h('p', { class: 'lab-ajuda' }, L('A = zona alta, M = média, B = baixa. Os números são os itens do registro.', 'H = high zone, M = medium, L = low. The numbers are the register items.')));
+  const itens = h('ol', { class: 'rk-itens' }, e.itens.map((x, k) => {
+    const tipo = R.tipoDe(x), v = R.vme(x), v0 = R.vme(x, false);
+    const resp = M.RESPOSTAS[x.tipo || (x.tipo_certo ? null : 'risco')] || [];
+    const z = M.zonaRisco(R.pEf(x), x.i, e.zonas);
+    return papel(x.id, { tag: 'li', class: `rk-item t-${x.tipo || 'novo'}` },
+      h('p', { class: 'qd-texto' }, h('span', { class: 'rk-n' }, `${k + 1}`), tx(x.texto)),
+      typeof x.prob === 'number' || typeof x.valor === 'number' ? h('p', { class: 'lab-ajuda' }, typeof x.prob === 'number' ? `${L('chance', 'chance')} ${pct(x.prob)}` : '', typeof x.valor === 'number' ? ` · ${L('valor', 'value')} ${rs(Math.abs(x.valor))}` : '') : null,
+      h('div', { class: 'lab-linha-campos' },
+        pode(ex, 'classificar') && x.tipo_certo ? seletor(L('É um…', 'It is a…'), [['', L('escolha…', 'choose…')], ...TIPOS_RISCO()], x.tipo || '', v1 => v1 && disparar({ a: 'classificar', id: x.id, tipo: v1 }), `tipo-${x.id}`) : null,
+        pode(ex, 'avaliar') && R.tipoDe(x) !== 'problema' ? seletor(L('Probabilidade', 'Probability'), [['', '—'], ...Array.from({ length: n }, (_, i) => [i + 1, String(i + 1)])], x.p ?? '', v1 => v1 && disparar({ a: 'avaliar', id: x.id, p: +v1, i: x.i ?? 1 }), `p-${x.id}`) : null,
+        pode(ex, 'avaliar') && R.tipoDe(x) !== 'problema' ? seletor(L('Impacto', 'Impact'), [['', '—'], ...Array.from({ length: n }, (_, i) => [i + 1, String(i + 1)])], x.i ?? '', v1 => v1 && disparar({ a: 'avaliar', id: x.id, p: x.p ?? R.pEf(x) ?? 1, i: +v1 }), `i-${x.id}`) : null,
+        pode(ex, 'responder') && resp.length ? seletor(L('Resposta', 'Response'), [['', L('nenhuma', 'none')], ...resp.map(r0 => [r0, `${NOMES_RESP()[r0]}${x.custos?.[r0] ? ` (${rs(x.custos[r0])})` : ''}`])], x.resposta || '', v1 => disparar({ a: 'responder', id: x.id, r: v1 || null }), `resp-${x.id}`) : null,
+        pode(ex, 'dono') && (ex.permite || usaMeta(ex, 'todosComDono')) ? (e.donos ? seletor(L('Dono', 'Owner'), [['', L('ninguém', 'nobody')], ...e.donos.map(d => [tx(d), tx(d)])], x.dono || '', v1 => disparar({ a: 'dono', id: x.id, quem: v1 || null }), `dono-${x.id}`)
+          : campoNum(L('Dono', 'Owner'), x.dono || '', v1 => disparar({ a: 'dono', id: x.id, quem: String(v1).trim() || null }), `dono-${x.id}`, { largura: 'medio' })) : null,
+        pode(ex, 'gatilho') && ex.permite ? campoNum(L('Gatilho (sinal de que vai acontecer)', 'Trigger (sign it\'s about to happen)'), x.gatilho, v1 => disparar({ a: 'gatilho', id: x.id, v: v1 }), `gat-${x.id}`, { largura: 'longo' }) : null),
+      h('p', { class: 'rk-res' }, z ? `${L('Zona', 'Zone')} ${NOME_ZONA()[z]}` : L('Ainda não avaliado', 'Not assessed yet'),
+        verVme && v != null && tipo !== 'problema' ? ` · VME ${rs(v0)}${x.resposta && v !== v0 ? ` → ${rs(v)} ${L('com a resposta', 'with the response')}` : ''}` : ''));
+  }));
+  return prancha(L('Registro e matriz de riscos', 'Risk register and matrix'),
+    h('div', { class: 'rk-mesa' }, matriz, h('div', {},
+      verVme || e.orcamento != null ? numeros(L('Exposição', 'Exposure'), [
+        verVme ? [L('VME das ameaças sem resposta', 'EMV of threats, no response'), rs(c.vmeInicial)] : null,
+        verVme ? [L('VME residual das ameaças', 'Residual EMV of threats'), rs(c.vmeResidual)] : null,
+        [L('Custo das respostas', 'Cost of responses'), rs(c.custoRespostas)],
+        e.orcamento != null ? [L('Orçamento para respostas', 'Budget for responses'), rs(e.orcamento), c.custoRespostas > e.orcamento ? 'ruim' : ''] : null,
+        verVme ? [L('Exposição total (|VME residual| + custo)', 'Total exposure (|residual EMV| + cost)'), rs(c.exposicao), 'forte'] : null,
+        verVme && c.oportunidades ? [L('VME das oportunidades', 'EMV of opportunities'), rs(c.oportunidades)] : null,
+      ]) : null,
+      pode(ex, 'reserva') && (ex.permite || usaMeta(ex, 'reservaEntre')) ? campoNum(L('Reserva de contingência', 'Contingency reserve'), e.reserva ?? '', v => disparar({ a: 'reserva', v: lerNum(v) }), 'reserva', { sufixo: 'R$', largura: 'medio' }) : null)),
+    secao(L('Registro', 'Register'), itens));
 }
 
-// =================================================================== documento
-const ESTILOS = [['normal', ['Texto normal', 'Normal text']], ['titulo1', ['Título 1', 'Heading 1']], ['titulo2', ['Título 2', 'Heading 2']], ['lista', ['Item de lista', 'List item']]];
-function APARELHO_DOC(e, disparar, ex, ui) {
-  const sel = ui.sel || e.blocos[0]?.id;
-  const bloco = e.blocos.find(b => b.id === sel);
-  // faixa de ferramentas como a de um editor de texto: um botão por estilo, o do parágrafo escolhido fica apertado
-  const ROT_CURTO = { normal: ['Normal', 'Normal'], titulo1: ['Título 1', 'Heading 1'], titulo2: ['Título 2', 'Heading 2'], lista: ['Lista', 'List'] };
-  const estilos = ESTILOS.map(([v]) => h('button', { type: 'button', class: `doc-ferr est-${v}`, 'data-k': `est-${v}`, disabled: !bloco, 'aria-pressed': String(!!bloco && (bloco.estilo || 'normal') === v),
-    onclick: () => disparar({ a: 'estilo', id: sel, v }, { foco: `est-${v}` }) }, h('span', { class: 'ferr-amostra', 'aria-hidden': 'true' }, v === 'lista' ? '•≡' : 'Aa'), L(...ROT_CURTO[v])));
-  const botImagem = h('button', { type: 'button', class: 'doc-ferr est-imagem', 'data-k': 'est-imagem', disabled: !e.imagens.length,
-    onclick: () => { const alvo = pagina.querySelector('.doc-img input'); alvo?.scrollIntoView({ block: 'center' }); alvo?.focus(); } }, h('span', { class: 'ferr-amostra ferr-img', 'aria-hidden': 'true' }), L('Imagem', 'Image'));
-  const pagina = h('div', { class: 'doc-pagina' }, e.blocos.map(b => {
-    const tag = b.estilo === 'titulo1' ? 'h3' : b.estilo === 'titulo2' ? 'h4' : 'p';
-    const el = h('button', { type: 'button', class: `doc-bloco est-${b.estilo || 'normal'}${b.grande ? ' grande' : ''}${b.negrito ? ' negrito' : ''}${sel === b.id ? ' sel' : ''}`, 'data-k': `bl-${b.id}`, 'aria-pressed': String(sel === b.id),
-      'aria-label': `${tx(b.txt)}. ${L('Estilo', 'Style')}: ${L(...(ESTILOS.find(x => x[0] === (b.estilo || 'normal'))[1]))}`, onclick: () => { ui.sel = b.id; disparar({ a: 'estilo', id: b.id, v: b.estilo || 'normal' }, { foco: `est-${b.estilo || 'normal'}` }); } },
-    h('span', { class: `doc-tag-${tag}` }, b.estilo === 'lista' ? '• ' : '', ...(b.erros || []).reduce((partes, er) => partes.flatMap(p => (typeof p === 'string' && !er.ok ? p.split(er.errado).flatMap((x, i, arr) => (i < arr.length - 1 ? [x, h('mark', { class: 'doc-erro' }, er.errado)] : [x])) : [p])), [tx(b.txt)])));
-    return el;
-  }),
-  e.imagens.map(im => { const inp = h('input', { type: 'text', 'data-k': `alt-${im.id}`, value: im.alt || '', onchange: ev => disparar({ a: 'alt', id: im.id, v: ev.target.value }) });
-    return h('figure', { class: 'doc-img' }, h('div', { class: `doc-img-desenho ${im.desenho || ''}`, 'aria-hidden': 'true' }), h('figcaption', {}, tx(im.legenda || '')), campo(L('Texto alternativo (descreva para quem não enxerga a imagem)', 'Alt text (describe it for someone who can\'t see the image)'), inp)); }),
-  e.campos.map(f => { const inp = h('input', { type: 'text', 'data-k': `cp-${f.id}`, value: f.v || '', onchange: ev => disparar({ a: 'campo', id: f.id, v: ev.target.value }) });
-    return campo(h('span', {}, tx(f.rot), f.obrig ? h('span', { class: 'obrig' }, ' *') : null), inp, f.ajuda ? tx(f.ajuda) : null); }));
-  const erros = e.blocos.flatMap(b => (b.erros || []).map((er, i) => ({ b, er, i }))).filter(x => !x.er.ok);
-  const nome = h('input', { type: 'text', 'data-k': 'nomeExp', value: ui.nome ?? e.nome.replace(/\.\w+$/, ''), oninput: ev => { ui.nome = ev.target.value; } });
-  const fmt = h('select', { 'data-k': 'fmt', onchange: ev => { ui.fmt = ev.target.value; } }, [['pdf', L('PDF (para enviar e imprimir; ninguém mexe sem querer)', 'PDF (to send and print; nobody edits it by accident)')], ['docx', L('DOCX (editável, do Word)', 'DOCX (editable, Word)')], ['odt', L('ODT (editável, do LibreOffice)', 'ODT (editable, LibreOffice)')]].map(([v, r]) => h('option', { value: v, selected: (ui.fmt || 'docx') === v }, r)));
-  return janela(`${L('Documento', 'Document')} · ${e.nome}`,
-    h('div', { class: 'doc-barra', role: 'toolbar', 'aria-label': L('Estilo do parágrafo escolhido', 'Style of the chosen paragraph') }, h('p', { class: 'doc-dica' }, bloco ? (toque() ? L('Toque num parágrafo da página e escolha o estilo aqui.', 'Tap a paragraph on the page and pick its style here.') : L('Clique num parágrafo da página e escolha o estilo aqui.', 'Click a paragraph on the page and pick its style here.')) : (toque() ? L('Toque num parágrafo da página primeiro.', 'Tap a paragraph on the page first.') : L('Clique num parágrafo da página primeiro.', 'Click a paragraph on the page first.'))),
-      // no celular a faixa rola de lado: o degradê e a seta à direita mostram que tem mais; somem quando chega ao fim
-      h('div', { class: 'doc-ferrs-caixa' }, h('div', { class: 'doc-ferrs', tabindex: '0', role: 'group', 'aria-label': L('Estilos e imagem', 'Styles and image'),
-        onscroll: ev => { const d = ev.currentTarget; d.parentNode.classList.toggle('no-fim', d.scrollLeft + d.clientWidth >= d.scrollWidth - 4); } }, ...estilos, h('span', { class: 'doc-sep', 'aria-hidden': 'true' }), botImagem),
-        h('span', { class: 'doc-ferrs-seta', 'aria-hidden': 'true' }, '›'))),
-    // a régua do editor de texto, com as margens da folha
-    h('div', { class: 'doc-regua', 'aria-hidden': 'true' }, h('span', { class: 'regua-faixa' }, h('i', { class: 'regua-marg e' }), h('i', { class: 'regua-marg d' }))),
-    pagina,
-    erros.length || ex.corretor ? h('section', { class: 'doc-corretor', 'aria-label': L('Corretor', 'Spellcheck') }, h('p', { class: 'arq-painel-tit' }, L(`Corretor · ${erros.length} sugest${erros.length === 1 ? 'ão' : 'ões'}`, `Spellcheck · ${erros.length} suggestion${erros.length === 1 ? '' : 's'}`)),
-      h('ul', {}, erros.map(x => h('li', {}, h('s', {}, x.er.errado), ' → ', h('b', {}, x.er.certo), ' ', btn(L('Aceitar', 'Accept'), () => disparar({ a: 'aceitar', id: x.b.id, i: x.i }), { 'data-k': `ac-${x.b.id}-${x.i}` }))))) : null,
-    h('section', { class: 'doc-exportar', 'aria-label': L('Salvar uma cópia', 'Save a copy') }, h('p', { class: 'arq-painel-tit' }, L('Exportar (salvar uma cópia em outro formato)', 'Export (save a copy in another format)')),
-      campo(L('Nome do arquivo', 'File name'), nome), campo(L('Formato', 'Format'), fmt),
-      btn(L('Exportar', 'Export'), () => disparar({ a: 'exportar', nome: nome.value, formato: fmt.value }), { class: 'forte', 'data-k': 'exportar' }),
-      e.exportados.length ? h('p', { class: 'lab-ajuda' }, L('Exportados: ', 'Exported: '), e.exportados.map(x => x.nome).join(', ')) : null,
-      ex.assinatura ? btn(e.assinado ? L('Assinado com a conta gov.br ✓', 'Signed with the gov.br account ✓') : L('Assinar o PDF com a conta gov.br', 'Sign the PDF with the gov.br account'), () => disparar({ a: 'assinar', via: 'govbr' }), { 'data-k': 'assinar', disabled: !!e.assinado }) : null));
+// =================================================================== processo
+const TIPOS_ETAPA = () => ([['valor', L('Agrega valor', 'Adds value')], ['necessaria', L('Necessária, sem valor', 'Necessary, no value')], ['desperdicio', L('Desperdício', 'Waste')]]);
+function APARELHO_PROCESSO(e, disparar, ex, ui) {
+  const P = M.helpers.PROCESSO, c = M.calcular.processo(e);
+  const unidade = un(e, 'min');
+  const nomeE = id => tx(P.etapa(e, id)?.nome) || id;
+  const ativas = P.ativas(e);
+  const juntadaEm = id => e.juntadas.find(([, b]) => b === id)?.[0];
+  // diagrama com raias (BPMN simples): na tela larga as raias são faixas deitadas; no celular, colunas em pé
+  // sempre em pé: raias são colunas e o pedido desce; etapas em paralelo ficam na mesma linha
+  const vertical = true;
+  const raias = e.raias;
+  const nR = Math.max(1, raias.length);
+  const posR = id => Math.max(0, raias.findIndex(r => r.id === id));
+  const linhaDe = {};
+  let nLinhas = 0;
+  for (const x of ativas) {
+    const par = e.paralelos.find(pp => pp.includes(x.id));
+    const outro = par && (par[0] === x.id ? par[1] : par[0]);
+    linhaDe[x.id] = outro != null && linhaDe[outro] != null ? linhaDe[outro] : nLinhas++;
+  }
+  const larguraMax = estreito() ? 320 : 600;
+  const passo = 76, faixa = Math.min(150, (larguraMax - 4) / nR), cab = 32;
+  const W = faixa * nR + 4, H = cab + passo * Math.max(1, nLinhas) + 6;
+  // duas etapas na mesma linha e na mesma raia: uma vai um pouco para cada lado
+  const desvio = x => { const mesma = ativas.filter(y => linhaDe[y.id] === linhaDe[x.id] && y.raia === x.raia); return mesma.length > 1 ? (mesma.indexOf(x) - 0.5) * faixa * 0.45 : 0; };
+  const centro = x => [faixa * posR(x.raia) + faixa / 2 + 2 + desvio(x), cab + passo * linhaDe[x.id] + passo / 2];
+  const quebra = (t, max) => { const pal = String(t).split(/\s+/); const ls = ['']; for (const p of pal) { if ((ls.at(-1) + ' ' + p).trim().length > max && ls.at(-1)) ls.push(p); else ls[ls.length - 1] = (ls.at(-1) + ' ' + p).trim(); } return ls.slice(0, 3); };
+  const maxCar = Math.max(8, Math.floor((faixa - 14) / 6.6));
+  const formas = ativas.map(x => {
+    const [cx, cy] = centro(x), tipo = x.tipo || 'tarefa';
+    const larg = Math.min(faixa - 10, 132), alt = 56;
+    const linhasTx = quebra(nomeE(x.id), maxCar);
+    const texto = s('text', { x: cx, y: cy - (linhasTx.length - 1) * 7 + 4, class: 'bp-tx', 'text-anchor': 'middle' }, linhasTx.map((l, i) => s('tspan', { x: cx, dy: i ? 14 : 0 }, l)));
+    let forma;
+    if (tipo.startsWith('evento')) forma = s('circle', { cx, cy: cy - 8, r: 14, class: `bp-evento ${tipo}` });
+    else if (tipo.startsWith('gateway')) forma = s('g', {}, s('rect', { x: cx - 13, y: cy - 21, width: 26, height: 26, class: 'bp-gateway', transform: `rotate(45 ${cx} ${cy - 8})` }), s('text', { x: cx, y: cy - 3, class: 'bp-sinal', 'text-anchor': 'middle' }, tipo === 'gateway_paralelo' ? '+' : '×'));
+    else forma = s('rect', { x: cx - larg / 2, y: cy - alt / 2, width: larg, height: alt, rx: 8, class: `bp-tarefa${e.paralelos.some(p => p.includes(x.id)) ? ' paralela' : ''}` });
+    const rotulo = tipo.startsWith('tarefa') ? texto : s('text', { x: cx, y: cy + 22, class: 'bp-tx pequeno', 'text-anchor': 'middle' }, linhasTx.slice(0, 2).map((l, i) => s('tspan', { x: cx, dy: i ? 12 : 0 }, l)));
+    return s('g', {}, forma, rotulo);
+  });
+  const setas = [];
+  for (let r = 1; r < nLinhas; r++) {
+    const de = ativas.filter(x => linhaDe[x.id] === r - 1), para = ativas.filter(x => linhaDe[x.id] === r);
+    for (const a of de) for (const b of para) {
+      const [x1, y1] = centro(a), [x2, y2] = centro(b);
+      setas.push(s('path', { d: `M${x1},${y1 + 28} C${x1},${y1 + passo / 2} ${x2},${y2 - passo / 2} ${x2},${y2 - 30}`, class: `bp-seta${a.raia !== b.raia ? ' passagem' : ''}`, 'marker-end': 'url(#bp-ponta)' }));
+    }
+  }
+  const faixas = raias.map((r0, k) => s('g', {}, vertical ? s('rect', { x: 2 + faixa * k, y: 0, width: faixa, height: H, class: `bp-raia r${k % 2}` }) : s('rect', { x: 0, y: 2 + faixa * k, width: W, height: faixa, class: `bp-raia r${k % 2}` }),
+    vertical ? s('text', { x: 2 + faixa * k + faixa / 2, y: 20, class: 'bp-raia-tx', 'text-anchor': 'middle' }, quebra(tx(r0.nome), 12)[0]) : s('text', { x: 10, y: 2 + faixa * k + faixa / 2 + 5, class: 'bp-raia-tx' }, quebra(tx(r0.nome), 11).map((l, i) => s('tspan', { x: 10, dy: i ? 15 : 0 }, l)))));
+  const rotDiag = L(`Mapa do processo com ${raias.length} raias e ${ativas.length} etapas, na ordem: `, `Process map with ${raias.length} lanes and ${ativas.length} steps, in order: `) + ativas.map(x => `${nomeE(x.id)} (${tx(raias[posR(x.raia)]?.nome)})`).join(', ');
+  const diagrama = h('figure', { class: `lab-fig bp-fig${vertical ? ' vertical' : ''}` }, h('figcaption', {}, L('Mapa do processo (raias)', 'Process map (swimlanes)')),
+    h('div', { class: 'lab-carta' }, svgFig(rotDiag, W, H, s('defs', {}, s('marker', { id: 'bp-ponta', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, s('path', { d: 'M0,0 L10,5 L0,10 z', class: 'bp-ponta' }))), faixas, setas, formas)),
+    h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-passagem', 'aria-hidden': 'true' }), L('passagem de bastão (troca de raia)', 'handoff (lane change)'))));
+  // linha do tempo do fluxo de valor: espera em cima, trabalho embaixo, uma coluna por etapa
+  const blocos = c.blocos;
+  const totalT = Math.max(1, c.lead);
+  const Wl = estreito() ? 320 : 600, Hl = 64;
+  let xAc = 0; const inicioDe = {};
+  const vsm = svgFig(L('Linha do tempo do fluxo de valor: espera e trabalho de cada etapa', 'Value stream timeline: wait and work of each step'), Wl, Hl,
+    blocos.map(b => {
+      // a segunda etapa de um par em paralelo começa junto com a primeira (desenhada mais fina, por baixo)
+      const par = e.paralelos.find(pp => pp.includes(b.id)), outro = par && (par[0] === b.id ? par[1] : par[0]);
+      const segunda = !!outro && inicioDe[outro] != null; const ini = segunda ? inicioDe[outro] : xAc; inicioDe[b.id] = ini;
+      const x0 = (ini / totalT) * Wl; const we = (b.espera / totalT) * Wl; const wt = (b.tp / totalT) * Wl; xAc = Math.max(xAc, ini + b.espera + b.tp);
+      if (segunda) return s('g', { opacity: 0.85 }, we > 0 ? s('rect', { x: x0, y: 18, width: we, height: 8, class: 'vsm-espera' }) : null, wt > 0 ? s('rect', { x: x0 + we, y: 44, width: Math.max(1.5, wt), height: 8, class: 'vsm-trabalho' }) : null);
+      return s('g', {}, we > 0 ? s('rect', { x: x0, y: 8, width: we, height: 20, class: 'vsm-espera' }) : null, wt > 0 ? s('rect', { x: x0 + we, y: 34, width: Math.max(1.5, wt), height: 20, class: 'vsm-trabalho' }) : null); }),
+    c.esperaLote ? s('rect', { x: (xAc / totalT) * Wl, y: 8, width: (c.esperaLote / totalT) * Wl, height: 20, class: 'vsm-lote' }) : null);
+  const linhaTempo = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Onde o pedido passa o tempo', 'Where the order spends its time')),
+    h('div', { class: 'lab-carta' }, vsm),
+    h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-espera', 'aria-hidden': 'true' }), L('esperando', 'waiting')), h('li', {}, h('i', { class: 'leg-trabalho', 'aria-hidden': 'true' }), L('sendo trabalhado', 'being worked on')), c.esperaLote ? h('li', {}, h('i', { class: 'leg-lote', 'aria-hidden': 'true' }), L('esperando o lote', 'waiting for the batch')) : null),
+    tabelaAlt(L('Tempo de cada etapa', 'Time of each step'), [L('Etapa', 'Step'), L('Espera', 'Wait'), L('Trabalho', 'Work'), L('Raia', 'Lane'), '%C&A'],
+      blocos.map(b => [nomeE(b.id) + e.juntadas.filter(([a]) => a === b.id).map(([, y]) => ` + ${nomeE(y)}`).join(''), `${fmt(b.espera)} ${unidade}`, `${fmt(b.tp)} ${unidade}`, tx(raias[posR(b.raia)]?.nome) || '—', pct(b.ca)])));
+  const ordemAtiva = ativas.map(x => x.id);
+  const lista = h('ol', { class: 'bp-lista' }, e.ordem.filter(id => !juntadaEm(id)).map(id => {
+    const x = P.etapa(e, id), fora = e.removidas.includes(id), k = ordemAtiva.indexOf(id);
+    return papel(id, { tag: 'li', class: `bp-item${fora ? ' fora' : ''}` },
+      h('div', { class: 'bp-item-cab' }, h('p', { class: 'qd-texto' }, nomeE(id), e.juntadas.filter(([a]) => a === id).map(([, y]) => ` + ${nomeE(y)}`).join(''), fora ? L(' (tirada)', ' (removed)') : ''),
+        !fora && pode(ex, 'ordenar') && (ex.permite || e.ordemCerta) ? sobeDesce(nomeE(id), `ord-${id}`, k, ordemAtiva.length, d => disparar({ a: 'ordenar', ordem: trocar(ordemAtiva, k, d) }, { foco: `ord-${id}-${d < 0 ? 'sobe' : 'desce'}` })) : null),
+      h('p', { class: 'lab-ajuda' }, `${L('espera', 'wait')} ${fmt(P.espera(e, x))} ${unidade} · ${L('trabalho', 'work')} ${fmt(x.tp || 0)} ${unidade}${x.ca != null ? ` · %C&A ${pct(x.ca)}` : ''}${x.estoque != null ? ` · ${L('estoque', 'stock')} ${fmt(x.estoque)}` : ''}`),
+      h('div', { class: 'lab-linha-campos' },
+        pode(ex, 'classificar') && x.tipo_certo ? seletor(L('Esta etapa…', 'This step…'), [['', L('escolha…', 'choose…')], ...TIPOS_ETAPA()], e.classes[id] || '', v => v && disparar({ a: 'classificar', id, tipo: v }), `cls-${id}`) : null,
+        pode(ex, 'mudarRaia') && (ex.permite || usaMeta(ex, 'passagensAte')) ? seletor(L('Raia', 'Lane'), raias.map(r0 => [r0.id, tx(r0.nome)]), x.raia, v => disparar({ a: 'mudarRaia', id, raia: v }), `raia-${id}`) : null,
+        e.podeRemover.includes(id) && pode(ex, fora ? 'restaurar' : 'remover') ? btn(fora ? L('Pôr de volta', 'Put back') : L('Tirar do processo', 'Remove from process'), () => disparar({ a: fora ? 'restaurar' : 'remover', id }), { 'data-k': `rem-${id}`, class: fora ? '' : 'perigo' }) : null));
+  }));
+  const pares = [...(pode(ex, 'juntar') ? e.podeJuntar.map(p => ['juntar', p]) : []), ...(pode(ex, 'paralelo') ? e.podeParalelo.map(p => ['paralelo', p]) : [])];
+  const mudancas = pares.length ? secao(L('Mudanças possíveis', 'Possible changes'), h('ul', { class: 'lab-cartoes' }, pares.map(([tipo, [a, b]]) => {
+    const feito = tipo === 'juntar' ? e.juntadas.some(([x, y]) => (x === a && y === b) || (x === b && y === a)) : e.paralelos.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    return papel(`${tipo}${a}${b}`, { tag: 'li', class: feito ? 'feito' : '' }, h('p', {}, tipo === 'juntar' ? L(`Juntar “${nomeE(a)}” e “${nomeE(b)}” numa etapa só`, `Merge “${nomeE(a)}” and “${nomeE(b)}” into one step`) : L(`Fazer “${nomeE(a)}” e “${nomeE(b)}” ao mesmo tempo`, `Do “${nomeE(a)}” and “${nomeE(b)}” at the same time`)),
+      feito ? (pode(ex, 'restaurar') ? btn(L('Desfazer', 'Undo'), () => disparar({ a: 'restaurar', id: b }), { 'data-k': `${tipo}-${a}-${b}` }) : h('p', { class: 'lab-ok' }, L('Feito', 'Done')))
+        : btn(tipo === 'juntar' ? L('Juntar', 'Merge') : L('Em paralelo', 'In parallel'), () => disparar({ a: tipo, x: a, b }), { class: 'forte', 'data-k': `${tipo}-${a}-${b}` }));
+  }))) : null;
+  const lote = e.loteCfg && pode(ex, 'lote') ? seletor(L('Tamanho do lote (pedidos juntos)', 'Batch size (orders together)'), Array.from({ length: e.loteCfg.max ?? Math.max(10, e.loteCfg.n) }, (_, i) => [i + 1, String(i + 1)]), e.lote, v => disparar({ a: 'lote', n: +v }), 'lote') : null;
+  return prancha(L('Mapa do processo e do fluxo de valor', 'Process and value stream map'),
+    numeros(L('O pedido, de ponta a ponta', 'The order, end to end'), [
+      [L('Lead time', 'Lead time'), `${fmt(c.lead)} ${unidade}`, 'forte'],
+      [L('Tempo de processo (trabalho)', 'Process time (work)'), `${fmt(c.tp)} ${unidade}`],
+      [L('Tempo esperando', 'Time waiting'), `${fmt(c.espera)} ${unidade}`],
+      [L('Eficiência do ciclo (valor ÷ lead time)', 'Process cycle efficiency (value ÷ lead time)'), pct(c.eficiencia, 1)],
+      [L('Passagens de bastão', 'Handoffs'), String(c.passagens)],
+      ativas.some(x => x.ca != null) ? [L('%C&A acumulado (sai certo de primeira)', 'Rolled %C&A (right first time)'), pct(c.ca)] : null,
+      ativas.some(x => x.ca != null) ? [L('Pedidos com retrabalho em algum ponto', 'Orders reworked somewhere'), pct(c.retrabalho)] : null,
+      e.loteCfg ? [L('Lote', 'Batch'), String(e.lote)] : null,
+    ]),
+    diagrama, linhaTempo, lote, mudancas, secao(L('Etapas', 'Steps'), lista));
 }
 
-// =================================================================== planilha
-function APARELHO_PLAN(e, disparar, ex, ui) {
-  const P = M.helpers.PLAN;
-  const sel = e.sel || 'A1';
-  const barra = h('input', { type: 'text', class: 'plan-formula', 'data-k': 'fx', value: String(P.bruto(e, sel)), autocomplete: 'off', spellcheck: 'false', 'aria-label': L(`Conteúdo da célula ${sel}`, `Contents of cell ${sel}`),
-    onkeydown: ev => { if (ev.key === 'Enter') { ev.preventDefault(); confirmar(); } } });
-  function confirmar() { const p = M.parteRef(sel); disparar({ a: 'editar', ref: sel, v: barra.value }); if (p && p.l + 1 < e.linhas) disparar({ a: 'selecionar', ref: M.ref(p.c, p.l + 1) }, { foco: `c-${M.ref(p.c, p.l + 1)}` }); }
-  const okFx = h('button', { type: 'button', class: 'plan-ok', 'data-k': 'fx-ok', 'aria-label': L(`Confirmar o conteúdo de ${sel}`, `Confirm the contents of ${sel}`), onclick: confirmar }, '✓');
-  const mover = (r, dc, dl) => { const p = M.parteRef(r); const c = Math.max(0, Math.min(e.cols - 1, p.c + dc)), l = Math.max(0, Math.min(e.linhas - 1, p.l + dl)); const n = M.ref(c, l); disparar({ a: 'selecionar', ref: n }, { foco: `c-${n}` }); };
-  const grade = h('table', { class: 'plan-grade', role: 'grid', 'aria-label': L('Planilha', 'Spreadsheet') },
-    h('thead', {}, h('tr', {}, h('th', { scope: 'col', class: 'plan-canto' }, h('span', { class: 'visualmente-oculto' }, L('Linha', 'Row'))), Array.from({ length: e.cols }, (_, c) => h('th', { scope: 'col', class: M.parteRef(sel)?.c === c ? 'ativo' : null }, 'ABCDEFGHIJ'[c])))),
-    h('tbody', {}, Array.from({ length: e.linhas }, (_, l) => h('tr', {}, h('th', { scope: 'row', class: M.parteRef(sel)?.l === l ? 'ativo' : null }, String(l + 1)), Array.from({ length: e.cols }, (_, c) => {
-      const r = M.ref(c, l); const v = P.valor(e, r); const b = String(P.bruto(e, r));
-      const erro = v && typeof v === 'object' && v.erro; const txtNum = b.startsWith("'") && M.numeroBRparse(b.slice(1)) != null;
-      const mostra = erro ? v.erro : typeof v === 'number' ? numBR(v) : v;
-      return h('td', { role: 'gridcell', class: `${typeof v === 'number' ? 'num' : ''}${erro ? ' erro' : ''}${txtNum ? ' txt-num' : ''}${sel === r ? ' sel' : ''}${b.startsWith('=') ? ' fx' : ''}`, 'aria-selected': String(sel === r) },
-        h('button', { type: 'button', class: 'plan-cel', 'data-k': `c-${r}`, 'aria-label': `${r}: ${mostra || L('vazia', 'empty')}${b.startsWith('=') ? `, ${L('fórmula', 'formula')} ${b}` : ''}${txtNum ? L(', número guardado como texto', ', number stored as text') : ''}`,
-          onclick: () => disparar({ a: 'selecionar', ref: r }, { foco: `c-${r}` }), ondblclick: () => { disparar({ a: 'selecionar', ref: r }, { foco: 'fx' }); },
-          onkeydown: ev => { const k = ev.key; if (k === 'ArrowRight') mover(r, 1, 0); else if (k === 'ArrowLeft') mover(r, -1, 0); else if (k === 'ArrowDown') mover(r, 0, 1); else if (k === 'ArrowUp') mover(r, 0, -1); else if (k === 'Enter' || k === 'F2') { ev.preventDefault(); disparar({ a: 'selecionar', ref: r }, { foco: 'fx' }); } else if (k === 'Delete') disparar({ a: 'editar', ref: r, v: '' }); else return; ev.preventDefault(); } },
-        String(mostra ?? '')));
-    })))));
-  const ferr = [];
-  if (ex.preencher) {
-    const ate = h('select', { 'data-k': 'ate' }, Array.from({ length: e.linhas }, (_, l) => l).filter(l => l > (M.parteRef(sel)?.l ?? 0)).map(l => h('option', { value: M.ref(M.parteRef(sel).c, l) }, M.ref(M.parteRef(sel).c, l))));
-    ferr.push(h('div', { class: 'plan-ferr' }, campo(L(`Copiar o conteúdo de ${sel} para baixo, até`, `Copy ${sel} down to`), ate), btn(L('Preencher para baixo', 'Fill down'), () => disparar({ a: 'preencher', de: sel, ate: ate.value }), { 'data-k': 'preencher', disabled: !ate.options.length })));
+// =================================================================== controle
+const DECISOES_CTRL = () => ([['investigar', L('Investigar a causa', 'Investigate the cause')], ['nao_mexer', L('Não mexer: é variação comum', 'Leave it: common-cause variation')], ['ajustar', L('Ajustar o processo agora', 'Adjust the process now')]]);
+const NOMES_REGRA = () => ({ fora: L('ponto fora dos limites', 'point outside the limits'), lado: L('8 seguidos do mesmo lado da média', '8 in a row on one side of the mean'), sobe: L('6 seguidos subindo', '6 in a row rising'), desce: L('6 seguidos descendo', '6 in a row falling') });
+function APARELHO_CONTROLE(e, disparar, ex, ui) {
+  const c = M.calcular.controle(e);
+  const vals = c.valores, n = vals.length, por = e.por;
+  const rotPt = i => tx(e.rotulos[i]) || L(`ponto ${i + 1}`, `point ${i + 1}`);
+  const lsc = i => (Array.isArray(c.lsc) ? c.lsc[i] : c.lsc), lic = i => (Array.isArray(c.lic) ? c.lic[i] : c.lic);
+  const W = estreito() ? 330 : 620, H = estreito() ? 210 : 250, m = { l: 40, r: 10, t: 12, b: 26 };
+  const cands = [...vals, ...(e.calculado ? [...vals.map((_, i) => lsc(i)), ...vals.map((_, i) => lic(i))] : []), e.espec?.lse, e.espec?.lie].filter(v => typeof v === 'number' && isFinite(v)).map(v => v * por);
+  let yMin = Math.min(...cands), yMax = Math.max(...cands); const folga = (yMax - yMin) * 0.12 || 1; yMin = Math.max(e.naoNegativo || e.tipo !== 'i' ? 0 : -Infinity, yMin - folga); yMax += folga;
+  const x = i => esc(i, 0, Math.max(1, n - 1), m.l, W - m.r), y = v => esc(v * por, yMin, yMax, H - m.b, m.t);
+  const g = [];
+  const [bi, bf] = e.base;
+  g.push(s('rect', { x: x(bi - 1) - 4, y: m.t, width: x(bf - 1) - x(bi - 1) + 8, height: H - m.t - m.b, class: 'ctl-base' }));
+  const passoY = (yMax - yMin) / 4;
+  for (let k = 0; k <= 4; k++) { const v = yMin + passoY * k; g.push(s('line', { x1: m.l, x2: W - m.r, y1: esc(v, yMin, yMax, H - m.b, m.t), y2: esc(v, yMin, yMax, H - m.b, m.t), class: 'eixo-grade' }), s('text', { x: m.l - 5, y: esc(v, yMin, yMax, H - m.b, m.t) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(v, v < 10 ? 1 : 0))); }
+  const passoX = Math.max(1, Math.ceil(n / (estreito() ? 6 : 10)));
+  for (let i = 0; i < n; i += passoX) g.push(s('text', { x: x(i), y: H - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, String(i + 1)));
+  if (e.espec) for (const [k, rot] of [['lse', L('meta', 'target')], ['lie', L('meta', 'target')]]) if (typeof e.espec[k] === 'number') g.push(s('line', { x1: m.l, x2: W - m.r, y1: y(e.espec[k]), y2: y(e.espec[k]), class: 'ctl-espec' }), s('text', { x: W - m.r - 2, y: y(e.espec[k]) - 4, class: 'eixo-tx espec', 'text-anchor': 'end' }, `${rot} ${fmt(e.espec[k] * por)}`));
+  if (e.calculado) {
+    g.push(s('line', { x1: m.l, x2: W - m.r, y1: y(c.centro), y2: y(c.centro), class: 'ctl-centro' }));
+    if (Array.isArray(c.lsc)) { g.push(s('polyline', { points: vals.map((_, i) => `${x(i)},${y(lsc(i))}`).join(' '), class: 'ctl-limite' }), s('polyline', { points: vals.map((_, i) => `${x(i)},${y(lic(i))}`).join(' '), class: 'ctl-limite' })); }
+    else { g.push(s('line', { x1: m.l, x2: W - m.r, y1: y(c.lsc), y2: y(c.lsc), class: 'ctl-limite' }), s('line', { x1: m.l, x2: W - m.r, y1: y(c.lic), y2: y(c.lic), class: 'ctl-limite' })); }
+    g.push(s('text', { x: m.l + 3, y: y(lsc(0)) - 4, class: 'eixo-tx lim' }, 'LSC'), s('text', { x: m.l + 3, y: y(lic(0)) + 13, class: 'eixo-tx lim' }, 'LIC'));
   }
-  if (ex.ordenar) {
-    const col = h('select', { 'data-k': 'ocol' }, ex.ordenar.cols.map(c => h('option', { value: c.v }, tx(c.rot))));
-    const dir = h('select', { 'data-k': 'odir' }, h('option', { value: 'asc' }, L('do menor para o maior (A→Z)', 'smallest to largest (A→Z)')), h('option', { value: 'desc' }, L('do maior para o menor (Z→A)', 'largest to smallest (Z→A)')));
-    ferr.push(h('div', { class: 'plan-ferr' }, campo(L('Ordenar a tabela pela coluna', 'Sort the table by column'), col), campo(L('Ordem', 'Order'), dir), btn(L('Ordenar', 'Sort'), () => disparar({ a: 'ordenar', de: ex.ordenar.de, ate: ex.ordenar.ate, col: col.value, dir: dir.value }), { 'data-k': 'ordenar' })));
+  g.push(s('polyline', { points: vals.map((v, i) => `${x(i)},${y(v)}`).join(' '), class: 'ctl-linha' }));
+  vals.forEach((v, i) => { const mk = e.marcados.includes(i + 1); g.push(mk ? s('path', { d: `M${x(i) - 6},${y(v) - 6} l12,12 m0,-12 l-12,12`, class: 'ctl-marcado' }) : s('circle', { cx: x(i), cy: y(v), r: 4, class: 'ctl-ponto' })); });
+  const nomeVal = e.tipo === 'i' ? (tx(e.unidade) || L('valor', 'value')) : e.tipo === 'u' ? L(`taxa${por !== 1 ? ` por ${fmt(por, 0)}` : ''}`, `rate${por !== 1 ? ` per ${fmt(por, 0)}` : ''}`) : L('proporção', 'proportion');
+  const rot = L(`Gráfico de controle (${e.tipo === 'i' ? 'valores individuais' : e.tipo === 'u' ? 'u, taxa por unidade' : 'p, proporção'}) com ${n} pontos`, `Control chart (${e.tipo === 'i' ? 'individual values' : e.tipo === 'u' ? 'u, rate per unit' : 'p, proportion'}) with ${n} points`);
+  const grafico = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L(`Gráfico de controle · ${nomeVal}`, `Control chart · ${nomeVal}`)),
+    h('div', { class: 'lab-carta' }, svgFig(rot, W, H, g)),
+    h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-base', 'aria-hidden': 'true' }), L(`base: pontos ${bi} a ${bf}`, `baseline: points ${bi} to ${bf}`)),
+      e.calculado ? h('li', {}, h('i', { class: 'leg-limite', 'aria-hidden': 'true' }), L('limites de controle (voz do processo)', 'control limits (voice of the process)')) : null,
+      e.espec ? h('li', {}, h('i', { class: 'leg-espec', 'aria-hidden': 'true' }), L('meta ou especificação (voz do cliente)', 'target or specification (voice of the customer)')) : null,
+      e.marcados.length ? h('li', {}, h('i', { class: 'leg-marcado', 'aria-hidden': 'true' }), L('marcado como causa especial', 'marked as special cause')) : null),
+    tabelaAlt(rot, [L('Ponto', 'Point'), nomeVal, ...(e.tipo !== 'i' ? [L('Contagem', 'Count'), L('Volume', 'Volume')] : [L('Amplitude móvel', 'Moving range')]), ...(e.calculado ? ['LIC', 'LSC'] : []), L('Marcado', 'Marked')],
+      vals.map((v, i) => [rotPt(i), fmt(v * por, 2), ...(e.tipo !== 'i' ? [fmt(e.pontos[i]), fmt(e.volumes[i])] : [c.amplitudes[i] != null ? fmt(c.amplitudes[i], 2) : '—']), ...(e.calculado ? [fmt(lic(i) * por, 2), fmt(lsc(i) * por, 2)] : []), e.marcados.includes(i + 1) ? L('sim', 'yes') : ''])));
+  const pontos = pode(ex, 'marcar') && (ex.permite || e.especiais) ? h('details', { class: 'lab-gaveta', 'data-k': 'gav-marcar', open: e.calculado || null }, h('summary', {}, L('Marcar pontos como causa especial', 'Mark points as special cause')),
+    h('div', { class: 'ctl-pontos', role: 'group', 'aria-label': L('Pontos', 'Points') }, vals.map((v, i) => btn(h('span', {}, h('b', {}, String(i + 1)), h('small', {}, fmt(v * por, 1))), () => disparar({ a: 'marcar', i: i + 1, v: !e.marcados.includes(i + 1) }), { class: 'mini ctl-pt', 'aria-pressed': String(e.marcados.includes(i + 1)), 'aria-label': `${rotPt(i)}: ${fmt(v * por, 2)}`, 'data-k': `pt-${i + 1}` })))) : null;
+  if (ui.baseDe !== String(e.base)) { ui.base = [...e.base]; ui.baseDe = String(e.base); }
+  const base = pode(ex, 'base') && (ex.permite || usaMeta(ex, 'baseEntre')) ? h('div', { class: 'lab-linha-campos' },
+    seletor(L('Base: do ponto', 'Baseline: from point'), vals.map((_, i) => [i + 1, String(i + 1)]), ui.base[0], v => { ui.base[0] = +v; }, 'base-ini'),
+    seletor(L('até o ponto', 'to point'), vals.map((_, i) => [i + 1, String(i + 1)]), ui.base[1], v => { ui.base[1] = +v; }, 'base-fim'),
+    btn(L('Usar como base', 'Use as baseline'), () => disparar({ a: 'base', ini: ui.base[0], fim: ui.base[1] }), { 'data-k': 'base-ok' })) : null;
+  const regrasEl = e.calculado && mostra(ex, 'regras') ? secao(L('Sinais pelas regras', 'Signals by the rules'), c.sinais.length ? h('ul', {}, c.sinais.map(sn => h('li', {}, `${NOMES_REGRA()[sn.regra]}: ${L('pontos', 'points')} ${sn.pontos[0]}–${sn.pontos.at(-1)}`))) : h('p', {}, L('Nenhum sinal.', 'No signals.'))) : null;
+  let pareto = null;
+  if (e.pareto.length) {
+    const ordem = e.ordemPareto.map(id => e.pareto.find(p => p.id === id));
+    const peso = p => M.helpers.CONTROLE.pesoPareto(e, p);
+    const total = ordem.reduce((t, p) => t + peso(p), 0) || 1;
+    const Wp = estreito() ? 330 : 560, Hp = 200, mp = { l: 40, r: 40, t: 12, b: 34 };
+    const bw = (Wp - mp.l - mp.r) / ordem.length;
+    const maxV = Math.max(...ordem.map(peso)) || 1;
+    let ac = 0;
+    const pts = [];
+    const barras = ordem.map((p, k) => { ac += peso(p); const xx = mp.l + k * bw; pts.push(`${xx + bw / 2},${esc(ac / total, 0, 1, Hp - mp.b, mp.t)}`);
+      return s('g', {}, s('rect', { x: xx + 3, y: esc(peso(p), 0, maxV, Hp - mp.b, mp.t), width: bw - 6, height: Hp - mp.b - esc(peso(p), 0, maxV, Hp - mp.b, mp.t), class: `par-barra${e.vitais.includes(p.id) ? ' vital' : ''}` }),
+        s('text', { x: xx + bw / 2, y: Hp - mp.b + 14, class: 'eixo-tx', 'text-anchor': 'middle' }, String(k + 1))); });
+    const rotP = L('Gráfico de Pareto: barras em ordem e linha do acumulado', 'Pareto chart: bars in order and cumulative line');
+    ac = 0;
+    pareto = secao(L('Pareto', 'Pareto'), h('figure', { class: 'lab-fig' },
+      h('div', { class: 'lab-carta' }, svgFig(rotP, Wp, Hp, [0, 0.5, 0.8, 1].map(f => s('g', {}, s('line', { x1: mp.l, x2: Wp - mp.r, y1: esc(f, 0, 1, Hp - mp.b, mp.t), y2: esc(f, 0, 1, Hp - mp.b, mp.t), class: f === 0.8 ? 'par-80' : 'eixo-grade' }), s('text', { x: Wp - mp.r + 4, y: esc(f, 0, 1, Hp - mp.b, mp.t) + 4, class: 'eixo-tx' }, pct(f)))),
+        barras, s('polyline', { points: pts.join(' '), class: 'par-acum' }), pts.map(p0 => { const [a0, b0] = p0.split(','); return s('circle', { cx: a0, cy: b0, r: 3.5, class: 'par-ponto' }); }))),
+      tabelaAlt(rotP, ['#', L('Categoria', 'Category'), e.paretoPor === 'custo' ? L('Custo', 'Cost') : L('Quantidade', 'Count'), L('Acumulado', 'Cumulative')], ordem.map((p, k) => { ac += peso(p); return [String(k + 1), tx(p.nome), e.paretoPor === 'custo' ? rs(peso(p)) : fmt(peso(p)), pct(ac / total)]; }), true)),
+      h('ol', { class: 'par-lista' }, ordem.map((p, k) => papel(p.id, { tag: 'li', class: e.vitais.includes(p.id) ? 'vital' : '' },
+        h('span', { class: 'qd-texto' }, `${k + 1}. ${tx(p.nome)}`, h('small', {}, ` · ${e.paretoPor === 'custo' ? rs(peso(p)) : fmt(p.n)}`)),
+        pode(ex, 'ordenarPareto') ? sobeDesce(tx(p.nome), `par-${p.id}`, k, ordem.length, d => disparar({ a: 'ordenarPareto', ordem: trocar(e.ordemPareto, k, d) }, { foco: `par-${p.id}-${d < 0 ? 'sobe' : 'desce'}` })) : null,
+        pode(ex, 'vital') ? btn(L('Poucos vitais', 'Vital few'), () => disparar({ a: 'vital', id: p.id, v: !e.vitais.includes(p.id) }), { class: 'mini', 'aria-pressed': String(e.vitais.includes(p.id)), 'data-k': `vital-${p.id}`, 'aria-label': `${L('Poucos vitais', 'Vital few')}: ${tx(p.nome)}` }) : null))));
   }
-  if (ex.grafico) {
-    const G = [['coluna', L('Colunas (comparar valores entre categorias)', 'Columns (compare values across categories)')], ['pizza', L('Pizza (partes de um todo)', 'Pie (parts of a whole)')], ['linha', L('Linha (mudança ao longo do tempo)', 'Line (change over time)')]];
-    ferr.push(h('fieldset', { class: 'plan-ferr' }, h('legend', {}, L('Gráfico', 'Chart')), G.map(([v, r]) => { const id = nid('g'); return h('div', { class: 'lab-check-linha' }, h('input', { type: 'radio', name: 'graf', id, value: v, checked: e.grafico === v, 'data-k': `g-${v}`, onchange: () => disparar({ a: 'grafico', tipo: v }) }), h('label', { for: id }, r)); }),
-      e.grafico ? h('div', { class: `plan-grafico g-${e.grafico}`, 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')) : null));
-  }
-  return janela(L('Planilha', 'Spreadsheet'),
-    h('div', { class: 'plan-topo' }, h('span', { class: 'plan-ref', 'aria-hidden': 'true' }, sel), h('span', { class: 'plan-fx', 'aria-hidden': 'true' }, 'fx'), barra, okFx),
-    h('p', { class: 'lab-ajuda' }, toque() ? L('Toque numa célula, escreva na barra de cima e toque em ✓. Fórmula começa com = (ex.: =SOMA(B2:B5)).', 'Tap a cell, type in the bar above and tap ✓. A formula starts with = (e.g. =SOMA(B2:B5)).')
-      : L('Clique numa célula, escreva na barra de cima e aperte Enter (ou ✓). Fórmula começa com = (ex.: =SOMA(B2:B5)). Setas andam pela grade.', 'Click a cell, type in the bar above and press Enter (or ✓). A formula starts with = (e.g. =SOMA(B2:B5)). Arrow keys move around the grid.')),
-    h('div', { class: 'plan-rolagem', tabindex: '0', role: 'region', 'aria-label': L('Células da planilha', 'Spreadsheet cells') }, grade), ferr);
+  const temGrafico = n > 0;
+  return prancha(L('Gráfico de controle', 'Control chart'),
+    temGrafico ? numeros(L('Voz do processo', 'Voice of the process'), [
+      [L('Média', 'Mean'), e.calculado ? fmt(c.centro * por, 2) : '—'],
+      e.tipo === 'i' ? [L('Amplitude móvel média', 'Average moving range'), e.calculado ? fmt(c.amMedia, 2) : '—'] : null,
+      [L('Limite superior (LSC)', 'Upper limit (UCL)'), e.calculado ? (Array.isArray(c.lsc) ? L('muda com o volume', 'varies with volume') : fmt(c.lsc * por, 2)) : '—'],
+      [L('Limite inferior (LIC)', 'Lower limit (LCL)'), e.calculado ? (Array.isArray(c.lic) ? L('muda com o volume', 'varies with volume') : fmt(c.lic * por, 2)) : '—'],
+      e.tipo === 'i' && e.calculado ? [L('LSC das amplitudes', 'UCL of ranges'), fmt(c.lscAm, 2)] : null,
+    ]) : null,
+    temGrafico ? grafico : null,
+    temGrafico ? h('div', { class: 'lab-acoes' }, pode(ex, 'calcular') ? btn(e.calculado ? L('Recalcular limites', 'Recalculate limits') : L('Calcular limites', 'Calculate limits'), () => disparar({ a: 'calcular' }), { class: 'forte', 'data-k': 'calc' }) : null) : null,
+    temGrafico ? base : null, temGrafico ? pontos : null, regrasEl,
+    pode(ex, 'decidir') && (ex.permite || usaMeta(ex, 'decidiu', 'naoAjustou')) ? secao(L('O que fazer com o processo?', 'What to do with the process?'), grupoBotoes(L('Decisão', 'Decision'), DECISOES_CTRL(), e.decisao, v => disparar({ a: 'decidir', v }), 'dec')) : null,
+    pareto);
 }
 
-// =================================================================== nuvem
-const PAPEIS = [['leitor', ['Leitor (só vê)', 'Viewer (can only see)']], ['comentador', ['Comentador (vê e comenta)', 'Commenter (sees and comments)']], ['editor', ['Editor (pode mudar e apagar)', 'Editor (can change and delete)']]];
-function APARELHO_NUV(e, disparar, ex, ui) {
-  const f = e.arquivos.find(x => x.id === e.aberto);
-  const lista = h('ul', { class: 'nuv-lista', 'aria-label': L('Seus arquivos na nuvem', 'Your files in the cloud') }, e.arquivos.map(x => h('li', { class: `nuv-item${f === x ? ' aberto' : ''}` },
-    (() => { const tp = x.filhos || !/\.\w{2,5}$/.test(tx(x.nome)) ? 'pasta' : M.tipoArq(x); return h('span', { class: `nuv-mini mini-${tp}`, 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), ico(tp)); })(), h('span', { class: 'nuv-nome' }, tx(x.nome)),
-    h('span', { class: `nuv-acesso ${x.link?.acesso === 'qualquer' ? 'aberto' : ''}` }, x.link?.acesso === 'qualquer' ? L('Qualquer pessoa com o link', 'Anyone with the link') : x.pessoas.length ? L(`Compartilhado com ${x.pessoas.length}`, `Shared with ${x.pessoas.length}`) : L('Só você', 'Only you')),
-    // as ações de cada arquivo moram no menu "⋮" da linha, como nos serviços de nuvem de verdade
-    btn(h('span', { 'aria-hidden': 'true' }, '⋮'), () => { ui.nuvMenu = ui.nuvMenu === x.id ? null : x.id; ui.redesenhar(ui.nuvMenu ? `sh-${x.id}` : `mn-${x.id}`); },
-      { class: 'nuv-mais', 'data-k': `mn-${x.id}`, 'aria-label': `${L('Mais ações para', 'More actions for')} ${tx(x.nome)}`, 'aria-expanded': String(ui.nuvMenu === x.id) }),
-    ui.nuvMenu === x.id ? h('div', { class: 'nuv-menu' },
-      btn(h('span', {}, ico('pessoa'), L('Compartilhar', 'Share')), () => { ui.nuvMenu = null; disparar({ a: 'abrir', id: x.id }, { foco: 'convite' }); }, { 'data-k': `sh-${x.id}`, 'aria-label': `${L('Compartilhar', 'Share')} ${tx(x.nome)}` }),
-      ex.permite?.includes('apagar') ? btn(h('span', {}, ico('lixeira'), L('Apagar', 'Delete')), () => { ui.nuvMenu = null; disparar({ a: 'apagar', id: x.id }); }, { 'data-k': `ap-${x.id}`, 'aria-label': `${L('Apagar', 'Delete')} ${tx(x.nome)}` }) : null) : null)));
-  let dialogo = null;
-  if (f) {
-    const em = h('input', { type: 'email', 'data-k': 'convite', autocomplete: 'off', placeholder: 'nome@exemplo.com' });
-    const pp = h('select', { 'data-k': 'convitePapel' }, PAPEIS.map(([v, r]) => h('option', { value: v }, L(...r))));
-    const acesso = h('select', { 'data-k': 'acesso', onchange: ev => disparar({ a: 'link', id: f.id, acesso: ev.target.value }) }, h('option', { value: 'restrito', selected: f.link?.acesso !== 'qualquer' }, L('Restrito: só quem foi adicionado', 'Restricted: only people added')), h('option', { value: 'qualquer', selected: f.link?.acesso === 'qualquer' }, L('Qualquer pessoa com o link', 'Anyone with the link')));
-    const lpapel = h('select', { 'data-k': 'linkPapel', onchange: ev => disparar({ a: 'link', id: f.id, acesso: f.link?.acesso || 'restrito', papel: ev.target.value }), disabled: f.link?.acesso !== 'qualquer' }, PAPEIS.map(([v, r]) => h('option', { value: v, selected: f.link?.papel === v }, L(...r))));
-    dialogo = h('section', { class: 'nuv-dialogo', 'aria-label': `${L('Compartilhar', 'Share')} ${tx(f.nome)}` },
-      h('h2', {}, L('Compartilhar ', 'Share '), `“${tx(f.nome)}”`),
-      f.aviso ? h('p', { class: 'nav-aviso' }, tx(f.aviso)) : null,
-      h('form', { class: 'nuv-convidar', onsubmit: ev => { ev.preventDefault(); disparar({ a: 'convidar', id: f.id, email: em.value, papel: pp.value }, { foco: 'convite' }); } },
-        campo(L('Adicionar pessoa (e-mail)', 'Add person (email)'), em), campo(L('Papel', 'Role'), pp), h('button', { type: 'submit', class: 'lab-btn forte' }, L('Convidar', 'Invite'))),
-      h('p', { class: 'arq-painel-tit' }, L('Quem tem acesso', 'Who has access')),
-      h('ul', { class: 'nuv-pessoas' }, h('li', {}, h('b', {}, L('Você', 'You')), ` · ${L('dono', 'owner')}`), f.pessoas.map(p => { const s = h('select', { 'data-k': `pp-${p.email}`, 'aria-label': `${L('Papel de', 'Role of')} ${p.email}`, onchange: ev => disparar({ a: 'papel', id: f.id, email: p.email, papel: ev.target.value }) }, PAPEIS.map(([v, r]) => h('option', { value: v, selected: p.papel === v }, L(...r))));
-        return h('li', {}, h('span', {}, p.email, p.nota ? h('small', {}, ` · ${tx(p.nota)}`) : null), s, btn(L('Remover', 'Remove'), () => disparar({ a: 'remover', id: f.id, email: p.email }), { 'aria-label': `${L('Remover', 'Remove')} ${p.email}`, 'data-k': `rm-${p.email}` })); })),
-      h('div', { class: 'nuv-geral' }, campo(L('Acesso geral pelo link', 'General access by link'), acesso), campo(L('Quem abre pelo link é', 'People with the link are'), lpapel)),
-      f.versoes ? h('details', { class: 'nuv-versoes', open: true }, h('summary', {}, L('Histórico de versões', 'Version history')),
-        h('ul', {}, f.versoes.map(v => h('li', { class: f.atual === v.id ? 'atual' : '' }, h('span', {}, `${tx(v.data)} · ${tx(v.autor)} · ${tx(v.desc)}`), f.atual === v.id ? h('b', {}, L(' (atual)', ' (current)')) : btn(L('Restaurar esta', 'Restore this one'), () => disparar({ a: 'versao', id: f.id, v: v.id }), { 'data-k': `v-${v.id}` }))))) : null,
-      btn(L('Concluído', 'Done'), () => disparar({ a: 'fechar' }), { 'data-k': 'fechar-sh' }));
+// =================================================================== linha
+function APARELHO_LINHA(e, disparar, ex, ui) {
+  const c = M.linhaCalc(e);
+  const u = un(e, L('itens/h', 'items/h'));
+  const W = estreito() ? 330 : 600, linhaH = 34, m = { l: estreito() ? 96 : 130, r: 44, t: 8, b: 22 };
+  const H = m.t + m.b + linhaH * e.estacoes.length;
+  const maxV = Math.max(e.demanda, ...c.est.map(s0 => s0.cap), e.ritmo || 0) * 1.1;
+  const x = v => esc(v, 0, maxV, m.l, W - m.r);
+  const barras = e.estacoes.map((st, k) => { const ef = c.est[k]; const y0 = m.t + k * linhaH;
+    return s('g', {}, s('text', { x: m.l - 6, y: y0 + linhaH / 2 + 5, class: 'eixo-tx nome', 'text-anchor': 'end' }, String(tx(st.nome)).slice(0, estreito() ? 12 : 18)),
+      ef.paradas ? s('rect', { x: m.l, y: y0 + 6, width: x(ef.cap) - m.l, height: linhaH - 12, class: 'lin-perda' }) : null,
+      s('rect', { x: m.l, y: y0 + 6, width: Math.max(1, x(ef.ef) - m.l), height: linhaH - 12, class: 'lin-cap' }),
+      s('text', { x: x(ef.cap) + 4, y: y0 + linhaH / 2 + 5, class: 'eixo-tx' }, fmt(ef.ef))); });
+  const rot = L(`Capacidade efetiva de cada estação comparada à demanda de ${fmt(e.demanda)} ${u}`, `Effective capacity of each station compared with demand of ${fmt(e.demanda)} ${u}`);
+  const grafico = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L(`Capacidade × demanda (${u})`, `Capacity × demand (${u})`)),
+    h('div', { class: 'lab-carta' }, svgFig(rot, W, H, barras,
+      s('line', { x1: x(e.demanda), x2: x(e.demanda), y1: m.t - 4, y2: H - m.b + 4, class: 'lin-demanda' }), s('text', { x: x(e.demanda), y: H - 6, class: 'eixo-tx demanda', 'text-anchor': 'middle' }, L(`demanda ${fmt(e.demanda)}`, `demand ${fmt(e.demanda)}`)),
+      e.ritmo ? s('line', { x1: x(e.ritmo), x2: x(e.ritmo), y1: m.t - 4, y2: H - m.b + 4, class: 'lin-ritmo' }) : null)),
+    h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-cap', 'aria-hidden': 'true' }), L('capacidade efetiva', 'effective capacity')), c.est.some(s0 => s0.paradas) ? h('li', {}, h('i', { class: 'leg-perda', 'aria-hidden': 'true' }), L('perdida em paradas', 'lost to stoppages')) : null,
+      h('li', {}, h('i', { class: 'leg-demanda', 'aria-hidden': 'true' }), L('demanda', 'demand')), e.ritmo ? h('li', {}, h('i', { class: 'leg-ritmo', 'aria-hidden': 'true' }), L('ritmo de liberação (tambor)', 'release pace (drum)')) : null),
+    tabelaAlt(rot, [L('Estação', 'Station'), L('Capacidade', 'Capacity'), L('Paradas', 'Stoppages'), L('Efetiva', 'Effective'), L('Ocupação', 'Utilisation')], e.estacoes.map((st, k) => [tx(st.nome), fmt(c.est[k].cap), pct(c.est[k].paradas), fmt(c.est[k].ef), pct(c.utilizacao[st.id])])));
+  const verMarcar = pode(ex, 'marcarGargalo') && (ex.permite || usaMeta(ex, 'marcouGargalo'));
+  const estacoes = h('ol', { class: 'lin-estacoes' }, e.estacoes.map((st, k) => papel(st.id, { tag: 'li', class: `lin-estacao${e.marcado === st.id ? ' marcada' : ''}` },
+    h('p', { class: 'qd-texto' }, tx(st.nome)),
+    h('p', { class: 'lab-ajuda' }, `${fmt(c.est[k].cap)} ${u}${c.est[k].paradas ? L(` · para ${pct(c.est[k].paradas)} do tempo`, ` · stopped ${pct(c.est[k].paradas)} of the time`) : ''} · ${L('efetiva', 'effective')} ${fmt(c.est[k].ef)} · ${L('ocupada', 'busy')} ${pct(c.utilizacao[st.id])}`),
+    verMarcar ? btn(L('É o gargalo', 'This is the bottleneck'), () => disparar({ a: 'marcarGargalo', id: st.id }), { class: 'mini', 'aria-pressed': String(e.marcado === st.id), 'data-k': `garg-${st.id}`, 'aria-label': `${L('Marcar como gargalo', 'Mark as bottleneck')}: ${tx(st.nome)}` }) : null,
+    st.melhorias.length && pode(ex, 'melhorar') ? h('ul', { class: 'lin-melhorias' }, st.melhorias.map(mh => { const on = (e.feitas[st.id] || []).includes(mh.id);
+      return h('li', {}, h('span', {}, tx(mh.nome), h('small', {}, ` · ${mh.ganho ? `+${fmt(mh.ganho)} ${u}` : ''}${mh.paradas != null ? `${mh.ganho ? ', ' : ''}${L('paradas', 'stoppages')} ${pct(mh.paradas)}` : ''} · ${rs(mh.custo || 0)}`)),
+        btn(on ? L('Desfazer', 'Undo') : L('Fazer', 'Do it'), () => disparar(on ? { a: 'desfazer', id: st.id, m: mh.id } : { a: 'melhorar', id: st.id, m: mh.id }), { class: `mini${on ? '' : ' forte'}`, 'aria-pressed': String(on), 'data-k': `mel-${st.id}-${mh.id}`, 'aria-label': `${on ? L('Desfazer', 'Undo') : L('Fazer', 'Do')}: ${tx(mh.nome)}` })); })) : null)),
+    verMarcar ? papel('mercado', { tag: 'li', class: `lin-estacao mercado${e.marcado === 'mercado' ? ' marcada' : ''}` }, h('p', { class: 'qd-texto' }, L('O mercado (a demanda)', 'The market (demand)')),
+      h('p', { class: 'lab-ajuda' }, `${fmt(e.demanda)} ${u}`), btn(L('A restrição é a demanda', 'Demand is the constraint'), () => disparar({ a: 'marcarGargalo', id: 'mercado' }), { class: 'mini', 'aria-pressed': String(e.marcado === 'mercado'), 'data-k': 'garg-mercado' })) : null);
+  const tambor = h('div', { class: 'lab-linha-campos' },
+    pode(ex, 'ritmo') && (ex.permite || usaMeta(ex, 'ritmoNoGargalo')) ? campoNum(L('Ritmo de liberação (tambor)', 'Release pace (drum)'), e.ritmo ?? '', v => disparar({ a: 'ritmo', v: lerNum(v) || null }), 'ritmo', { sufixo: u, ajuda: L('Vazio = libera tudo o que chega.', 'Empty = release everything that arrives.') }) : null,
+    pode(ex, 'pulmao') && (ex.permite || usaMeta(ex, 'simulou')) ? seletor(L('Pulmão antes do gargalo', 'Buffer before the bottleneck'), [0, 0.5, 1, 2, 3, 4].map(v => [v, v ? L(`${fmt(v)} h de trabalho`, `${fmt(v)} h of work`) : L('nenhum', 'none')]), e.pulmao, v => disparar({ a: 'pulmao', n: +v }), 'pulmao') : null);
+  let sim = null;
+  if (pode(ex, 'simular') && (ex.permite || usaMeta(ex, 'simulou') || e.estacoes.some(s0 => s0.paradas))) {
+    const r = e.sim;
+    let grafSim = null;
+    if (r) {
+      const Ws = estreito() ? 330 : 600, Hs = 170, ms = { l: 40, r: 10, t: 10, b: 40 };
+      const maxP = Math.max(1, r.horas.at(-1).produzido, e.horas * c.capGargalo);
+      const xs = hh => esc(hh, 0, e.horas, ms.l, Ws - ms.r), ys = v => esc(v, 0, maxP, Hs - ms.b, ms.t);
+      const linhaIdeal = s('line', { x1: xs(0), y1: ys(0), x2: xs(e.horas), y2: ys(e.horas * c.vazao), class: 'sim-ideal' });
+      const linhaReal = s('polyline', { points: [`${xs(0)},${ys(0)}`, ...r.horas.map(hh => `${xs(hh.h)},${ys(hh.produzido)}`)].join(' '), class: 'sim-real' });
+      const paradas = r.horas.flatMap(hh => hh.parada.map((p, k) => (p ? s('rect', { x: xs(hh.h - 1) + 1, y: Hs - ms.b + 12 + k * 4, width: Math.max(2, xs(1) - xs(0) - 2), height: 3, class: 'sim-parada' }) : null)));
+      const rotS = L(`Simulação de ${e.horas} horas: peças prontas acumuladas`, `${e.horas}-hour simulation: cumulative finished items`);
+      grafSim = h('figure', { class: 'lab-fig' }, h('figcaption', {}, rotS),
+        h('div', { class: 'lab-carta' }, svgFig(rotS, Ws, Hs, [0, 0.5, 1].map(f => s('g', {}, s('line', { x1: ms.l, x2: Ws - ms.r, y1: ys(maxP * f), y2: ys(maxP * f), class: 'eixo-grade' }), s('text', { x: ms.l - 4, y: ys(maxP * f) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(maxP * f, 0)))),
+          r.horas.map(hh => s('text', { x: xs(hh.h), y: Hs - ms.b + 10, class: 'eixo-tx', 'text-anchor': 'middle' }, hh.h % 2 === 0 || e.horas <= 8 ? `${hh.h}h` : '')), linhaIdeal, linhaReal, paradas)),
+        h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-real', 'aria-hidden': 'true' }), L('prontas (simulado)', 'finished (simulated)')), h('li', {}, h('i', { class: 'leg-ideal', 'aria-hidden': 'true' }), L('sem paradas', 'with no stoppages')), h('li', {}, h('i', { class: 'leg-parada', 'aria-hidden': 'true' }), L('hora com parada (uma faixa por estação)', 'hour with a stoppage (one strip per station)'))),
+        tabelaAlt(rotS, [L('Hora', 'Hour'), L('Prontas', 'Finished'), L('Na frente do gargalo', 'In front of the bottleneck'), L('Paradas', 'Stopped')], r.horas.map(hh => [String(hh.h), fmt(hh.produzido), fmt(hh.antesGargalo), hh.parada.map((p, k) => (p ? tx(e.estacoes[k].nome) : null)).filter(Boolean).join(', ') || '—'])));
+    }
+    sim = secao(L('Um dia de verdade (com paradas sorteadas)', 'A real day (with random stoppages)'),
+      h('div', { class: 'lab-acoes' }, btn(r ? L('Simular de novo', 'Simulate again') : L('Simular o dia', 'Simulate the day'), () => disparar({ a: 'simular' }), { class: 'forte', 'data-k': 'simular' })),
+      r ? numeros(L('Resultado da simulação', 'Simulation result'), [[L('Prontas no dia', 'Finished in the day'), fmt(r.produzido, 0)], [L('Vazão simulada', 'Simulated throughput'), `${fmt(r.vazao)} ${u}`],
+        [L('Horas em que o gargalo parou', 'Hours the bottleneck stopped'), fmt(r.paradoGargalo, 0)], [L('Horas de gargalo sem material', 'Bottleneck hours without material'), fmt(r.horasFaltou, 1)]]) : null, grafSim);
   }
-  const bk = nid('bk');
-  return janelaWeb(L('Nuvem · Meus arquivos', 'Cloud · My files'), 'nuvem.igara.net', L('/meus-arquivos', '/my-files'),
-    ex.permite?.includes('backup') ? h('div', { class: 'nuv-backup' }, h('button', { type: 'button', class: `interruptor${e.backup ? ' ligado' : ''}`, role: 'switch', 'aria-checked': String(!!e.backup), 'aria-labelledby': bk, 'data-k': 'backup', onclick: () => disparar({ a: 'backup', v: !e.backup }, { foco: 'backup' }) },
-        h('span', { class: 'int-trilho', 'aria-hidden': 'true' }, h('span', { class: 'int-bola' })), h('span', { class: 'int-tx', 'aria-hidden': 'true' }, e.backup ? L('Ligada', 'On') : L('Desligada', 'Off'))), h('span', { id: bk, class: 'nuv-backup-tx' }, L('Cópia de segurança automática das fotos e conversas do celular', 'Automatic backup of the phone\'s photos and chats'))) : null,
-    e.aparelhos.length ? h('p', { class: 'lab-ajuda' }, L('Sincronizando com: ', 'Syncing with: '), e.aparelhos.map(tx).join(', ')) : null,
-    lista, dialogo,
-    e.lixeira.length ? h('p', { class: 'lab-ajuda' }, L('Lixeira da nuvem: ', 'Cloud bin: '), e.lixeira.map(x => h('span', {}, tx(x.nome), ' ', btn(L('Restaurar', 'Restore'), () => disparar({ a: 'restaurar', id: x.id }))))) : null);
+  return prancha(L('Linha com gargalo', 'Line with a bottleneck'),
+    numeros(L('A linha agora', 'The line now'), [
+      [L('Vazão', 'Throughput'), `${fmt(c.vazao)} ${u}`, 'forte'],
+      [L('Demanda', 'Demand'), `${fmt(e.demanda)} ${u}`],
+      c.foraDeRegime ? [L('Estoque na frente do gargalo', 'Stock in front of the bottleneck'), L(`fora de regime: cresce ${fmt(c.crescimento)} por hora (${fmt(c.estoque)} em ${e.horas} h)`, `out of steady state: grows ${fmt(c.crescimento)} per hour (${fmt(c.estoque)} in ${e.horas} h)`), 'ruim largo']
+        : [L('Estoque na frente do gargalo', 'Stock in front of the bottleneck'), L('não cresce', 'not growing'), 'bom'],
+      c.foraDeRegime ? [L('Espera do último item do dia', 'Wait of the day\'s last item'), L(`${fmt(c.esperaUltimo)} h`, `${fmt(c.esperaUltimo)} h`)] : null,
+      [L('Gasto com melhorias', 'Spent on improvements'), rs(c.custo)],
+      e.orcamento != null ? [L('Orçamento', 'Budget'), rs(e.orcamento), c.custo > e.orcamento ? 'ruim' : ''] : null,
+    ]),
+    grafico, secao(L('Estações, em ordem', 'Stations, in order'), estacoes), tambor, sim);
 }
 
-// =================================================================== conta
-function APARELHO_CONTA(e, disparar, ex, ui) {
-  const sec = (tit, ...c) => h('section', { class: 'conta-sec' }, h('h2', {}, tit), ...c);
-  const s1 = h('input', { type: 'password', 'data-k': 's1', autocomplete: 'new-password', value: ui.s1 || '', oninput: ev => { ui.s1 = ev.target.value; medir(); } });
-  const s2 = h('input', { type: 'password', 'data-k': 's2', autocomplete: 'new-password', value: ui.s2 || '', oninput: ev => { ui.s2 = ev.target.value; } });
-  const ver = nid('ver');
-  const medidor = h('div', { class: 'conta-medidor', 'aria-live': 'polite' });
-  function medir() {
-    const r = M.avaliarSenha(ui.s1 || '', { vazadas: e.vazadas, usadas: e.usadas, perfil: e.perfil, minimo: 15 });
-    medidor.replaceChildren(h('p', {}, L(`${r.tamanho} caracteres`, `${r.tamanho} characters`), r.tamanho >= 15 ? ' ✓' : L(' (mínimo 15)', ' (minimum 15)')),
-      r.problemas.filter(p => p !== 'curta').length ? h('ul', {}, r.problemas.filter(p => p !== 'curta').map(p => h('li', {}, msgTx(`senha:${p}`)))) : null);
-    medidor.className = `conta-medidor ${r.forte ? 'forte' : r.tamanho ? 'fraca' : ''}`;
+// =================================================================== fila
+function APARELHO_FILA(e, disparar, ex, ui) {
+  const r = M.calcular.fila(e), p = r.p;
+  const instavel = !r.estavel;
+  const contador = h('div', { class: 'fila-contador', role: 'group', 'aria-label': L('Atendentes', 'Servers') },
+    btn('−', () => disparar({ a: 'atendentes', n: e.c - 1 }), { class: 'mini', disabled: e.c <= 1 || !pode(ex, 'atendentes') || null, 'aria-label': L('Um atendente a menos', 'One server fewer'), 'data-k': 'at-menos' }),
+    h('p', { class: 'fila-c', 'aria-live': 'polite' }, h('b', {}, String(e.c)), ` ${e.c === 1 ? L('atendente', 'server') : L('atendentes', 'servers')}`),
+    btn('+', () => disparar({ a: 'atendentes', n: e.c + 1 }), { class: 'mini', disabled: e.c >= e.max || !pode(ex, 'atendentes') || null, 'aria-label': L('Um atendente a mais', 'One server more'), 'data-k': 'at-mais' }));
+  // o balcão desenhado: atendentes e a fila de bonequinhos (até 12), só para dar a ideia do tamanho
+  const naFila = instavel ? 12 : Math.min(12, Math.round(r.lq));
+  const W = estreito() ? 320 : 560, H = 92;
+  const balcao = svgFig(instavel ? L('Balcão: a fila não para de crescer', 'Counter: the queue keeps growing') : L(`Balcão com ${e.c} atendentes e cerca de ${fmt(r.lq)} pessoas na fila, em média`, `Counter with ${e.c} servers and about ${fmt(r.lq)} people queuing on average`), W, H,
+    s('rect', { x: W - 70, y: 6, width: 60, height: H - 12, rx: 6, class: 'fila-balcao' }),
+    Array.from({ length: Math.min(e.c, 8) }, (_, k) => s('circle', { cx: W - 40, cy: 16 + k * ((H - 30) / Math.max(1, Math.min(e.c, 8) - 1 || 1)), r: 7, class: 'fila-atendente' })),
+    Array.from({ length: naFila }, (_, k) => s('g', { class: 'fila-pessoa' }, s('circle', { cx: W - 92 - k * 22, cy: H / 2 - 10, r: 6 }), s('rect', { x: W - 99 - k * 22, y: H / 2 - 2, width: 14, height: 20, rx: 5 }))),
+    instavel ? s('text', { x: 12, y: H / 2 + 5, class: 'eixo-tx alerta' }, '… →') : null);
+  // curva de espera × ocupação (com c atendentes): por que 90% ocupado é perigoso
+  const Wc = estreito() ? 320 : 560, Hc = 190, mc = { l: 42, r: 12, t: 10, b: 30 };
+  const pts = [];
+  for (let rho = 0.3; rho <= 0.97 + 1e-9; rho += 0.01) { const q = M.filaMMc({ lambda: rho * e.c * (60 / p.atendimentoMin), atendimentoMin: p.atendimentoMin, c: e.c }); if (q.estavel) pts.push([rho, q.wqMin]); }
+  const maxW = Math.max(5, Math.min(60, pts.at(-1)?.[1] || 5));
+  const xc = v => esc(v, 0.3, 1, mc.l, Wc - mc.r), yc = v => esc(Math.min(v, maxW), 0, maxW, Hc - mc.b, mc.t);
+  const rotC = L(`Espera média na fila conforme a ocupação, com ${e.c} atendentes e ${fmt(p.atendimentoMin)} min por atendimento`, `Average queue wait by utilisation, with ${e.c} servers and ${fmt(p.atendimentoMin)} min per service`);
+  const curva = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Espera × ocupação', 'Wait × utilisation')),
+    h('div', { class: 'lab-carta' }, svgFig(rotC, Wc, Hc,
+      [0.3, 0.5, 0.7, 0.9, 1].map(v => s('g', {}, s('line', { x1: xc(v), x2: xc(v), y1: mc.t, y2: Hc - mc.b, class: 'eixo-grade' }), s('text', { x: xc(v), y: Hc - 10, class: 'eixo-tx', 'text-anchor': 'middle' }, pct(v)))),
+      [0, maxW / 2, maxW].map(v => s('text', { x: mc.l - 5, y: yc(v) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, `${fmt(v, 0)}′`)),
+      s('polyline', { points: pts.map(([a, b]) => `${xc(a)},${yc(b)}`).join(' '), class: 'fila-curva' }),
+      r.estavel ? s('circle', { cx: xc(Math.max(0.3, r.rho)), cy: yc(r.wqMin), r: 6, class: 'fila-agora' }) : s('text', { x: Wc - mc.r - 4, y: mc.t + 14, class: 'eixo-tx alerta', 'text-anchor': 'end' }, L(`agora: ${pct(r.rho)}, instável`, `now: ${pct(r.rho)}, unstable`)))),
+    tabelaAlt(rotC, [L('Ocupação', 'Utilisation'), L('Espera média (min)', 'Average wait (min)')], pts.filter((_, i) => i % 10 === 0 || i === pts.length - 1).map(([a, b]) => [pct(a), fmt(b, 1)])));
+  const melhorias = e.melhorias.length && pode(ex, 'aplicar') ? secao(L('Melhorias possíveis', 'Possible improvements'), h('ul', { class: 'lab-cartoes' }, e.melhorias.map(mh => { const on = e.aplicadas.includes(mh.id);
+    return papel(mh.id, { tag: 'li', class: on ? 'feito' : '' }, h('p', { class: 'qd-texto' }, tx(mh.nome)),
+      h('p', { class: 'lab-ajuda' }, [mh.atendimento_min != null ? L(`atendimento ${fmt(mh.atendimento_min)} min`, `service ${fmt(mh.atendimento_min)} min`) : null, mh.chegadas_h != null ? L(`chegadas ${fmt(mh.chegadas_h)}/h`, `arrivals ${fmt(mh.chegadas_h)}/h`) : null, mh.custo ? `${rs(mh.custo)}/h` : null].filter(Boolean).join(' · ')),
+      btn(on ? L('Desfazer', 'Undo') : L('Aplicar', 'Apply'), () => disparar(on ? { a: 'desfazer', m: mh.id } : { a: 'aplicar', m: mh.id }), { class: on ? '' : 'forte', 'aria-pressed': String(on), 'data-k': `mel-${mh.id}` })); }))) : null;
+  const comparar = e.comparaFilas ? secao(L('Uma fila só ou uma fila por atendente?', 'One queue or one per server?'),
+    pode(ex, 'filas') ? grupoBotoes(L('Arrumação das filas', 'Queue layout'), [['unica', L('Fila única', 'Single queue')], ['separadas', L('Filas separadas', 'Separate queues')]], e.filas, v => disparar({ a: 'filas', v }), 'filas') : null,
+    tabelaAlt(L('Comparação das filas', 'Queue comparison'), [L('Arrumação', 'Layout'), L('Ocupação', 'Utilisation'), L('Espera média', 'Average wait')],
+      [[L('Fila única', 'Single queue'), pct(r.unica.rho), r.unica.estavel ? `${fmt(r.unica.wqMin)} min` : L('instável', 'unstable')], [L(`${e.c} filas separadas`, `${e.c} separate queues`), pct(r.separadas.rho), r.separadas.estavel ? `${fmt(r.separadas.wqMin)} min` : L('instável', 'unstable')]], true)) : null;
+  let sim = null;
+  if (pode(ex, 'simular') && (ex.permite || usaMeta(ex, 'simulou'))) {
+    const q = e.sim;
+    let g = null;
+    if (q) {
+      const Ws = estreito() ? 320 : 560, Hs = 140, ms = { l: 34, r: 8, t: 8, b: 24 }, mx = Math.max(4, q.filaMax);
+      const bw = (Ws - ms.l - ms.r) / q.amostras.length;
+      const rotS = L(`Um dia sorteado: pessoas na fila a cada 15 minutos, durante ${e.horas} horas`, `A random day: people queuing every 15 minutes, over ${e.horas} hours`);
+      g = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Fila ao longo do dia (simulado)', 'Queue through the day (simulated)')),
+        h('div', { class: 'lab-carta' }, svgFig(rotS, Ws, Hs, [0, mx].map(v => s('text', { x: ms.l - 4, y: esc(v, 0, mx, Hs - ms.b, ms.t) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, String(v))),
+          q.amostras.map((a, i) => s('rect', { x: ms.l + i * bw + 0.5, y: esc(a.fila, 0, mx, Hs - ms.b, ms.t), width: Math.max(1, bw - 1), height: Hs - ms.b - esc(a.fila, 0, mx, Hs - ms.b, ms.t), class: 'fila-barra' })),
+          q.amostras.filter(a => a.min % 120 === 0).map(a => s('text', { x: ms.l + (a.min / 15) * bw, y: Hs - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, `${a.min / 60}h`)))),
+        tabelaAlt(rotS, [L('Minuto', 'Minute'), L('Na fila', 'Queuing')], q.amostras.map(a => [String(a.min), String(a.fila)])));
+    }
+    sim = secao(L('Um dia sorteado', 'A random day'), h('div', { class: 'lab-acoes' }, btn(q ? L('Sortear outro dia igual', 'Run the same day again') : L('Simular o dia', 'Simulate the day'), () => disparar({ a: 'simular' }), { class: 'forte', 'data-k': 'simular' })),
+      q ? numeros(L('No dia sorteado', 'On the random day'), [[L('Atendidos', 'Served'), String(q.atendidos)], [L('Espera média', 'Average wait'), `${fmt(q.esperaMedia)} min`], [L('Maior espera', 'Longest wait'), `${fmt(q.esperaMax)} min`], [L('Maior fila', 'Longest queue'), String(q.filaMax)],
+        q.noAlvo != null ? [L(`Atendidos em até ${fmt(e.alvo)} min`, `Served within ${fmt(e.alvo)} min`), pct(q.noAlvo)] : null]) : null, g);
   }
-  medir();
-  const metodo = (m, rot, desc) => btn(h('span', {}, h('b', {}, rot), h('small', {}, desc)), () => disparar({ a: 'duasEtapas', metodo: m }, { foco: 'codigo' }), { class: `conta-metodo${e.duasEtapas === m ? ' atual' : ''}`, 'data-k': `m-${m}`, 'aria-pressed': String(e.duasEtapas === m || e.pendente === m) });
-  const cod = h('input', { type: 'text', inputmode: 'numeric', 'data-k': 'codigo', autocomplete: 'one-time-code' });
-  const dominio = M.norm(tx(e.servico).replace(/\(.*?\)/g, '')).replace(/[^a-z]+/g, '.').replace(/^\.|\.$/g, '') || 'conta';
-  return janelaWeb(`${L('Segurança da conta', 'Account security')} · ${tx(e.servico)}`, `${dominio}.net`, L('/conta/seguranca', '/account/security'),
-    h('p', { class: 'conta-trilha' }, L('Conta', 'Account'), h('span', { 'aria-hidden': 'true' }, ' › '), h('b', {}, L('Segurança', 'Security'))),
-    h('div', { class: 'conta-app' },
-    e.alertas.length ? sec(L('Alertas', 'Alerts'), e.alertas.map(a => h('div', { class: `nav-aviso ${a.resposta ? '' : 'perigo'}` }, rico(a.t, 'p'),
-      a.resposta ? h('p', {}, a.resposta === 'nao' ? L('Você disse que não foi você.', 'You said it wasn\'t you.') : L('Você disse que foi você.', 'You said it was you.'))
-        : h('div', { class: 'mail-acoes' }, btn(L('Fui eu', 'It was me'), () => disparar({ a: 'alerta', id: a.id, v: 'sim' })), btn(L('Não fui eu', 'It wasn\'t me'), () => disparar({ a: 'alerta', id: a.id, v: 'nao' }), { 'data-k': `al-${a.id}` }))))) : null,
-    sec(L('Senha', 'Password'),
-      e.senhaVazada ? h('p', { class: 'nav-aviso perigo' }, L('A senha atual apareceu num vazamento de dados. Troque agora.', 'Your current password appeared in a data leak. Change it now.')) : e.senhaNova ? h('p', { class: 'nav-aviso ok' }, L('Senha nova definida.', 'New password set.')) : null,
-      h('form', { class: 'conta-senha', onsubmit: ev => { ev.preventDefault(); disparar({ a: 'senha', v: ui.s1 || '', repetir: ui.s2 || '' }, { foco: 's1' }); } },
-        campo(L('Nova senha', 'New password'), s1, L('Dica: junte 4 ou 5 palavras que não combinam entre si. Comprimento conta mais que símbolo.', 'Tip: put together 4 or 5 words that don\'t go together. Length counts more than symbols.')),
-        h('div', { class: 'lab-check-linha' }, h('input', { type: 'checkbox', id: ver, onchange: ev => { s1.type = s2.type = ev.target.checked ? 'text' : 'password'; } }), h('label', { for: ver }, L('Mostrar a senha', 'Show password'))),
-        medidor, campo(L('Repita a nova senha', 'Repeat the new password'), s2), h('button', { type: 'submit', class: 'lab-btn forte' }, L('Trocar senha', 'Change password')))),
-    ex.permite?.includes('gerenciador') ? sec(L('Gerenciador de senhas', 'Password manager'), (() => { const id = nid('g'); return h('div', { class: 'lab-check-linha' }, h('input', { type: 'checkbox', role: 'switch', id, checked: e.gerenciador, 'data-k': 'gerenciador', onchange: ev => disparar({ a: 'gerenciador', v: ev.target.checked }) }), h('label', { for: id }, L('Usar o gerenciador de senhas do aparelho para criar e lembrar senhas diferentes em cada site', 'Use the device\'s password manager to create and remember different passwords for each site'))); })()) : null,
-    sec(L('Verificação em duas etapas', 'Two-step verification'),
-      h('p', {}, e.duasEtapas ? L(`Ligada: ${({ sms: 'código por SMS', app: 'aplicativo autenticador', chave: 'chave de acesso' })[e.duasEtapas]}.`, `On: ${({ sms: 'SMS code', app: 'authenticator app', chave: 'passkey' })[e.duasEtapas]}.`) : L('Desligada: quem descobrir a senha entra.', 'Off: whoever finds out the password gets in.')),
-      h('div', { class: 'conta-metodos' },
-        metodo('sms', L('Código por SMS', 'SMS code'), L('Melhor que nada; o chip pode ser clonado.', 'Better than nothing; the SIM can be cloned.')),
-        metodo('app', L('Aplicativo autenticador', 'Authenticator app'), L('O código nasce no seu celular, a cada 30 segundos.', 'The code is born on your phone, every 30 seconds.')),
-        ex.permite?.includes('chave') ? metodo('chave', L('Chave de acesso (passkey)', 'Passkey'), L('Entra com o dedo ou o rosto; não funciona em site falso.', 'Sign in with finger or face; doesn\'t work on a fake site.')) : null),
-      e.pendente ? h('form', { class: 'conta-codigo', onsubmit: ev => { ev.preventDefault(); disparar({ a: 'confirmar', v: cod.value }, { foco: 'guardar' }); } },
-        h('div', { class: 'conta-mini-fone', 'aria-label': L('Seu celular', 'Your phone') }, e.pendente === 'sms' ? h('p', {}, L('SMS: Seu código é 731 052. Não passe para ninguém.', 'SMS: Your code is 731 052. Don\'t share it with anyone.')) : h('p', {}, L('Autenticador · ', 'Authenticator · '), tx(e.servico), h('b', { class: 'conta-totp' }, `${e.codigoApp.slice(0, 3)} ${e.codigoApp.slice(3)}`))),
-        campo(L('Digite o código que apareceu no celular', 'Type the code that showed on the phone'), cod), h('button', { type: 'submit', class: 'lab-btn forte' }, L('Confirmar', 'Confirm'))) : null,
-      e.codigos ? h('div', { class: 'conta-codigos' }, h('p', {}, L('Códigos de recuperação (cada um funciona uma vez, se você perder o celular):', 'Recovery codes (each works once, if you lose your phone):')), h('ul', { class: 'conta-lista-cod' }, e.codigos.map(c => h('li', {}, c))),
-        h('fieldset', {}, h('legend', {}, L('Onde guardar?', 'Where to keep them?')), [['papel', L('Imprimir ou anotar e guardar em casa, junto dos documentos', 'Print or write down and keep at home, with your documents')], ['gerenciador', L('No gerenciador de senhas', 'In the password manager')], ['foto', L('Tirar foto e deixar na galeria do celular', 'Take a photo and leave it in the phone gallery')], ['email', L('Mandar por e-mail para mim mesmo', 'Email them to myself')]].map(([v, r], i) => { const id = nid('o'); return h('div', { class: 'lab-check-linha' }, h('input', { type: 'radio', name: 'guardar', id, 'data-k': i ? `gd-${v}` : 'guardar', checked: e.guardados === v, onchange: () => disparar({ a: 'guardarCodigos', onde: v }) }), h('label', { for: id }, r)); }))) : null),
-    e.sessoes.length ? sec(L('Onde sua conta está conectada', 'Where your account is signed in'), h('ul', { class: 'conta-sessoes' }, e.sessoes.map(s => h('li', { class: s.encerrada ? 'encerrada' : '' }, h('span', {}, h('b', {}, tx(s.aparelho)), ` · ${tx(s.local)} · ${tx(s.quando)}`, s.atual ? h('small', {}, L(' · este aparelho', ' · this device')) : null),
-      s.encerrada ? h('small', {}, L('encerrada', 'signed out')) : s.atual ? null : btn(L('Sair deste aparelho', 'Sign out of this device'), () => disparar({ a: 'encerrar', id: s.id }), { 'data-k': `ss-${s.id}`, 'aria-label': `${L('Sair de', 'Sign out of')} ${tx(s.aparelho)}, ${tx(s.local)}` }))))) : null,
-    Object.keys(e.recuperacao).length ? sec(L('Recuperação da conta', 'Account recovery'), Object.entries(e.recuperacao).map(([k, v]) => { const i = h('input', { type: 'text', 'data-k': `rc-${k}`, value: v, onchange: ev => disparar({ a: 'recuperacao', campo: k, v: ev.target.value }) }); return campo(k === 'email' ? L('E-mail de recuperação', 'Recovery email') : L('Celular de recuperação', 'Recovery phone'), i); })) : null));
+  return prancha(L('Fila de atendimento', 'Service queue'),
+    h('div', { class: 'fila-topo' }, contador, h('div', { class: 'lab-carta fila-desenho' }, balcao)),
+    numeros(L('A fila em média (modelo M/M/c)', 'The queue on average (M/M/c model)'), [
+      [L('Chegadas (λ)', 'Arrivals (λ)'), L(`${fmt(p.lambda)} por hora`, `${fmt(p.lambda)} per hour`)],
+      [L('Atendimento', 'Service'), L(`${fmt(p.atendimentoMin)} min (μ = ${fmt(r.mu)}/h cada)`, `${fmt(p.atendimentoMin)} min (μ = ${fmt(r.mu)}/h each)`)],
+      [L('Ocupação (ρ)', 'Utilisation (ρ)'), pct(r.rho), r.rho >= 1 ? 'ruim' : r.rho > 0.85 ? 'atencao' : ''],
+      instavel ? [L('Espera na fila', 'Queue wait'), L('instável: a fila cresce sem parar', 'unstable: the queue grows without end'), 'ruim largo'] : [L('Espera média na fila (Wq)', 'Average queue wait (Wq)'), `${fmt(r.wqMin)} min`, 'forte'],
+      instavel ? null : [L('Tempo no balcão (W = Wq + atendimento)', 'Time at the counter (W = Wq + service)'), `${fmt(r.wMin)} min`],
+      instavel ? null : [L('Pessoas na fila (Lq = λ·Wq)', 'People queuing (Lq = λ·Wq)'), fmt(r.lq)],
+      instavel ? null : [L('Pessoas no balcão (L = λ·W)', 'People at the counter (L = λ·W)'), fmt(r.l)],
+      !instavel && r.nivel != null ? [L(`Atendidos em até ${fmt(e.alvo)} min`, `Served within ${fmt(e.alvo)} min`), pct(r.nivel)] : null,
+      e.custoAtendente != null ? [L('Custo por hora', 'Cost per hour'), rs(r.custo), e.orcamento != null && r.custo > e.orcamento ? 'ruim' : ''] : null,
+      e.orcamento != null ? [L('Orçamento por hora', 'Budget per hour'), rs(e.orcamento)] : null,
+    ]),
+    h('p', { class: 'lab-ajuda fila-supoe' }, L('O modelo supõe chegadas ao acaso (Poisson), atendimento de duração variável (exponencial) e ninguém desistindo da fila. Com ocupação de 100% ou mais não existe média: a fila só cresce.', 'The model assumes random arrivals (Poisson), variable service time (exponential) and nobody leaving the queue. At 100% utilisation or more there is no average: the queue just grows.')),
+    curva, melhorias, comparar, sim);
 }
 
-// =================================================================== celular
-const SINAIS = { urgencia: ['pressa', 'urgency'], ameaca: ['ameaça', 'threat'], link: ['link estranho', 'odd link'], dados: ['pede dados', 'asks for data'], remetente: ['remetente desconhecido', 'unknown sender'], pagamento: ['pede dinheiro', 'asks for money'], novoNumero: ['número novo', 'new number'], premio: ['prêmio fácil', 'easy prize'], instalar: ['manda instalar', 'asks to install'] };
-function APARELHO_CEL(e, disparar, ex, ui) {
-  const voltar = destino => btn(h('span', {}, '‹ ', L('Voltar', 'Back')), () => disparar({ a: 'tela', v: destino }), { class: 'cel-voltar', 'data-k': 'cel-voltar' });
-  const APPS = [['mensagens', L('Mensagens', 'Messages'), 'balao'], ['ajustes', L('Ajustes', 'Settings'), 'engrenagem'], ['apps', L('Aplicativos', 'Apps'), 'grade'], ['banco', L('Banco', 'Bank'), 'moeda'], ['telefone', L('Telefone', 'Phone'), 'fone']].filter(([k]) => (ex.telas || ['mensagens']).includes(k));
-  const escala = `cel-esc-${e.ajustes.texto}${e.ajustes.negrito ? ' cel-negrito' : ''}${e.ajustes.contraste ? ' cel-contraste' : ''}`;
-  let corpo;
-  if (e.tela === 'inicio') {
-    corpo = h('div', { class: 'cel-inicio' },
-      e.travado && !e.travado.fechado && !e.travado.reiniciado ? h('div', { class: 'cel-travado', role: 'alertdialog', 'aria-label': L('Aplicativo não responde', 'App not responding') },
-        h('p', {}, L(`“${tx(e.travado.nome)}” não está respondendo.`, `“${tx(e.travado.nome)}” isn't responding.`)),
-        btn(L('Esperar', 'Wait'), () => { ui.esperou = (ui.esperou || 0) + 1; disparar({ a: 'tela', v: 'inicio' }); }, { 'data-k': 'esperar' }), btn(L('Fechar o aplicativo', 'Close the app'), () => disparar({ a: 'fecharApp', app: e.travado.app }), { 'data-k': 'fecharApp' }),
-        ui.esperou ? h('p', { class: 'lab-ajuda' }, L('Continua travado. Esperar um pouco é bom; se não volta, feche o aplicativo.', 'Still stuck. Waiting a little is good; if it doesn\'t come back, close the app.')) : null) : null,
-      h('ul', { class: 'cel-apps' }, APPS.map(([k, rot, ic]) => h('li', {}, h('button', { type: 'button', class: 'cel-app', 'data-k': `app-${k}`, onclick: () => disparar({ a: 'tela', v: k }, { foco: 'cel-voltar' }) }, ico(ic, 'cel-app-ico'), h('span', {}, rot))))));
-  } else if (e.tela === 'mensagens') {
-    corpo = h('div', {}, h('div', { class: 'cel-cab' }, voltar('inicio'), h('h2', {}, L('Mensagens', 'Messages'))),
-      h('ul', { class: 'cel-conversas' }, e.conversas.map(c => h('li', {}, h('button', { type: 'button', class: 'cel-conv', 'data-k': `cv-${c.id}`, onclick: () => disparar({ a: 'abrirConversa', id: c.id }, { foco: 'cel-voltar' }) },
-        h('span', { class: 'cel-avatar', 'aria-hidden': 'true' }, (tx(c.nome) || '?')[0]), h('span', {}, h('b', {}, tx(c.nome)), h('small', {}, c.contato ? L('contato salvo', 'saved contact') : c.numero)), c.bloqueada ? h('small', { class: 'cel-tag' }, L('bloqueado', 'blocked')) : null)))));
-  } else if (e.tela === 'conversa') {
-    const c = e.conversas.find(x => x.id === e.conversa);
-    const lupa = !!ui.lupa;
-    const id = nid('lupa');
-    corpo = h('div', { class: 'cel-conversa' },
-      h('div', { class: 'cel-cab' }, voltar('mensagens'), h('h2', {}, tx(c.nome), h('small', {}, c.contato ? L(' · contato salvo', ' · saved contact') : ` · ${c.numero}`))),
-      ex.sinais ? h('div', { class: 'lab-check-linha cel-lupa' }, h('input', { type: 'checkbox', role: 'switch', id, checked: lupa, 'data-k': 'lupa', onchange: ev => { ui.lupa = ev.target.checked; ui.redesenhar('lupa'); } }), h('label', { for: id }, L('Lupa da Jaci: tocar marca a parte suspeita', 'Jaci\'s magnifier: tapping marks the suspicious part'))) : null,
-      h('ol', { class: 'cel-msgs' }, c.msgs.map((m, mi) => h('li', { class: `cel-msg ${m.de === 'eu' ? 'eu' : 'eles'}` },
-        m.arquivo ? h('p', { class: 'cel-arq' }, ico(m.arquivo.como === 'documento' ? 'pdf' : 'imagem'), `${m.arquivo.nome} · ${m.arquivo.como === 'documento' ? L('enviado como documento', 'sent as a document') : L('enviado como foto (comprimida)', 'sent as a photo (compressed)')}`)
-          : h('p', {}, (m.partes || []).map((p, pi) => {
-            const k = `${c.id}:${mi}:${pi}`; const marcado = !!e.marcados[k];
-            if (m.de === 'eu' || (!lupa && !p.link)) return h('span', {}, tx(p.t));
-            return h('button', { type: 'button', class: `cel-parte${p.link ? ' link' : ''}${marcado ? ' marcada' : ''}`, 'data-k': `pt-${k}`, 'aria-pressed': lupa ? String(marcado) : null,
-              onclick: () => (lupa ? disparar({ a: 'marcar', conv: c.id, msg: mi, parte: pi }) : disparar({ a: 'tocarLink', conv: c.id, msg: mi })) }, tx(p.t), marcado ? h('span', { class: 'visualmente-oculto' }, L(' (marcada como suspeita)', ' (marked as suspicious)')) : null);
-          })),
-        m.hora ? h('small', {}, m.hora) : null))),
-      e.log.some(a => a.a === 'tocarLink' && a.conv === c.id) ? h('p', { class: 'nav-aviso perigo' }, L('Você abriu o link da mensagem.', 'You opened the message\'s link.')) : null,
-      c.bloqueada ? h('p', { class: 'nav-aviso' }, c.denunciada ? L('Número denunciado e bloqueado.', 'Number reported and blocked.') : L('Número bloqueado.', 'Number blocked.')) : null,
-      h('div', { class: 'cel-acoes' },
-        (c.respostas || []).map(r => btn(tx(r.rot), () => disparar({ a: 'responder', conv: c.id, opcao: r.id, texto: tx(r.rot) }), { 'data-k': `rp-${r.id}`, disabled: c.bloqueada })),
-        ex.galeria ? e.galeria.map(g => h('span', { class: 'cel-envio' }, h('span', {}, ico(M.tipoArq(g)), g.nome), btn(L('como documento', 'as document'), () => disparar({ a: 'enviarArquivo', conv: c.id, nome: g.nome, como: 'documento' }), { 'data-k': `ed-${g.nome}`, 'aria-label': `${L('Enviar', 'Send')} ${g.nome} ${L('como documento', 'as document')}` }), btn(L('como foto', 'as photo'), () => disparar({ a: 'enviarArquivo', conv: c.id, nome: g.nome, como: 'foto' }), { 'aria-label': `${L('Enviar', 'Send')} ${g.nome} ${L('como foto', 'as photo')}` }))) : null,
-        c.bloqueada ? null : btn(L('Bloquear', 'Block'), () => disparar({ a: 'bloquear', conv: c.id }), { 'data-k': 'bloquear' }),
-        c.denunciada ? null : btn(L('Denunciar e bloquear', 'Report and block'), () => disparar({ a: 'denunciar', conv: c.id }), { 'data-k': 'denunciar', class: 'perigo' })));
-  } else if (e.tela === 'ajustes') {
-    const A = e.ajustes;
-    const sw = (k, rot, desc) => { const id = nid('aj'); return h('div', { class: 'lab-check-linha cel-sw' }, h('input', { type: 'checkbox', role: 'switch', id, checked: !!A[k], 'data-k': `aj-${k}`, onchange: ev => disparar({ a: 'ajuste', k, v: ev.target.checked }) }), h('label', { for: id }, rot, desc ? h('small', {}, desc) : null)); };
-    const tam = h('input', { type: 'range', min: '1', max: '4', step: '1', value: String(A.texto), 'data-k': 'aj-texto', 'aria-valuetext': ['P', 'M', 'G', 'GG'][A.texto - 1], onchange: ev => disparar({ a: 'ajuste', k: 'texto', v: +ev.target.value }) });
-    const bloq = h('select', { 'data-k': 'aj-bloqueio', onchange: ev => disparar({ a: 'ajuste', k: 'bloqueio', v: ev.target.value }) }, [['nenhum', L('Nenhum (qualquer um abre)', 'None (anyone can open it)')], ['deslizar', L('Deslizar (não protege)', 'Swipe (no protection)')], ['pin', L('PIN de 6 números', '6-digit PIN')], ['biometria', L('Digital ou rosto, com PIN de reserva', 'Fingerprint or face, with a backup PIN')]].map(([v, r]) => h('option', { value: v, selected: A.bloqueio === v }, r)));
-    corpo = h('div', { class: 'cel-ajustes' }, h('div', { class: 'cel-cab' }, voltar('inicio'), h('h2', {}, L('Ajustes', 'Settings'))),
-      h('h3', {}, L('Acessibilidade', 'Accessibility')), campo(L('Tamanho do texto', 'Text size'), tam, L('Prévia: É assim que as letras vão aparecer.', 'Preview: This is how the letters will look.')),
-      sw('negrito', L('Texto em negrito', 'Bold text')), sw('contraste', L('Alto contraste', 'High contrast')), sw('leitor', L('Leitor de tela', 'Screen reader'), L(' (lê em voz alta o que está na tela)', ' (reads aloud what is on screen)')), sw('legendas', L('Legendas automáticas', 'Live captions')),
-      h('h3', {}, L('Segurança', 'Security')), campo(L('Bloqueio de tela', 'Screen lock'), bloq),
-      e.atualizacao ? h('div', { class: 'cel-atual' }, h('p', {}, e.atualizacao.feita ? L('Sistema atualizado ✓', 'System up to date ✓') : L(`Atualização de segurança disponível (${tx(e.atualizacao.nome)}).`, `Security update available (${tx(e.atualizacao.nome)}).`)), e.atualizacao.feita ? null : btn(L('Atualizar agora (com carregador e Wi-Fi)', 'Update now (charger and Wi-Fi)'), () => disparar({ a: 'atualizar' }), { 'data-k': 'atualizar' })) : null,
-      e.travado ? btn(L('Reiniciar o celular', 'Restart the phone'), () => disparar({ a: 'reiniciar' }), { 'data-k': 'reiniciar' }) : null);
-  } else if (e.tela === 'apps') {
-    const PERM = { camera: ['Câmera', 'Camera'], local: ['Localização', 'Location'], contatos: ['Contatos', 'Contacts'], sms: ['SMS', 'SMS'], microfone: ['Microfone', 'Microphone'], acessibilidade: ['Controlar a tela (acessibilidade)', 'Control the screen (accessibility)'], arquivos: ['Fotos e arquivos', 'Photos and files'] };
-    corpo = h('div', { class: 'cel-apps-lista' }, h('div', { class: 'cel-cab' }, voltar('inicio'), h('h2', {}, L('Aplicativos', 'Apps'))),
-      e.apps.map(ap => h('section', { class: 'cel-app-perm' }, h('h3', {}, tx(ap.nome), h('small', {}, ap.loja ? L(' · da loja oficial', ' · from the official store') : L(' · instalado por um link', ' · installed from a link'))), ap.desc ? rico(ap.desc, 'p', { class: 'lab-ajuda' }) : null,
-        Object.entries(ap.perms).map(([p, v]) => { const id = nid('pm'); return h('div', { class: 'lab-check-linha cel-sw' }, h('input', { type: 'checkbox', role: 'switch', id, checked: v, 'data-k': `pm-${ap.id}-${p}`, onchange: ev => disparar({ a: 'permissao', app: ap.id, perm: p, v: ev.target.checked }) }), h('label', { for: id }, L(...PERM[p]))); }),
-        btn(L('Desinstalar', 'Uninstall'), () => disparar({ a: 'desinstalar', app: ap.id }), { class: 'perigo', 'data-k': `un-${ap.id}`, 'aria-label': `${L('Desinstalar', 'Uninstall')} ${tx(ap.nome)}` }))));
-  } else if (e.tela === 'banco') {
-    const B = e.banco;
-    const cod = h('input', { type: 'text', 'data-k': 'pixcod', autocomplete: 'off', placeholder: L('cole aqui o código Pix', 'paste the Pix code here') });
-    const lim = h('select', { 'data-k': 'limite', onchange: ev => disparar({ a: 'limiteNoite', v: ev.target.value }) }, [200, 500, 1000, 5000].map(v => h('option', { value: String(v), selected: B.limiteNoite === v }, `R$ ${v.toLocaleString('pt-BR')}`)));
-    corpo = h('div', { class: 'cel-banco' }, h('div', { class: 'cel-cab' }, voltar('inicio'), h('h2', {}, tx(B.nome || L('Banco', 'Bank')))),
-      h('p', { class: 'cel-saldo' }, L('Saldo: ', 'Balance: '), h('b', {}, `R$ ${B.saldo.toFixed(2).replace('.', ',')}`)),
-      ex.pix ? h('form', { class: 'cel-pix', onsubmit: ev => { ev.preventDefault(); disparar({ a: 'lerPix', codigo: cod.value }, { foco: 'confirmarPix' }); } }, campo(L('Pagar com Pix copia e cola', 'Pay with Pix copy and paste'), cod), h('button', { type: 'submit', class: 'lab-btn forte' }, L('Continuar', 'Continue'))) : null,
-      e.pix ? h('div', { class: 'cel-pix-conf', role: 'group', 'aria-label': L('Confira antes de pagar', 'Check before paying') }, h('p', {}, L('Você vai pagar ', 'You will pay '), h('b', {}, `R$ ${e.pix.valor.toFixed(2).replace('.', ',')}`), L(' para:', ' to:')),
-        h('p', { class: 'cel-recebedor' }, h('b', {}, tx(e.pix.nome)), h('small', {}, ` · ${tx(e.pix.instituicao)} · ${e.pix.doc}`)),
-        btn(L('Confirmar Pix', 'Confirm Pix'), () => disparar({ a: 'confirmarPix' }), { class: 'forte', 'data-k': 'confirmarPix' }), btn(L('Cancelar', 'Cancel'), () => disparar({ a: 'cancelarPix' }), { 'data-k': 'cancelarPix' })) : null,
-      h('h3', {}, L('Extrato', 'Statement')), h('ul', { class: 'cel-extrato' }, B.pix.map(p => h('li', {}, h('span', {}, `${tx(p.para)} · R$ ${p.valor.toFixed(2).replace('.', ',')}${p.hora ? ` · ${p.hora}` : ''}`),
-        p.contestado ? h('small', {}, L(' · contestação aberta', ' · dispute opened')) : ex.contestar ? (() => { const s = h('select', { 'aria-label': L('Motivo', 'Reason'), 'data-k': `mot-${p.id}` }, [['golpe', L('Golpe, fraude ou coação', 'Scam, fraud or coercion')], ['errado', L('Mandei para a pessoa errada', 'I sent it to the wrong person')], ['arrependi', L('Me arrependi da compra', 'I regret the purchase')]].map(([v, r]) => h('option', { value: v }, r))); return h('span', { class: 'cel-contestar' }, s, btn(L('Contestar Pix', 'Dispute Pix'), () => disparar({ a: 'contestar', pix: p.id, motivo: s.value }), { 'data-k': `ct-${p.id}` })); })() : null))),
-      ex.limite ? campo(L('Limite do Pix à noite (20h às 6h)', 'Night-time Pix limit (8 p.m. to 6 a.m.)'), lim, L('Para aumentar, o banco espera pelo menos 24 horas. Para diminuir, vale na hora.', 'To raise it, the bank waits at least 24 hours. To lower it, it applies at once.')) : null,
-      ex.bo ? btn(B.bo ? L('Boletim de ocorrência registrado ✓', 'Police report filed ✓') : L('Registrar boletim de ocorrência online', 'File an online police report'), () => disparar({ a: 'bo' }), { 'data-k': 'bo', disabled: !!B.bo }) : null);
-  } else if (e.tela === 'telefone') {
-    const num = h('input', { type: 'tel', 'data-k': 'discar', placeholder: L('digite o número', 'type the number') });
-    corpo = h('div', { class: 'cel-fone' }, h('div', { class: 'cel-cab' }, voltar('inicio'), h('h2', {}, L('Telefone', 'Phone'))),
-      h('h3', {}, L('Contatos salvos', 'Saved contacts')), h('ul', { class: 'cel-contatos' }, e.contatos.map(c => h('li', {}, h('span', {}, h('b', {}, tx(c.nome)), h('small', {}, ` · ${c.numero}`)), btn(L('Ligar', 'Call'), () => disparar({ a: 'ligar', numero: c.numero }), { 'data-k': `lg-${c.numero}`, 'aria-label': `${L('Ligar para', 'Call')} ${tx(c.nome)}` })))),
-      h('form', { class: 'cel-discar', onsubmit: ev => { ev.preventDefault(); disparar({ a: 'ligar', numero: num.value }); } }, campo(L('Discar', 'Dial'), num), h('button', { type: 'submit', class: 'lab-btn forte' }, L('Ligar', 'Call'))),
-      e.ligacoes.length ? h('p', { class: 'lab-ajuda' }, L('Ligações feitas: ', 'Calls made: '), e.ligacoes.join(', ')) : null);
+// =================================================================== painel
+const NOMES_CAMPO = { vc: ['VC · variação de custo (VA − CR)', 'CV · cost variance (EV − AC)'], vpr: ['VPR · variação de prazo (VA − VP)', 'SV · schedule variance (EV − PV)'], idc: ['IDC · índice de desempenho de custo (VA ÷ CR)', 'CPI · cost performance index (EV ÷ AC)'],
+  idp: ['IDP · índice de desempenho de prazo (VA ÷ VP)', 'SPI · schedule performance index (EV ÷ PV)'], ent: ['ENT · estimativa no término', 'EAC · estimate at completion'], ept: ['EPT · estimativa para terminar (ENT − CR)', 'ETC · estimate to complete (EAC − AC)'],
+  vnt: ['VNT · variação no término (ONT − ENT)', 'VAC · variance at completion (BAC − EAC)'], idpt: ['IDPT · índice para terminar ((ONT − VA) ÷ (ONT − CR))', 'TCPI · to-complete index ((BAC − EV) ÷ (BAC − AC))'] };
+const FORMULA_ENT = { idc: ['ENT = ONT ÷ IDC (o desempenho de custo continua igual)', 'EAC = BAC ÷ CPI (cost performance carries on)'], atipico: ['ENT = CR + (ONT − VA) (o desvio foi atípico)', 'EAC = AC + (BAC − EV) (the variance was atypical)'], idc_idp: ['ENT = CR + (ONT − VA) ÷ (IDC × IDP)', 'EAC = AC + (BAC − EV) ÷ (CPI × SPI)'] };
+const TIPOS_IND = () => ([['antecedente', L('Antecedente (avisa antes)', 'Leading (warns early)')], ['consequente', L('Consequente (mostra o resultado)', 'Lagging (shows the result)')], ['vaidade', L('Vaidade (bonito, não guia decisão)', 'Vanity (looks good, guides nothing)')]]);
+function APARELHO_PAINEL(e, disparar, ex, ui) {
+  const P = M.helpers.PAINEL;
+  let evmEl = null, curva = null;
+  if (e.modo === 'evm') {
+    evmEl = secao(L('Valor agregado', 'Earned value'),
+      numeros(L('Os dados do projeto', 'The project data'), [
+        [L('VP · valor planejado', 'PV · planned value'), rs(e.vp)], [L('VA · valor agregado', 'EV · earned value'), rs(e.va)], [L('CR · custo real', 'AC · actual cost'), rs(e.cr)], [L('ONT · orçamento no término', 'BAC · budget at completion'), rs(e.ont)]]),
+      e.campos.includes('ent') ? h('p', { class: 'lab-ajuda' }, L('Para o ENT, use: ', 'For the EAC, use: '), L(...FORMULA_ENT[e.formula])) : null,
+      h('ul', { class: 'pn-campos' }, e.campos.map(cp => { const v = e.valores[cp]; const ok = P.campoOk(e, cp);
+        return papel(cp, { tag: 'li', class: `pn-campo${v != null ? (ok ? ' ok' : ' nao') : ''}` },
+          pode(ex, 'preencher') ? campoNum(L(...NOMES_CAMPO[cp]), v != null ? fmt(v, 4) : '', val => disparar({ a: 'preencher', campo: cp, v: lerNum(val) }), `cp-${cp}`, { largura: 'medio' }) : h('p', {}, L(...NOMES_CAMPO[cp])),
+          v != null ? h('p', { class: ok ? 'lab-ok' : 'lab-erro-tx' }, ok ? L('Confere.', 'Checks out.') : L('Ainda não confere: refaça a conta.', 'Doesn\'t check out yet: redo the sum.')) : null); })));
+    if (e.periodos.length) {
+      const W = estreito() ? 330 : 580, H = 210, m = { l: 56, r: 12, t: 12, b: 28 };
+      const n = e.periodos.length, maxV = Math.max(e.ont || 0, ...e.periodos.flatMap(p => [p.vp, p.va, p.cr].filter(v => typeof v === 'number'))) * 1.05;
+      const x = i => esc(i, 0, n - 1 || 1, m.l, W - m.r), y = v => esc(v, 0, maxV, H - m.b, m.t);
+      const serie = (k, cls) => { const pts = e.periodos.map((p, i) => [i, p[k]]).filter(([, v]) => typeof v === 'number'); return pts.length ? s('polyline', { points: pts.map(([i, v]) => `${x(i)},${y(v)}`).join(' '), class: `pn-${cls}` }) : null; };
+      const rot = L('Curva S: valor planejado, valor agregado e custo real acumulados por período', 'S-curve: cumulative planned value, earned value and actual cost by period');
+      curva = h('figure', { class: 'lab-fig' }, h('figcaption', {}, L('Curva S (acumulado)', 'S-curve (cumulative)')),
+        h('div', { class: 'lab-carta' }, svgFig(rot, W, H, [0, 0.5, 1].map(f => s('g', {}, s('line', { x1: m.l, x2: W - m.r, y1: y(maxV * f), y2: y(maxV * f), class: 'eixo-grade' }), s('text', { x: m.l - 5, y: y(maxV * f) + 4, class: 'eixo-tx', 'text-anchor': 'end' }, fmt(maxV * f / 1000, 0) + L(' mil', 'k')))),
+          e.periodos.map((p, i) => s('text', { x: x(i), y: H - 8, class: 'eixo-tx', 'text-anchor': 'middle' }, tx(p.rot) || String(i + 1))),
+          e.ont ? s('line', { x1: m.l, x2: W - m.r, y1: y(e.ont), y2: y(e.ont), class: 'pn-ont' }) : null, serie('vp', 'vp'), serie('va', 'va'), serie('cr', 'cr'))),
+        h('ul', { class: 'lab-legenda' }, h('li', {}, h('i', { class: 'leg-vp', 'aria-hidden': 'true' }), L('VP', 'PV')), h('li', {}, h('i', { class: 'leg-va', 'aria-hidden': 'true' }), L('VA', 'EV')), h('li', {}, h('i', { class: 'leg-cr', 'aria-hidden': 'true' }), L('CR', 'AC')), e.ont ? h('li', {}, h('i', { class: 'leg-ont', 'aria-hidden': 'true' }), L('ONT', 'BAC')) : null),
+        tabelaAlt(rot, [L('Período', 'Period'), L('VP', 'PV'), L('VA', 'EV'), L('CR', 'AC')], e.periodos.map((p, i) => [tx(p.rot) || String(i + 1), rs(p.vp), p.va != null ? rs(p.va) : '—', p.cr != null ? rs(p.cr) : '—'])));
+    }
   }
-  return h('div', { class: 'lab-fone-moldura' }, fone(h('div', { class: escala }, corpo)));
+  let inds = null;
+  if (e.indicadores.length) {
+    const fmtInd = (v, x) => (typeof v === 'number' ? `${fmt(v, 2)}${x.unidade ? ` ${tx(x.unidade)}` : ''}` : '—');
+    inds = secao(L('Indicadores', 'Indicators'),
+      e.escolher != null ? h('p', { class: 'lab-ajuda' }, L(`Escolha ${e.escolher} para o painel (${e.escolhidos.length} escolhidos).`, `Pick ${e.escolher} for the dashboard (${e.escolhidos.length} picked).`)) : null,
+      h('ul', { class: 'lab-cartoes pn-inds' }, e.indicadores.map(x => {
+        const depois = e.valores[x.id] ?? x.depois;
+        const melhorou = typeof depois === 'number' && typeof x.antes === 'number' ? (x.melhor === 'menor' ? depois < x.antes : depois > x.antes) : null;
+        return papel(x.id, { tag: 'li', class: `pn-ind${e.escolhidos.includes(x.id) ? ' escolhido' : ''}` },
+          h('p', { class: 'qd-texto' }, tx(x.nome)),
+          typeof x.antes === 'number' ? h('p', { class: 'pn-antes' }, `${L('antes', 'before')} ${fmtInd(x.antes, x)} → ${L('depois', 'after')} ${fmtInd(depois, x)}`,
+            melhorou != null ? h('strong', { class: melhorou ? 'lab-ok' : 'lab-erro-tx' }, melhorou ? L(' · melhorou', ' · improved') : L(' · não melhorou', ' · did not improve')) : null, x.melhor ? h('small', {}, x.melhor === 'menor' ? L(' (menor é melhor)', ' (lower is better)') : L(' (maior é melhor)', ' (higher is better)')) : null) : null,
+          pode(ex, 'classificar') && x.tipo_certo ? seletor(L('Tipo', 'Type'), [['', L('escolha…', 'choose…')], ...TIPOS_IND()], e.classes[x.id] || '', v => v && disparar({ a: 'classificar', id: x.id, tipo: v }), `ind-${x.id}`) : null,
+          e.escolher != null && pode(ex, 'escolher') ? btn(e.escolhidos.includes(x.id) ? L('No painel ✓', 'On the dashboard ✓') : L('Pôr no painel', 'Put on the dashboard'), () => disparar({ a: 'escolher', id: x.id, v: !e.escolhidos.includes(x.id) }), { class: 'mini', 'aria-pressed': String(e.escolhidos.includes(x.id)), 'data-k': `esc-${x.id}`, 'aria-label': `${L('Pôr no painel', 'Put on the dashboard')}: ${tx(x.nome)}` }) : null);
+      })));
+  }
+  return prancha(e.modo === 'evm' ? L('Painel de valor agregado', 'Earned value dashboard') : L('Painel de indicadores', 'Indicator dashboard'), curva, evmEl, inds);
 }
 
-// =================================================================== assistente
-function APARELHO_IA(e, disparar, ex, ui) {
-  const resp = e.respostas.find(r => r.id === e.resposta);
-  const ligadas = e.pecas.filter(p => e.ligadas[p.id]);
-  const balaoResp = resp ? h('article', { class: 'ia-msg ia-dele ia-resposta', tabindex: '-1', 'data-k': 'ia-resp', 'aria-label': L('Resposta do assistente', 'Assistant\'s answer') },
-    h('p', { class: 'ia-quem' }, L('Assistente', 'Assistant')),
-    resp.partes.map(p => (p.af ? h('div', { class: `ia-af${e.julgadas[p.af] ? ` julgada-${e.julgadas[p.af]}` : ''}` }, rico(p.t, 'p'),
-      e.abertas[p.af] ? h('div', { class: 'ia-fonte' }, h('p', {}, h('b', {}, L('Fonte: ', 'Source: ')), tx(p.fonte)),
-        h('div', { class: 'mail-acoes' }, btn(L('A resposta acertou', 'The answer was right'), () => disparar({ a: 'julgar', af: p.af, v: 'certa' }), { 'aria-pressed': String(e.julgadas[p.af] === 'certa'), 'data-k': `jc-${p.af}` }), btn(L('A resposta errou', 'The answer was wrong'), () => disparar({ a: 'julgar', af: p.af, v: 'errada' }), { 'aria-pressed': String(e.julgadas[p.af] === 'errada'), 'data-k': `je-${p.af}` })))
-        : btn(L('Conferir na fonte', 'Check the source'), () => disparar({ a: 'fonte', af: p.af }, { foco: `jc-${p.af}` }), { class: 'mini', 'data-k': `ft-${p.af}` }))
-      : rico(p.t, 'p')))) : null;
-  return janelaWeb(L('Assistente de IA (simulado)', 'AI assistant (simulated)'), 'assistente.exemplo', L('/conversa', '/chat'), h('div', { class: 'ia' },
-    h('div', { class: 'ia-conversa', role: 'log', 'aria-label': L('Conversa', 'Conversation') },
-      h('div', { class: 'ia-msg ia-dele' }, h('p', { class: 'ia-quem' }, L('Assistente', 'Assistant')), h('p', {}, L('Olá! Em que posso ajudar? Quanto mais claro o pedido, melhor a resposta.', 'Hi! How can I help? The clearer the request, the better the answer.'))),
-      ui.ultimo && resp ? h('div', { class: 'ia-msg ia-meu' }, h('p', { class: 'ia-quem' }, L('Você', 'You')), h('p', {}, ui.ultimo)) : null,
-      balaoResp,
-      e.rodadas > 1 ? h('p', { class: 'ia-nota' }, L(`Pedidos feitos: ${e.rodadas}. Refazer o pedido é normal: é assim que se usa.`, `Requests made: ${e.rodadas}. Redoing the request is normal: that's how it's used.`)) : null),
-    h('div', { class: 'ia-compor' },
-      h('p', { class: 'ia-dica', id: 'ia-fichas-rot' }, (toque() ? L('Monte o pedido: toque nas fichas que entram na mensagem', 'Build the request: tap the cards that go in the message') : L('Monte o pedido: clique nas fichas que entram na mensagem', 'Build the request: click the cards that go in the message'))),
-      h('div', { class: 'ia-fichas', role: 'group', 'aria-labelledby': 'ia-fichas-rot' }, e.pecas.map(p => h('button', { type: 'button', class: `ia-ficha${p.dado ? ' dado' : ''}${e.ligadas[p.id] ? ' dentro' : ''}`, 'aria-pressed': String(!!e.ligadas[p.id]), 'data-k': `pc-${p.id}`,
-        onclick: () => disparar({ a: 'peca', id: p.id, v: !e.ligadas[p.id] }, { foco: `pc-${p.id}` }) }, h('small', {}, tx(p.tipo)), h('span', {}, tx(p.t))))),
-      h('div', { class: 'ia-campo' },
-        h('div', { class: 'ia-pedido', 'aria-live': 'polite', 'aria-label': L('Mensagem', 'Message') }, ligadas.length ? ligadas.map(p => h('span', { class: `ia-no-campo${p.dado ? ' dado' : ''}` }, tx(p.t))) : h('span', { class: 'ia-vazio' }, L('Escreva uma mensagem…', 'Write a message…'))),
-        btn(h('span', {}, L('Enviar', 'Send'), h('span', { 'aria-hidden': 'true' }, ' ➤')), () => { ui.ultimo = ligadas.map(p => tx(p.t)).join(' '); disparar({ a: 'perguntar' }, { foco: 'ia-resp' }); }, { class: 'forte', 'data-k': 'perguntar', 'aria-label': L('Enviar pedido', 'Send request') })))));
-}
-
-const APARELHOS = { arquivos: APARELHO_ARQ, navegador: APARELHO_NAV, email: APARELHO_MAIL, documento: APARELHO_DOC, planilha: APARELHO_PLAN, nuvem: APARELHO_NUV, conta: APARELHO_CONTA, celular: APARELHO_CEL, assistente: APARELHO_IA };
+const APARELHOS = { quadro: APARELHO_QUADRO, eap: APARELHO_EAP, rede: APARELHO_REDE, recursos: APARELHO_RECURSOS, riscos: APARELHO_RISCOS, processo: APARELHO_PROCESSO, controle: APARELHO_CONTROLE, linha: APARELHO_LINHA, fila: APARELHO_FILA, painel: APARELHO_PAINEL };

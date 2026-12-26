@@ -79,3 +79,17 @@ Verificações: `campoCerto(campo)` (±2%), `todosCertos()`, `classificouCerto()
 
 ## Opções do laboratório (`**opcoes` em `lab(...)`)
 `permite=[ações]` limita os botões mostrados; `mostrar=[...]` liga painéis extras (ex.: "folgas", "custos", "vme", "little"); `ajuda=L(...)` texto curto ao lado do aparelho.
+
+## Notas do motor (o que o motor acrescentou; nada acima foi renomeado nem removido)
+- Posições de pontos no `controle` (`base`, `marcar{i}`, `especiais`) contam a partir de 1, como aparecem no gráfico (semana 1, semana 2…).
+- `processo`: em `juntar` e `paralelo` a primeira etapa vai em `x` (o campo `a` já é o nome da ação): `{"a": "juntar", "x": "e3", "b": "e4"}`; `de` ou `id` também valem.
+  Cenário pode ter `demanda` (pedidos por minuto) e etapas com `estoque`: a espera vira estoque ÷ demanda (Little). `lote` aceita `intervalo` (min entre pedidos) e `etapas` (ids processados em lote; sem isso, todas as tarefas).
+- `rede`: `indireto_por_duracao: true` cobra o indireto por dia de duração do projeto (sem isso, só por dia além do prazo, junto com a multa). A compressão máxima é `dur − comprimir.min` do cenário (vale mesmo depois de um `evento` mudar a duração).
+- `quadro`: cenário pode ter `marcas: [{k, v, nome: L}]` (botões de `marcar` no cartão pego); no Kanban o padrão é a classe "expresso", que passa na frente na fila e no trabalho.
+- `riscos`: cenário pode ter `donos: [nomes]` (vira lista de escolha em `dono`). O custo de todas as respostas (também das oportunidades) entra na exposição.
+- `controle`: `por` (multiplica a taxa para mostrar, ex.: 1000 = por mil) e `pareto_por: "custo"` (Pareto pelo custo × quantidade).
+- `linha`: melhoria pode ter `paradas` (nova fração de paradas) além de `ganho`.
+- `fila`: ação acrescentada `filas{v}` (v = "unica"|"separadas"); `horas` e `semente` controlam o dia simulado; `custo` das melhorias é por hora, como o do atendente.
+- `painel`: `periodos` são valores ACUMULADOS (curva S), com `rot` opcional; sem `vp/va/cr` no topo, valem os do último período que tem `va`. `melhorou(id)` usa o valor preenchido com `preencher{campo: id}` se houver, senão `depois`.
+- Opção `mostrar`: `folgas` e `criticas` (rede), `custos` (rede), `vme` (riscos), `little` (quadro), `regras` (controle: lista os sinais das regras). Quando uma meta usa a verificação que precisa do painel (ex.: `custoAte`, `exposicaoAte`), ele aparece sozinho. Sem `permite`, botões que só servem a uma verificação aparecem quando alguma meta usa essa verificação.
+- Página de prova: `python3 ferramentas/exemplos_lab.py --servir 8765` e `node ferramentas/capturas_lab.mjs`.

@@ -68,8 +68,8 @@ def meta(t, c, nao=False, alerta=None):
     if alerta: d["alerta"] = alerta
     return d
 
-APARELHOS = {"arquivos", "navegador", "email", "documento", "planilha", "nuvem", "conta", "celular", "assistente"}
-OPCOES_LAB = {"permite", "telas", "sinais", "galeria", "pix", "contestar", "limite", "bo", "preencher", "ordenar", "grafico", "assinatura", "corretor"}
+APARELHOS = {"quadro", "eap", "rede", "recursos", "riscos", "processo", "controle", "linha", "fila", "painel"}
+OPCOES_LAB = {"permite", "mostrar", "ajuda"}
 
 def lab(enunciado, aparelho, cenario, metas, solucao, explica, pistas, apoio=None, **opcoes):
     """Laboratório: um aparelho simulado (js/jogo/lab-modelos.js + laboratorio.js). cenario = estado inicial;
@@ -88,35 +88,35 @@ def termo(t, d):
     return {"t": t, "d": d}
 
 def missao(id, mundo, titulo, quem, abertura, ideia, termos, etapas, transf, regra, revisao, resumo=None, desafio=False, aparte=None):
-    assert quem in ("capybara", "tonho", "jaci")
+    assert quem in ("otter", "davi", "iara")
     assert all(r["tipo"] == "escolha" for r in revisao) and revisao, id
     d = {"id": id, "mundo": mundo, "titulo": titulo, "quem": quem, "abertura": abertura, "ideia": ideia, "termos": termos,
          "etapas": etapas, "transf": transf, "regra": regra, "revisao": revisao}
     if resumo: d["resumo"] = resumo
     if desafio: d["desafio"] = True
     if aparte:  # uma fala curta de outro personagem na abertura (quem é dono do caso e ainda não apareceu)
-        assert aparte[0] in ("capybara", "tonho", "jaci") and aparte[0] != quem, id
+        assert aparte[0] in ("otter", "davi", "iara") and aparte[0] != quem, id
         d["aparte"] = {"quem": aparte[0], "texto": aparte[1]}
     return d
 
 # ---------- mundos e atos (a ordem e os atos vêm do GDD e de conteudo/site.json) ----------
 ATOS = [
     {"nome": L("Descobrir", "Discover")},
-    {"nome": L("Praticar", "Practise")},
+    {"nome": L("Fundamentar", "Lay foundations")},
     {"nome": L("Investigar", "Investigate")},
     {"nome": L("Entregar", "Deliver")},
 ]
 MUNDOS = [
-    (1, "Start", "lampada", L("Dispositivos, mouse, toque e teclado", "Devices, mouse, touch and keyboard")),
-    (2, "Files", "pasta", L("Arquivos, pastas e formatos", "Files, folders and formats")),
-    (3, "Web", "globo", L("Navegador e pesquisas", "Browser and searching")),
-    (4, "Mail", "envelope", L("Mensagens, e-mail e anexos", "Messages, email and attachments")),
-    (5, "Docs", "folha", L("Documentos, PDF e assinatura", "Documents, PDF and signing")),
-    (6, "Sheets", "grade", L("Planilhas básicas", "Spreadsheet basics")),
-    (7, "Cloud", "nuvem", L("Compartilhamento e permissões", "Sharing and permissions")),
-    (8, "Identity", "chave", L("Contas, senhas e autenticação", "Accounts, passwords and authentication")),
-    (9, "Services", "predio", L("Serviços públicos digitais e Pix", "Digital public services and Pix")),
-    (10, "Safe", "escudo", L("Golpes e segurança", "Scams and safety")),
-    (11, "Verify", "lupa", L("Desinformação e fontes", "Misinformation and sources")),
-    (12, "AI", "estrela", L("Uso básico e crítico de IA", "Basic, critical use of AI")),
+    (1, "Scope", "alvo", L("Escopo e entregáveis", "Scope and deliverables")),
+    (2, "Plan", "arvore", L("EAP e estimativas", "WBS and estimates")),
+    (3, "Schedule", "calendario", L("Dependências e caminho crítico", "Dependencies and critical path")),
+    (4, "Resources", "pessoas", L("Capacidade e alocação", "Capacity and allocation")),
+    (5, "Risk", "escudo", L("Riscos e respostas", "Risks and responses")),
+    (6, "Agile", "ciclo", L("Scrum, Kanban e adaptação", "Scrum, Kanban and adaptation")),
+    (7, "Process", "fluxo", L("BPMN e fluxo de valor", "BPMN and value stream")),
+    (8, "Lean", "seta", L("Desperdícios e fluxo", "Waste and flow")),
+    (9, "Quality", "grafico", L("Variação e melhoria", "Variation and improvement")),
+    (10, "Constraints", "funil", L("Gargalos e teoria das restrições", "Bottlenecks and theory of constraints")),
+    (11, "Change", "pessoas2", L("Partes interessadas e mudanças", "Stakeholders and change")),
+    (12, "Deliver", "bandeira", L("Indicadores e retrospectiva", "Indicators and retrospective")),
 ]
