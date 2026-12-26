@@ -481,7 +481,7 @@ function APARELHO_QUADRO(e, disparar, ex, ui) {
       numeros(L(`Dia ${e.dia}`, `Day ${e.dia}`), [
         [L('Entregues', 'Delivered'), String(k.entregues)],
         [L('Vazão', 'Throughput'), e.dia ? L(`${fmt(k.vazao, 2)} por dia`, `${fmt(k.vazao, 2)} per day`) : '—'],
-        [L('Lead time médio', 'Average lead time'), k.lead != null ? diasTx((k.lead)) : '—'],
+        [L('Tempo de atravessamento médio (lead time)', 'Average lead time'), k.lead != null ? diasTx((k.lead)) : '—'],
         [L('Tempo de ciclo médio', 'Average cycle time'), k.ciclo != null ? diasTx((k.ciclo)) : '—'],
         [L('Em andamento (WIP)', 'In progress (WIP)'), L(`${k.wipAgora} agora · máx. ${k.wipMax}`, `${k.wipAgora} now · max ${k.wipMax}`)],
         [L('Item mais velho em andamento', 'Oldest item in progress'), e.dia ? diasTx(k.idadeMax) : '—'],
@@ -980,7 +980,7 @@ function APARELHO_PROCESSO(e, disparar, ex, ui) {
   const lote = e.loteCfg && pode(ex, 'lote') ? h('div', { class: 'lab-cartao bp-lote' }, contador(L('Tamanho do lote (pedidos juntos)', 'Batch size (orders together)'), e.lote, v => disparar({ a: 'lote', n: v }), 'lote', { min: 1, max: e.loteCfg.max ?? Math.max(10, e.loteCfg.n), mostrar: v => L(`${v} ${v === 1 ? 'pedido' : 'pedidos'}`, `${v} ${v === 1 ? 'order' : 'orders'}`) })) : null;
   return prancha(L('Mapa do processo e do fluxo de valor', 'Process and value stream map'),
     numeros(L('O pedido, de ponta a ponta', 'The order, end to end'), [
-      [L('Lead time', 'Lead time'), `${fmt(c.lead)} ${unidade}`, 'forte'],
+      [L('Tempo de atravessamento (lead time)', 'Lead time'), `${fmt(c.lead)} ${unidade}`, 'forte'],
       [L('Tempo de processo (trabalho)', 'Process time (work)'), `${fmt(c.tp)} ${unidade}`],
       [L('Tempo esperando', 'Time waiting'), `${fmt(c.espera)} ${unidade}`],
       [L('Eficiência do ciclo (valor ÷ lead time)', 'Process cycle efficiency (value ÷ lead time)'), pct(c.eficiencia, 1)],
