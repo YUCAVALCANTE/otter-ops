@@ -12,14 +12,14 @@ def turma_da_solda():
         "pessoas": [
             {"id": "marta", "nome": "Marta", "cap": 8, "habilidades": ["solda", "inspeção"]},
             {"id": "ibere", "nome": "Iberê", "cap": 8, "habilidades": ["solda"]},
-            {"id": "josue", "nome": "Josué", "cap": 8, "habilidades": ["solda", "pintura"], "ausente": [0, 1, 2, 3, 4, 5]},
+            {"id": "josue", "nome": "Josué", "cap": 8, "habilidades": ["solda", "pintura"], "ausente": [1, 2, 3, 4, 5]},
             {"id": "caio", "nome": "Caio", "cap": 8, "habilidades": ["apoio"]}],
         "tarefas": [
-            {"id": "t1", "nome": L("Soldar vigas, lote 1", "Weld beams, batch 1"), "dur": 4, "horas_dia": 6, "hab": "solda", "pessoa": "marta", "inicio": 0},
-            {"id": "t2", "nome": L("Soldar vigas, lote 2", "Weld beams, batch 2"), "dur": 4, "horas_dia": 6, "hab": "solda", "pessoa": "marta", "inicio": 0},
-            {"id": "t3", "nome": L("Inspecionar soldas, lote 1", "Inspect welds, batch 1"), "dur": 2, "horas_dia": 3, "hab": "inspeção", "preds": ["t1"], "pessoa": "marta", "inicio": 4},
-            {"id": "t5", "nome": L("Inspecionar soldas, lote 2", "Inspect welds, batch 2"), "dur": 2, "horas_dia": 3, "hab": "inspeção", "preds": ["t2"], "pessoa": "caio", "inicio": 4},
-            {"id": "t4", "nome": L("Pintura anticorrosiva", "Anti-corrosion paint"), "dur": 3, "horas_dia": 6, "hab": "pintura", "preds": ["t3", "t5"], "pessoa": "josue", "inicio": 4}]}
+            {"id": "t1", "nome": L("Soldar vigas, lote 1", "Weld beams, batch 1"), "dur": 4, "horas_dia": 6, "hab": "solda", "pessoa": "marta", "inicio": 1},
+            {"id": "t2", "nome": L("Soldar vigas, lote 2", "Weld beams, batch 2"), "dur": 4, "horas_dia": 6, "hab": "solda", "pessoa": "marta", "inicio": 1},
+            {"id": "t3", "nome": L("Inspecionar soldas, lote 1", "Inspect welds, batch 1"), "dur": 2, "horas_dia": 3, "hab": "inspeção", "preds": ["t1"], "pessoa": "marta", "inicio": 5},
+            {"id": "t5", "nome": L("Inspecionar soldas, lote 2", "Inspect welds, batch 2"), "dur": 2, "horas_dia": 3, "hab": "inspeção", "preds": ["t2"], "pessoa": "caio", "inicio": 5},
+            {"id": "t4", "nome": L("Pintura anticorrosiva", "Anti-corrosion paint"), "dur": 3, "horas_dia": 6, "hab": "pintura", "preds": ["t3", "t5"], "pessoa": "josue", "inicio": 5}]}
 
 M.append(missao("m04a", 4, L("Horas no papel, horas de verdade", "Hours on paper, hours for real"), "otter",
   L("O Davi fechou o plano da Turma da Solda para as 24 vigas do Cais 3: 4 soldadores × 8 horas × 20 dias úteis = 640 horas, exatamente as 640 horas que o pacote pede. A Otter abre o calendário do Alojamento das turmas: o Josué tem 5 dias de férias marcadas, todos param 1 dia para o treinamento obrigatório de trabalho em altura e, no último mês, ninguém soldou mais de 6 horas num dia de 8. “O que acontece se essas horas não existirem?”, ela pergunta.",
@@ -87,13 +87,13 @@ M.append(missao("m04a", 4, L("Horas no papel, horas de verdade", "Hours on paper
       meta(L("**Precedências** respeitadas (pintura só depois das inspeções)", "**Precedences** respected (paint only after the inspections)"), ["predsOk"]),
       meta(L("Tudo pronto até o **dia 10**", "Everything done by **day 10**"), ["fimAte", 10]),
       meta(L("A Marta com **utilização** de no máximo 85%", "Marta at no more than 85% **utilisation**"), ["utilizacaoAte", "marta", 0.85])],
-     [{"a": "atribuir", "tarefa": "t2", "pessoa": "ibere"}, {"a": "atribuir", "tarefa": "t5", "pessoa": "marta"}, {"a": "mover", "tarefa": "t4", "inicio": 6}],
-     L("O plano tinha três erros típicos. A Marta soldava os dois lotes ao mesmo tempo (12 h num dia de 6 úteis): o lote 2 vai para o Iberê. A inspeção do lote 2 estava com o Caio, que não é inspetor: volta para a Marta, que faz as duas inspeções em paralelo com 3 + 3 = 6 h, exatamente a capacidade útil. E a pintura começava no dia 4, com o Josué de férias até o dia 5 e antes das inspeções terminarem: ela vai para o dia 6 e termina no dia 9. A Marta fica com 36 h em 9 dias de 6 h úteis, cerca de 67%: sobra fôlego para uma solda refeita.",
-       "The plan had three typical errors. Marta was welding both batches at once (12 h in a 6-useful-hour day): batch 2 goes to Iberê. Batch 2 inspection was with Caio, who isn't an inspector: it goes back to Marta, who does both inspections in parallel at 3 + 3 = 6 h, exactly her useful capacity. And painting started on day 4, with Josué on leave until day 5 and before the inspections ended: it moves to day 6 and ends on day 9. Marta ends up with 36 h over 9 days of 6 useful hours, about 67%: there's breathing room for a redone weld."),
+     [{"a": "atribuir", "tarefa": "t2", "pessoa": "ibere"}, {"a": "atribuir", "tarefa": "t5", "pessoa": "marta"}, {"a": "mover", "tarefa": "t4", "inicio": 7}],
+     L("O plano tinha três erros típicos. A Marta soldava os dois lotes ao mesmo tempo (12 h num dia de 6 úteis): o lote 2 vai para o Iberê. A inspeção do lote 2 estava com o Caio, que não é inspetor: volta para a Marta, que faz as duas inspeções em paralelo com 3 + 3 = 6 h, exatamente a capacidade útil. E a pintura começava no dia 5, com o Josué de férias até o dia 5 e antes de as inspeções terminarem (elas ocupam os dias 5 e 6): ela vai para o dia 7 e termina no dia 9. A Marta fica com 36 h em 9 dias de 6 h úteis, cerca de 67%: sobra fôlego para uma solda refeita.",
+       "The plan had three typical errors. Marta was welding both batches at once (12 h in a 6-useful-hour day): batch 2 goes to Iberê. Batch 2 inspection was with Caio, who isn't an inspector: it goes back to Marta, who does both inspections in parallel at 3 + 3 = 6 h, exactly her useful capacity. And painting started on day 5, with Josué on leave until day 5 and before the inspections ended (they take days 5 and 6): it moves to day 7 and ends on day 9. Marta ends up with 36 h over 9 days of 6 useful hours, about 67%: there's breathing room for a redone weld."),
      [L("Olhe primeiro a barra de carga da Marta e as habilidades de cada um.", "Look first at Marta's load bar and at each person's skills."),
-      L("Só o Josué pinta, e ele volta de férias no dia 6. Quem mais solda além da Marta?", "Only Josué paints, and he's back from leave on day 6. Who else welds besides Marta?")],
+      L("Só o Josué pinta, e ele volta de férias no dia 6; as inspeções terminam no dia 6. Quem mais solda além da Marta?", "Only Josué paints, and he's back from leave on day 6; the inspections end on day 6. Who else welds besides Marta?")],
      permite=["atribuir", "mover", "soltar"], mostrar=["folgas"],
-     ajuda=L("Capacidade útil = 8 h × fator de foco 0,75 = 6 h por dia. Os dias contam a partir de 0.", "Useful capacity = 8 h × focus factor 0.75 = 6 h a day. Days are counted from 0."))],
+     ajuda=L("Capacidade útil = 8 h × fator de foco 0,75 = 6 h por dia. O dia 1 é o primeiro dia do plano; uma tarefa de 4 dias que começa no dia 1 ocupa os dias 1 a 4.", "Useful capacity = 8 h × focus factor 0.75 = 6 h a day. Day 1 is the first day of the plan; a 4-day task starting on day 1 takes days 1 to 4."))],
   escolha(L("Na biblioteca municipal de Luma, a coordenadora planejou digitalizar 6.000 páginas com 2 bolsistas: 4 h por dia × 25 dias × 30 páginas por hora = 6.000. Qual pergunta testa o plano primeiro?", "At Luma's public library, the coordinator plans to scan 6,000 pages with 2 student assistants: 4 h a day × 25 days × 30 pages an hour = 6,000. Which question tests the plan first?"),
      [(L("Quantas dessas horas são de digitalização de verdade, com semana de provas, scanner dividido com o arquivo e páginas frágeis e lentas?", "How many of those hours are real scanning, with exam week, a scanner shared with the archive and slow, fragile pages?"), True,
        L("Isso: é a pergunta de disponibilidade (provas), de recurso compartilhado (scanner) e de foco e variação (páginas frágeis).", "Right: it's the question about availability (exams), a shared resource (the scanner) and focus and variation (fragile pages).")),
@@ -127,17 +127,17 @@ def frentes_do_ibere():
             {"id": "ibere", "nome": "Iberê", "cap": 8, "habilidades": ["solda submersa", "solda"]},
             {"id": "marta", "nome": "Marta", "cap": 8, "habilidades": ["solda", "inspeção"]}],
         "tarefas": [
-            {"id": "a", "nome": L("A · Montar a ensecadeira", "A · Build the cofferdam"), "dur": 3, "horas_dia": 6, "hab": "concreto", "pessoa": "concreto", "inicio": 0},
-            {"id": "b", "nome": L("B · Soldar estacas metálicas (submersa)", "B · Weld steel piles (underwater)"), "dur": 4, "horas_dia": 6, "hab": "solda submersa", "preds": ["a"], "pessoa": "ibere", "inicio": 3},
-            {"id": "c", "nome": L("C · Reforçar defensas (submersa)", "C · Reinforce fenders (underwater)"), "dur": 3, "horas_dia": 6, "hab": "solda submersa", "preds": ["a"], "pessoa": "ibere", "inicio": 3},
-            {"id": "d", "nome": L("D · Concretar a laje", "D · Pour the deck slab"), "dur": 4, "horas_dia": 6, "hab": "concreto", "preds": ["b"], "pessoa": "concreto", "inicio": 7},
-            {"id": "e", "nome": L("E · Instalar guarda-corpo", "E · Install the guardrail"), "dur": 2, "horas_dia": 6, "hab": "solda", "preds": ["c"], "pessoa": "marta", "inicio": 6},
-            {"id": "h", "nome": L("H · Calçada de acesso", "H · Access walkway"), "dur": 2, "horas_dia": 4, "hab": "concreto", "pessoa": "concreto", "inicio": 8},
-            {"id": "f", "nome": L("F · Comissionamento", "F · Commissioning"), "dur": 1, "horas_dia": 6, "hab": "inspeção", "preds": ["d", "e"], "pessoa": "marta", "inicio": 11}]}
+            {"id": "a", "nome": L("A · Montar a ensecadeira", "A · Build the cofferdam"), "dur": 3, "horas_dia": 6, "hab": "concreto", "pessoa": "concreto", "inicio": 1},
+            {"id": "b", "nome": L("B · Soldar estacas metálicas (submersa)", "B · Weld steel piles (underwater)"), "dur": 4, "horas_dia": 6, "hab": "solda submersa", "preds": ["a"], "pessoa": "ibere", "inicio": 4},
+            {"id": "c", "nome": L("C · Reforçar defensas (submersa)", "C · Reinforce fenders (underwater)"), "dur": 3, "horas_dia": 6, "hab": "solda submersa", "preds": ["a"], "pessoa": "ibere", "inicio": 4},
+            {"id": "d", "nome": L("D · Concretar a laje", "D · Pour the deck slab"), "dur": 4, "horas_dia": 6, "hab": "concreto", "preds": ["b"], "pessoa": "concreto", "inicio": 8},
+            {"id": "e", "nome": L("E · Instalar guarda-corpo", "E · Install the guardrail"), "dur": 2, "horas_dia": 6, "hab": "solda", "preds": ["c"], "pessoa": "marta", "inicio": 7},
+            {"id": "h", "nome": L("H · Calçada de acesso", "H · Access walkway"), "dur": 2, "horas_dia": 4, "hab": "concreto", "pessoa": "concreto", "inicio": 9},
+            {"id": "f", "nome": L("F · Comissionamento", "F · Commissioning"), "dur": 1, "horas_dia": 6, "hab": "inspeção", "preds": ["d", "e"], "pessoa": "marta", "inicio": 12}]}
 
 M.append(missao("m04b", 4, L("Um soldador, duas frentes", "One welder, two fronts"), "davi",
-  L("No cronograma do Davi, a ponta do Cais 3 termina no dia 12: depois da ensecadeira (3 dias), as estacas (4 dias) e as defensas (3 dias) começam juntas no dia 3. O diagrama de rede está certo. O problema é que as duas são solda submersa, e o Alojamento das turmas tem um único soldador certificado para isso: o Iberê. Para completar, a calçada de acesso caiu na mesma semana da laje, e a Turma do Concreto é uma só.",
-    "In Davi's schedule, the end of Pier 3 finishes on day 12: after the cofferdam (3 days), the piles (4 days) and the fenders (3 days) start together on day 3. The network diagram is correct. The trouble is that both are underwater welding, and the Crew Lodge has a single welder certified for it: Iberê. On top of that, the access walkway landed in the same week as the deck slab, and there's only one Concrete Crew."),
+  L("No cronograma do Davi, a ponta do Cais 3 termina no dia 12: depois da ensecadeira (3 dias), as estacas (4 dias) e as defensas (3 dias) começam juntas no dia 4. O diagrama de rede está certo. O problema é que as duas são solda submersa, e o Alojamento das turmas tem um único soldador certificado para isso: o Iberê. Para completar, a calçada de acesso caiu na mesma semana da laje, e a Turma do Concreto é uma só.",
+    "In Davi's schedule, the end of Pier 3 finishes on day 12: after the cofferdam (3 days), the piles (4 days) and the fenders (3 days) start together on day 4. The network diagram is correct. The trouble is that both are underwater welding, and the Crew Lodge has a single welder certified for it: Iberê. On top of that, the access walkway landed in the same week as the deck slab, and there's only one Concrete Crew."),
   L("O caminho crítico do mundo 3 supõe recursos infinitos. Quando um recurso é escasso, o cronograma precisa de mais uma rodada:\n"
     "- **Superalocação**: alguém (ou um equipamento) com mais carga do que capacidade num período. O **histograma de recursos** mostra a barra acima da linha.\n"
     "- **Suavização de recursos**: mover tarefas **só dentro da folga** (livre ou total). O fim do projeto e o caminho crítico não mudam; em compensação, nem sempre resolve tudo.\n"
@@ -170,24 +170,24 @@ M.append(missao("m04b", 4, L("Um soldador, duas frentes", "One welder, two front
       meta(L("**Precedências** respeitadas", "**Precedences** respected"), ["predsOk"]),
       meta(L("Cada tarefa com quem tem a **habilidade**", "Each task with someone who has the **skill**"), ["habilidadesOk"]),
       meta(L("Fim no **dia 13**, o melhor possível com um único Iberê", "Finish on **day 13**, the best possible with a single Iberê"), ["fimAte", 13])],
-     [{"a": "mover", "tarefa": "h", "inicio": 3}, {"a": "mover", "tarefa": "c", "inicio": 7}, {"a": "mover", "tarefa": "e", "inicio": 10}, {"a": "mover", "tarefa": "f", "inicio": 12}],
-     L("Duas sobrecargas, dois remédios. A calçada (H) não alimenta nada e tem folga: basta passá-la para os dias 3 a 5, quando a Turma do Concreto está livre (**suavização**, o fim não muda). O Iberê não cabe nas duas frentes: as estacas (B) vão primeiro porque alimentam a laje, a cadeia mais longa; as defensas (C) esperam até o dia 7, o guarda-corpo vai para o dia 10 e o comissionamento para o dia 12 (**nivelamento**). Fim: dia 13. O caminho crítico agora é A → B → (Iberê) → C → E → F, e a laje, que era crítica, ganhou 1 dia de folga.",
-       "Two over-allocations, two remedies. The walkway (H) feeds nothing and has float: just move it to days 3 to 5, when the Concrete Crew is free (**smoothing**, the end doesn't change). Iberê can't cover both fronts: the piles (B) go first because they feed the slab, the longest chain; the fenders (C) wait until day 7, the guardrail moves to day 10 and commissioning to day 12 (**levelling**). Finish: day 13. The critical path is now A → B → (Iberê) → C → E → F, and the slab, which was critical, gained 1 day of float."),
+     [{"a": "mover", "tarefa": "h", "inicio": 4}, {"a": "mover", "tarefa": "c", "inicio": 8}, {"a": "mover", "tarefa": "e", "inicio": 11}, {"a": "mover", "tarefa": "f", "inicio": 13}],
+     L("Duas sobrecargas, dois remédios. A calçada (H) não alimenta nada e tem folga: basta passá-la para os dias 4 e 5, quando a Turma do Concreto está livre (**suavização**, o fim não muda). O Iberê não cabe nas duas frentes: as estacas (B) vão primeiro porque alimentam a laje, a cadeia mais longa; as defensas (C) esperam até o dia 8, o guarda-corpo vai para o dia 11 e o comissionamento para o dia 13 (**nivelamento**). Fim: dia 13. O caminho crítico agora é A → B → (Iberê) → C → E → F, e a laje, que era crítica, ganhou 1 dia de folga.",
+       "Two over-allocations, two remedies. The walkway (H) feeds nothing and has float: just move it to days 4 and 5, when the Concrete Crew is free (**smoothing**, the end doesn't change). Iberê can't cover both fronts: the piles (B) go first because they feed the slab, the longest chain; the fenders (C) wait until day 8, the guardrail moves to day 11 and commissioning to day 13 (**levelling**). Finish: day 13. The critical path is now A → B → (Iberê) → C → E → F, and the slab, which was critical, gained 1 day of float."),
      [L("Resolva primeiro a sobrecarga que tem folga para isso. Depois decida quem vai primeiro no Iberê.", "First fix the over-allocation that has float for it. Then decide who goes first on Iberê."),
       L("Se B esperar C, a laje atrasa junto. Teste C depois de B e empurre o que depende de C.", "If B waits for C, the slab slips with it. Try C after B and push what depends on C.")],
      permite=["mover", "atribuir"], mostrar=["folgas"],
-     ajuda=L("Capacidade útil: 6 h por dia. Os dias contam a partir de 0; uma tarefa que começa no dia 3 com 4 dias termina no dia 7.", "Useful capacity: 6 h a day. Days are counted from 0; a task starting on day 3 lasting 4 days ends on day 7.")),
+     ajuda=L("Capacidade útil: 6 h por dia. O dia 1 é o primeiro dia do plano; uma tarefa de 4 dias que começa no dia 4 ocupa os dias 4 a 7 e a seguinte pode começar no dia 8.", "Useful capacity: 6 h a day. Day 1 is the first day of the plan; a 4-day task starting on day 4 takes days 4 to 7, and the next one can start on day 8.")),
    numero(L("O Davi insiste: “as defensas (C) são mais curtas, então deviam ir primeiro no Iberê”. Com C antes de B e todo o resto o mais cedo possível, em que dia termina o projeto?", "Davi insists: “the fenders (C) are shorter, so they should go first on Iberê”. With C before B and everything else as early as possible, on what day does the project finish?"),
      15,
-     L("C ocupa o Iberê de 3 a 6; B só começa no dia 6 e termina no 10; a laje (D), que depende de B, vai de 10 a 14; o comissionamento termina no **dia 15**. O guarda-corpo fica pronto no dia 8 e espera à toa. A regra “mais curta primeiro” é boa para reduzir espera média numa fila, mas no cronograma o que manda é qual tarefa alimenta a cadeia mais longa. Dois dias de diferença, só pela ordem.",
-       "C takes Iberê from 3 to 6; B can only start on day 6 and ends on 10; the slab (D), which depends on B, runs from 10 to 14; commissioning ends on **day 15**. The guardrail is ready on day 8 and sits idle. “Shortest first” is a good rule to cut average waiting in a queue, but in a schedule what matters is which task feeds the longest chain. Two days' difference, just from the order."),
+     L("C ocupa o Iberê do dia 4 ao 6; B só começa no dia 7 e termina no 10; a laje (D), que depende de B, vai do dia 11 ao 14; o comissionamento fica no **dia 15**. O guarda-corpo fica pronto no dia 8 e espera à toa. A regra “mais curta primeiro” é boa para reduzir espera média numa fila, mas no cronograma o que manda é qual tarefa alimenta a cadeia mais longa. Dois dias de diferença, só pela ordem.",
+       "C takes Iberê from day 4 to 6; B can only start on day 7 and ends on 10; the slab (D), which depends on B, runs from day 11 to 14; commissioning is on **day 15**. The guardrail is ready on day 8 and sits idle. “Shortest first” is a good rule to cut average waiting in a queue, but in a schedule what matters is which task feeds the longest chain. Two days' difference, just from the order."),
      [L("Desenhe a linha do Iberê: C, depois B. O que vem atrás de B?", "Draw Iberê's line: C, then B. What follows B?"),
       L("B termina no 10; some a laje (4 dias) e o comissionamento (1 dia).", "B ends on 10; add the slab (4 days) and commissioning (1 day).")],
      unidade=L("dia", "day"), tolerancia=0),
    classificar(L("Cada ação abaixo mexe no cronograma. Qual é o nome certo de cada uma?", "Each action below changes the schedule. What's the right name for each?"),
      [("suav", L("Suavização (dentro da folga)", "Smoothing (within float)")), ("nivel", L("Nivelamento (o recurso manda, o fim pode andar)", "Levelling (the resource rules, the end may move)")),
       ("compr", L("Compressão de cronograma (outro assunto)", "Schedule compression (a different topic)"))],
-     [(L("Passar a calçada do dia 8 para o dia 3, onde ela ainda tem folga", "Moving the walkway from day 8 to day 3, where it still has float"), "suav"),
+     [(L("Passar a calçada do dia 9 para o dia 4, onde ela ainda tem folga", "Moving the walkway from day 9 to day 4, where it still has float"), "suav"),
       (L("Atrasar a pintura 2 dias, sem passar da folga livre dela", "Delaying the painting by 2 days, without exceeding its free float"), "suav"),
       (L("Fazer as defensas só depois que o Iberê terminar as estacas, levando o fim de 12 para 13", "Doing the fenders only after Iberê finishes the piles, moving the end from 12 to 13"), "nivel"),
       (L("Empurrar a concretagem porque o pátio de armação só comporta uma turma, mesmo sem folga", "Pushing the pour because the rebar yard only holds one crew, even with no float"), "nivel"),
@@ -233,7 +233,7 @@ M.append(missao("m04b", 4, L("Um soldador, duas frentes", "One welder, two front
   resumo=L("O Iberê não se divide: nivelar, recalcular o caminho crítico e conhecer a corrente crítica.", "Iberê can't be split: level, recalculate the critical path and meet the critical chain.")))
 
 def quatro_frentes_da_lia():
-    """Laboratório da m04c: a engenheira Lia é a única topógrafa e o Davi pôs as cinco frentes com ela, todas no dia 0."""
+    """Laboratório da m04c: a engenheira Lia é a única topógrafa e o Davi pôs as cinco frentes com ela, todas no dia 1."""
     return {"unidade": "dias", "dias": 8, "prazo": 6, "foco": 0.75,
         "pessoas": [
             {"id": "lia", "nome": "Lia", "cap": 8, "habilidades": ["topografia", "inspeção", "elétrica", "solda"]},
@@ -241,11 +241,11 @@ def quatro_frentes_da_lia():
             {"id": "tome", "nome": "Tomé", "cap": 8, "habilidades": ["solda", "inspeção"]},
             {"id": "nara", "nome": "Nara", "cap": 8, "habilidades": ["solda"]}],
         "tarefas": [
-            {"id": "t1", "nome": L("Levantamento topográfico do cais", "Topographic survey of the pier"), "dur": 3, "horas_dia": 6, "hab": "topografia", "pessoa": "lia", "inicio": 0},
-            {"id": "t2", "nome": L("Inspeção das soldas da laje", "Inspection of the slab welds"), "dur": 2, "horas_dia": 6, "hab": "inspeção", "pessoa": "lia", "inicio": 0},
-            {"id": "t3", "nome": L("Ligação elétrica dos postes", "Electrical hook-up of the lamp posts"), "dur": 3, "horas_dia": 6, "hab": "elétrica", "pessoa": "lia", "inicio": 0},
-            {"id": "t4", "nome": L("Solda dos guarda-corpos", "Welding the guardrails"), "dur": 3, "horas_dia": 6, "hab": "solda", "pessoa": "lia", "inicio": 0},
-            {"id": "t5", "nome": L("Marcação do eixo das defensas", "Setting out the fender axis"), "dur": 2, "horas_dia": 6, "hab": "topografia", "preds": ["t1"], "pessoa": "lia", "inicio": 0}]}
+            {"id": "t1", "nome": L("Levantamento topográfico do cais", "Topographic survey of the pier"), "dur": 3, "horas_dia": 6, "hab": "topografia", "pessoa": "lia", "inicio": 1},
+            {"id": "t2", "nome": L("Inspeção das soldas da laje", "Inspection of the slab welds"), "dur": 2, "horas_dia": 6, "hab": "inspeção", "pessoa": "lia", "inicio": 1},
+            {"id": "t3", "nome": L("Ligação elétrica dos postes", "Electrical hook-up of the lamp posts"), "dur": 3, "horas_dia": 6, "hab": "elétrica", "pessoa": "lia", "inicio": 1},
+            {"id": "t4", "nome": L("Solda dos guarda-corpos", "Welding the guardrails"), "dur": 3, "horas_dia": 6, "hab": "solda", "pessoa": "lia", "inicio": 1},
+            {"id": "t5", "nome": L("Marcação do eixo das defensas", "Setting out the fender axis"), "dur": 2, "horas_dia": 6, "hab": "topografia", "preds": ["t1"], "pessoa": "lia", "inicio": 1}]}
 
 M.append(missao("m04c", 4, L("Mais gente, mais rápido?", "More people, faster?"), "otter",
   L("A laje do Cais 3 está 2 semanas atrasada e o Davi tem duas ideias. Primeira: trazer 3 pessoas da Cooperativa de Pescadores para somar aos 5 da Turma do Concreto nas últimas duas semanas. Segunda: deixar a engenheira Lia “tocando tudo ao mesmo tempo”: topografia, inspeção de solda, elétrica e guarda-corpo, para nenhuma frente ficar parada. A Otter pergunta quanto tempo cada pessoa nova leva para render e quem vai ensiná-las.",
@@ -271,13 +271,13 @@ M.append(missao("m04c", 4, L("Mais gente, mais rápido?", "More people, faster?"
       meta(L("A Lia com **no máximo 2 tarefas**", "Lia with **at most 2 tasks**"), ["maxTarefas", "lia", 2]),
       meta(L("**Precedências** respeitadas (a marcação depende do levantamento)", "**Precedences** respected (setting out depends on the survey)"), ["predsOk"]),
       meta(L("Tudo pronto até o **dia 5**", "Everything done by **day 5**"), ["fimAte", 5])],
-     [{"a": "atribuir", "tarefa": "t2", "pessoa": "tome"}, {"a": "atribuir", "tarefa": "t3", "pessoa": "rui"}, {"a": "atribuir", "tarefa": "t4", "pessoa": "nara"}, {"a": "mover", "tarefa": "t5", "inicio": 3}],
-     L("A matriz de habilidades mostra a pessoa-chave: só a Lia faz topografia. Então ela fica com o levantamento (dias 0 a 3) e a marcação, que depende dele (dias 3 a 5). O resto sai dela: inspeção para o Tomé, elétrica para o Rui, guarda-corpo para a Nara. Tudo termina no dia 5. Note o que a matriz também diz: o fator ônibus da topografia é 1. A próxima marcação deveria ser feita em par, com a Lia ensinando alguém.",
-       "The skills matrix reveals the key person: only Lia does surveying. So she keeps the survey (days 0 to 3) and the setting out, which depends on it (days 3 to 5). The rest leaves her: inspection to Tomé, electrics to Rui, guardrail to Nara. Everything finishes on day 5. Notice what the matrix also says: surveying has a bus factor of 1. The next setting out should be done in pairs, with Lia teaching someone."),
+     [{"a": "atribuir", "tarefa": "t2", "pessoa": "tome"}, {"a": "atribuir", "tarefa": "t3", "pessoa": "rui"}, {"a": "atribuir", "tarefa": "t4", "pessoa": "nara"}, {"a": "mover", "tarefa": "t5", "inicio": 4}],
+     L("A matriz de habilidades mostra a pessoa-chave: só a Lia faz topografia. Então ela fica com o levantamento (dias 1 a 3) e a marcação, que depende dele (dias 4 e 5). O resto sai dela: inspeção para o Tomé, elétrica para o Rui, guarda-corpo para a Nara. Tudo termina no dia 5. Note o que a matriz também diz: o fator ônibus da topografia é 1. A próxima marcação deveria ser feita em par, com a Lia ensinando alguém.",
+       "The skills matrix reveals the key person: only Lia does surveying. So she keeps the survey (days 1 to 3) and the setting out, which depends on it (days 4 and 5). The rest leaves her: inspection to Tomé, electrics to Rui, guardrail to Nara. Everything finishes on day 5. Notice what the matrix also says: surveying has a bus factor of 1. The next setting out should be done in pairs, with Lia teaching someone."),
      [L("Comece pelo que só a Lia sabe fazer. O resto tem outro dono possível?", "Start with what only Lia can do. Does the rest have another possible owner?"),
       L("Confira as habilidades de Tomé, Rui e Nara. A marcação só começa quando o levantamento termina.", "Check Tomé's, Rui's and Nara's skills. Setting out only starts when the survey ends.")],
      permite=["atribuir", "mover", "soltar"],
-     ajuda=L("Capacidade útil: 6 h por dia. Dias contados a partir de 0.", "Useful capacity: 6 h a day. Days counted from 0.")),
+     ajuda=L("Capacidade útil: 6 h por dia. O dia 1 é o primeiro dia do plano; uma tarefa de 3 dias que começa no dia 1 ocupa os dias 1 a 3.", "Useful capacity: 6 h a day. Day 1 is the first day of the plan; a 3-day task starting on day 1 takes days 1 to 3.")),
    numero(L("A Turma do Concreto tem 5 pessoas. Com as 3 da Cooperativa, quantos **canais de comunicação** possíveis passam a existir entre as 8 pessoas?", "The Concrete Crew has 5 people. With the 3 from the Cooperative, how many possible **communication channels** exist among the 8 people?"),
      28,
      L("Canais = n(n−1)/2. Com 5 pessoas: 5 × 4 / 2 = 10. Com 8: 8 × 7 / 2 = **28**. A equipe cresceu 60%, os canais cresceram 180%. Nem todo canal vira conversa, mas cada pessoa nova precisa saber o que as outras estão fazendo, e o alinhamento passa a custar horas que antes iam para a laje.",
