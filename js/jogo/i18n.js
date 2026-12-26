@@ -36,14 +36,14 @@ const T = {
   pt: {
     titulo: 'Curso de informática básica grátis, jogando · Otter.ops',
     voltarCf: 'Voltar para a Code Fauna', ajustes: 'Ajustes', fechar: 'Fechar', idioma: 'Idioma', inicio: 'Início',
-    lead: 'Em Igará, todo mundo precisa marcar consulta, mandar documento e conversar com a família sem cair em golpe. Com a capivara Capybara, sem pressa nenhuma, você resolve as situações digitais do dia a dia em aparelhos de mentirinha, onde errar não custa nada, um passo de cada vez.',
+    lead: 'O porto de Luma vai ganhar um cais novo e precisa de alguém que coordene: escopo, cronograma, riscos, filas e gargalos. Com a lontra Otter, você decide em casos reais do porto, onde errar não afunda nenhum navio, um passo de cada vez.',
     comecar: 'Começar a jornada', continuar: 'Continuar', continuarMissao: 'Continuar: {m}', proximaMissao: 'Próxima missão:', primeiraVez: 'A primeira missão leva um minuto.',
     xp: 'XP', nivel: 'Nível', sequencia: 'Dias seguidos', meta: 'Meta da semana', metaDias: '{a} de {b} dias', semMeta: 'Definir meta',
-    estante: 'O mapa de Igará', estanteTx: 'Cada lugar da vila é um mundo com três missões. São 12 lugares em 4 partes de 3; a última missão de cada parte é um desafio. Termine as três missões e o lugar acende no mapa.', leadCurto: 'Situações digitais do dia a dia, em aparelhos simulados, sem pressa e sem medo de errar.', estanteCurto: 'Cada lugar é um mundo com três missões. Siga a trilha da vila.',
+    estante: 'A carta do porto de Luma', estanteTx: 'Cada lugar do porto é um mundo com três missões. São 12 lugares em 4 partes de 3; a última missão de cada parte é um desafio. Termine as três missões e o lugar acende no mapa.', leadCurto: 'Casos reais do porto: planejar, priorizar e destravar o fluxo, sem medo de errar.', estanteCurto: 'Cada lugar é um mundo com três missões. Siga a rota de barbante.',
     ato: 'Parte {n}', mundo: 'Mundo {n}', missoesDe: '{a} de {b} missões', travado: 'Conclua o mundo {n} para abrir', aberto: 'Aberto', completo: 'Completo',
-    gavetas: 'Na estante do telecentro', revisao: 'Revisão', revisaoTx: '{n} perguntas para hoje', revisaoNada: 'Nada para hoje', diario: 'Caderno de dicas', diarioTx: '{n} dicas anotadas',
+    gavetas: 'Na prateleira da capitania', revisao: 'Revisão', revisaoTx: '{n} perguntas para hoje', revisaoNada: 'Nada para hoje', diario: 'Caderno de dicas', diarioTx: '{n} dicas anotadas',
     conquistas: 'Selos', conquistasTx: '{a} de {b} selos', certificado: 'Certificado', certificadoTx: '{a}/{b} missões + projeto final', jaSei: 'Já sei um pouco', jaSeiTx: 'Teste rápido por parte',
-    projeto: 'Projeto final', projetoTx: 'Um dia digital em Igará',
+    projeto: 'Projeto final', projetoTx: 'A inauguração do cais',
     sumario: 'Sumário', vaiSaber: 'Ao fim deste mundo você sabe', desafioAto: 'Desafio da parte', nova: 'Nova', emAndamento: 'Em andamento', concluida: 'Concluída', pulada: 'Liberada pelo teste',
     jogar: 'Jogar', jogarDeNovo: 'Jogar de novo', retomar: 'Retomar', voltarEstante: 'Voltar ao mapa',
     passo: 'Passo {a} de {b}', verificar: 'Verificar', seguir: 'Seguir', pedirDica: 'Dica', dicaN: 'Dica {a} de {b}', exemplo: 'Ver o raciocínio', comecarMissao: 'Começar a missão',
@@ -57,9 +57,9 @@ const T = {
     ordemCima: 'Subir', ordemBaixo: 'Descer', posicao: 'posição {a} de {b}',
     textoMaior: 'Texto maior', contraste: 'Mais contraste', animacoes: 'Animações', sons: 'Sons', metricas: 'Métricas anônimas', metricasTx: 'Ajudam a descobrir onde as pessoas travam. Nada que você digita sai do aparelho.',
     apagar: 'Apagar meu progresso neste aparelho', apagarQ: 'Tem certeza? Clique de novo para apagar.', apagado: 'Progresso apagado.', sim: 'Ligado', nao: 'Desligado', auto: 'Seguir o sistema',
-    quemOtter: 'Capybara, vizinha paciente',
-    quemDavi: 'Seu Tonho, aprendiz aposentado',
-    quemIara: 'Jaci, bibliotecária do telecentro',
+    quemOtter: 'Otter, coordenadora do porto',
+    quemDavi: 'Davi, assistente de projetos',
+    quemIara: 'Mestra Iara, capitã do porto',
     rodape: 'Otter.ops faz parte da Code Fauna. Gratuito e de código aberto.', privacidade: 'Privacidade', termosUso: 'Termos de uso', ementa: 'Ementa', codigo: 'Código no GitHub',
     erroCarregar: 'Não deu para abrir o jogo. Tente atualizar a página.', semArmazenamento: 'Este navegador não deixa guardar o progresso. Dá para jogar, mas ele some ao fechar.',
     nivelNome1: 'Capivara no capim', nivelNome2: 'Capivara na beira do rio', nivelNome3: 'Capivara da praça', nivelNome4: 'Capivara do telecentro', nivelNome5: 'Capivara da feira', nivelNome6: 'Capivara monitora', nivelNome7: 'Capivara de Igará',
@@ -67,14 +67,14 @@ const T = {
   en: {
     titulo: 'Free basic computer skills course, as a game · Otter.ops',
     voltarCf: 'Back to Code Fauna', ajustes: 'Settings', fechar: 'Close', idioma: 'Language', inicio: 'Home',
-    lead: 'In Igará, everyone needs to book appointments, send documents and talk to family without falling for scams. With Capybara, an unhurried capybara, you handle everyday digital situations on pretend devices where mistakes cost nothing, one step at a time.',
+    lead: 'Luma port is getting a new pier and needs someone to coordinate it: scope, schedule, risks, queues and bottlenecks. With Otter the otter, you make the calls in real port cases, where a mistake sinks no ship, one step at a time.',
     comecar: 'Start the journey', continuar: 'Continue', continuarMissao: 'Continue: {m}', proximaMissao: 'Next mission:', primeiraVez: 'The first mission takes one minute.',
     xp: 'XP', nivel: 'Level', sequencia: 'Day streak', meta: 'Weekly goal', metaDias: '{a} of {b} days', semMeta: 'Set a goal',
-    estante: 'The Igará map', estanteTx: 'Each place in the village is a world with three missions. There are 12 places in 4 parts of 3; the last mission of each part is a challenge. Finish all three missions and the place lights up on the map.', leadCurto: 'Everyday digital situations, on simulated devices, with no rush and no fear of mistakes.', estanteCurto: 'Each place is a world with three missions. Follow the village path.',
+    estante: 'The Luma port chart', estanteTx: 'Each place in the port is a world with three missions. There are 12 places in 4 parts of 3; the last mission of each part is a challenge. Finish all three missions and the place lights up on the map.', leadCurto: 'Real port cases: plan, prioritise and unblock the flow, with no fear of mistakes.', estanteCurto: 'Each place is a world with three missions. Follow the string route.',
     ato: 'Part {n}', mundo: 'World {n}', missoesDe: '{a} of {b} missions', travado: 'Finish world {n} to open', aberto: 'Open', completo: 'Complete',
     gavetas: 'On the telecentre shelf', revisao: 'Review', revisaoTx: '{n} questions for today', revisaoNada: 'Nothing for today', diario: 'Tips notebook', diarioTx: '{n} tips written down',
     conquistas: 'Badges', conquistasTx: '{a} of {b} badges', certificado: 'Certificate', certificadoTx: '{a}/{b} missions + final project', jaSei: 'I know a bit', jaSeiTx: 'Quick test per part',
-    projeto: 'Final project', projetoTx: 'A digital day in Igará',
+    projeto: 'Final project', projetoTx: 'The pier opening',
     sumario: 'Contents', vaiSaber: 'By the end of this world you can', desafioAto: 'Part challenge', nova: 'New', emAndamento: 'In progress', concluida: 'Completed', pulada: 'Unlocked by the test',
     jogar: 'Play', jogarDeNovo: 'Play again', retomar: 'Resume', voltarEstante: 'Back to the map',
     passo: 'Step {a} of {b}', verificar: 'Check', seguir: 'Continue', pedirDica: 'Hint', dicaN: 'Hint {a} of {b}', exemplo: 'See the reasoning', comecarMissao: 'Start the mission',
@@ -88,9 +88,9 @@ const T = {
     ordemCima: 'Move up', ordemBaixo: 'Move down', posicao: 'position {a} of {b}',
     textoMaior: 'Larger text', contraste: 'More contrast', animacoes: 'Animations', sons: 'Sounds', metricas: 'Anonymous metrics', metricasTx: 'They help find where people get stuck. Nothing you type leaves your device.',
     apagar: 'Delete my progress on this device', apagarQ: 'Are you sure? Click again to delete.', apagado: 'Progress deleted.', sim: 'On', nao: 'Off', auto: 'Follow the system',
-    quemOtter: 'Capybara, patient neighbour',
-    quemDavi: 'Seu Tonho, retired learner',
-    quemIara: 'Jaci, telecentre librarian',
+    quemOtter: 'Otter, port coordinator',
+    quemDavi: 'Davi, project assistant',
+    quemIara: 'Captain Iara, harbour master',
     rodape: 'Otter.ops is part of Code Fauna. Free and open source.', privacidade: 'Privacy', termosUso: 'Terms of use', ementa: 'Syllabus', codigo: 'Code on GitHub',
     erroCarregar: 'Could not open the game. Try reloading the page.', semArmazenamento: 'This browser won\'t let us save progress. You can play, but it is lost when you close it.',
     nivelNome1: 'Capybara in the grass', nivelNome2: 'Capybara by the river', nivelNome3: 'Square capybara', nivelNome4: 'Telecentre capybara', nivelNome5: 'Market capybara', nivelNome6: 'Monitor capybara', nivelNome7: 'Capybara of Igará',
@@ -103,8 +103,8 @@ export function t(chave, vars) {
   return s;
 }
 
-// nomes dos mundos (os mesmos lugares da ementa e do mapa de Igará)
+// nomes dos mundos (os mesmos lugares da ementa e da carta do porto de Luma)
 export const NOME_MUNDO = [
-  ['Começar', 'Getting started'], ['Arquivos', 'Files'], ['Internet', 'Web'], ['E-mail', 'Email'], ['Documentos', 'Documents'], ['Planilhas', 'Spreadsheets'],
-  ['Nuvem', 'Cloud'], ['Senhas', 'Passwords'], ['Serviços', 'Services'], ['Golpes', 'Scams'], ['Checar', 'Fact-check'], ['IA', 'AI']];
+  ['Escopo', 'Scope'], ['Planejar', 'Plan'], ['Cronograma', 'Schedule'], ['Recursos', 'Resources'], ['Riscos', 'Risk'], ['Ágil', 'Agile'],
+  ['Processos', 'Process'], ['Lean', 'Lean'], ['Qualidade', 'Quality'], ['Restrições', 'Constraints'], ['Mudança', 'Change'], ['Entrega', 'Deliver']];
 export const nomeMundo = n => L(...NOME_MUNDO[n - 1]);

@@ -1,7 +1,8 @@
-/* Otter.ops: o telecentro de Igará pintado em guache e lápis de cor sobre papel.
-   Tudo é papel com grão (img/grao.webp por cima da cor): bilhetes presos com fita, lombadas de caderno, placas de
-   madeira no mapa da vila. Cores da arte: terracota, sálvia, ocre e o marrom do lápis no contorno. Nada de vidro,
-   brilho ou cartões em grade: cantos macios e um traço de lápis um pouco irregular. */
+/* Otter.ops: o porto de Luma montado em diorama de papelão e papel recortado sobre uma carta náutica.
+   Tudo é material de mesa: folhas de papel creme presas com fita crepe, etiquetas de carga com ilhós e barbante,
+   alfinetes, tiras de papelão ondulado (com o miolo aparecendo na borda) e a carta da baía no fundo.
+   Cores tiradas do material: azul-marinho, azul, amarelo, kraft, o creme da carta e o sépia da tinta.
+   Nada de contorno grosso nem cartões em grade: o volume vem da sombra de uma camada de papel sobre a outra. */
 @font-face { font-family: Fraunces; src: url(../fontes/fraunces-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: swap; }
 @font-face { font-family: Fraunces; src: url(../fontes/fraunces-latin-800-normal.woff2) format('woff2'); font-weight: 800; font-display: swap; }
 @font-face { font-family: Atkinson; src: url(../fontes/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
@@ -11,19 +12,28 @@
 @font-face { font-family: 'Courier Prime'; src: url(../fontes/courier-prime-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
 
 :root {
-  --papel: #f3efe4; --folha: #fbf8f0; --folha-2: #f1e9d8; --creme: #fffaf0;
-  --lapis: #5a3a26; --tinta: #3b2a1f; --suave: #6a5544; --linha: rgba(90, 58, 38, .22);
-  --terra: #c8664a; --terra-esc: #a6492a; --terra-txt: #9a3f22; --terra-cl: #f2d6c9;
-  --salvia: #8fb79a; --salvia-esc: #3f6b4c; --salvia-cl: #dcebdc; --salvia-txt: #335a3f;
-  --ocre: #e2a84b; --ocre-cl: #f6e3bb; --rio: #8cc3d1; --rio-esc: #2e6f86;
-  --erro: #a6341f;
+  --marinho: #1e3553; --azul: #4f7fae; --amarelo: #efb42f; --kraft: #c49a66; --kraft-esc: #8f6c49; --carta: #efe5cb; --sepia: #3a2a1f;
+  --papel: #efe5cb; --folha: #f6efdc; --folha-2: #ebdfc0; --creme: #f8f2e2;
+  --lapis: #3a4656; --tinta: #1f2a38; --suave: #4a5260; --linha: rgba(30, 53, 83, .22);
+  --terra: #efb42f; --terra-esc: #1e3553; --terra-txt: #1e3553; --terra-cl: #f6e0a6;
+  --salvia: #4f7fae; --salvia-esc: #2f5a86; --salvia-cl: #dce6ef; --salvia-txt: #284c72;
+  --ocre: #efb42f; --ocre-cl: #f6e3b0; --rio: #9bbbd8; --rio-esc: #2a5078;
+  --erro: #9c3a1e; --kicker: #7a4f12;
   --titulo: Fraunces, Georgia, serif;
   --sans: Atkinson, 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Courier Prime', ui-monospace, Menlo, Consolas, monospace;
   --largura: 1180px;
   --grao: url(../img/grao.webp);
-  --canto: 16px 20px 14px 18px / 18px 14px 20px 16px;
-  --sombra: 0 3px 0 rgba(90, 58, 38, .16), 0 10px 22px -12px rgba(90, 58, 38, .35);
+  --papel-creme: url(../img/papel-creme.webp) 0 0 / 320px;
+  --papel-amarelo: url(../img/papel-amarelo.webp) 0 0 / 320px;
+  --papel-azul: url(../img/papel-azul.webp) 0 0 / 320px;
+  --papel-marinho: url(../img/papel-marinho.webp) 0 0 / 320px;
+  --papelao: url(../img/kraft.webp) 0 0 / 320px;
+  --ondulado: url(../img/ondulado.webp) 0 0 / 48px 10px repeat-x;
+  --barbante: repeating-linear-gradient(115deg, #e8dcc0 0 3px, #c7ad80 3px 6px);
+  --canto: 2px 4px 2px 3px;
+  --sombra: 0 1px 0 rgba(58, 42, 31, .12), 3px 5px 0 rgba(23, 32, 46, .12), 6px 14px 16px -8px rgba(23, 32, 46, .38);
+  --sombra-baixa: 0 1px 0 rgba(58, 42, 31, .14), 2px 3px 0 rgba(23, 32, 46, .14), 3px 7px 8px -4px rgba(23, 32, 46, .3);
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -953,3 +963,342 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
   .piso-botoes .btn { padding: 0 6px; letter-spacing: -.01em; }
   .capy-cabeca { width: 48px; height: 48px; }
 }
+
+/* =====================================================================================================
+   PORTO DE LUMA · camada do diorama (vem por último e manda nas regras acima)
+   ===================================================================================================== */
+body, body.em-foco { background: url(../img/carta-tile.webp) 0 0 / 640px repeat, var(--carta); }
+a { color: var(--salvia-txt); }
+a:hover { color: var(--marinho); }
+h1, h2, h3 { color: var(--marinho); }
+.kicker { color: var(--kicker); }
+code { background: var(--ocre-cl); }
+:focus-visible { outline-color: var(--marinho); }
+
+/* folha: papel creme recortado, preso por cima da carta; o volume é a sombra, não o contorno */
+.folha { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra); }
+
+/* botões: papel com a espessura de papelão por baixo. Amarelo = o passo principal; creme = os outros */
+.btn { border: 0; border-radius: 3px 5px 2px 4px; color: var(--marinho); background: var(--papel-creme), var(--creme); font-family: var(--titulo); font-weight: 800;
+  box-shadow: inset 0 -5px 0 rgba(58, 42, 31, .14), 0 4px 0 var(--kraft-esc), 0 6px 6px -1px rgba(23, 32, 46, .35); }
+.btn:hover { color: var(--marinho); transform: translateY(-1px); box-shadow: inset 0 -5px 0 rgba(58, 42, 31, .14), 0 5px 0 var(--kraft-esc), 0 8px 8px -1px rgba(23, 32, 46, .35); }
+.btn:active { transform: translateY(3px); box-shadow: inset 0 -3px 0 rgba(58, 42, 31, .14), 0 1px 0 var(--kraft-esc), 0 2px 3px rgba(23, 32, 46, .3); }
+.btn.ouro { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.btn.ouro:hover { background-color: var(--amarelo); color: #1b2a40; filter: brightness(1.03); }
+.btn.couro { background: var(--papel-creme), var(--creme); color: var(--marinho); }
+.btn.perigo { background: var(--papel-creme), var(--creme); color: var(--erro); box-shadow: inset 0 -5px 0 rgba(156, 58, 30, .14), 0 4px 0 var(--erro), 0 6px 6px -1px rgba(23, 32, 46, .3); }
+.botao-icone { border: 0; background: var(--papel-marinho), var(--marinho); color: var(--creme); box-shadow: 0 3px 0 #0f1d31, 0 5px 6px rgba(23, 32, 46, .35); }
+.botao-icone:hover { background: var(--papel-azul), var(--azul); }
+.tag { border: 0; border-radius: 1px; background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; box-shadow: var(--sombra-baixa); transform: rotate(-1.5deg); }
+.seg button { border: 0; border-radius: 2px; background: var(--papel-creme), var(--creme); color: var(--marinho); box-shadow: 0 2px 0 var(--kraft-esc); }
+.seg button[aria-pressed="true"] { background: var(--papel-marinho), var(--marinho); color: var(--creme); }
+
+/* topo: tira de papelão com a borda ondulada embaixo */
+.topo, .foco-topo { position: relative; z-index: 15; border-bottom: 0; background: var(--papelao), var(--kraft); box-shadow: 0 6px 10px rgba(23, 32, 46, .25); }
+.topo::after, .foco-topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: var(--ondulado); pointer-events: none; }
+.foco-topo { position: sticky; }
+.voltar-cf { position: relative; border: 0; border-radius: 0; padding: 0 14px 0 24px; background: var(--papel-creme), var(--creme); color: var(--marinho);
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); }
+.voltar-cf:hover { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.topo-in { filter: drop-shadow(1px 2px 0 rgba(23, 32, 46, .22)); }
+.marca { color: var(--marinho); }
+.marca b { color: var(--marinho); background: linear-gradient(transparent 58%, rgba(239, 180, 47, .9) 58%, rgba(239, 180, 47, .9) 90%, transparent 90%); padding: 0 2px; }
+.lang, .lang-troca { border: 0; border-radius: 2px; background: var(--papel-creme), var(--creme); color: var(--marinho); }
+.lang button { color: var(--marinho); }
+.lang button[aria-pressed="true"] { background: var(--papel-marinho), var(--marinho); color: var(--creme); }
+.botao-icone.conta-btn { background: var(--papel-creme), var(--creme); color: var(--marinho); box-shadow: 0 3px 0 var(--kraft-esc); }
+
+/* ---------- início: a maquete do porto numa base de papelão; o bilhete com o título preso com fita ---------- */
+.entrada-cena { border: 0; border-radius: 3px; padding: 10px 10px 20px; overflow: visible; background: var(--papelao), var(--kraft); box-shadow: var(--sombra); }
+.entrada-cena::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: var(--ondulado); }
+.entrada-cena img { box-shadow: inset 0 0 0 1px rgba(58, 42, 31, .3), 0 1px 3px rgba(23, 32, 46, .4); }
+.entrada > .capy-vivo { margin-bottom: 4.5%; }
+.entrada-bilhete { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra); }
+.entrada-bilhete::before { width: 128px; height: 34px; border: 0; background: url(../img/fita.webp) center / 100% 100% no-repeat; top: -16px; transform: translateX(-50%) rotate(-3deg); }
+.entrada-bilhete h1 span { color: var(--marinho); background: linear-gradient(transparent 60%, rgba(239, 180, 47, .9) 60%, rgba(239, 180, 47, .9) 90%, transparent 90%); }
+.slogan { color: var(--salvia-txt); }
+.proxima-missao span { color: var(--marinho); }
+
+/* placar: o diário de bordo (capa azul-marinho, páginas creme, fita amarela marcando) */
+.placar { border: 0; }
+.placar.caderneta { border: 0; border-radius: 4px 6px 4px 6px; background: var(--papel-marinho), var(--marinho); box-shadow: var(--sombra); }
+.placar.caderneta::after { border: 0; background: var(--papel-amarelo), var(--amarelo); box-shadow: 1px 2px 2px rgba(23, 32, 46, .35); }
+.cad-pag { border: 0; background: repeating-linear-gradient(transparent 0 31px, rgba(79, 127, 174, .25) 31px 32px), var(--papel-creme), var(--folha); }
+.cad-esq { box-shadow: inset -18px 0 18px -16px rgba(23, 32, 46, .45); }
+.cad-dir { border-left: 0; box-shadow: inset 18px 0 18px -16px rgba(23, 32, 46, .45); }
+.dia-casa { border: 2px dashed rgba(30, 53, 83, .4); border-radius: 50%; }
+.semana li.hoje .dia-casa { border-color: var(--marinho); }
+.semana li.feito .dia-casa { border-color: transparent; background: none; }
+.semana li.hoje .dia-nome { color: var(--marinho); }
+.regua-nivel { border: 0; height: 12px; border-radius: 1px; background: rgba(30, 53, 83, .14); box-shadow: inset 0 1px 2px rgba(23, 32, 46, .3); }
+.regua-nivel i { background: var(--papel-amarelo), var(--amarelo); border-right: 0; box-shadow: 1px 0 0 rgba(58, 42, 31, .35); }
+.placar-novo { border: 0; border-left: 10px solid var(--marinho); background: repeating-linear-gradient(transparent 0 31px, rgba(79, 127, 174, .25) 31px 32px), var(--papel-creme), var(--folha); box-shadow: var(--sombra-baixa); }
+
+/* mapa: a carta da baía na moldura de papelão; cada lugar é uma bandeirinha de papel num alfinete */
+.mapa { border: 0; border-radius: 3px; padding: 10px; background: var(--papelao), var(--kraft); box-shadow: var(--sombra); overflow: visible; }
+.mapa picture, .mapa-fundo { box-shadow: inset 0 0 0 1px rgba(58, 42, 31, .3); }
+.mapa-lugares { inset: 10px; }
+.lugar > a, .lugar > .lg-in { filter: drop-shadow(1.5px 2.5px 0 rgba(23, 32, 46, .28)) drop-shadow(2px 4px 3px rgba(23, 32, 46, .2)); }
+.lg-placa { border: 0; border-radius: 0; box-shadow: none; padding: 4px 16px 4px 5px; background: var(--papel-creme), var(--creme); color: var(--marinho);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%); }
+.lg-n { background: var(--papel-marinho), var(--marinho); color: var(--creme); font-family: var(--titulo); font-weight: 800; }
+.lg-bolinhas i { border: 0; width: 10px; height: 10px; background: rgba(30, 53, 83, .25); box-shadow: inset 1px 1px 1px rgba(0, 0, 0, .35); }
+.lg-bolinhas i.cheia { background: radial-gradient(circle at 35% 30%, #ffe08a, var(--amarelo) 55%, #b98316); box-shadow: 0 1px 1px rgba(23, 32, 46, .4); }
+.lugar.aceso .lg-placa { background: var(--papel-creme), var(--salvia-esc); background-blend-mode: multiply; color: #fbf6e8; }
+.lugar.aceso .lg-n { background: var(--papel-creme), var(--creme); color: var(--marinho); }
+.lugar.agora .lg-placa { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.lugar.agora .lg-n { background: var(--papel-marinho), var(--marinho); color: var(--amarelo); }
+.lugar.agora > a::before { border: 3px dashed var(--marinho); opacity: .75; }
+.lg-aqui { border: 0; border-radius: 1px; background: var(--papel-marinho), var(--marinho); color: var(--creme); }
+.lugar.fechado .lg-placa { background: var(--papel-creme), #e6dcc4; color: #4f4a42; border: 0; }
+.lugar.fechado .lg-n { background: #7c7468; color: #fbf6e8; }
+.lugar.fechado > a, .lugar.fechado > .lg-in { filter: drop-shadow(1px 1.5px 0 rgba(23, 32, 46, .2)); }
+.parte { border: 0; border-radius: 1px; background: var(--papel-creme), var(--creme); color: var(--marinho); box-shadow: var(--sombra-baixa); }
+.parte b { color: var(--kicker); }
+
+/* projeto final: a praça com bandeirinhas de papel penduradas num barbante */
+.feira { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra); padding-top: 34px; }
+.feira::before { top: 6px; left: 10px; right: 10px; height: 18px; border: 0; border-radius: 0;
+  background: linear-gradient(var(--barbante), var(--barbante)) 0 1px / 100% 2px no-repeat,
+    conic-gradient(from 150deg at 50% 100%, var(--marinho) 0 60deg, transparent 0) 0 3px / 36px 15px repeat-x,
+    conic-gradient(from 150deg at 50% 100%, var(--amarelo) 0 60deg, transparent 0) 18px 3px / 36px 15px repeat-x; filter: drop-shadow(1px 2px 1px rgba(23, 32, 46, .3)); }
+
+/* atalhos: objetos de papel numa prateleira de papelão */
+.pasta-obj::after { height: 16px; bottom: 6px; border: 0; background: var(--papelao), var(--kraft); box-shadow: 0 10px 0 -4px rgba(143, 108, 73, .9), 0 12px 10px -4px rgba(23, 32, 46, .35); }
+.pasta-tx b { color: var(--marinho); text-decoration-color: var(--amarelo); text-decoration-thickness: 4px; }
+
+/* ---------- mundo: o lugar em maquete na moldura de papelão, o bilhete preso com fita e as missões como etiquetas de carga ---------- */
+.mundo-lugar { border: 0; border-radius: 3px; padding: 9px; background: var(--papelao), var(--kraft); box-shadow: var(--sombra); }
+.mundo-bilhete { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra); }
+.mundo-bilhete::before { width: 120px; height: 32px; margin-left: -60px; border: 0; background: url(../img/fita.webp) center / 100% 100% no-repeat; }
+.sumario::before { opacity: .55; }
+.cap-n { border: 0; border-radius: 50%; color: var(--amarelo); background: var(--papel-marinho), var(--marinho); box-shadow: 0 3px 0 #0f1d31, 0 6px 8px rgba(23, 32, 46, .35); }
+.cap.concluida .cap-n { background: var(--papel-creme), var(--salvia-esc); background-blend-mode: multiply; color: #fbf6e8; }
+.cap.emAndamento .cap-n, .cap.disponivel .cap-n, .cap.nova .cap-n { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.cap-tx { color: var(--tinta); border: 0; border-radius: 0; padding: 14px 22px 14px 50px; background: var(--papel-creme), var(--creme); box-shadow: none;
+  clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 calc(100% - 22px), 0 22px); }
+.cap { filter: drop-shadow(2px 3px 0 rgba(23, 32, 46, .2)) drop-shadow(3px 6px 6px rgba(23, 32, 46, .16)); }
+.cap-tx::before { left: 14px; top: 50%; width: 22px; height: 22px; margin-top: -11px; box-shadow: none;
+  background: radial-gradient(circle, #3b4553 0 4px, #b58d5f 4.5px 9px, #8f6c49 9.5px 10.5px, transparent 11px); }
+.cap-tx::after { display: none; }
+.cap-tit { color: var(--marinho); }
+.cap-sit { color: var(--suave); }
+.cap-dom { color: var(--kicker); font-weight: 700; }
+.cap.travada .cap-tx { background: var(--papel-creme), #e6dcc4; color: #4f4a42; }
+.cap.travada .cap-sit { color: #4f4a42; }
+.cap.travada { filter: drop-shadow(1px 2px 0 rgba(23, 32, 46, .14)); }
+.cap.travada .cap-n { background: #7c7468; color: #fbf6e8; box-shadow: 0 2px 0 #4f4a42; }
+.cap-trava { color: var(--suave); }
+.cap-trava::before { background: var(--suave); }
+.placa { background: repeating-linear-gradient(transparent 0 31px, rgba(79, 127, 174, .3) 31px 32px) 0 52px, var(--papel-creme), var(--folha); }
+.placa::before { border-left-color: rgba(30, 53, 83, .35); }
+.placa-n { background: var(--papel-marinho), var(--marinho); }
+.dica-mundo { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra-baixa); }
+.dica-mundo > summary::after { border-color: var(--marinho); }
+.dica-vinheta, .vazio img { border: 0; background: none; border-radius: 0; }
+.ato-placa { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra-baixa); }
+.ato-placa:hover { background: var(--papel-amarelo), var(--ocre-cl); }
+.ato-vinhetas img { border: 0; border-radius: 0; background: none; }
+.ato-seta { color: var(--marinho); }
+
+/* ---------- caderneta de selos: o diário de bordo aberto com os carimbos ---------- */
+.cad-selo.falta .cad-carimbo::before { border-color: rgba(30, 53, 83, .45); }
+.cad-tx .selo-prog, .selo-prog { color: var(--salvia-txt); }
+
+/* a Otter viva: pisca de vez em quando (a pose com o olho fechado aparece num instante) */
+.cp-pisca { opacity: 0; animation: pisca 5.6s steps(1) infinite; }
+.capy-vivo.feliz .cp-pisca, .capy-vivo.pensa .cp-pisca, .capy-vivo.murcha .cp-pisca { animation: none; opacity: 0; }
+@keyframes pisca { 0%, 93% { opacity: 0; } 94%, 96% { opacity: 1; } 97%, 100% { opacity: 0; } }
+.capy-vivo { aspect-ratio: 560 / 470; }
+.capy-vivo.pensa .cp-respira { animation: inclina 1.2s ease-in-out 1, respira 3.8s ease-in-out 1.2s infinite; }
+@keyframes inclina { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-2deg); } }
+html.sem-movimento .cp-pisca { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cp-pisca { animation: none; } .cp-respira { animation: none !important; } }
+
+/* ---------- tela de foco (missão, revisão, teste, projeto): a mesa de operações ---------- */
+.foco-topo .marca { font-size: 1.15rem; }
+.fb-rot { color: var(--sepia); }
+/* progresso: barbante esticado com um alfinete por etapa */
+.fb-trilho { align-items: center; gap: 0; height: 30px; }
+.fb-trilho::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; transform: translateY(-50%) rotate(-.3deg); background: var(--barbante); box-shadow: 1px 2px 2px rgba(23, 32, 46, .3); }
+.fb-passo { position: relative; flex: 1; height: 30px; border: 0; border-radius: 0; background: none; }
+.fb-passo::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(58, 42, 31, .55); box-shadow: inset 1px 1px 1px rgba(0, 0, 0, .4); }
+.fb-passo.feito, .foco-barra.concluida .fb-passo { background: url(../img/alfinete.webp) center / 32px no-repeat; }
+.fb-passo.atual { background: url(../img/alfinete-azul.webp) center / 38px no-repeat; }
+.fb-passo.feito::after, .fb-passo.atual::after, .foco-barra.concluida .fb-passo::after { display: none; }
+.fb-passo.feito, .fb-passo.atual { filter: drop-shadow(2px 2px 1.5px rgba(23, 32, 46, .35)); }
+.foco-barra:not(.por-passos) .fb-trilho { height: 12px; border: 0; border-radius: 1px; background: rgba(30, 53, 83, .16); box-shadow: inset 0 1px 2px rgba(23, 32, 46, .3); overflow: visible; }
+.foco-barra:not(.por-passos) .fb-trilho::before { display: none; }
+.foco-barra:not(.por-passos) .fb-trilho i { background: var(--papel-amarelo), var(--amarelo); box-shadow: 1px 0 0 rgba(58, 42, 31, .35); }
+.foco-fechar { border: 0; color: var(--creme); background: var(--papel-marinho), var(--marinho); box-shadow: 0 3px 0 #0f1d31, 0 5px 6px rgba(23, 32, 46, .35); font-family: var(--titulo); font-size: 1.2rem; }
+.foco-fechar:hover { background: var(--papel-azul), var(--azul); color: #fff; }
+
+/* a folha da pergunta: papel creme com fita nos cantos e a janela do lugar em cima */
+.foco-corpo { border: 0; border-radius: var(--canto); padding: 34px 40px 30px; background: var(--papel-creme), var(--folha); box-shadow: var(--sombra); }
+.fita-canto { top: -12px; width: 112px; height: 30px; border: 0; background: url(../img/fita.webp) center / 100% 100% no-repeat; }
+.fita-canto.e { left: -18px; transform: rotate(-12deg); }
+.fita-canto.d { right: -16px; transform: rotate(10deg); }
+.faixa-lugar { width: calc(100% + 44px); margin: -16px -22px 22px; border: 0; border-radius: 0; padding: 6px; background: var(--papelao), var(--kraft);
+  box-shadow: inset 0 0 0 1px rgba(58, 42, 31, .35), 0 3px 6px -2px rgba(23, 32, 46, .4); }
+.foco-corpo h1 { color: var(--marinho); }
+.foco-corpo h2 { color: var(--marinho); }
+.kicker-missao { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.kicker-missao::before { content: ""; flex: none; width: 24px; height: 24px; background: url(../img/alfinete-azul.webp) center / 38px no-repeat; }
+.enunciado-retrato, .fala-corpo, .fp-cab img, .nota-jaci { border: 0; box-shadow: none; background: none; }
+
+/* alternativas: etiquetas de carga presas por barbante (a marcada vira papel amarelo com o alfinete azul) */
+.fichas { gap: 14px; padding-left: 18px; filter: drop-shadow(2px 3px 0 rgba(23, 32, 46, .2)) drop-shadow(3px 6px 6px rgba(23, 32, 46, .14)); }
+.ficha { border: 0 !important; border-radius: 0; box-shadow: none; padding: 14px 18px 14px 50px !important; grid-template-columns: 38px minmax(0, 1fr) 26px;
+  background: var(--papel-creme), var(--creme); clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 calc(100% - 22px), 0 22px); }
+.fichas > :nth-child(odd) .ficha, .fichas > .ficha:nth-child(odd) { transform: rotate(-.3deg); }
+.fichas > :nth-child(even) .ficha, .fichas > .ficha:nth-child(even) { transform: rotate(.35deg); }
+.ficha::before { content: ""; position: absolute; left: 14px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%;
+  background: radial-gradient(circle, #3b4553 0 4px, #b58d5f 4.5px 9px, #8f6c49 9.5px 10.5px, transparent 11px); }
+.ficha:hover { transform: translateX(3px); background: var(--papel-creme), #fbf6e8; }
+.ficha .l { border: 2.5px solid var(--marinho); background: transparent; color: var(--marinho); transform: rotate(-6deg); }
+.ficha .marc { border: 2px solid rgba(30, 53, 83, .55); background: transparent; }
+.ficha:has(input:checked) { background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.ficha:has(input:checked)::before { background: url(../img/alfinete-azul.webp) center / 34px no-repeat, radial-gradient(circle, #3b4553 0 4px, #b58d5f 4.5px 9px, transparent 9.5px); }
+.ficha:has(input:checked) .l { background: var(--marinho); border-color: var(--marinho); color: var(--amarelo); }
+.ficha:has(input:checked) .marc { background: var(--marinho); border-color: var(--marinho); box-shadow: inset 0 0 0 4px var(--amarelo); }
+.ficha:has(input:focus-visible) { outline: 0; box-shadow: inset 0 0 0 3px var(--marinho); }
+.ficha.certa { background: var(--papel-creme), #d3e1ee !important; background-blend-mode: multiply; color: var(--tinta); }
+.ficha.certa::before { background: url(../img/alfinete-azul.webp) center / 34px no-repeat !important; }
+.ficha.certa .l { background: var(--salvia-esc) !important; border-color: var(--salvia-esc) !important; color: #fff !important; }
+.ficha.certa .marc { background: var(--salvia-esc) !important; border-color: var(--salvia-esc) !important; }
+.ficha.errada { background: var(--papel-creme), #efe3cf !important; }
+.ficha.errada .ft { text-decoration: line-through; text-decoration-color: rgba(156, 58, 30, .7); text-decoration-thickness: 2px; }
+.ficha.errada .marc { border-color: var(--erro) !important; }
+.ficha.errada .marc::after { color: var(--erro); }
+/* outras formas de resposta, no mesmo papel */
+.item-cl, .ord-item, .ficha-cat, .tab-rolagem, .recibo, .no, .passo-dia { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--creme); box-shadow: var(--sombra-baixa); }
+.item-cl.errado { box-shadow: inset 4px 0 0 var(--erro), var(--sombra-baixa); }
+.gaveta-op, .cz, .ord-btn, .num-campo { border: 0; border-radius: 2px; background: var(--papel-creme), #fbf6e8; box-shadow: 0 2px 0 var(--kraft-esc), 0 3px 4px rgba(23, 32, 46, .22); color: var(--marinho); }
+.gaveta-op:has(input:checked), .cz:has(input:checked) { border: 0; padding: 0 14px; background: var(--papel-amarelo), var(--amarelo); color: #1b2a40; }
+.gaveta-op:has(input:checked)::before { background: var(--marinho); }
+.ord-n { border: 0; background: var(--papel-marinho), var(--marinho); color: var(--amarelo); }
+.num-campo { box-shadow: inset 0 2px 3px rgba(23, 32, 46, .25); }
+.tab-papel th { background: rgba(79, 127, 174, .18); color: var(--marinho); }
+.nota-papel, .lamina-regra { border: 0; background: var(--papel-amarelo), #f7e0a0; box-shadow: var(--sombra); }
+.lamina-regra::before { border: 0; width: 110px; height: 30px; background: url(../img/fita.webp) center / 100% 100% no-repeat; }
+.nota-tit, .lr-tit { color: var(--marinho); }
+.no.destaque { background: var(--papel-amarelo), var(--amarelo); }
+.termo { border-left-color: var(--azul); background: rgba(79, 127, 174, .12); }
+
+/* retorno: bilhete alfinetado. Azul quando acerta, creme com a margem de ferrugem quando ainda não */
+.retorno { position: relative; border: 0; border-radius: var(--canto); padding: 20px 22px 16px; background: var(--papel-creme), var(--creme); box-shadow: var(--sombra); }
+.retorno::before { content: ""; position: absolute; left: 50%; top: -14px; width: 36px; height: 36px; margin-left: -18px; background: url(../img/alfinete.webp) center / 36px no-repeat; filter: drop-shadow(2px 2px 1px rgba(23, 32, 46, .35)); }
+.retorno.ok { background: var(--papel-creme), #d3e1ee; background-blend-mode: multiply; }
+.retorno.ok::before { background-image: url(../img/alfinete-azul.webp); }
+.retorno.ok .retorno-tit { color: var(--marinho); }
+.retorno.ok .retorno-tit::before { color: var(--salvia-esc); }
+.retorno.nao { background: var(--papel-creme), #f3e6d4; box-shadow: inset 6px 0 0 var(--erro), var(--sombra); }
+.retorno.nao .retorno-tit { color: var(--erro); }
+.retorno.aviso { background: var(--papel-amarelo), var(--ocre-cl); }
+.explica { border-top-color: rgba(30, 53, 83, .25); }
+
+/* coluna do lado: as palavras do caso num bilhete; a Otter de pé na base de papelão, com o recado alfinetado acima */
+.nota-pal { border: 0; border-radius: var(--canto); background: var(--papel-amarelo), var(--ocre-cl); box-shadow: var(--sombra); }
+.nota-pal > summary { color: var(--marinho); }
+.nota-pal > summary::after { border-color: var(--marinho); }
+.balao { border: 0; border-radius: var(--canto); padding: 20px 18px 14px; background: var(--papel-creme), var(--creme); box-shadow: var(--sombra); transform: rotate(1deg); }
+.balao::before { content: ""; position: absolute; left: 50%; top: -13px; width: 34px; height: 34px; margin-left: -17px; background: url(../img/alfinete.webp) center / 34px no-repeat; filter: drop-shadow(2px 2px 1px rgba(23, 32, 46, .35)); }
+.balao::after { display: none; }
+.balao-tit { color: var(--marinho); font-family: var(--titulo); font-weight: 800; }
+.cp-base { position: absolute; z-index: 0; left: 4%; right: 4%; bottom: -4px; height: 22px; background: var(--papelao), var(--kraft); box-shadow: 0 8px 10px -2px rgba(23, 32, 46, .35); }
+.cp-base::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: var(--ondulado); }
+.cp-base b { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%) rotate(-1.5deg); padding: 0 8px; font: 800 .62rem/1.5 var(--titulo); letter-spacing: .1em; color: var(--marinho); background: var(--creme); white-space: nowrap; }
+.capy-vivo .cp-respira { z-index: 1; }
+.entrada .cp-base, .capy-vivo:not(.no-palco):not(.no-chao) .cp-base { display: none; }
+.capy-vivo.no-chao { margin-bottom: 26px; }
+.capy-vivo.no-chao .cp-base { bottom: -20px; height: 24px; }
+.entrada > .capy-vivo { display: none; } /* a maquete do início já tem a Otter no cais: nada de duas lontras */
+.capy-vivo.no-palco { margin-bottom: 26px; }
+.capy-vivo.no-palco .cp-base { bottom: -20px; height: 24px; }
+@media (min-width: 1021px) { .lado-base .capy-vivo { max-width: min(290px, 34dvh); } }
+.lado-base .capy-vivo { filter: drop-shadow(0 4px 3px rgba(23, 32, 46, .2)); margin-bottom: 14px; }
+.fala-lamina { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--creme); box-shadow: var(--sombra-baixa); }
+.fala-lamina::before { display: none; }
+.fala-quem, .fala-tonho .fala-quem, .fala-jaci .fala-quem { color: var(--marinho); }
+.fala-davi .fala-lamina { background: var(--papel-amarelo), #f7e2a6; }
+.fala-iara .fala-lamina { background: var(--papel-creme), #d3e1ee; background-blend-mode: multiply; }
+
+/* barra de baixo: papel azul-marinho com a borda de papelão ondulado em cima */
+.piso-dentro { position: relative; border-top: 0; background: var(--papel-marinho), var(--marinho); box-shadow: 0 -6px 10px rgba(23, 32, 46, .25); }
+.piso-dentro::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; background: var(--ondulado); transform: scaleY(-1); }
+.sair-dialogo, .ajustes, .conta { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra); }
+dialog::backdrop, .sair-dialogo::backdrop, .ajustes::backdrop { background: rgba(23, 32, 46, .5); }
+.provedor { border: 0; border-radius: 2px; background: var(--papel-creme), var(--creme); box-shadow: 0 3px 0 var(--kraft-esc); color: var(--marinho); }
+.aj-linha input[type=checkbox] { accent-color: var(--marinho); }
+
+/* celular: só a cabeça da Otter, num medalhão na barra azul */
+@media (max-width: 1020px) {
+  .capy-cabeca { border: 0 !important; background: var(--papel-creme), var(--creme) !important; box-shadow: 0 0 0 3px var(--amarelo), 0 3px 6px rgba(0, 0, 0, .4) !important; }
+  .lado-base.recolhido.tem-recado .capy-cabeca::after { border: 0; background: var(--papel-amarelo), var(--amarelo); box-shadow: 1px 2px 2px rgba(0, 0, 0, .35); }
+  .lado-base.recolhido.tem-recado .capy-cabeca::before { color: var(--marinho); }
+}
+
+/* ---------- fim de missão: o lugar ganho como um carimbo; o Davi comemorando ---------- */
+.lugar-ganho { border: 0; border-radius: var(--canto); background: var(--papel-creme), #d3e1ee; background-blend-mode: multiply; box-shadow: var(--sombra); }
+.vitoria.meio .lugar-ganho { background: var(--papel-creme), var(--creme); }
+.fg-n { color: var(--suave); }
+.fg-nome { color: var(--marinho); }
+.fg-cont i { border: 0; background: rgba(30, 53, 83, .22); box-shadow: inset 1px 1px 1px rgba(0, 0, 0, .35); }
+.fg-cont i.cheia { background: radial-gradient(circle at 35% 30%, #ffe08a, var(--amarelo) 55%, #b98316); box-shadow: 0 1px 1px rgba(23, 32, 46, .4); }
+.vitoria-fig img { width: 110px; }
+.vitoria-fig figcaption { border: 0; border-radius: var(--canto); background: var(--papel-amarelo), #f7e2a6; box-shadow: var(--sombra-baixa); }
+.fim-xp { color: var(--marinho); }
+.vitoria:not(:has(.vitoria-fig)) .vitoria-tx { grid-column: 2; align-self: center; font-size: 1.08rem; }
+.fim-estrelas { color: #b98316; }
+.novas { border: 0; border-radius: var(--canto); background: var(--papel-amarelo), var(--ocre-cl); box-shadow: var(--sombra); }
+
+/* projeto final: a ficha de avaliação da capitania, com o carimbo da Mestra Iara */
+.jaci-viva { aspect-ratio: 420 / 405; max-width: 240px; }
+.ficha-parecer { border: 0; border-radius: var(--canto); box-shadow: var(--sombra);
+  background: repeating-linear-gradient(transparent 0 29px, rgba(79, 127, 174, .25) 29px 30px), var(--papel-creme), var(--folha); padding-left: 32px; }
+.ficha-parecer::before { width: 34px; height: 34px; left: 50%; top: -14px; margin-left: -17px; border: 0; border-radius: 0; background: url(../img/alfinete-azul.webp) center / 34px no-repeat; }
+.fp-cab { border-bottom-color: var(--marinho); }
+.fp-carimbo { border-color: var(--erro); color: var(--erro); }
+.ficha-parecer.aprovado .fp-carimbo { border-color: var(--marinho); color: var(--marinho); }
+.passo-dia.pronto { background: var(--papel-creme), #d3e1ee; background-blend-mode: multiply; }
+.fp-n { color: var(--marinho); }
+.fp-estado { border: 0; border-radius: 1px; background: var(--papel-creme), var(--folha-2); }
+
+/* certificado: carta enrolada aberta, com o selo de cera */
+.certificado { filter: drop-shadow(3px 6px 0 rgba(23, 32, 46, .14)) drop-shadow(6px 14px 14px rgba(23, 32, 46, .25)); }
+.cert-marca { color: var(--marinho); }
+.cert-campo input { border: 0; border-radius: 2px; background: var(--papel-creme), #fbf6e8; box-shadow: inset 0 2px 3px rgba(23, 32, 46, .25); }
+.cb-jaci { transform: none; }
+.cb-selo b { color: #1b2a40; text-shadow: none; }
+
+/* início no celular: a Otter fica dentro da maquete, no canto do cais */
+@media (max-width: 760px) {
+  .entrada-cena { padding: 7px 7px 14px; }
+  .entrada > .capy-vivo { transform: none; margin: 0 0 22% 6%; width: 46%; }
+  .fichas { padding-left: 10px; }
+  .ficha { padding: 12px 12px 12px 44px !important; grid-template-columns: 32px minmax(0, 1fr) 22px; }
+  .ficha::before { left: 11px; }
+  .foco-corpo { padding: 24px 18px 22px; background: var(--papel-creme), var(--folha); }
+  .faixa-lugar { width: calc(100% + 24px); margin: -12px -12px 16px; padding: 4px; height: 76px; }
+  .fita-canto { width: 80px; height: 24px; }
+  .fita-canto.e { left: -8px; } .fita-canto.d { right: -6px; }
+  .mundo-lugar { padding: 6px; }
+  .cap-tx { padding: 12px 14px 12px 44px; }
+  .mapa { padding: 6px; }
+  .mapa-lugares { inset: 6px; }
+}
+/* contraste alto: tira as texturas e põe contorno de tinta */
+html.contraste .folha, html.contraste .foco-corpo, html.contraste .ficha, html.contraste .btn, html.contraste .cap-tx, html.contraste .lg-placa { background-image: none; }
+html.contraste .ficha, html.contraste .btn, html.contraste .foco-corpo, html.contraste .folha { box-shadow: inset 0 0 0 2px #10203a; }
+@media (max-width: 760px) { .vitoria:not(:has(.vitoria-fig)) .vitoria-tx { grid-column: 1; } }
+@media (max-width: 760px) {
+  .lg-placa { clip-path: none; border-radius: 1px; padding: 3px 7px 4px; }
+  .lg-placa .lg-n { margin-top: 0; border: 0; width: 1.5em; height: 1.5em; }
+}
+@media (max-width: 860px) {
+  .caderneta { border: 0; border-left: 12px solid var(--marinho); border-radius: 2px 4px 4px 2px; box-shadow: var(--sombra);
+    background: repeating-linear-gradient(transparent 0 31px, rgba(79, 127, 174, .28) 31px 32px), var(--papel-creme), var(--folha); }
+}
+/* 404: a carta sem saída */
+.fora .fora-cena { border: 0; border-radius: 3px; padding: 8px; background: var(--papelao), var(--kraft); box-shadow: var(--sombra); }
+.fora .fora-bilhete { border: 0; border-radius: var(--canto); background: var(--papel-creme), var(--folha); box-shadow: var(--sombra); }

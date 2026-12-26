@@ -30,7 +30,7 @@ export function telaCertificado(C, raiz) {
     h('div', { class: 'cb-papel' }, h('img', { class: 'cb-fundo', src: 'img/certificado-papel.webp', alt: '', width: 1400, height: 990 }),
       h('span', { class: 'cb-linhas' }, h('i'), h('i'), h('i')),
       h('span', { class: 'cb-selo' }, h('img', { src: 'img/selo-cera.webp', alt: '', width: 240, height: 240 }), h('b', {}, falta))),
-    h('img', { class: 'cb-jaci', src: 'img/iara-corpo.webp', alt: '', width: 1035, height: 372 }));
+    h('img', { class: 'cb-jaci', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 405 }));
   if (feitas === total && projetoFalta) {
     limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
       h('p', { class: 'sobre' }, 'Otter.ops'), h('h1', { tabindex: '-1' }, titulo),
@@ -112,9 +112,9 @@ export function telaCertificado(C, raiz) {
     h('p', { class: 'cert-marca' }, 'Code Fauna · Otter.ops'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
-      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Otter.ops · Informática básica e vida digital segura, com o projeto final Um dia digital em Igará${notaProjeto ? ` (${notaProjeto} de 100 pontos)` : ''}.`,
-        `completed all ${total} missions across the ${C.mundos.length} worlds of Otter.ops · Basic computer skills and safe digital life, with the final project A digital day in Igará${notaProjeto ? ` (${notaProjeto} out of 100 points)` : ''}.`)),
-    h('p', { class: 'cert-temas' }, L('Mouse, toque e teclado · arquivos e pastas · navegador e pesquisa · e-mail e anexos · documentos e PDF · planilhas · nuvem · senhas e verificação em duas etapas · serviços públicos digitais e Pix · golpes digitais · checagem de informação · uso responsável de IA', 'Mouse, touch and keyboard · files and folders · browser and search · email and attachments · documents and PDF · spreadsheets · cloud · passwords and two-step verification · digital public services and Pix · digital scams · fact-checking · responsible use of AI')),
+      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Otter.ops · Gestão de projetos e processos, com o projeto final A inauguração do cais${notaProjeto ? ` (${notaProjeto} de 100 pontos)` : ''}.`,
+        `completed all ${total} missions across the ${C.mundos.length} worlds of Otter.ops · Project and process management, with the final project The pier opening${notaProjeto ? ` (${notaProjeto} out of 100 points)` : ''}.`)),
+    h('p', { class: 'cert-temas' }, L('Escopo e entregáveis · EAP e estimativas · caminho crítico · capacidade e alocação · riscos · Scrum e Kanban · BPMN e fluxo de valor · Lean · variação e melhoria · gargalos · partes interessadas e mudança · indicadores e retrospectiva', 'Scope and deliverables · WBS and estimates · critical path · capacity and allocation · risk · Scrum and Kanban · BPMN and value stream · Lean · variation and improvement · bottlenecks · stakeholders and change · indicators and retrospective')),
     carga,
     h('p', { class: 'cert-data' }, dataLonga(quando)),
     validacao,

@@ -2,7 +2,7 @@
 
 Cada selo é um carimbo de borracha batido no papel do caderno: borda serrilhada de selo postal, anel duplo,
 um desenho só dele no meio (traço de lápis), tinta falhada (ruído que abre falhas), leve tremor, giro próprio e
-uma segunda passada em ocre deslocada. Cores só da paleta (terracota, sálvia, ocre). Sem palavras: vale em PT e EN.
+uma segunda passada em ocre deslocada. Cores só da paleta (azul-marinho, azul e amarelo). Sem palavras: vale em PT e EN.
 Uso: python3 ferramentas/gerar_selos.py [--conferir]"""
 import math
 import sys
@@ -10,34 +10,33 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 DEST = RAIZ / "img" / "selos"
-AZUL, TIJOLO, OCRE = "#3f6b4c", "#a6492a", "#e2a84b"  # sálvia escura, terracota escura, ocre
+AZUL, TIJOLO, OCRE = "#1e3553", "#375a80", "#efb42f"  # azul-marinho, azul do guache escuro, amarelo (paleta do porto)
 
 # desenho de cada selo, em traço, numa caixa de 64 x 64 centrada em (32, 32)
 DESENHOS = {
-    # primeiro passo: a pegada da capivara
-    "primeira": '<ellipse cx="32" cy="40" rx="11" ry="9"/><circle cx="19" cy="25" r="4.5" class="cheio"/><circle cx="28" cy="19" r="4.5" class="cheio"/>'
-                '<circle cx="38" cy="19" r="4.5" class="cheio"/><circle cx="46" cy="26" r="4.5" class="cheio"/>',
-    # parte 1, descobrir: o monitor ligado
-    "ato-1": '<rect x="10" y="12" width="44" height="30" rx="3"/><path d="M26 50 H38 M32 42 V50"/><path d="M18 22 H34 M18 29 H42"/>',
-    # parte 2, praticar: o envelope com o clipe do anexo
-    "ato-2": '<rect x="9" y="18" width="40" height="28" rx="2"/><path d="M9 20 L29 34 L49 20"/><path d="M50 10 V34 Q50 40 45 40 Q40 40 40 34 V16"/>',
-    # parte 3, investigar: a lupa sobre a mensagem
-    "ato-3": '<rect x="8" y="12" width="32" height="22" rx="3"/><path d="M14 20 H32 M14 26 H26"/><circle cx="40" cy="40" r="10"/><path d="M47 47 L56 56"/>',
-    # parte 4, entregar: o cadeado fechado com o visto
-    "ato-4": '<rect x="14" y="28" width="36" height="26" rx="4"/><path d="M21 28 V20 Q21 9 32 9 Q43 9 43 20 V28"/><path d="M24 41 L30 47 L41 35"/>',
-    # situação nova sem ajuda: a seta saindo da casa
-    "transferir": '<path d="M10 30 L24 18 L38 30 V50 H10Z"/><path d="M20 50 V38 H28 V50"/><path d="M34 40 Q48 40 50 24"/><path d="M44 28 L50 22 L56 29"/>',
+    # primeiro passo: a pegada da lontra (almofada larga e cinco dedos)
+    "primeira": '<ellipse cx="32" cy="40" rx="12" ry="9"/><circle cx="16" cy="27" r="4" class="cheio"/><circle cx="24" cy="19" r="4" class="cheio"/>'
+                '<circle cx="32" cy="16" r="4" class="cheio"/><circle cx="40" cy="19" r="4" class="cheio"/><circle cx="48" cy="27" r="4" class="cheio"/>',
+    # parte 1, planejar a reforma: o cronograma com as barras
+    "ato-1": '<rect x="8" y="10" width="48" height="44" rx="3"/><path d="M14 20 H30 M24 30 H42 M34 40 H50"/>',
+    # parte 2, executar: o guindaste com a carga
+    "ato-2": '<path d="M18 56 L26 14 L34 56 M14 14 H54 M22 34 H30"/><path d="M48 14 V30"/><rect x="42" y="30" width="12" height="9"/>',
+    # parte 3, processo: o fluxo com o losango de decisão
+    "ato-3": '<circle cx="10" cy="32" r="5"/><rect x="18" y="25" width="14" height="14" rx="2"/><path d="M15 32 H18 M32 32 H37"/><path d="M37 32 L45 24 L53 32 L45 40Z"/><path d="M45 40 V52 H56"/>',
+    # parte 4, entregar: o mostrador do painel com o ponteiro alto
+    "ato-4": '<path d="M8 44 A24 24 0 0 1 56 44"/><path d="M32 44 L46 26"/><circle cx="32" cy="44" r="3.5" class="cheio"/><path d="M14 52 H50"/>',
+    # situação nova sem ajuda: a seta saindo do cais
+    "transferir": '<path d="M8 40 H34 M12 40 V52 M28 40 V52"/><path d="M34 34 Q50 34 52 18"/><path d="M46 22 L52 16 L58 23"/>',
     # certeza calibrada: o mostrador com o ponteiro no meio
     "calibrado": '<path d="M10 42 A22 22 0 0 1 54 42"/><path d="M32 42 L41 25"/><circle cx="32" cy="42" r="3.5" class="cheio"/>'
                  '<path d="M14 33 l4 2 M22 24 l3 4 M32 20 v5 M42 24 l-3 4 M50 33 l-4 2"/>',
-    # revisão em dia: o relógio de parede com a seta de volta
-    "revisao": '<circle cx="32" cy="34" r="18"/><path d="M32 24 V34 L40 39"/><path d="M14 22 L14 12 M14 22 L24 22"/>',
+    # revisão em dia: o relógio de maré com a seta de volta
+    "revisao": '<circle cx="32" cy="34" r="18"/><path d="M32 24 V34 L40 39"/><path d="M14 22 L14 12 M14 22 L24 22"/><path d="M18 42 Q25 38 32 42 T46 42"/>',
     # três dias seguidos: o calendário com três marcas
     "sequencia": '<rect x="10" y="14" width="44" height="38" rx="3"/><path d="M10 24 H54 M20 9 V18 M44 9 V18"/>'
                  '<path d="M17 38 l4 5 l6 -9 M29 38 l4 5 l6 -9 M41 38 l4 5 l6 -9"/>',
-    # dia digital completo: a tangerina da Capybara
-    "projeto": '<circle cx="32" cy="36" r="17"/><path d="M32 19 Q30 12 26 10"/><path d="M33 18 Q42 10 50 15 Q44 22 33 19Z" class="cheio"/>'
-               '<path d="M25 33 Q27 29 31 29"/>',
+    # o atendimento do porto, antes e depois: a âncora
+    "projeto": '<circle cx="32" cy="12" r="5"/><path d="M32 17 V54 M20 26 H44 M12 40 Q14 54 32 54 Q50 54 52 40"/>',
 }
 TINTA = {"primeira": AZUL, "ato-1": TIJOLO, "ato-2": AZUL, "ato-3": TIJOLO, "ato-4": AZUL,
          "transferir": TIJOLO, "calibrado": AZUL, "revisao": TIJOLO, "sequencia": AZUL, "projeto": TIJOLO}

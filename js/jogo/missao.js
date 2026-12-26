@@ -69,7 +69,7 @@ export function telaMissao(C, raiz, id) {
     queueMicrotask(() => { if (!F.corpo.isConnected) return; let ap = F.corpo.querySelector('.lab-metas') || F.corpo.querySelector('h1'); if (ap && ap.parentElement.classList.contains('enunciado-com')) ap = ap.parentElement; if (ap) ap.after(caixa); else F.corpo.append(caixa); });
   };
   // no celular a Capybara aparece só de cabeça e ombros, sentada na barra de botões; tocar nela abre o recado
-  const cabeca = h('button', { type: 'button', class: 'capy-cabeca', 'aria-label': L('Ouvir a Capybara', 'Hear Capybara') }, h('img', { src: 'img/retrato-otter.webp', alt: '', width: '256', height: '256' }));
+  const cabeca = h('button', { type: 'button', class: 'capy-cabeca', 'aria-label': L('Ouvir a Otter', 'Hear Otter') }, h('img', { src: 'img/retrato-otter.webp', alt: '', width: '256', height: '256' }));
   const base = h('div', { class: 'lado-base' }, balao, vivo.el, cabeca);
   // no computador, a lista "O que fazer" do laboratório sobe para a coluna do lado: o aparelho cabe inteiro na primeira tela
   const ladoMetas = h('div', { class: 'lado-metas' });
@@ -172,7 +172,7 @@ export function telaMissao(C, raiz, id) {
       // uma faixa do lugar pintado no alto da folha (no computador) e, quando a pergunta fala do Seu Tonho ou da Jaci, o retrato de quem é
       h('img', { class: 'faixa-lugar', src: `img/lugar-${String(mundo.numero).padStart(2, '0')}.webp`, alt: '', width: 1200, height: 480 }),
       transf ? h('p', { class: 'kicker' }, t('casoNovo')) : kicker(),
-      (() => { const txe = tx(ex.enunciado); const q = /Tonho/.test(txe) ? 'davi' : /Jaci/.test(txe) ? 'iara' : null;
+      (() => { const txe = tx(ex.enunciado); const q = /Davi|Tonho/.test(txe) ? 'davi' : /Iara|Jaci/.test(txe) ? 'iara' : null;
         return q ? h('div', { class: 'enunciado-com' }, h('img', { class: 'enunciado-retrato', src: `img/retrato-${q}.webp`, alt: '', width: 256, height: 256 }), rico(ex.enunciado, 'h1', { tabindex: '-1' })) : rico(ex.enunciado, 'h1', { tabindex: '-1' }); })(),
       transf ? h('p', { class: 'sub' }, t('casoNovoTx')) : null,
       ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null,
@@ -288,8 +288,8 @@ export function telaMissao(C, raiz, id) {
       h('div', { class: 'lugar-ganho' }, h('img', { class: 'fg-icone', src: `img/mundo-${nn}.webp`, alt: '', width: 96, height: 96 }),
         h('span', { class: 'fg-n' }, nn), h('span', { class: 'fg-nome' }, nomeMundo(mundo.numero)),
         h('span', { class: 'fg-cont', 'aria-hidden': 'true' }, mundo.missoes.map((m, k) => h('i', { class: k < feitasMundo ? 'cheia' : '' })))),
-      mundoFeito ? h('figure', { class: 'vitoria-fig' }, h('img', { src: 'img/davi-feliz.webp', alt: '', width: 255, height: 364 }), h('figcaption', {}, h('b', {}, 'Seu Tonho: '), L('“Olha só, eu que fiz! Vou contar para a Luana.”', '“Look at that, I did it! I\'m telling Luana.”'))) : null,
-      h('p', { class: 'vitoria-tx' }, mundoFeito ? L(`${nomeMundo(mundo.numero)} aceso no mapa de Igará.`, `${nomeMundo(mundo.numero)} lit up on the Igará map.`) : L(`${nomeMundo(mundo.numero)}: ${feitasMundo} de ${mundo.missoes.length} missões. ${faltamMundo === 1 ? 'Falta uma' : `Faltam ${faltamMundo}`} para acender o lugar no mapa.`, `${nomeMundo(mundo.numero)}: ${feitasMundo} of ${mundo.missoes.length} missions. ${faltamMundo} more to light the place up on the map.`)));
+      mundoFeito ? h('figure', { class: 'vitoria-fig' }, h('img', { src: 'img/davi-feliz.webp', alt: '', width: 300, height: 281 }), h('figcaption', {}, h('b', {}, 'Davi: '), L('“Mais um lugar aceso no porto! Vou pregar no quadro.”', '“Another place lit up in the port! I\'ll pin it on the board.”'))) : null,
+      h('p', { class: 'vitoria-tx' }, mundoFeito ? L(`${nomeMundo(mundo.numero)} aceso na carta do porto.`, `${nomeMundo(mundo.numero)} lit up on the port chart.`) : L(`${nomeMundo(mundo.numero)}: ${feitasMundo} de ${mundo.missoes.length} missões. ${faltamMundo === 1 ? 'Falta uma' : `Faltam ${faltamMundo}`} para acender o lugar no mapa.`, `${nomeMundo(mundo.numero)}: ${feitasMundo} of ${mundo.missoes.length} missions. ${faltamMundo} more to light the place up on the map.`)));
     limpar(etiquetas); limpar(ladoMetas); // no fim da missão as palavras do caso já não servem: sobra a Capybara comemorando
     limpar(F.corpo).append(h('div', { class: 'fim' },
       h('p', { class: 'kicker' }, tx(mi.titulo)),
@@ -303,7 +303,7 @@ export function telaMissao(C, raiz, id) {
     dizer(falaFim);
     // no celular a fala do fim vira uma linha da própria folha e o balão some (uma fala só, não duas iguais)
     base.classList.add('fala-na-folha');
-    F.corpo.querySelector('.fim').append(h('p', { class: 'fim-prox' }, h('b', {}, 'Capybara: '), falaFim));
+    F.corpo.querySelector('.fim').append(h('p', { class: 'fim-prox' }, h('b', {}, 'Otter: '), falaFim));
     reagir('feliz');
     limpar(F.botoes).append(
       botao(t('paraEstante'), 'couro', () => { location.hash = '#/'; }),

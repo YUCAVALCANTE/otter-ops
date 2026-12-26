@@ -89,9 +89,9 @@ function telaInicio() {
       h('img', { src: 'img/cena-fundo.webp', width: 1600, height: 1000, alt: '', fetchpriority: 'high' })),
     vivo.el,
     h('div', { class: 'entrada-bilhete' },
-      h('p', { class: 'kicker' }, L('Informática básica e vida digital segura', 'Basic computer skills and safe digital life')),
+      h('p', { class: 'kicker' }, L('Gestão de projetos e processos, no porto', 'Project and process management, at the port')),
       h('h1', { id: 'titulo', tabindex: '-1' }, 'Otter', h('span', {}, '.ops')),
-      h('p', { class: 'slogan' }, L('Todo mundo cabe no mundo digital.', 'Everyone fits in the digital world.')),
+      h('p', { class: 'slogan' }, L('Planejar o cais, destravar a fila.', 'Plan the pier, unblock the queue.')),
       h('p', { class: 'lead' }, t('lead')),
       h('p', { class: 'lead-curto' }, t('leadCurto')),
       proxDef && !novo ? h('p', { class: 'proxima-missao' }, h('span', {}, t('proximaMissao')), ' ', tx(proxDef.titulo)) : null,
@@ -130,7 +130,7 @@ function telaInicio() {
   const conq = calcularConquistas(C, st);
   // a estante do telecentro: lombadas de caderno, cada uma um atalho
   const pasta = (href, ic, rot, sub) => h('li', {}, h('a', { class: 'pasta', href }, h('span', { class: 'pasta-obj' }, h('img', { src: `img/obj-${ic}.webp`, alt: '', width: '320', height: '320', loading: 'lazy', decoding: 'async' })), h('span', { class: 'pasta-tx' }, h('b', {}, rot), h('small', {}, sub))));
-  const arquivo = h('nav', { class: 'arquivo', 'aria-label': t('gavetas') }, h('img', { class: 'arquivo-jaci', src: 'img/iara-corpo.webp', alt: '', width: 1035, height: 372, loading: 'lazy' }), h('ul', {},
+  const arquivo = h('nav', { class: 'arquivo', 'aria-label': t('gavetas') }, h('img', { class: 'arquivo-jaci', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 405, loading: 'lazy' }), h('ul', {},
     pasta('#/revisao', 'revisao', t('revisao'), dev ? t('revisaoTx', { n: dev }) : t('revisaoNada')),
     pasta('#/diario', 'caderno', t('diario'), t('diarioTx', { n: totalFeitas(C) })),
     pasta('#/conquistas', 'selos', t('conquistas'), t('conquistasTx', { a: conq.filter(c => c.ganha).length, b: conq.length })),
@@ -173,10 +173,10 @@ function mapaVila() {
   // o projeto final é a feira na praça: aparece embaixo do mapa, com a trilha que sai do lugar 12
   const faltam = C.ordem.length - totalFeitas(C);
   const projeto = C.projeto ? h('div', { class: `feira${tudo ? '' : ' travado'}${projetoFeito ? ' completo' : ''}` },
-    h('img', { class: 'feira-fig', src: 'img/davi-feliz.webp', alt: '', width: 255, height: 364 }),
+    h('img', { class: 'feira-fig', src: 'img/davi-feliz.webp', alt: '', width: 300, height: 281 }),
     h('div', { class: 'feira-tx' },
       h('p', { class: 'kicker' }, t('projeto')), h('p', { class: 'feira-tit' }, tx(C.projeto.titulo)),
-      h('p', { class: 'small' }, tudo ? L('Os 12 lugares estão acesos: o Seu Tonho já pode ajudar a Dona Cida na feira.', 'All 12 places are lit: Seu Tonho can now help Dona Cida at the fair.')
+      h('p', { class: 'small' }, tudo ? L('Os 12 lugares estão acesos: o cais novo já pode ser inaugurado.', 'All 12 places are lit: the new pier can now open.')
         : L(`Abre quando as ${C.ordem.length} missões estiverem concluídas. Faltam ${faltam}.`, `Opens when all ${C.ordem.length} missions are complete. ${faltam} to go.`))),
     tudo ? h('a', { class: 'btn ouro', href: '#/projeto' }, projetoFeito ? t('jogarDeNovo') : t('comecarMissao'))
       : h('a', { class: 'link-seta', href: '#/projeto' }, L('Ver o que vem', 'See what\'s coming'), h('span', { 'aria-hidden': 'true' }, ' →'))) : null;
@@ -184,8 +184,8 @@ function mapaVila() {
     h('h2', { id: 'mapa-t' }, t('estante')), h('p', { class: 'sub' }, t('estanteTx')), h('p', { class: 'sub-curto' }, t('estanteCurto')),
     h('div', { class: 'mapa' },
       h('ol', { class: 'partes', 'aria-hidden': 'true' }, partes),
-      h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/mapa-vila-cel.webp', width: 800, height: 1871 }),
-        h('img', { class: 'mapa-fundo', src: 'img/mapa-vila.webp', width: 1600, height: 1294, alt: L('Mapa pintado da vila de Igará: doze lugares ligados por uma trilha de terra, com o rio no meio e uma ponte de madeira.', 'Painted map of Igará village: twelve places linked by a dirt path, with the river in the middle and a wooden bridge.') })),
+      h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/mapa-porto-cel.webp', width: 800, height: 1871 }),
+        h('img', { class: 'mapa-fundo', src: 'img/mapa-porto.webp', width: 1600, height: 1294, alt: L('Carta náutica da baía de Luma montada em papel: doze lugares do porto ligados por uma rota de barbante, com a baía no meio e a travessia de balsa.', 'Nautical chart of Luma bay built in paper: twelve places of the port linked by a string route, with the bay in the middle and the ferry crossing.') })),
       h('ol', { class: 'mapa-lugares' }, lugares)),
     projeto);
 }
@@ -201,7 +201,7 @@ function telaMundo(n) {
       // o lugar pintado por dentro, com quem conduz o mundo; o bilhete com o nome fica preso por cima, como na entrada
       h('section', { class: 'mundo-cena' },
         h('img', { class: 'mundo-lugar', src: `img/lugar-${String(m.numero).padStart(2, '0')}.webp`, alt: '', width: 1200, height: 480 }),
-        (() => { const q = C.missoes[m.missoes[0]].quem || 'otter'; const [w, ht] = { otter: [615, 450], davi: [510, 729], iara: [1035, 372] }[q] || [615, 450];
+        (() => { const q = C.missoes[m.missoes[0]].quem || 'otter'; const [w, ht] = { otter: [560, 470], davi: [300, 281], iara: [420, 405] }[q] || [560, 470];
           return h('img', { class: `mundo-fig ${q}`, src: `img/${q}-corpo.webp`, alt: '', width: w, height: ht }); })(),
         h('div', { class: 'mundo-bilhete' },
           h('p', { class: 'kicker' }, `${t('ato', { n: m.ato })} · ${tx(ato.nome)} · ${t('mundo', { n: String(m.numero).padStart(2, '0') })}`),

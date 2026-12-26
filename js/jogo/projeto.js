@@ -129,7 +129,7 @@ function feiraFechada(C, raiz) {
         h('h1', { id: 'feira-t', tabindex: '-1' }, tx(P.titulo)),
         h('p', { class: 'feira-falta' }, L(`Faltam ${faltam} de ${total} missões para abrir.`, `${faltam} of ${total} missions to go before it opens.`)),
         h('div', { class: 'regua-nivel', role: 'img', 'aria-label': L(`${feitas} de ${total} missões feitas`, `${feitas} of ${total} missions done`) }, regua)),
-      h('img', { class: 'feira-fig', src: 'img/iara-corpo.webp', alt: '', width: 1035, height: 372 })),
+      h('img', { class: 'feira-fig', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 405 })),
     h('div', { class: 'feira-previa' },
       h('section', { class: 'folha feira-entrega' },
         h('h2', {}, L('O que você vai fazer', 'What you will do')),

@@ -11,7 +11,7 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
   const trilho = h('span', { class: 'fb-trilho' }, barra);
   const caixa = h('div', { class: 'foco-barra', role: 'progressbar', 'aria-label': L('Progresso da missão', 'Mission progress'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, rotulo, trilho);
   const corpo = h('div', { class: 'foco-corpo' });
-  const lado = h('aside', { class: 'foco-lado', 'aria-label': L('Capybara e as palavras novas', 'Capybara and the new words') });
+  const lado = h('aside', { class: 'foco-lado', 'aria-label': L('Otter e as palavras novas', 'Otter and the new words') });
   const botoes = h('div', { class: 'piso-botoes' });
   const piso = h('div', { class: 'piso-dentro' }, botoes);
   // sair no meio da missão pede confirmação num diálogo próprio (nada de window.confirm); o progresso fica salvo
