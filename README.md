@@ -1,21 +1,143 @@
 # Otter.ops
 
-**Plan. Improve. Deliver.**
+**Plan. Improve. Deliver. · Planeje. Melhore. Entregue.**
 
-O porto de Luma precisa entregar obras e atender melhor, mas fornecedor atrasa, a fila cresce e ninguém sabe onde está o gargalo. Com a lontra Otter, você planeja recursos, enfrenta atrasos sem esconder nada e melhora o fluxo de verdade.
+[English](#english) · [Português](#português)
 
-Site da ementa: https://yucavalcante.com/otter-ops/
+Play: https://yucavalcante.com/otter-ops/ · Syllabus: https://yucavalcante.com/otter-ops/ementa/ · Lessons (no JavaScript): https://yucavalcante.com/otter-ops/aulas/
 
-O jogo ainda está em desenho. Este repositório guarda, por enquanto, o site com a ementa do curso (12 mundos, em português e inglês), montado a partir do [GDD do Otter.ops](https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/otter-ops.md) no repositório da [Code Fauna](https://yucavalcante.com/code-fauna/).
+---
 
-## Como mexer no site
+## English
 
-- Textos (PT e EN), mundos, atos e personagens: `conteudo/site.json`.
-- Arte (mascote, fundo, personagens): `conteudo/arte/*.svg`; ícones dos mundos: `conteudo/icones.json`.
-- Cores, fontes e animações do jogo: `css/tema.css`. Estrutura comum: `css/estilo.css`.
-- Depois de mudar o conteúdo: `python3 scripts/gerar.py` (escreve o `index.html`; não edite o HTML à mão).
-- Acessibilidade: `python3 -m http.server 8000` e `node testes/acessibilidade.mjs` (precisa de `playwright` e `axe-core`). O CI roda as duas conferências em todo PR.
+Otter.ops is a free, bilingual (Portuguese and English) browser game that teaches project and process management. In the fictional river port of Luma, Otter (a neotropical otter who coordinates the port) asks "what happens if this slips?", but the plan is yours. Davi, a Brazilian teal duckling, writes the optimistic plans that each mission starts from, and Captain Iara, a brown pelican who runs the harbour office, questions every result and assesses the final project. Parts 1 and 2 follow a project (the Pier 3 renovation); parts 3 and 4 follow an operation (the cargo and passenger counter). It is part of [Code Fauna](https://yucavalcante.com/code-fauna/), a collection of open-source games for learning technology.
 
-## Licenças
+### What is in the game
 
-Código sob AGPL-3.0 (`LICENSE`); conteúdo educacional e arte sob CC BY-NC-SA 4.0 (`LICENSE-CONTEUDO`). Nome e logo seguem a política de marca da Code Fauna.
+- **12 worlds in 4 parts, 36 missions** (the last mission of each part is a challenge with lighter hints):
+  - **Discover**: 01 Scope (scope and deliverables), 02 Plan (WBS and estimates), 03 Schedule (dependencies and critical path).
+  - **Lay foundations**: 04 Resources (capacity and allocation), 05 Risk (risks and responses), 06 Agile (Scrum, Kanban and adaptation).
+  - **Investigate**: 07 Process (BPMN and value stream), 08 Lean (waste and flow), 09 Quality (variation and improvement).
+  - **Deliver**: 10 Constraints (bottlenecks and theory of constraints), 11 Change (stakeholders and change), 12 Deliver (indicators and retrospective).
+- **A lab with ten simulated management tools**, used in 38 mission steps and in the final project: card **board** (scope, Kanban with WIP and a day-by-day simulation, power/interest grid, change requests), **work breakdown structure** with PERT estimates and reserves, **network schedule** with critical path, float, crashing and fast-tracking, **teams** (Gantt per person, focus factor, overload and levelling), **risk** register and matrix with expected monetary value and responses, **process** map (simple BPMN and value stream: lead time, cycle efficiency, %C&A, batches), **control** chart (XmR, p and u) and Pareto, **line** with a bottleneck (theory of constraints, drum-buffer-rope), **queue** (M/M/c with Erlang C, service level and Little's law) and **dashboard** (earned value and before/after indicators). Every lab lists its goals and ticks them live; "careful" goals warn when something should not have happened, and *Start over* resets the tool. Numbers are didactic and round, and each lab's written solution is checked by CI.
+- Other exercise types: single and multiple choice, sorting into groups, ordering steps and numeric answers, with a "how sure are you?" question before checking. Each one has hints in steps, an explanation for every option and a rule that goes into the notebook.
+- **Final project** "Port service, before and after" (*O atendimento do porto, antes e depois*): four labs (process map, schedule, risks and before/after dashboard) and six decisions, assessed by Captain Iara (pass mark 80/100, and the four labs are essential).
+- Spaced review, an "I already know some" diagnostic per part, ten badges, the notebook, larger text, high contrast, reduced motion and full keyboard use.
+- **Optional account** (the shared Code Fauna account, with Google, GitHub or Microsoft): saves progress in the cloud and issues a certificate with a verification code (`CF-OTR-…`), checked on the server. Without an account the certificate can still be printed, just without the code.
+
+### Running it locally
+
+No build step and no dependencies to play: serve the repository root and open the page.
+
+```sh
+python3 -m http.server 8765
+# http://localhost:8765/
+```
+
+### Project layout
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The game page (generated by `ferramentas/gerar_pagina.py`). |
+| `js/jogo/` | The game engine (vanilla ES modules). `lab-modelos.js` holds the simulated tools' state and rules; `laboratorio.js` draws them. |
+| `ferramentas/ato1.py` … `ato4.py`, `projeto_final.py` | The missions and the final project, in Portuguese and English. |
+| `ferramentas/LAB-API.md` | Contract between the content and the lab engine: scenarios, actions and checks of the ten tools. |
+| `conteudo/jogo.json` | Content built from the files above by `ferramentas/gerar_conteudo.py`. Never edit by hand. |
+| `aulas/` | One static lesson page per world, readable without JavaScript (generated by `ferramentas/gerar_aulas.py`). |
+| `ementa/` | Course syllabus site (generated by `scripts/gerar.py` from `conteudo/site.json`). |
+| `img/`, `ferramentas/arte/` | The cut-paper diorama art and the scripts that render it; `img/selos/` are the badges (`ferramentas/gerar_selos.py`). |
+| `supabase/esquema.sql` | Progress table `progresso_ops`, certificate rule (`OTR`, minimum 37 = 36 missions + final project) and anonymous metrics. |
+| `testes/` | Automated tests (see below). |
+
+### After changing content
+
+```sh
+python3 ferramentas/gerar_conteudo.py      # conteudo/jogo.json
+python3 ferramentas/conferir_respostas.py  # every exercise has one right answer, hints and explanations; no position or length pattern
+node testes/laboratorio.mjs                # each lab: initial scene does not pass, the solution does
+python3 ferramentas/gerar_pagina.py        # index.html
+python3 ferramentas/gerar_aulas.py         # aulas/
+python3 scripts/gerar.py                   # ementa/
+python3 ferramentas/gerar_selos.py         # img/selos/
+```
+
+Each generator accepts `--conferir` to check that the generated files are up to date (that is what CI runs).
+
+### Tests
+
+With the site served at the repository root (`python3 -m http.server 8765`) and `playwright` and `axe-core` installed. The pages load the shared Code Fauna counter from `/code-fauna/js/medicao.js`; locally, create an empty copy first (`mkdir -p code-fauna/js && printf '//\n' > code-fauna/js/medicao.js`, ignored by git).
+
+```sh
+node testes/jogo.mjs http://localhost:8765/           # plays all 36 missions and the final project, checks XP, badges and certificate
+node testes/conta.mjs http://localhost:8765/          # optional account with a mocked Supabase
+node testes/acessibilidade.mjs http://localhost:8765/ # axe on every screen and the ten tools, desktop, iPhone and 320 px
+node testes/ementa.mjs http://localhost:8765/ementa/  # syllabus: axe, PT/EN, no missing files
+```
+
+CI (`.github/workflows/testes.yml`) runs all of the above on every push and pull request, plus the shared Code Fauna security check (`seguranca.yml`).
+
+### Licences
+
+Code under AGPL-3.0 (`LICENSE`); educational content and art under CC BY-NC-SA 4.0 (`LICENSE-CONTEUDO`). The Otter.ops and Code Fauna names and logos are not covered by these licences: see the [Code Fauna brand policy](https://github.com/YUCAVALCANTE/code-fauna/blob/main/MARCA.md). Luma, its port, its people and every organisation in the game are fictional.
+
+---
+
+## Português
+
+O Otter.ops é um jogo grátis, no navegador e bilíngue (português e inglês), que ensina gestão de projetos e de processos. No porto fictício de Luma, numa baía de rio, a Otter (uma lontra-neotropical, coordenadora do porto) pergunta "o que acontece se isso atrasar?", mas o plano é seu. O Davi, um filhote de marreca-ananaí, escreve os planos otimistas de onde cada missão parte, e a Mestra Iara, pelicano-pardo e capitã do porto, questiona cada resultado e avalia o projeto final. As partes 1 e 2 acompanham um projeto (a reforma do Cais 3); as partes 3 e 4, uma operação (o balcão de cargas e passageiros). Faz parte da [Code Fauna](https://yucavalcante.com/code-fauna/), uma coleção de jogos de código aberto para aprender tecnologia.
+
+### O que tem no jogo
+
+- **12 mundos em 4 partes e 36 missões** (a última missão de cada parte é um desafio, com dicas mais leves):
+  - **Descobrir**: 01 Escopo (escopo e entregáveis), 02 Planejar (EAP e estimativas), 03 Cronograma (dependências e caminho crítico).
+  - **Fundamentar**: 04 Recursos (capacidade e alocação), 05 Riscos (riscos e respostas), 06 Ágil (Scrum, Kanban e adaptação).
+  - **Investigar**: 07 Processos (BPMN e fluxo de valor), 08 Lean (desperdícios e fluxo), 09 Qualidade (variação e melhoria).
+  - **Entregar**: 10 Restrições (gargalos e teoria das restrições), 11 Mudança (partes interessadas e mudanças), 12 Entrega (indicadores e retrospectiva).
+- **Um laboratório com dez aparelhos de gestão simulados**, usados em 38 etapas das missões e no projeto final: **quadro** de cartões (escopo, Kanban com limite de WIP e simulação dia a dia, matriz poder × interesse, pedidos de mudança), **estrutura analítica do projeto** (EAP) com estimativas PERT e reservas, **rede** do cronograma com caminho crítico, folgas, compressão e paralelismo, **equipes** (Gantt por pessoa, fator de foco, sobrecarga e nivelamento), registro e matriz de **riscos** com valor monetário esperado e respostas, mapa do **processo** (BPMN simples e fluxo de valor: lead time, eficiência do ciclo, %C&A, lotes), gráfico de **controle** (XmR, p e u) e Pareto, **linha** com gargalo (teoria das restrições, tambor-pulmão-corda), **fila** de atendimento (M/M/c com Erlang C, nível de serviço e Lei de Little) e **painel** (valor agregado e indicadores antes/depois). Cada laboratório mostra a lista "O que fazer" e vai marcando ao vivo; as metas de cuidado avisam quando algo não devia ter acontecido, e o *Começar de novo* zera o aparelho. Os números são didáticos e redondos, e a solução escrita de cada laboratório é conferida no CI.
+- Outros tipos de exercício: escolha única e múltipla, classificar em grupos, ordenar passos e resposta numérica, com a pergunta "quanta certeza você tem?" antes de verificar. Todos com dicas em degraus, explicação de cada alternativa e uma regra que vai para o caderno.
+- **Projeto final** "O atendimento do porto, antes e depois": quatro laboratórios (mapa do processo, cronograma, riscos e painel antes/depois) e seis decisões, com avaliação da Mestra Iara (mínimo 80 de 100, e os quatro laboratórios são essenciais).
+- Revisão espaçada, diagnóstico "Já sei um pouco" por parte, dez selos, caderno, texto maior, contraste alto, menos movimento e uso completo pelo teclado.
+- **Conta opcional** (a mesma conta da Code Fauna, com Google, GitHub ou Microsoft): guarda o progresso na nuvem e emite o certificado com código de validação (`CF-OTR-…`), conferido no servidor. Sem conta, o certificado também pode ser impresso, só que sem o código.
+
+### Rodar no computador
+
+Não tem build nem dependência para jogar: sirva a raiz do repositório e abra a página.
+
+```sh
+python3 -m http.server 8765
+# http://localhost:8765/
+```
+
+### Onde fica cada coisa
+
+| Caminho | O que é |
+| --- | --- |
+| `index.html` | A página do jogo (gerada por `ferramentas/gerar_pagina.py`). |
+| `js/jogo/` | O motor do jogo (módulos ES, sem framework). `lab-modelos.js` guarda o estado e as regras dos aparelhos simulados; `laboratorio.js` desenha cada um. |
+| `ferramentas/ato1.py` … `ato4.py`, `projeto_final.py` | As missões e o projeto final, em português e inglês. |
+| `ferramentas/LAB-API.md` | Contrato entre o conteúdo e o motor do laboratório: cenários, ações e verificações dos dez aparelhos. |
+| `conteudo/jogo.json` | Conteúdo montado a partir dos arquivos acima por `ferramentas/gerar_conteudo.py`. Não edite à mão. |
+| `aulas/` | Uma aula estática por mundo, que se lê sem JavaScript (gerada por `ferramentas/gerar_aulas.py`). |
+| `ementa/` | Site da ementa do curso (gerado por `scripts/gerar.py` a partir de `conteudo/site.json`). |
+| `img/`, `ferramentas/arte/` | A arte de diorama em papel recortado e os scripts que a desenham; `img/selos/` são os selos (`ferramentas/gerar_selos.py`). |
+| `supabase/esquema.sql` | Tabela `progresso_ops`, regra do certificado (`OTR`, mínimo 37 = 36 missões + projeto final) e métricas anônimas. |
+| `testes/` | Testes automáticos (abaixo). |
+
+### Depois de mudar o conteúdo
+
+Rode a mesma sequência da seção em inglês (`gerar_conteudo.py`, `conferir_respostas.py`, `testes/laboratorio.mjs`, `gerar_pagina.py`, `gerar_aulas.py`, `scripts/gerar.py`, `gerar_selos.py`). Cada gerador aceita `--conferir`, que só confere se os arquivos gerados estão em dia (é o que o CI faz).
+
+### Testes
+
+Com o site servido na raiz (`python3 -m http.server 8765`) e `playwright` e `axe-core` instalados. As páginas carregam o contador comum da Code Fauna em `/code-fauna/js/medicao.js`; no computador, crie antes uma cópia vazia (`mkdir -p code-fauna/js && printf '//\n' > code-fauna/js/medicao.js`, que o git ignora).
+
+- `node testes/jogo.mjs http://localhost:8765/`: joga as 36 missões e o projeto final pela interface (os laboratórios recebem a solução escrita no conteúdo) e confere XP, selos, caderno, revisão, diagnóstico e certificado.
+- `node testes/conta.mjs http://localhost:8765/`: conta opcional com o Supabase simulado.
+- `node testes/acessibilidade.mjs http://localhost:8765/`: axe em todas as telas e nos dez aparelhos, no computador, no iPhone e em 320 px. O jogo só entra com zero problemas.
+- `node testes/ementa.mjs http://localhost:8765/ementa/`: ementa com axe, PT/EN e nenhum arquivo faltando.
+
+O CI (`.github/workflows/testes.yml`) roda tudo isso em cada envio e pull request, além do teste de segurança comum da Code Fauna (`seguranca.yml`).
+
+### Licenças
+
+Código sob AGPL-3.0 (`LICENSE`); conteúdo educacional e arte sob CC BY-NC-SA 4.0 (`LICENSE-CONTEUDO`). Os nomes e logos do Otter.ops e da Code Fauna não entram nessas licenças: veja a [política de marca da Code Fauna](https://github.com/YUCAVALCANTE/code-fauna/blob/main/MARCA.md). Luma, o porto, os moradores e todas as instituições do jogo são fictícios.
