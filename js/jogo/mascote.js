@@ -11,7 +11,8 @@ export function capyVivo({ classe = '' } = {}) {
   const pose = n => h('img', { class: `cp-${n}`, src: `img/otter-${n}.webp`, alt: '', width: 560, height: 285, decoding: 'async' });
   // a pose "pisca" é o corpo com o olho fechado: o CSS mostra por um instante, de tempos em tempos.
   // aponta: mostra a pergunta; feliz: de pé, braços para cima; pensa: sentada, pata no queixo; murcha (erro): preocupada, encolhida
-  const el = h('div', { class: `capy-vivo ${classe}`, 'aria-hidden': 'true' }, h('div', { class: 'cp-respira' }, ['corpo', 'pisca', 'feliz', 'pensa', 'aponta', 'preocupa'].map(pose)));
+  // cp-chao: o pedaço de cais de papelão onde ela pisa (nenhuma pose flutua no vazio)
+  const el = h('div', { class: `capy-vivo ${classe}`, 'aria-hidden': 'true' }, h('span', { class: 'cp-chao' }), h('div', { class: 'cp-respira' }, ['corpo', 'pisca', 'feliz', 'pensa', 'aponta', 'preocupa'].map(pose)));
   let tempo = null, vez = 0;
   // só aparece quando as três poses carregaram: nunca um quadro vazio no meio da troca
   el.classList.add('cp-esperando');
@@ -35,7 +36,7 @@ export function capyVivo({ classe = '' } = {}) {
 // os botões. O balão é role="status", então o leitor de tela ouve a fala mesmo recolhida.
 // a Mestra Iara conduz o projeto final: pelicano recortado, de pé no palco; feliz quando aprova
 export function iaraViva() {
-  const el = h('div', { class: 'iara-viva', 'aria-hidden': 'true' },
+  const el = h('div', { class: 'iara-viva', 'aria-hidden': 'true' }, h('span', { class: 'cp-chao' }),
     h('img', { class: 'jv-corpo', src: 'img/iara-corpo.webp', alt: '', width: 420, height: 307 }),
     h('img', { class: 'jv-feliz', src: 'img/iara-feliz.webp', alt: '', width: 420, height: 307 }));
   return { el, reagir(tipo) { el.classList.toggle('feliz', tipo === 'feliz'); } };
@@ -43,7 +44,9 @@ export function iaraViva() {
 
 export function baseGuia(balao, vivo, quem = 'otter') {
   const iara = quem === 'iara';
-  const cabeca = h('button', { type: 'button', class: 'otter-cabeca', 'aria-label': iara ? L('Ouvir a Mestra Iara', 'Hear Captain Iara') : L('Ouvir a Otter', 'Hear Otter') }, h('img', { src: iara ? 'img/retrato-iara.webp' : 'img/retrato-otter.webp', alt: '', width: '256', height: '256' }));
+  // no celular só o medalhão aparece: a reação da Otter (feliz no acerto, preocupada no erro) troca o retrato dentro dele
+  const reacoes = iara ? [] : ['feliz', 'preocupa'].map(r => h('img', { class: `oc-${r}`, src: `img/retrato-otter-${r}.webp`, alt: '', width: '256', height: '256' }));
+  const cabeca = h('button', { type: 'button', class: 'otter-cabeca', 'aria-label': iara ? L('Ouvir a Mestra Iara', 'Hear Captain Iara') : L('Ouvir a Otter', 'Hear Otter') }, h('img', { class: 'oc-base', src: iara ? 'img/retrato-iara.webp' : 'img/retrato-otter.webp', alt: '', width: '256', height: '256' }), ...reacoes);
   const base = h('div', { class: 'lado-base' }, balao, vivo.el, cabeca);
   const empilhado = matchMedia('(max-width: 1020px)');
   const recolher = () => { if (empilhado.matches && balao.textContent.trim()) base.classList.add('recolhido', 'tem-recado'); };

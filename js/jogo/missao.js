@@ -62,7 +62,7 @@ export function telaMissao(C, raiz, id) {
     const vistas = lista.slice(0, 2), resto = lista.slice(2);
     const corpo = h('div', { class: 'nota-corpo' }, h('dl', { class: 'nota-termos' }, vistas.map(ficha)),
       resto.length ? h('details', { class: 'nota-mais' }, h('summary', {}, `+${resto.length} ${L(resto.length > 1 ? 'palavras' : 'palavra', resto.length > 1 ? 'words' : 'word')}`), h('dl', { class: 'nota-termos' }, resto.map(ficha))) : null);
-    const caixa = h('details', { class: 'nota-pal' }, h('summary', { class: 'nota-tit aba-papel' }, h('img', { class: 'nota-iara', src: 'img/retrato-iara.webp', alt: '', width: 256, height: 256 }), L('Palavras do caso', 'Words in this case'), h('span', { class: 'nota-n' }, ` · ${lista.length}`)), corpo);
+    const caixa = h('details', { class: 'nota-pal' }, h('summary', { class: 'nota-tit aba-papel' }, h('img', { class: 'nota-iara', src: 'img/ic-etiqueta.webp', alt: '', width: 96, height: 96 }), L('Palavras do caso', 'Words in this case'), h('span', { class: 'nota-n' }, ` · ${lista.length}`)), corpo);
     if (!matchMedia('(max-width: 1020px)').matches) { caixa.open = true; etiquetas.append(caixa); return; }
     // no celular a barra recolhida fica no pé da folha, como na arte aprovada (a folha é montada logo depois desta chamada)
     caixa.classList.add('no-pe');
@@ -70,7 +70,9 @@ export function telaMissao(C, raiz, id) {
     queueMicrotask(() => { if (!F.corpo.isConnected) return; const antes = F.corpo.querySelector('.certeza'); if (antes) { antes.before(caixa); return; } let ap = F.corpo.querySelector('.lab-metas') || F.corpo.querySelector('h1'); if (ap && ap.parentElement.classList.contains('enunciado-com')) ap = ap.parentElement; if (ap) ap.after(caixa); else F.corpo.append(caixa); });
   };
   // no celular a Otter aparece só de cabeça e ombros, sentada na barra de botões; tocar nela abre o recado
-  const cabeca = h('button', { type: 'button', class: 'otter-cabeca', 'aria-label': L('Ouvir a Otter', 'Hear Otter') }, h('img', { src: 'img/retrato-otter.webp', alt: '', width: '256', height: '256' }));
+  // o medalhão mostra a reação dela (feliz no acerto, preocupada no erro): o CSS troca o retrato pela classe da Otter viva
+  const cabeca = h('button', { type: 'button', class: 'otter-cabeca', 'aria-label': L('Ouvir a Otter', 'Hear Otter') }, h('img', { class: 'oc-base', src: 'img/retrato-otter.webp', alt: '', width: '256', height: '256' }),
+    ['feliz', 'preocupa'].map(r => h('img', { class: `oc-${r}`, src: `img/retrato-otter-${r}.webp`, alt: '', width: '256', height: '256' })));
   const base = h('div', { class: 'lado-base' }, balao, vivo.el, cabeca);
   // no computador, a lista "O que fazer" do laboratório sobe para a coluna do lado: o aparelho cabe inteiro na primeira tela
   const ladoMetas = h('div', { class: 'lado-metas' });

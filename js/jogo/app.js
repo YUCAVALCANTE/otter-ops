@@ -89,7 +89,7 @@ function telaInicio() {
       h('img', { src: 'img/cena-fundo.webp', width: 1600, height: 1000, alt: '', fetchpriority: 'high' })),
     vivo.el,
     h('div', { class: 'entrada-bilhete' },
-      h('p', { class: 'kicker' }, L('Gestão de projetos e processos, no porto', 'Project and process management, at the port')),
+      h('p', { class: 'kicker' }, L('Gestão de projetos e processos, no\u00a0porto', 'Project and process management, at the port')),
       h('h1', { id: 'titulo', tabindex: '-1' }, 'Otter', h('span', {}, '.ops')),
       h('p', { class: 'slogan' }, L('Planejar o cais, destravar a fila.', 'Plan the pier, unblock the queue.')),
       h('p', { class: 'lead' }, t('lead')),
@@ -240,15 +240,22 @@ function telaDiario() {
       // escritas embaixo (nada de sanfona para abrir). No computador são duas páginas; no celular, uma página com a lombada.
       feitas.length ? (() => {
         const mundos = C.mundos.filter(m => m.missoes.some(id => feitas.includes(id)));
-        const trecho = m => { const nn = String(m.numero).padStart(2, '0'); const ds = m.missoes.filter(id => feitas.includes(id));
-          return h('section', { class: 'cad-trecho', 'aria-labelledby': `cad-${nn}` },
-            h('h2', { id: `cad-${nn}`, class: 'cad-trecho-tit' }, h('img', { class: 'dica-vinheta', src: `img/mundo-${nn}.webp`, alt: '', width: 64, height: 64 }),
+        const trecho = (m, ids, cont) => { const nn = String(m.numero).padStart(2, '0');
+          return h('section', { class: cont ? 'cad-cont' : 'cad-trecho', 'aria-labelledby': cont ? null : `cad-${nn}`, 'aria-label': cont ? `${nn} · ${nomeMundo(m.numero)}` : null },
+            h(cont ? 'p' : 'h2', { id: cont ? null : `cad-${nn}`, class: 'cad-trecho-tit', 'aria-hidden': cont ? 'true' : null }, h('img', { class: 'dica-vinheta', src: `img/mundo-${nn}.webp`, alt: '', width: 64, height: 64 }),
               h('span', {}, h('b', {}, `${nn} · ${nomeMundo(m.numero)}`), h('small', {}, tx(m.tema)))),
-            h('ul', { class: 'cad-dicas' }, ds.map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span'))))); };
-        const meio = Math.ceil(mundos.length / 2);
+            h('ul', { class: 'cad-dicas' }, ids.map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span'))))); };
+        // as duas páginas ficam equilibradas: a quebra cai entre duas dicas (um mundo pode continuar na página da direita,
+        // com o título repetido), contando o título de cada trecho e a nota da Otter no pé da página da direita
+        const itens = mundos.flatMap(m => m.missoes.filter(id => feitas.includes(id)).map(id => ({ m, id })));
+        const peso = (lista, comOtter) => lista.reduce((s, it, k) => s + 1 + (k === 0 || lista[k - 1].m !== it.m ? .7 : 0), 0) + (comOtter ? 1.4 : 0);
+        let corte = 0, melhor = Infinity;
+        for (let k = 0; k <= itens.length; k++) { const d = Math.abs(peso(itens.slice(0, k)) - peso(itens.slice(k), true)); if (d < melhor) { melhor = d; corte = k; } }
+        const pagina = (lista, continua) => { const out = []; lista.forEach((it, k) => { if (k === 0 || lista[k - 1].m !== it.m) out.push({ m: it.m, ids: [], cont: k === 0 && continua }); out[out.length - 1].ids.push(it.id); }); return out.map(g => trecho(g.m, g.ids, g.cont)); };
+        const esq = itens.slice(0, corte), dir = itens.slice(corte);
         return h('div', { class: 'caderneta caderno-dicas' },
-          h('div', { class: 'cad-folha' }, mundos.slice(0, meio).map(trecho)),
-          h('div', { class: 'cad-folha' }, mundos.slice(meio).map(trecho),
+          h('div', { class: 'cad-folha' }, pagina(esq, false)),
+          h('div', { class: 'cad-folha' }, pagina(dir, esq.length > 0 && dir.length > 0 && esq[esq.length - 1].m === dir[0].m),
             // a Otter tem um motivo para estar aqui: lembra de reler as dicas da parte antes do desafio
             h('figure', { class: 'cad-otter', 'aria-hidden': 'true' }, h('img', { src: 'img/otter-pensa.webp', alt: '', width: 560, height: 285 }),
               h('figcaption', {}, L('Antes do desafio de cada parte, eu releio as dicas dela. Funciona.', 'Before each part\'s challenge, I reread its tips. It works.')))));

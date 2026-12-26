@@ -1586,3 +1586,96 @@ html.sem-movimento .confete i { animation: none; top: var(--y); transform: rotat
   .entrada-bilhete { margin-top: 18px; padding: 18px 18px 18px; }
   .entrada-bilhete h1 { margin: 0; }
 }
+
+/* ============================================================================================
+   RODADA 4: acabamento depois da segunda crítica independente. Camada final, vence as anteriores.
+   ============================================================================================ */
+/* item 5: ninguém flutua. A Otter e a Mestra Iara da coluna do lado pisam num pedaço de cais de papelão */
+.cp-chao { display: none; }
+.lado-base .capy-vivo .cp-chao, .lado-base .iara-viva .cp-chao { display: block; position: absolute; z-index: 0; left: 3%; right: 3%; bottom: calc(2% - 12px); height: 15px;
+  background: var(--papelao), var(--kraft); border-radius: 2px 3px 2px 3px; box-shadow: 0 6px 8px -3px rgba(23, 32, 46, .4); }
+.lado-base .capy-vivo .cp-chao::after, .lado-base .iara-viva .cp-chao::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 7px; background: var(--ondulado); }
+.lado-base .capy-vivo .cp-respira, .lado-base .iara-viva img { z-index: 1; }
+.lado-base .capy-vivo { margin-bottom: 26px; }
+.lado-base .iara-viva { margin-bottom: 22px; }
+/* item 6: o rabicho do balão fica entre o balão e a Mestra Iara, nunca solto embaixo dela */
+@media (min-width: 1021px) { .lado-base > .iara-viva { order: 2; } }
+
+/* itens 7 e 8: o mesmo recorte do lugar na pergunta, no fim e no fim do mundo: faixa 3 por 1 que mostra o título do
+   quadro inteiro e o chão onde o Davi e a Mestra Iara pisam */
+.foco-corpo:not(:has(.lab)) .faixa-cena .faixa-lugar, .fc-lugar { height: auto; aspect-ratio: 3 / 1; object-fit: cover; object-position: 50% 12.5%; }
+.fim-cena { height: auto; }
+.foco-corpo:not(:has(.lab)) .faixa-bicho { bottom: 3px; height: 70%; }
+.foco-corpo:not(:has(.lab)) .faixa-cena.com-iara .faixa-bicho { bottom: calc(6px + 1%); height: 86%; }
+.fc-davi { bottom: 4px; height: 64%; }
+.fim-cena.acesa .fc-iara { right: 7%; bottom: calc(6px + 1.2%); height: 70%; }
+.fim-cena.acesa::after { height: 26px; background:
+  radial-gradient(circle at 50% 62%, #ffe08a 0 4.5px, var(--amarelo) 5px 6.5px, transparent 7px) 0 0 / 44px 26px repeat-x,
+  linear-gradient(transparent 14px, rgba(58, 42, 31, .7) 14px 16px, transparent 16px); }
+.fc-placa { top: auto; bottom: 9%; left: 50%; } /* a plaquinha fica embaixo, entre o Davi e a Mestra Iara: o título do quadro continua à vista */
+@media (max-width: 760px) {
+  .foco-corpo:not(:has(.lab)) .faixa-cena .faixa-lugar { height: auto; }
+  .fim-cena { height: auto; }
+  .fim-cena.acesa .fc-iara { right: 9%; height: 66%; }
+  .fim-cena.acesa .fc-davi { left: 5%; }
+  .fim-cena.acesa::after { height: 20px; background:
+    radial-gradient(circle at 50% 60%, #ffe08a 0 3.5px, var(--amarelo) 4px 5px, transparent 5.5px) 0 0 / 30px 20px repeat-x,
+    linear-gradient(transparent 11px, rgba(58, 42, 31, .7) 11px 12.5px, transparent 12.5px); }
+  .fc-placa { top: auto; bottom: 5%; font-size: .72rem; padding: 2px 8px; left: 47%; }
+}
+
+/* item 9: no computador o "você está aqui" fica à esquerda do desenho do lugar, longe da etiqueta */
+.lg-aqui { top: 2.4cqw; right: 100%; margin: 0 1.6cqw 0 0; }
+/* item 10: no celular também; as bolinhas de progresso sobem para o chão ao lado do alfinete, fora da etiqueta e do rio */
+@media (max-width: 760px) {
+  .lugar { transform: translate(-50%, -.8cqw); }
+  .lg-aqui { display: block; position: absolute; top: -6.6cqw; left: 50%; right: auto; margin: 0; transform: translateX(-50%) rotate(-2deg);
+    padding: 1px 7px; font-size: .7rem; line-height: 1.5; z-index: 2; }
+  .lg-bolinhas { position: absolute; top: calc(17cqw - 4.6cqw); left: calc(50% + 3.4cqw); margin: 0; gap: 2px; }
+  .lg-bolinhas i { width: 7px; height: 7px; }
+}
+
+/* item 11: a 404 mostra a placa no idioma da página */
+.fora-cena[hidden] { display: none !important; }
+
+/* item 12: no celular o medalhão da Otter mostra a reação: feliz no acerto, preocupada no erro */
+.otter-cabeca { position: relative; }
+.otter-cabeca .oc-feliz, .otter-cabeca .oc-preocupa { position: absolute; inset: 0; opacity: 0; transition: opacity .2s; }
+.capy-vivo.feliz ~ .otter-cabeca .oc-feliz, .capy-vivo.murcha ~ .otter-cabeca .oc-preocupa { opacity: 1; }
+@media (max-width: 1020px) {
+  .capy-vivo.feliz ~ .otter-cabeca { box-shadow: 0 0 0 4px var(--amarelo), 0 0 10px 3px rgba(255, 210, 110, .9), 0 3px 6px rgba(0, 0, 0, .4) !important; }
+  .capy-vivo.murcha ~ .otter-cabeca { box-shadow: 0 0 0 3px var(--marinho), 0 3px 6px rgba(0, 0, 0, .4) !important; }
+  .capy-vivo.feliz ~ .otter-cabeca .oc-feliz { animation: pula .6s ease-out 1; }
+}
+
+/* item 13: as palavras do caso têm a etiqueta do glossário, não um retrato fixo */
+.nota-iara { border-radius: 0; background: none; transform: rotate(-8deg); }
+
+/* item 14: caderno de dicas em duas páginas equilibradas, lidas em ordem; a continuação de um mundo repete só o título */
+.cad-cont { padding: 0 0 18px; }
+.cad-cont .cad-trecho-tit small::after { content: " · cont."; }
+.cad-cont + .cad-trecho { padding-top: 16px; border-top: 1px dashed rgba(79, 127, 174, .35); }
+.cad-folha > .cad-trecho:first-child { border-top: 0; padding-top: 0; }
+.cad-otter { margin-top: 12px; }
+@media (max-width: 860px) {
+  .cad-cont { margin-top: -10px; }
+  .cad-cont .cad-trecho-tit { display: none; }
+}
+
+/* item 15: no celular os selos do certificado em quatro colunas (4 + 3, nenhum sozinho), nome logo embaixo do selo e com folga entre os nomes */
+@media (max-width: 760px) {
+  .cert-selos { gap: 20px 8px; }
+  .cert-selo { width: calc((100% - 24px) / 4); gap: 3px; }
+  .cert-selo .selo { width: auto; height: auto; line-height: 0; }
+  .cert-selo .selo img { width: 60px; height: 60px; }
+  .cert-selo small { font-size: .76rem; line-height: 1.3; hyphens: none; }
+}
+
+/* item 17: o título do início sem palavra sozinha na segunda linha */
+.entrada-bilhete .kicker, .entrada-bilhete .slogan { text-wrap: balance; }
+
+/* Mundo 01 no celular: o bilhete vem logo abaixo da cena, a fita só no canto dele (não tapa o chão da ilustração) */
+@media (max-width: 760px) {
+  .mundo-bilhete { margin: 16px 6px 0; }
+  .mundo-bilhete::before { top: -12px; left: auto; right: 16px; width: 74px; height: 24px; margin-left: 0; transform: rotate(7deg); }
+}

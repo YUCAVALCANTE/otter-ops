@@ -103,15 +103,15 @@ def _carta_portos(W, xs, k, cel=False):
         f'<text x="{r.uniform(60, W - 60):.0f}" y="{y0 + FAIXA + r.uniform(30, CANAL - 16):.0f}" font-size="13">{r.choice(["4", "6", "7", "9", "11"])}</text>' for y0 in faixas[:3] for _ in range(3)) + "</g>")
     # coqueiros só nas pontas das faixas, na altura dos prédios (nunca atrás das etiquetas)
     for i, y0 in enumerate(faixas):
-        for x in ((W * .04, W * .95) if cel else (W * .955,)):
-            s.append(coqueiro(x, y0 + 150, .9 if not cel else 1.0, seed=i * 2 + (x > W / 2)))
+        for x in ((W * .055, W * .925) if cel else (W * .955,)):
+            s.append(coqueiro(x, y0 + 150, .9 if not cel else .9, seed=i * 2 + (x > W / 2)))
     
     larg = 3.4 if not cel else 6
     s.append(_rota_portos(pts, faixas, W, larg))
     # as barcas, uma em cada canal, no meio do tracejado
     for kk, y0 in enumerate(faixas[:3]):
         yc = y0 + FAIXA + CANAL / 2
-        s.append(barco(W * (.4 if kk % 2 else .5) - 90 * (.6 if not cel else .55), yc + 6, .6 if not cel else .55))
+        s.append(barco(W * (.4 if kk % 2 else .5) - 90 * .6, yc + 6, .6) if not cel else barco(W * (.34 if kk % 2 else .66) - 150 * .42, yc + 16, .42))
     for i, (x, y) in enumerate(pts):
         s.append(_predio(i + 1, x, y - 22, k))
     s.append("".join(alfinete(x, y, AMARELO if i < 6 else MARINHO, 10 if not cel else 13) for i, (x, y) in enumerate(pts)))

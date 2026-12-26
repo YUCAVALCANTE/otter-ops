@@ -38,19 +38,28 @@ def pecas_bichos():
     return pcs
 
 
-def retrato(nome):
-    """Medalhão redondo de papel azul-claro recortado, com o bicho de perfil dentro e a borda de papelão."""
-    alvo = {"otter": (bichos.otter_cabeca(), (455, 45, 240, 240)),
+def retrato(nome, olhos="normal"):
+    """Medalhão redondo de papel azul-claro recortado, com o bicho de perfil dentro e a borda de papelão.
+    olhos: a reação da Otter (feliz, preocupado) para o medalhão do celular."""
+    alvo = {"otter": (bichos.otter_cabeca(olhos), (455, 45, 240, 240)),
             "davi": (bichos.davi("corpo"), (160, 110, 200, 200)),
             "iara": (bichos.iara("corpo"), (270, 190, 260, 260))}[nome]
     (s, _), (x, y, w, h) = alvo
     cx, cy, r = x + w / 2, y + h / 2, w / 2 - 6
     fundo = M.mix(M.AZUL_CLARO, M.CARTA, .35)
     k = w / 230
+    # a reação fica legível mesmo no medalhão pequeno do celular: brilhos amarelos de alegria, gota azul de preocupação
+    extra = ""
+    if olhos == "feliz":
+        estrela = lambda x, y, t: M.camada(f'<path d="M{x} {y - t} L{x + t * .3} {y - t * .3} L{x + t} {y} L{x + t * .3} {y + t * .3} L{x} {y + t} L{x - t * .3} {y + t * .3} L{x - t} {y} L{x - t * .3} {y - t * .3}Z" fill="{M.AMARELO}"/>', 3)
+        extra = estrela(634, 96, 15) + estrela(664, 116, 10) + estrela(598, 78, 8)
+    elif olhos == "preocupado":
+        extra = M.camada(f'<path d="M532 74 C520 92 516 102 520 110 C524 118 540 118 544 110 C548 102 544 92 532 74Z" fill="{M.mix(M.AZUL, M.AZUL_CLARO, .35)}"/>'
+                         f'<path d="M526 104 C526 110 530 112 534 111" stroke="{M.CREME}" stroke-width="2.4" fill="none" stroke-linecap="round"/>', 3)
     return (f'<clipPath id="rc"><circle cx="{cx}" cy="{cy}" r="{r - 3 * k}"/></clipPath>'
             + M.camada(f'<circle cx="{cx}" cy="{cy}" r="{r + 4 * k}" fill="{M.KRAFT}"/>', 2, "kra")
             + M.camada(f'<circle cx="{cx}" cy="{cy}" r="{r - 2 * k}" fill="{fundo}"/>', 1)
-            + f'<g clip-path="url(#rc)">{s}</g>'), (x, y, w, h)
+            + f'<g clip-path="url(#rc)">{s}{extra}</g>'), (x, y, w, h)
 
 
 def pecas_retratos():
@@ -58,6 +67,9 @@ def pecas_retratos():
     for nome in ("otter", "davi", "iara"):
         s, vb = retrato(nome)
         pcs.append({"svg": s, "vb": vb, "w": 256, "h": 256, "saida": str(IMG / f"retrato-{nome}.webp"), "seed": 3})
+    for olhos, sufixo in (("feliz", "feliz"), ("preocupado", "preocupa")):
+        s, vb = retrato("otter", olhos)
+        pcs.append({"svg": s, "vb": vb, "w": 256, "h": 256, "saida": str(IMG / f"retrato-otter-{sufixo}.webp"), "seed": 3})
     return pcs
 
 
@@ -113,6 +125,7 @@ def pecas_objetos():
 def pecas_extras():
     import objetos as O
     return [{"svg": O.sem_saida(), "w": 1200, "h": 600, "saida": str(IMG / "sem-saida.webp"), "transparente": False, "q": 84},
+            {"svg": O.sem_saida("END OF THE PIER"), "w": 1200, "h": 600, "saida": str(IMG / "sem-saida-en.webp"), "transparente": False, "q": 84},
             {"svg": O.certificado_papel(), "w": 1400, "h": 990, "saida": str(IMG / "certificado-papel.webp"), "transparente": False, "q": 84},
             {"svg": O.certificado_papel(990, 1400), "w": 990, "h": 1400, "saida": str(IMG / "certificado-papel-cel.webp"), "transparente": False, "q": 84},
             {"svg": O.assinatura_iara(), "vb": (0, 0, 180, 92), "w": 360, "h": 184, "saida": str(IMG / "assinatura-iara.webp")},

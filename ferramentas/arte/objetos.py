@@ -94,6 +94,19 @@ def ic_trilha():
     return "".join(s)
 
 
+def ic_etiqueta():
+    """Palavras do caso (glossário): etiqueta de bagagem de papel creme com o ilhós, o barbante e "Aa" escrito à mão."""
+    s = [SOMBRA.format(rx=50)]
+    tag = "M44 70 L70 44 L160 44 C166 44 170 48 170 54 L170 146 C170 152 166 156 160 156 L70 156 L44 130Z"
+    s.append(barbante("M58 100 C34 96 20 70 30 40", BARB, 4))
+    s.append(camada(p(tag, CREME), 3))
+    s.append(camada(f'<path d="M44 70 L70 44 L70 156 L44 130Z" fill="{AMARELO}"/>', 3))
+    s.append(f'<circle cx="58" cy="100" r="8" fill="{KRAFT_ESC}"/><circle cx="58" cy="100" r="4.5" fill="{CARTA}"/>')
+    s.append(f'<text x="120" y="118" text-anchor="middle" font-family="Fraunces" font-weight="800" font-size="52" fill="{MARINHO}">Aa</text>')
+    s.append(f'<line x1="88" y1="134" x2="152" y2="134" stroke="{AZUL}" stroke-width="3" stroke-linecap="round" opacity=".7"/>')
+    return "".join(s)
+
+
 def prateleira():
     s = [camada(f'<rect x="0" y="10" width="1600" height="40" fill="{KRAFT}"/>', 3, "kra")]
     s.append(borda_papelao(0, 48, 1600, 14, seed=31))
@@ -147,10 +160,10 @@ def caderneta_pagina():
 
 def certificado_papel(W=1400, H=990):
     """O certificado: uma carta náutica nova, limpa (sem sondagens nem barbante por cima do texto), com a moldura graduada
-    e a rosa dos ventos no canto de cima. W, H = 990, 1400 dá a versão em pé, para o celular."""
+    e a rosa dos ventos num canto longe dos medalhões (embaixo à esquerda; na versão em pé, bem no canto de cima). W, H = 990, 1400 dá a versão em pé, para o celular."""
     em_pe = H > W
     s = [carta_nautica(W, H, seed=14, grade=140, sondagens=0, rosa=None)]
-    s.append(rosa_dos_ventos(W - 150, 150, 70 if not em_pe else 60, MARINHO, -6))
+    s.append(rosa_dos_ventos(170, H - 170, 64, MARINHO, -6) if not em_pe else rosa_dos_ventos(W - 132, 132, 44, MARINHO, -6))  # longe dos medalhões da tripulação
     s.append(f'<rect x="60" y="60" width="{W - 120}" height="{H - 120}" fill="none" stroke="{MARINHO}" stroke-width="3"/>')
     s.append(f'<rect x="72" y="72" width="{W - 144}" height="{H - 144}" fill="none" stroke="{MARINHO}" stroke-width="1"/>')
     s.append(fita(20, 26, 160, 36, -16, seed=8) + fita(W - 180, 26, 160, 36, 14, seed=9))
@@ -187,8 +200,8 @@ def selo_dia():
     return "".join(s)
 
 
-def sem_saida():
-    """404: o fim do cais na neblina. A placa diz que o caminho acaba ali; a boia aponta de volta."""
+def sem_saida(placa="FIM DO CAIS"):
+    """404: o fim do cais na neblina. A placa diz que o caminho acaba ali (no idioma da página); a boia aponta de volta."""
     from cena import cais, faixa_agua, farol, gaivota, barquinho
     W, H = 1200, 600
     s = [carta_nautica(W, H, seed=40, grade=120, sondagens=30, borda=False)]
@@ -202,8 +215,9 @@ def sem_saida():
     # o cais termina em tábuas quebradas
     s.append(camada(p("M500 360 L540 352 L536 372 L560 366 L548 400 L500 400Z", KRAFT_ESC), 3, "kra"))
     s.append(camada(f'<rect x="380" y="230" width="10" height="130" fill="{KRAFT_ESC}"/>', 2, "kra"))
-    s.append(f'<g transform="rotate(-6 390 230)">' + camada(f'<rect x="300" y="200" width="200" height="60" fill="{AMARELO}"/>'
-             f'<text x="400" y="240" text-anchor="middle" font-family="Fraunces" font-weight="800" font-size="26" fill="{MARINHO}">FIM DO CAIS</text>', 3) + "</g>")
+    pw = max(200, 18 * len(placa) + 24)
+    s.append(f'<g transform="rotate(-6 390 230)">' + camada(f'<rect x="{400 - pw / 2}" y="200" width="{pw}" height="60" fill="{AMARELO}"/>'
+             f'<text x="400" y="240" text-anchor="middle" font-family="Fraunces" font-weight="800" font-size="26" fill="{MARINHO}">{placa}</text>', 3) + "</g>")
     s.append(gaivota(700, 140, 1.6) + gaivota(780, 190, 1.1))
     s.append(barquinho(760, 520, 1.0))
     # neblina: papel vegetal por cima
@@ -235,4 +249,4 @@ def icone_app(fundo=True):
 
 
 OBJETOS = {"revisao": obj_revisao, "caderno": obj_caderno, "selos": obj_selos, "teste": obj_teste, "certificado": obj_certificado}
-ICONES = {"cadeado": ic_cadeado, "trilha": ic_trilha}
+ICONES = {"cadeado": ic_cadeado, "trilha": ic_trilha, "etiqueta": ic_etiqueta}

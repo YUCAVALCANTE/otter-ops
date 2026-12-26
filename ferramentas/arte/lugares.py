@@ -79,11 +79,12 @@ def lugar_01():
     for i in range(2):
         s.append(bilhete(640, 140 + i * 60, 150, 42, mix(AZUL_CLARO, CREME, .4), 2 - i * 2, linhas(650, 160 + i * 60, 120, 2, 10, MARINHO, 3), MARINHO))
     s.append(chao())
-    # mesa da capitania com o carimbo e o livro
-    s.append(mesa(860, 300, 280))
-    s.append(camada(f'<rect x="890" y="270" width="110" height="30" fill="{MARINHO}"/><rect x="896" y="276" width="98" height="6" fill="{CREME}"/>', 3))
-    s.append(camada(f'<rect x="1040" y="262" width="26" height="22" fill="{KRAFT_ESC}"/><rect x="1032" y="282" width="42" height="18" fill="{AMARELO}"/>', 3))
-    s.append(camada(f'<rect x="170" y="250" width="6" height="150" fill="{SEPIA}"/><path d="M176 254 L236 268 L176 284Z" fill="{AMARELO}"/>', 2))
+    # mesa baixa da capitania com o carimbo e o livro, no meio, embaixo do quadro: o canto da esquerda fica livre para o
+    # Davi (faixa da pergunta) e o da direita para quem conduz o mundo, os dois de pé no chão, sem passar por baixo de nada
+    s.append(mesa(440, 334, 250))
+    s.append(camada(f'<rect x="466" y="304" width="110" height="30" fill="{MARINHO}"/><rect x="472" y="310" width="98" height="6" fill="{CREME}"/>', 3))
+    s.append(camada(f'<rect x="626" y="296" width="26" height="22" fill="{KRAFT_ESC}"/><rect x="618" y="316" width="42" height="18" fill="{AMARELO}"/>', 3))
+    s.append(camada(f'<rect x="404" y="322" width="6" height="78" fill="{SEPIA}"/><path d="M404 324 L356 336 L404 350Z" fill="{AMARELO}"/>', 2))
     s.append(fita(380, 32, 80, 22, -12, seed=1) + fita(760, 30, 80, 22, 10, seed=2))
     return "".join(s)
 
@@ -157,18 +158,19 @@ def lugar_02():
             s.append(nota(x - 10 + k * 50, y + 70, 40, 24, mix(AMARELO, CREME, .45), (k * 4 - 2)))
     s.append(fita(70, 20, 80, 22, -10, seed=5) + fita(540, 22, 80, 22, 8, seed=6))
     s.append(chao())
-    # mesa de desenho com a planta azul, régua e os três pontos da estimativa
-    s.append(mesa(680, 290, 460))
-    s.append(f'<g transform="rotate(-3 900 270)">' + camada(f'<rect x="720" y="246" width="250" height="44" fill="{AZUL}"/>'
-             + "".join(f'<line x1="{726 + i * 16}" y1="250" x2="{726 + i * 16}" y2="286" stroke="{AZUL_CLARO}" stroke-width=".7"/>' for i in range(15))
-             + f'<path d="M732 278 L790 278 L790 258 L880 258 L880 272 L960 272" stroke="{CREME}" stroke-width="2.4" fill="none"/>', 3) + "</g>")
-    s.append(camada(f'<rect x="1000" y="270" width="120" height="10" fill="{AMARELO}"/>' + "".join(f'<line x1="{1004 + i * 8}" y1="270" x2="{1004 + i * 8}" y2="{276 if i % 2 else 279}" stroke="{SEPIA}" stroke-width="1"/>' for i in range(15)), 4))
+    # mesa de desenho com a planta azul e a régua, curta, entre o quadro e o cartaz: o canto da direita fica livre para a
+    # Otter, de pé no chão (nada de passar por baixo da mesa)
+    s.append(mesa(556, 304, 200))
+    s.append(f'<g transform="rotate(-3 640 284)">' + camada(f'<rect x="570" y="262" width="150" height="40" fill="{AZUL}"/>'
+             + "".join(f'<line x1="{576 + i * 16}" y1="266" x2="{576 + i * 16}" y2="298" stroke="{AZUL_CLARO}" stroke-width=".7"/>' for i in range(9))
+             + f'<path d="M580 292 L620 292 L620 274 L670 274 L670 286 L712 286" stroke="{CREME}" stroke-width="2.4" fill="none"/>', 3) + "</g>")
+    s.append(camada(f'<rect x="640" y="294" width="100" height="10" fill="{AMARELO}"/>' + "".join(f'<line x1="{644 + i * 8}" y1="294" x2="{644 + i * 8}" y2="{300 if i % 2 else 303}" stroke="{SEPIA}" stroke-width="1"/>' for i in range(12)), 4))
     # cartaz das três estimativas: otimista, mais provável, pessimista
     s.append(quadro(700, 60, 420, 150, CREME))
     s.append(txt(910, 90, "OTIMISTA · PROVÁVEL · PESSIMISTA", 14, AZUL_ESC, 800))
     for i, (w, c) in enumerate(((120, AMARELO), (190, AZUL), (330, MARINHO))):
         s.append(camada(f'<rect x="730" y="{108 + i * 30}" width="{w}" height="18" fill="{c}"/>', 2))
-    s.append(camada(f'<rect x="1080" y="330" width="40" height="70" fill="{KRAFT_ESC}"/>' + f'<rect x="1086" y="300" width="10" height="40" rx="5" fill="{CREME}"/><rect x="1100" y="292" width="10" height="46" rx="5" fill="{AZUL_CLARO}"/>', 3, "kra"))
+    s.append(camada(f'<rect x="724" y="262" width="26" height="42" fill="{KRAFT_ESC}"/>' + f'<rect x="728" y="240" width="7" height="30" rx="3.5" fill="{CREME}"/><rect x="738" y="234" width="7" height="34" rx="3.5" fill="{AZUL_CLARO}"/>', 3, "kra"))
     return "".join(s)
 
 
@@ -208,8 +210,9 @@ def lugar_05():
     s = [caixa(55)]
     # mar e pedras ao pé do farol
     s.append(camada(p(faixa_agua(-20, W + 20, 330, H + 20, AZUL_ESC, 10, 60, 2), AZUL_ESC), 1))
-    s.append(camada(p("M-20 420 C80 340 200 330 300 360 C360 380 380 420 400 500 L-20 500Z", KRAFT_ESC), 2, "kra"))
-    s.append(farol(170, 360, 300, 1.15))
+    # a pedra é larga e de topo chato: o Davi (na faixa da pergunta) pisa nela, longe das listras do farol, que fica na ponta
+    s.append(camada(p("M-20 400 C40 352 200 346 330 356 C390 362 410 420 420 500 L-20 500Z", KRAFT_ESC), 2, "kra"))
+    s.append(farol(46, 366, 300, 1.05))
     # quadro da matriz de risco pregado num cavalete
     s.append(camada(f'<rect x="520" y="300" width="10" height="120" fill="{KRAFT_ESC}"/><rect x="800" y="300" width="10" height="120" fill="{KRAFT_ESC}"/>', 2, "kra"))
     s.append(quadro(470, 40, 400, 270, CREME))
@@ -229,6 +232,8 @@ def lugar_05():
     s.append(camada(f'<circle cx="1010" cy="300" r="56" fill="{CREME}"/><circle cx="1010" cy="300" r="28" fill="{AZUL_ESC}"/>'
                     + "".join(p(f"M{1010 + 56 * __import__('math').cos(a):.1f} {300 + 56 * __import__('math').sin(a):.1f} L{1010 + 28 * __import__('math').cos(a):.1f} {300 + 28 * __import__('math').sin(a):.1f} L{1010 + 28 * __import__('math').cos(a + .5):.1f} {300 + 28 * __import__('math').sin(a + .5):.1f} L{1010 + 56 * __import__('math').cos(a + .5):.1f} {300 + 56 * __import__('math').sin(a + .5):.1f}Z", AMARELO) for a in (0.3, 1.87, 3.44, 5.01)), 3))
     s.append(camada(f'<circle cx="1010" cy="300" r="28" fill="{AZUL_ESC}"/>', 3))
+    # o trapiche de madeira na direita: a Otter pisa nele, nunca em cima da água
+    s.append(cais(740, W + 20, 384, 30, 10))
     s.append(fita(480, 24, 80, 22, -8, seed=9) + fita(790, 24, 80, 22, 10, seed=10))
     return "".join(s)
 
