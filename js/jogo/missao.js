@@ -203,7 +203,12 @@ export function telaMissao(C, raiz, id) {
         reagir('pensa');
       } else {
         demo = true;
-        limpar(balao).append(h('p', { class: 'balao-tit' }, t('exemplo')), rico(ex.tipo === 'lab' ? praToque(ex.explica) : ex.explica)); mostrarBalao();
+        // o raciocínio é comprido: vai inteiro para a folha, logo acima do retorno (no balão ele ficava cortado)
+        const rac = h('section', { class: 'raciocinio', 'aria-label': t('exemplo') }, h('p', { class: 'rac-tit' }, t('exemplo')),
+          ricoBlocos(ex.tipo === 'lab' ? praToque(ex.explica) : ex.explica, { class: 'explica' }));
+        retorno.before(rac);
+        dizer(L('Deixei o raciocínio inteiro na folha, logo abaixo da pergunta.', 'I left the full reasoning on the page, just below the question.'), true);
+        mostrarRetorno(rac);
         bDica.disabled = true;
       }
       anunciar(balao.textContent);
@@ -315,11 +320,10 @@ export function telaMissao(C, raiz, id) {
       h('p', { class: 'kicker' }, tx(mi.titulo)),
       h('h1', { tabindex: '-1' }, mundoFeito ? L(`${nomeMundo(mundo.numero)} aceso no porto!`, `${nomeMundo(mundo.numero)} lit up in the port!`) : t('fimTitulo')),
       h('p', { class: 'fim-xp' }, xpGanho ? t('fimXp', { n: xpGanho }) : L('Sem XP novo: esta você já tinha feito.', 'No new XP: you had done this one before.')),
-      // no fim de um mundo o selo novo vem logo depois do XP, à vista, antes de qualquer outra coisa
-      mundoFeito ? avisoNovas(novas) : null,
+      // o selo novo vem logo depois do XP, à vista na primeira tela, antes de qualquer outra coisa
+      avisoNovas(novas),
       fichaDoMundo(),
       mundoFeito ? h('p', { class: 'fim-davi' }, h('b', {}, 'Davi: '), L('“Mais um lugar aceso no porto! Vou pregar no quadro.”', '“Another place lit up in the port! I\'ll pin it on the board.”')) : null,
-      mundoFeito ? null : avisoNovas(novas),
       marca));
     const falaFim = mundoFeito ? (prox ? (() => { const mp = C.mundos.find(w => w.missoes.includes(prox)); const np = String(mp.numero).padStart(2, '0'); return L(`Mundo ${nn} completo. A próxima parada é o Mundo ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`, `World ${nn} complete. The next stop is World ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`); })() : L('Os 12 lugares do porto de Luma estão acesos. O projeto final está aberto.', 'All 12 places in Luma port are lit. The final project is open.')) : L(`Mais ${faltamMundo === 1 ? 'uma missão' : `${faltamMundo} missões`} e este lugar acende no mapa.`, `${faltamMundo} more ${faltamMundo === 1 ? 'mission' : 'missions'} and this place lights up on the map.`);
     dizer(falaFim);

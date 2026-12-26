@@ -1679,3 +1679,121 @@ html.sem-movimento .confete i { animation: none; top: var(--y); transform: rotat
   .mundo-bilhete { margin: 16px 6px 0; }
   .mundo-bilhete::before { top: -12px; left: auto; right: 16px; width: 74px; height: 24px; margin-left: 0; transform: rotate(7deg); }
 }
+
+/* ============================================================================================
+   RODADA 5: depois da terceira crítica independente. Camada final, vence as anteriores.
+   ============================================================================================ */
+/* item 6: nada de tábua flutuando sob a Otter e a Mestra Iara: elas entram na coluna sem chão, só com a sombra do recorte */
+.lado-base .capy-vivo .cp-chao, .lado-base .iara-viva .cp-chao { display: none !important; }
+.lado-base .capy-vivo, .lado-base .iara-viva { margin-bottom: 0; }
+
+/* item 7: as alternativas são etiquetas de papel com o furo do barbante e a letra carimbada (o mesmo vocabulário do
+   laboratório); a certeza e as gavetas são carimbos de borda dupla em tinta azul-marinho */
+.fichas .ficha { padding-left: 40px !important; clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%); border-radius: 0; }
+.fichas .ficha::before { display: block !important; content: ""; position: absolute; left: 13px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%;
+  background: #8f6c49; box-shadow: inset 1px 1px 1px rgba(0, 0, 0, .45); }
+.fichas .ficha:has(input:checked)::before, .fichas .ficha.certa::before { width: 15px; height: 15px; left: 10px; margin-top: -7.5px; background: radial-gradient(circle at 35% 30%, #6d8fb8, var(--marinho) 70%) !important; box-shadow: 0 1px 1px rgba(0, 0, 0, .45); }
+.ficha .l { border-radius: 4px; border: 2px solid var(--marinho); background: transparent; color: var(--marinho);
+  box-shadow: inset 0 0 0 2px rgba(251, 246, 232, .9), inset 0 0 0 3px var(--marinho); transform: rotate(-6deg); font-family: var(--titulo); }
+.ficha:has(input:checked) .l, .ficha.certa .l { box-shadow: inset 0 0 0 2px var(--amarelo), inset 0 0 0 3px var(--amarelo); transform: rotate(-10deg) scale(1.06); }
+.certeza .cz, .gaveta-op { position: relative; min-height: 44px; padding: 6px 14px; border: 2px solid var(--marinho); border-radius: 4px;
+  background: var(--papel-creme), #fbf6e8; color: var(--marinho); font: 800 .84rem/1.15 var(--titulo); letter-spacing: .06em; text-transform: uppercase;
+  box-shadow: inset 0 0 0 3px #fbf6e8, inset 0 0 0 4px var(--marinho), 0 3px 0 var(--kraft-esc), 0 4px 6px rgba(23, 32, 46, .25); transform: rotate(-1.5deg); }
+.certeza .cz:nth-of-type(even), .gaveta-op:nth-child(even) { transform: rotate(1.2deg); }
+.certeza .cz:hover, .gaveta-op:hover { background: var(--papel-creme), #fffaf0; color: var(--marinho); }
+.certeza .cz:has(input:checked), .gaveta-op:has(input:checked) { padding: 6px 14px; border: 3px solid var(--marinho); background: var(--papel-amarelo), var(--amarelo); color: #1b2a40;
+  box-shadow: inset 0 0 0 2px var(--amarelo), inset 0 0 0 3px var(--marinho), 0 1px 0 var(--kraft-esc); transform: rotate(-3deg) translateY(2px); font-weight: 800; }
+.gaveta-op:has(input:checked)::before { display: none; }
+.certeza .cz:has(input:focus-visible), .gaveta-op:has(input:focus-visible) { outline: 3px solid var(--marinho); outline-offset: 3px; }
+.certeza .cz:has(input:disabled) { cursor: default; }
+
+/* A3: o item na gaveta errada tem o ✕ e o aviso escrito, não só a cor */
+.cl-aviso { display: inline-block; margin-left: 10px; padding: 1px 8px; border: 2px solid var(--erro); border-radius: 3px; color: var(--erro); background: #fbf1ec;
+  font: 800 .78rem/1.4 var(--titulo); letter-spacing: .04em; text-transform: uppercase; transform: rotate(-2deg); vertical-align: 1px; }
+
+/* A4: o raciocínio inteiro numa folha da própria pergunta (no balão ele ficava cortado) */
+.raciocinio { position: relative; margin: 18px 0 8px; padding: 16px 20px; background: var(--papel-creme), #fbf6e8; box-shadow: var(--sombra-baixa); border-radius: var(--canto);
+  border-left: 6px solid var(--amarelo); scroll-margin-bottom: 130px; }
+.rac-tit { margin: 0 0 8px; font: 800 1.1rem var(--titulo); color: var(--marinho); }
+.raciocinio .explica > :last-child { margin-bottom: 0; }
+
+/* item 8: fim de missão compacto no computador: o selo novo e o resumo lado a lado, inteiros acima da barra */
+@media (min-width: 761px) {
+  .fim { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; align-items: start; }
+  .fim > * { grid-column: 1 / -1; }
+  .fim:has(> .novas) > .novas { grid-column: 1; margin-top: 0; }
+  .fim:has(> .novas) > .vitoria { grid-column: 2; margin-top: 0; }
+  .fim .fim-cena { margin-bottom: 12px; }
+  .fim .fc-lugar { aspect-ratio: 4.4 / 1; object-position: 50% 22%; }
+  .fim .fc-davi { height: 78%; }
+  .fim .kicker { margin: 0; }
+  .fim h1 { margin: 2px 0 0; font-size: 1.9rem; }
+  .fim .fim-xp { margin: 0 0 12px; font-size: 1.6rem; }
+  .fim .novas { padding: 10px 14px; }
+  .fim .novas-lista .carimbo, .fim .novas-lista .selo { width: 72px; height: 72px; }
+  .fim .novas-nome b { font-size: 1.02rem; }
+  .fim:has(> .novas) .vitoria { grid-template-columns: auto minmax(0, 1fr); gap: 10px 14px; }
+  .fim:has(> .novas) .lugar-ganho { padding: 8px 12px 6px; }
+  .fim:has(> .novas) .lugar-ganho .fg-icone { width: 64px; height: 64px; }
+}
+
+/* item 9 e "Também": placas dos lugares fechados legíveis (número e nome em tinta escura sobre o papel) */
+.lugar.fechado .lg-placa { color: #2b2620; }
+.lugar.fechado .lg-n { background: #3d3832; color: #fffaf0; }
+@media (max-width: 760px) {
+  /* o número dentro da placa, colado no nome; o "você está aqui" embaixo da placa, longe do desenho do lugar */
+  .lg-placa { flex-direction: row; align-items: center; gap: 4px; max-width: none; white-space: nowrap; padding: 3px 7px 3px 3px; }
+  .lg-placa .lg-nome { font-size: .8rem; }
+  .lg-placa .lg-n { width: 1.55em; height: 1.55em; margin: 0; }
+  .lg-aqui { top: auto; bottom: -6.2cqw; transform: translateX(-50%) rotate(-2deg); }
+}
+
+/* item 10: selos ainda não ganhos: desenho e texto bem visíveis, só sem cor */
+.cad-selo.falta .selo { filter: grayscale(1) brightness(.62) contrast(1.15); opacity: .62; }
+.cad-selo.falta .selo-nome { color: #34312d; }
+.cad-selo.falta .selo-prog { color: #4b463f; }
+.cad-selo.falta .cad-tx p { color: #3c3934; }
+
+/* item 14: caderno de dicas: letra maior dentro do livro e a Otter grande, integrada ao pé da página */
+.caderno-dicas .cad-dicas li { font-size: 1.08rem; line-height: 1.55; }
+.caderno-dicas .cad-trecho-tit b { font-size: 1.22rem; }
+.caderno-dicas .cad-trecho-tit small { font-size: .98rem; }
+.caderno-dicas .cad-otter { grid-template-columns: 220px minmax(0, 1fr); align-items: end; margin-top: 16px; }
+.caderno-dicas .cad-otter img { width: 360px; max-width: none; margin: -70px -80px -10px -60px; }
+.caderno-dicas .cad-otter figcaption { font-size: 1rem; }
+.cad-uma { display: block; }
+.cad-uma .cad-otter { grid-template-columns: 170px minmax(0, 1fr); margin: 0 0 10px; }
+.cad-uma .cad-otter img { width: 290px; margin: -60px -90px -8px -34px; }
+.cad-aba { border-top: 1px dashed rgba(79, 127, 174, .45); }
+.cad-aba > summary { list-style: none; cursor: pointer; padding: 10px 30px 10px 0; margin: 0; position: relative; min-height: 44px; }
+.cad-aba > summary::-webkit-details-marker { display: none; }
+.cad-aba > summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 10px; height: 10px; margin-top: -8px; border-right: 3px solid var(--marinho); border-bottom: 3px solid var(--marinho); transform: rotate(45deg); transition: transform .15s; }
+.cad-aba[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+.cad-aba > summary:focus-visible { outline: 3px solid var(--marinho); outline-offset: 2px; }
+.cad-aba .cad-dicas { padding-bottom: 14px; }
+.cad-aba .cad-dicas li { font-size: 1.04rem; }
+.cad-aba .cad-trecho-tit { grid-template-columns: 44px minmax(0, 1fr); }
+.cad-aba .dica-vinheta { width: 44px; height: 44px; }
+
+/* item 15: projeto final: os dez passos em fichas (laboratórios carimbados) e as regras da nota em etiquetas */
+.pf-como h2 { margin-bottom: 10px; }
+.pf-passos { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; counter-reset: none; }
+.pf-passos li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px 6px 8px;
+  background: var(--papel-creme), #fbf6e8; box-shadow: var(--sombra-baixa); border-radius: var(--canto); }
+.pf-passos li:nth-child(odd) { transform: rotate(-.4deg); } .pf-passos li:nth-child(even) { transform: rotate(.4deg); }
+.pf-n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--papel-marinho), var(--marinho); color: var(--creme); font: 800 .82rem var(--titulo); }
+.pf-tema { font-weight: 700; color: var(--tinta); line-height: 1.3; }
+.pf-lab { padding: 1px 6px; border: 2px solid var(--marinho); border-radius: 3px; box-shadow: inset 0 0 0 1px #fbf6e8, inset 0 0 0 2px var(--marinho); color: var(--marinho);
+  font: 800 .66rem/1.5 var(--titulo); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-4deg); }
+.pf-passos li.lab { background: var(--papel-amarelo), #f7e2a6; }
+.pf-regras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pf-regras li { padding: 10px 12px; background: var(--papel-creme), #d3e1ee; background-blend-mode: multiply; box-shadow: var(--sombra-baixa); border-radius: var(--canto); font-size: .95rem; line-height: 1.4; }
+.pf-regras b { display: block; color: var(--marinho); font-family: var(--titulo); font-size: 1rem; margin-bottom: 2px; }
+@media (max-width: 760px) {
+  .pf-passos, .pf-regras { grid-template-columns: minmax(0, 1fr); }
+  /* a fala ocupa a largura toda: o retrato fica no canto da lâmina, não numa coluna estreita até o rodapé */
+  .fala { display: block; position: relative; padding-top: 10px; }
+  .fala .fala-corpo { position: absolute; z-index: 1; left: -6px; top: 0; width: 54px; height: 54px; }
+  .fala .fala-lamina { padding-top: 14px; }
+  .fala .fala-quem { margin-left: 46px; min-height: 30px; }
+}

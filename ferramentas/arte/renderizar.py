@@ -41,7 +41,7 @@ def pecas_bichos():
 def retrato(nome, olhos="normal"):
     """Medalhão redondo de papel azul-claro recortado, com o bicho de perfil dentro e a borda de papelão.
     olhos: a reação da Otter (feliz, preocupado) para o medalhão do celular."""
-    alvo = {"otter": (bichos.otter_cabeca(olhos), (455, 45, 240, 240)),
+    alvo = {"otter": (bichos.otter_cabeca(olhos), (436, 36, 270, 270)),
             "davi": (bichos.davi("corpo"), (160, 110, 200, 200)),
             "iara": (bichos.iara("corpo"), (270, 190, 260, 260))}[nome]
     (s, _), (x, y, w, h) = alvo

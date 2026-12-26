@@ -27,9 +27,18 @@ export function telaProjeto(C, raiz) {
   function abertura() {
     F.progresso(0);
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, tx(P.titulo)),
-      fala('iara', rico(P.cenario)), h('section', { class: 'ideia' }, h('h2', {}, L('Como funciona', 'How it works')), rico(P.como)));
+      fala('iara', rico(P.cenario)),
+      // como funciona, sem muro de texto: os dez passos em fichas (os laboratórios carimbados) e as três regras da nota
+      h('section', { class: 'ideia pf-como' }, h('h2', {}, L('Como funciona', 'How it works')),
+        h('ol', { class: 'pf-passos' }, P.decisoes.map((d, k) => h('li', { class: d.lab ? 'lab' : '' },
+          h('span', { class: 'pf-n', 'aria-hidden': 'true' }, String(k + 1).padStart(2, '0')), h('span', { class: 'pf-tema' }, tx(d.tema)),
+          d.lab ? h('span', { class: 'pf-lab' }, L('laboratório', 'lab')) : null))),
+        h('ul', { class: 'pf-regras' },
+          h('li', {}, h('b', {}, L('Nota de 0 a 100', 'Score from 0 to 100')), L('entendeu o caso, fez nos aparelhos, levou para situações novas e soube justificar.', 'understood the case, did it on the devices, carried it to new situations and justified it.')),
+          h('li', {}, h('b', {}, L('Passa com 80 e os 4 laboratórios', 'Pass with 80 and the 4 labs')), L('um erro grave não se compensa com outros acertos.', 'a serious mistake is not offset by other right answers.')),
+          h('li', {}, h('b', {}, L('Dá para refazer', 'You can redo it')), L('vale a melhor nota.', 'the best score counts.')))));
     dizer(L('Dez passos e nenhuma dica: hoje quem coordena é você. A Otter fica no cais; eu só observo e, no fim, dou o parecer.', 'Ten steps and no hints: today you are the one coordinating. Otter stays on the quay; I just watch and, at the end, give my assessment.'));
-    limpar(F.botoes).append(h('button', { type: 'button', class: 'btn ouro', onclick: () => { i = 0; decisao(); } }, L('Começar o dia', 'Start the day')));
+    limpar(F.botoes).append(h('button', { type: 'button', class: 'btn ouro', onclick: () => { i = 0; decisao(); } }, L('Começar o projeto', 'Start the project')));
     { F.corpo.querySelector('h1').focus({ preventScroll: true }); scrollTo({ top: 0 }); }
   }
   function decisao() {
@@ -86,7 +95,7 @@ export function telaProjeto(C, raiz) {
         h('span', { class: 'fp-carimbo', 'aria-hidden': 'true' }, aprovado ? L('Aprovado', 'Approved') : L('Rever', 'Revise'))));
     dizer(aprovado ? L('Processo mapeado, riscos tratados, indicadores medidos antes e depois. O terminal está pronto para a temporada, e o porto de Luma tem mais uma pessoa que coordena.', 'Process mapped, risks handled, indicators measured before and after. The terminal is ready for the season, and Luma port has one more person who can coordinate.')
       : L('Leia o parecer de cada decisão e tente de novo. A nota que vale é a melhor.', 'Read the feedback on each decision and try again. Your best score is the one that counts.'));
-    limpar(F.botoes).append(h('button', { type: 'button', class: 'btn couro', onclick: () => { escolhas.length = 0; abertura(); } }, L('Refazer o dia', 'Redo the day')),
+    limpar(F.botoes).append(h('button', { type: 'button', class: 'btn couro', onclick: () => { escolhas.length = 0; abertura(); } }, L('Refazer o projeto', 'Redo the project')),
       aprovado ? h('a', { class: 'btn ouro', href: '#/certificado' }, t('certificado')) : null);
     { F.corpo.querySelector('h1').focus({ preventScroll: true }); scrollTo({ top: 0 }); }
     anunciar(F.corpo.querySelector('h1').textContent);

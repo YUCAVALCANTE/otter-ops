@@ -247,8 +247,20 @@ function telaDiario() {
             h('ul', { class: 'cad-dicas' }, ids.map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span'))))); };
         // as duas páginas ficam equilibradas: a quebra cai entre duas dicas (um mundo pode continuar na página da direita,
         // com o título repetido), contando o título de cada trecho e a nota da Otter no pé da página da direita
+        const notaOtter = () => h('figure', { class: 'cad-otter', 'aria-hidden': 'true' }, h('img', { src: 'img/otter-pensa.webp', alt: '', width: 560, height: 285 }),
+          h('figcaption', {}, L('Antes do desafio de cada parte, eu releio as dicas dela. Funciona.', 'Before each part\'s challenge, I reread its tips. It works.')));
+        // no celular o caderno não vira uma tira comprida: uma página só, cada mundo numa aba de papel que abre e fecha
+        // (o último mundo feito já vem aberto) e a Otter com a nota no alto da página
+        if (matchMedia('(max-width: 860px)').matches) {
+          return h('div', { class: 'caderneta caderno-dicas cad-uma' }, h('div', { class: 'cad-folha' }, notaOtter(),
+            mundos.map((m, k) => { const nn = String(m.numero).padStart(2, '0');
+              return h('details', { class: 'cad-aba', open: k === mundos.length - 1 ? '' : null },
+                h('summary', { class: 'cad-trecho-tit' }, h('img', { class: 'dica-vinheta', src: `img/mundo-${nn}.webp`, alt: '', width: 64, height: 64 }),
+                  h('span', {}, h('b', {}, `${nn} · ${nomeMundo(m.numero)}`), h('small', {}, tx(m.tema)))),
+                h('ul', { class: 'cad-dicas' }, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span'))))); })));
+        }
         const itens = mundos.flatMap(m => m.missoes.filter(id => feitas.includes(id)).map(id => ({ m, id })));
-        const peso = (lista, comOtter) => lista.reduce((s, it, k) => s + 1 + (k === 0 || lista[k - 1].m !== it.m ? .7 : 0), 0) + (comOtter ? 1.4 : 0);
+        const peso = (lista, comOtter) => lista.reduce((s, it, k) => s + 1 + (k === 0 || lista[k - 1].m !== it.m ? .7 : 0), 0) + (comOtter ? 2.2 : 0);
         let corte = 0, melhor = Infinity;
         for (let k = 0; k <= itens.length; k++) { const d = Math.abs(peso(itens.slice(0, k)) - peso(itens.slice(k), true)); if (d < melhor) { melhor = d; corte = k; } }
         const pagina = (lista, continua) => { const out = []; lista.forEach((it, k) => { if (k === 0 || lista[k - 1].m !== it.m) out.push({ m: it.m, ids: [], cont: k === 0 && continua }); out[out.length - 1].ids.push(it.id); }); return out.map(g => trecho(g.m, g.ids, g.cont)); };
@@ -257,8 +269,7 @@ function telaDiario() {
           h('div', { class: 'cad-folha' }, pagina(esq, false)),
           h('div', { class: 'cad-folha' }, pagina(dir, esq.length > 0 && dir.length > 0 && esq[esq.length - 1].m === dir[0].m),
             // a Otter tem um motivo para estar aqui: lembra de reler as dicas da parte antes do desafio
-            h('figure', { class: 'cad-otter', 'aria-hidden': 'true' }, h('img', { src: 'img/otter-pensa.webp', alt: '', width: 560, height: 285 }),
-              h('figcaption', {}, L('Antes do desafio de cada parte, eu releio as dicas dela. Funciona.', 'Before each part\'s challenge, I reread its tips. It works.')))));
+            notaOtter()));
       })()
         : h('div', { class: 'vazio folha' }, h('img', { src: 'img/otter-pensa.webp', alt: '', width: 560, height: 285 }),
           h('p', {}, L('O caderno ainda está em branco. Cada missão concluída deixa aqui a sua dica.', 'The notebook is still blank. Each mission you complete leaves its tip here.')))),

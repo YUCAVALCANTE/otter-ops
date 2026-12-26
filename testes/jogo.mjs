@@ -41,7 +41,7 @@ ok(await p.locator('.retorno.nao').count() === 1, 'resposta errada mostra o reto
 ok((await p.locator('.balao').textContent()).length > 10, 'a Otter dá a primeira dica sozinha depois do erro');
 await p.locator('.piso-botoes .btn').first().click();
 await p.locator('.piso-botoes .btn').first().click();
-ok(await p.locator('.balao .balao-tit').count() === 1, 'a última dica mostra o raciocínio');
+ok(await p.locator('.foco-corpo .raciocinio .rac-tit').count() === 1 && (await p.locator('.raciocinio').textContent()).length > 40, 'a última dica mostra o raciocínio inteiro na folha');
 // sair no meio da missão pede confirmação; "continuar" fica na missão
 await p.locator('.foco-fechar').click();
 ok(await p.locator('dialog.sair-dialogo[open]').count() === 1, 'o ✕ no meio da missão pede confirmação');

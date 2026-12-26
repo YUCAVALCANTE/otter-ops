@@ -295,3 +295,40 @@ h1 span { color: var(--marinho); background: linear-gradient(transparent 60%, rg
 /* as partes ficam escritas em cada placa e na lista dos mundos; por cima da carta, os rótulos cobririam os lugares */
 .atos-rot { display: none; }
 @media (max-width: 880px) { .mapa-celular .no-nome { padding-left: 38px; } }
+
+/* ============================================================================================
+   Rodada 5 (terceira crítica independente): a missão de exemplo no papel do jogo, "Sobre" sem vazio, marca inteira
+   ============================================================================================ */
+/* item 16: o quadro da missão é uma folha de papel com fita (sem caixa redonda de contorno preto) e as respostas são
+   etiquetas de papel com o furo do barbante, como as fichas do jogo; o selo "Experimente" é um carimbo */
+.pg .demo-tag { display: inline-block; padding: 3px 10px; border: 2px solid var(--marinho); border-radius: 3px; background: transparent; color: var(--marinho);
+  box-shadow: inset 0 0 0 2px var(--carta), inset 0 0 0 3px var(--marinho); font: 800 .78rem/1.5 var(--titulo); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-2deg); }
+.pg-tela { position: relative; border: 0 !important; border-radius: 2px 4px 2px 3px !important; background: var(--papel-creme), #fbf6e8 !important; box-shadow: var(--sombra) !important; }
+.pg-tela::before { content: ""; position: absolute; left: 50%; top: -12px; width: 110px; height: 26px; margin-left: -55px; background: url(../img/fita.webp) center / 100% 100% no-repeat; transform: rotate(-2deg); pointer-events: none; }
+.pg-arte svg { border-radius: 0; }
+.pg-op { position: relative; border: 0 !important; border-radius: 0 !important; padding: 12px 16px 12px 36px; background: var(--papel-creme), #fbf6e8 !important; color: var(--marinho);
+  font-family: var(--fonte); font-weight: 700; clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); box-shadow: none !important; }
+.pg-ops { filter: drop-shadow(2px 3px 0 rgba(23, 32, 46, .18)) drop-shadow(3px 5px 5px rgba(23, 32, 46, .14)); }
+.pg-ops li:nth-child(odd) .pg-op { transform: rotate(-.4deg); } .pg-ops li:nth-child(even) .pg-op { transform: rotate(.4deg); }
+.pg-op::before { content: ""; position: absolute; left: 12px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #8f6c49; box-shadow: inset 1px 1px 1px rgba(0, 0, 0, .45); }
+.pg-op:not([aria-disabled="true"], .certa):hover { background: var(--papel-amarelo), #f7e2a6 !important; }
+.pg-op.certa { background: var(--papel-amarelo), var(--amarelo) !important; color: #1b2a40; }
+.pg-op.certa::before { width: 15px; height: 15px; left: 9px; margin-top: -7.5px; background: radial-gradient(circle at 35% 30%, #6d8fb8, var(--marinho) 70%); }
+.pg-op[aria-disabled="true"] { color: #4a4238; }
+.pg-op[aria-disabled="true"] .pg-porque { text-decoration: none; display: block; }
+.pg-op:focus-visible { outline: 3px solid var(--marinho); outline-offset: 3px; clip-path: none; }
+.pg-marca { border-radius: 3px; background: transparent !important; color: var(--marinho); border: 2px solid var(--marinho); box-shadow: inset 0 0 0 2px var(--amarelo), inset 0 0 0 3px var(--marinho);
+  font: 800 .8rem/1.5 var(--titulo); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-2deg); }
+.pg-balao { border-radius: 2px 4px 2px 3px !important; }
+
+/* item 17: a seção "Sobre" sem o vazio embaixo no computador */
+@media (min-width: 900px) {
+  #sobre { padding: 56px 0 60px; }
+  #sobre .sobre { align-items: center; gap: 48px; }
+}
+
+/* item 18: a marca do rodapé numa linha só no celular */
+.rodape .marca { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.rodape .marca span { white-space: nowrap; }
+.rodape .marca span b { display: inline; }
+.rodape .marca span { font-size: 1.2rem; line-height: 1.2; }

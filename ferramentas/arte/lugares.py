@@ -26,9 +26,40 @@ def caixa(seed, parede=None, janela=None):
     if janela:
         x, y, w, h = janela
         s.append(camada(f'<rect x="{x - 10}" y="{y - 10}" width="{w + 20}" height="{h + 20}" fill="{KRAFT}"/>', 2, "kra"))
-        s.append(camada(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{AZUL_CLARO}"/>'
-                        + p(faixa_agua(x, x + w, y + h * .62, y + h, AZUL, 5, 40, seed), AZUL), 1))
+        s.append(janela_mar(x, y, w, h, seed))
     return "".join(s)
+
+
+def janela_mar(x, y, w, h, seed=1):
+    """A vista da janela: céu de papel com nuvem recortada, a ponta de terra com o farolzinho, três faixas de mar
+    recortado em ondas (do fundo mais claro à frente mais escura) com os riscos de espuma, um barquinho de papel e uma
+    gaivota; os caixilhos de papelão dividem o vidro."""
+    from cena import barquinho
+    cid = f"jan{seed}"
+    r = random.Random(seed)
+    v = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{mix(AZUL_CLARO, CARTA, .45)}"/>']
+    # nuvem
+    nx, ny = x + w * .26, y + h * .2
+    v.append(camada(p(f"M{nx - 30} {ny + 8} C{nx - 30} {ny - 6} {nx - 14} {ny - 10} {nx - 6} {ny - 4} C{nx} {ny - 18} {nx + 24} {ny - 16} {nx + 26} {ny - 2} C{nx + 40} {ny - 2} {nx + 42} {ny + 8} {nx + 34} {ny + 10}Z", CREME), 1))
+    # terra ao fundo com o farolzinho listrado
+    tx0 = x + w * .58
+    v.append(camada(p(f"M{tx0} {y + h * .55} C{tx0 + 20} {y + h * .44} {tx0 + 60} {y + h * .42} {x + w + 10} {y + h * .46} L{x + w + 10} {y + h * .6} L{tx0} {y + h * .6}Z", mix(KRAFT_CLARO, AZUL_CLARO, .3)), 1, "kra"))
+    fx, fy = x + w * .8, y + h * .44
+    v.append(camada(f'<rect x="{fx - 5}" y="{fy - 34}" width="10" height="34" fill="{CREME}"/><rect x="{fx - 5}" y="{fy - 26}" width="10" height="6" fill="{MARINHO}"/>'
+                    f'<rect x="{fx - 5}" y="{fy - 14}" width="10" height="6" fill="{MARINHO}"/><path d="M{fx - 7} {fy - 34} L{fx} {fy - 42} L{fx + 7} {fy - 34}Z" fill="{MARINHO}"/>', 1))
+    # mar em três faixas recortadas, com espuma
+    for k, (yy, cor, amp) in enumerate(((.56, mix(AZUL, AZUL_CLARO, .55), 3), (.68, AZUL, 4), (.82, AZUL_ESC, 5))):
+        v.append(camada(p(faixa_agua(x - 10, x + w + 10, y + h * yy, y + h + 10, cor, amp, 26 + k * 6, seed + k), cor), 1 + (k > 0)))
+        if k < 2:
+            v.append(pinceladas(x + 10, y + h * (yy + .05), w - 20, 10, CREME, n=2, seed=seed + 10 + k, larg=2.4, ang=0, opac=.55))
+    # barquinho entre a segunda e a terceira faixa e a gaivota no céu
+    v.insert(-1, barquinho(x + w * .36, y + h * .82, .34, AMARELO))
+    gx, gy = x + w * .62, y + h * .24
+    v.append(f'<path d="M{gx - 10} {gy} Q{gx - 5} {gy - 6} {gx} {gy} Q{gx + 5} {gy - 6} {gx + 10} {gy}" stroke="{MARINHO}" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    out = f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}"/></clipPath><g clip-path="url(#{cid})">{"".join(v)}</g>'
+    # caixilhos
+    out += camada(f'<rect x="{x + w / 2 - 4}" y="{y}" width="8" height="{h}" fill="{KRAFT}"/><rect x="{x}" y="{y + h * .38 - 4}" width="{w}" height="8" fill="{KRAFT}"/>', 2, "kra")
+    return out
 
 
 def chao(cor=KRAFT, y=CHAO):

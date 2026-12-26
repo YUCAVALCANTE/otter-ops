@@ -112,11 +112,18 @@ const TIPOS = {
         const esc = grupos.map(g => g.radios.find(x => x.r.checked)?.r.value);
         if (esc.some(v => !v)) return { vazio: t('classifiqueTodos') };
         const erradas = grupos.filter((g, i) => esc[i] !== g.it.cat);
-        grupos.forEach((g, i) => g.fs.classList.toggle('errado', esc[i] !== g.it.cat));
+        // o item errado não fica só na cor: ganha o ✕ e o aviso escrito, e o retorno repete quais são
+        grupos.forEach((g, i) => {
+          const err = esc[i] !== g.it.cat;
+          g.fs.classList.toggle('errado', err);
+          g.fs.querySelector('.cl-aviso')?.remove();
+          if (err) g.fs.querySelector('legend').append(h('span', { class: 'cl-aviso' }, h('span', { 'aria-hidden': 'true' }, '✕ '), L('na gaveta errada', 'in the wrong drawer')));
+        });
         if (!erradas.length) return { ok: true };
-        return { ok: false, quase: erradas.length === 1, msg: L(`${erradas.length} ${erradas.length > 1 ? 'itens estão na gaveta errada' : 'item está na gaveta errada'} (marcados em vermelho).`, `${erradas.length} item${erradas.length > 1 ? 's are' : ' is'} in the wrong drawer (marked in red).`), detalhe: `erradas ${erradas.length}` };
+        const nomes = erradas.map(g => `“${tx(g.it.texto).replace(/\*\*/g, '')}”`).join(erradas.length > 2 ? '; ' : L(' e ', ' and '));
+        return { ok: false, quase: erradas.length === 1, msg: L(`${erradas.length > 1 ? `${erradas.length} itens estão na gaveta errada` : 'Um item está na gaveta errada'} (marcado${erradas.length > 1 ? 's' : ''} com ✕): ${nomes}.`, `${erradas.length > 1 ? `${erradas.length} items are` : 'One item is'} in the wrong drawer (marked with ✕): ${nomes}.`), detalhe: `erradas ${erradas.length}` };
       },
-      travar() { grupos.forEach(g => { g.fs.classList.remove('errado'); g.radios.forEach(x => { x.r.disabled = true; }); }); },
+      travar() { grupos.forEach(g => { g.fs.classList.remove('errado'); g.fs.querySelector('.cl-aviso')?.remove(); g.radios.forEach(x => { x.r.disabled = true; }); }); },
     };
   },
   ordenar(ex) {

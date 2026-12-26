@@ -356,7 +356,7 @@ missao_html = (pergunta_rodadas() if PG.get("tipo") == "rodadas" else pergunta()
 pers_html = "".join(
     f'''<li class="revela" style="--c:{p["cor"]}">
           <div class="p-rosto">{pintura(p["arte"], corpo=True)}</div>
-          <h3>{e(p["nome"])}</h3>{T(sem_quebra(p["papel"]), "p", "p-papel")}{T(p["desc"], "p", "p-desc")}
+          <h3>{T(B(p["nome"]))}</h3>{T(sem_quebra(p["papel"]), "p", "p-papel")}{T(p["desc"], "p", "p-desc")}
         </li>''' for p in S["personagens"])
 
 

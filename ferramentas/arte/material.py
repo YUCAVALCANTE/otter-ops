@@ -49,9 +49,15 @@ FONTES = "/home/user/otter-ops/fontes"
 
 
 # ---------------------------------------------------------------- filtros
-def _filtro_papel(fid, sombra, seed, disp=3.2, textura="papel", relevo=2.2, x="-20%", y="-20%", w="140%", h="150%"):
+def _filtro_papel(fid, sombra, seed, disp=3.2, textura="papel", relevo=2.2, x="-20%", y="-20%", w="140%", h="150%", brilho=.55, alma=.2):
     dx, dy, blur, op = sombra
-    if textura == "papel":
+    if textura == "feltro":
+        # feltro: fibra curta e embaraçada em todas as direções, sem veio, e um pouco de penugem
+        tex = (f'<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" seed="{seed + 3}" result="fb"/>'
+               f'<feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="{seed + 4}" result="mc"/>'
+               '<feComposite in="fb" in2="mc" operator="arithmetic" k2="0.75" k3="0.25" result="mx"/>'
+               '<feColorMatrix in="mx" type="matrix" values="0.34 0 0 0 0.74  0.34 0 0 0 0.74  0.34 0 0 0 0.74  0 0 0 0 1" result="fbg"/>')
+    elif textura == "papel":
         # fibra comprida + grão + manchas largas de tingimento desigual
         tex = (f'<feTurbulence type="fractalNoise" baseFrequency="0.9 0.22" numOctaves="3" seed="{seed + 3}" result="fb"/>'
                f'<feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="2" seed="{seed + 4}" result="mc"/>'
@@ -79,10 +85,10 @@ def _filtro_papel(fid, sombra, seed, disp=3.2, textura="papel", relevo=2.2, x="-
             # alma clara do papel aparecendo no corte (em volta toda) e fio de luz no lado de cima
             '<feMorphology in="corte" operator="erode" radius="1.1" result="er"/>'
             '<feComposite in="corte" in2="er" operator="out" result="alma"/>'
-            '<feFlood flood-color="#fff6e4" flood-opacity="0.2"/><feComposite in2="alma" operator="in" result="alma2"/>'
+            f'<feFlood flood-color="#fff6e4" flood-opacity="{alma}"/><feComposite in2="alma" operator="in" result="alma2"/>'
             '<feOffset in="corte" dx="1.4" dy="1.7" result="desl"/>'
             '<feComposite in="corte" in2="desl" operator="out" result="borda"/>'
-            '<feFlood flood-color="#fffaf0" flood-opacity="0.55"/><feComposite in2="borda" operator="in" result="brilho"/>'
+            f'<feFlood flood-color="#fffaf0" flood-opacity="{brilho}"/><feComposite in2="borda" operator="in" result="brilho"/>'
             f'<feGaussianBlur in="corte" stdDeviation="{blur}" result="sb"/>'
             f'<feOffset in="sb" dx="{dx}" dy="{dy}" result="so"/>'
             f'<feFlood flood-color="#17202e" flood-opacity="{op}"/><feComposite in2="so" operator="in" result="sombra"/>'
@@ -97,6 +103,8 @@ def defs(seed=1):
     for n, s in alturas.items():
         f.append(_filtro_papel(f"pap{n}", s, seed + n * 5))
         f.append(_filtro_papel(f"kra{n}", s, seed + n * 7, disp=1.8, textura="papelao", relevo=1.4))
+        # feltro dos bichos: corte macio, sem o fio claro de papel na borda (que lia como costura)
+        f.append(_filtro_papel(f"fel{n}", s, seed + n * 11, disp=2.6, textura="feltro", relevo=2.6, brilho=.1, alma=.06))
     # peças pequenas (olhos, bigodes): corte quase reto, sem curvatura
     f.append(_filtro_papel("fino", (0.8, 1, .7, .35), seed + 40, disp=0.9, relevo=0.6))
     # guache: pincelada que falha, borda arrastada

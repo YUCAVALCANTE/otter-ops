@@ -57,3 +57,31 @@
 .alternativas { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
 .alternativas .letra { font-weight: 700; color: var(--marinho); }
 .resposta-aula summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--marinho); }
+
+/* Rodada 5 (item 19): as aulas no papel do jogo: folhas com fita e sombra de recorte, sem a borda marinho grossa nem o
+   canto redondo de "caixa de site"; a fala do caso é a lâmina azul-clara do jogo e o glossário uma etiqueta amarela presa com fita */
+.aula-cena, .fora-cena { border: 0; border-radius: 2px 4px 2px 3px; box-shadow: var(--sombra); }
+.aula-topo { border: 0; border-radius: 2px 4px 2px 3px; background: var(--papel-creme), var(--creme); }
+.aula-topo::before { top: -13px; width: 120px; height: 28px; margin-left: -60px; border: 0; background: url(../img/fita.webp) center / 100% 100% no-repeat; }
+.capitulo { border: 0; border-radius: 2px 4px 2px 3px; box-shadow: var(--sombra);
+  background: linear-gradient(90deg, transparent 34px, rgba(200, 102, 74, .4) 34px 36px, transparent 36px), var(--papel-creme), #fbf6e8; }
+.capitulo::before { content: ""; position: absolute; top: -12px; right: 40px; width: 96px; height: 26px; background: url(../img/fita.webp) center / 100% 100% no-repeat; transform: rotate(4deg); pointer-events: none; }
+.caso { border: 0; border-radius: 2px 4px 2px 3px; background: var(--papel-creme), #d3e1ee; background-blend-mode: multiply; box-shadow: var(--sombra-baixa); }
+.caso-quem { color: var(--marinho); }
+.caso-retrato { border: 0; box-shadow: 0 2px 4px rgba(23, 32, 46, .3); }
+.termos { position: relative; border: 0; border-radius: 1px; background: var(--papel-amarelo), #f7e2a6; box-shadow: var(--sombra-baixa); padding: 18px 18px 14px; transform: rotate(-.4deg); }
+.termos::before { content: ""; position: absolute; top: -11px; left: 24px; width: 84px; height: 24px; background: url(../img/fita.webp) center / 100% 100% no-repeat; transform: rotate(-5deg); }
+.termos dt { color: var(--marinho); font-family: var(--titulo); font-weight: 800; }
+.regra-aula { border: 0; border-left: 6px solid var(--amarelo); border-radius: 1px; background: var(--papel-creme), #fbf6e8; box-shadow: var(--sombra-baixa); }
+.regra-aula span, .em-ingles summary, .capitulo h3, .ind-nome { color: var(--marinho); }
+@media (max-width: 760px) {
+  .capitulo { background: linear-gradient(90deg, transparent 14px, rgba(200, 102, 74, .4) 14px 16px, transparent 16px), var(--papel-creme), #fbf6e8; }
+  .capitulo::before { right: 20px; }
+  /* item 20: o retrato fica no canto da fala e o diálogo ocupa a largura toda */
+  .caso-fala { display: block; position: relative; padding-top: 8px; }
+  .caso-fala .caso-retrato { position: absolute; z-index: 1; left: -8px; top: 0; width: 50px; height: 50px; }
+  .caso-fala .caso { padding-top: 12px; }
+  .caso-fala .caso-quem { margin-left: 40px; min-height: 28px; }
+}
+/* "Também": a 404 no celular sem o vazio antes do rodapé */
+@media (max-width: 760px) { .fora { min-height: 0; padding-top: 16px; padding-bottom: 8px; } .fora + .rodape, .fora ~ footer { margin-top: 24px; } }

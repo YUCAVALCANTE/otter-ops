@@ -6,7 +6,7 @@
  "slogan": "Plan. Improve. Deliver.",
  "num": 32,
  "linha": "Code Fauna Studio",
- "versao_css": 4,
+ "versao_css": 5,
  "esquema": "light",
  "cores": {
   "fundo": "#efe5cb"
@@ -220,7 +220,7 @@
     "pt": "Montar uma EAP e estimar com faixas, não com chutes únicos.",
     "en": "Build a WBS and estimate with ranges, not single guesses."
    },
-   "nome_pt": "Etapas"
+   "nome_pt": "Planejar"
   },
   {
    "n": 3,
@@ -239,7 +239,7 @@
     "pt": "Montar um cronograma e encontrar o caminho crítico.",
     "en": "Build a schedule and find the critical path."
    },
-   "nome_pt": "Prazos"
+   "nome_pt": "Cronograma"
   },
   {
    "n": 4,
@@ -258,7 +258,7 @@
     "pt": "Alocar pessoas e equipamentos respeitando a capacidade real.",
     "en": "Allocate people and equipment respecting real capacity."
    },
-   "nome_pt": "Equipe"
+   "nome_pt": "Recursos"
   },
   {
    "n": 5,
@@ -315,7 +315,7 @@
     "pt": "Modelar processos em BPMN e mapear o fluxo de valor.",
     "en": "Model processes in BPMN and map the value stream."
    },
-   "nome_pt": "Processo"
+   "nome_pt": "Processos"
   },
   {
    "n": 8,
@@ -334,7 +334,7 @@
     "pt": "Reconhecer desperdícios e melhorar o fluxo de trabalho.",
     "en": "Recognise waste and improve the flow of work."
    },
-   "nome_pt": "Espera"
+   "nome_pt": "Lean"
   },
   {
    "n": 9,
@@ -372,7 +372,7 @@
     "pt": "Encontrar o gargalo e melhorar o sistema a partir dele.",
     "en": "Find the bottleneck and improve the system around it."
    },
-   "nome_pt": "Gargalo"
+   "nome_pt": "Restrições"
   },
   {
    "n": 11,
@@ -519,7 +519,10 @@
    }
   },
   {
-   "nome": "Mestra Iara",
+   "nome": {
+    "pt": "Mestra Iara",
+    "en": "Captain Iara"
+   },
    "arte": "p-mentora",
    "cor": "#ff9f7a",
    "papel": {
