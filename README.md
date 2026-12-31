@@ -101,7 +101,7 @@ O Otter.ops é um jogo grátis, no navegador e bilíngue (português e inglês),
 - Outros tipos de exercício: escolha única e múltipla, classificar em grupos, ordenar passos e resposta numérica, com a pergunta "quanta certeza você tem?" antes de verificar. Todos com dicas em degraus, explicação de cada alternativa e uma regra que vai para o caderno.
 - **Projeto final** "O atendimento do porto, antes e depois": quatro laboratórios (mapa do processo, cronograma, riscos e painel antes/depois) e seis decisões, com avaliação da Mestra Iara (mínimo 80 de 100, e os quatro laboratórios são essenciais).
 - Revisão espaçada, diagnóstico "Já sei um pouco" por parte, dez selos, caderno, texto maior, contraste alto, menos movimento e uso completo pelo teclado.
-- **Conta opcional** (a mesma conta da Code Fauna, com Google, GitHub ou Microsoft): guarda o progresso na nuvem e emite o certificado com código de validação (`CF-OTR-…`), conferido no servidor. Sem conta, o certificado também pode ser impresso, só que sem o código.
+- **Conta grátis** (a mesma conta da Code Fauna, com Google, GitHub ou Microsoft): guarda o progresso na nuvem e emite o certificado com código de validação (`CF-OTR-…`), conferido no servidor. Sem conta, o certificado também pode ser impresso, só que sem o código.
 
 ### Rodar no computador
 
@@ -136,7 +136,7 @@ Rode a mesma sequência da seção em inglês (`gerar_conteudo.py`, `conferir_re
 Com o site servido na raiz (`python3 -m http.server 8765`) e `playwright` e `axe-core` instalados. As páginas carregam o contador comum da Code Fauna em `/code-fauna/js/medicao.js`; no computador, crie antes uma cópia vazia (`mkdir -p code-fauna/js && printf '//\n' > code-fauna/js/medicao.js`, que o git ignora).
 
 - `node testes/jogo.mjs http://localhost:8765/`: joga as 36 missões e o projeto final pela interface (os laboratórios recebem a solução escrita no conteúdo) e confere XP, selos, caderno, revisão, diagnóstico e certificado.
-- `node testes/conta.mjs http://localhost:8765/`: conta opcional com o Supabase simulado.
+- `node testes/conta.mjs http://localhost:8765/`: conta com o Supabase simulado.
 - `node testes/acessibilidade.mjs http://localhost:8765/`: axe em todas as telas e nos dez aparelhos, no computador, no iPhone e em 320 px. O jogo só entra com zero problemas.
 - `node testes/ementa.mjs http://localhost:8765/ementa/`: ementa com axe, PT/EN e nenhum arquivo faltando.
 
