@@ -1972,3 +1972,7 @@ html.sem-movimento .fim-cena .confete i { animation: none; }
 @media (max-width: 760px) {
   .fim-cena.lugar-10.acesa .fc-iara { height: 56%; right: 0; }
 }
+
+/* janela de entrar: ícone do tamanho do texto */
+.marca-prov { width: 22px; height: 22px; flex: none; }
+.provedores .btn { display: flex; align-items: center; justify-content: center; gap: .7rem; width: 100%; }
