@@ -62,7 +62,7 @@ const T = {
     quemIara: 'Mestra Iara, capitã do porto, representa a Prefeitura de Luma, patrocinadora do projeto',
     rodape: 'Otter.ops faz parte da Code Fauna. Gratuito e de código aberto.', privacidade: 'Privacidade', termosUso: 'Termos de uso', ementa: 'Ementa', codigo: 'Código no GitHub',
     erroCarregar: 'Não deu para abrir o jogo. Tente atualizar a página.', semArmazenamento: 'Este navegador não deixa guardar o progresso. Dá para jogar, mas ele some ao fechar.',
-    nivelNome1: 'Lontra no cais', nivelNome2: 'Lontra do armazém', nivelNome3: 'Lontra do guindaste', nivelNome4: 'Lontra do farol', nivelNome5: 'Lontra da doca', nivelNome6: 'Lontra mestre de obras', nivelNome7: 'Lontra do porto de Luma',
+    nivelNome1: 'Lontra no cais', nivelNome2: 'Lontra do armazém', nivelNome3: 'Lontra do guindaste', nivelNome4: 'Lontra do farol', nivelNome5: 'Lontra da doca', nivelNome6: 'Lontra mestre de obras', nivelNome7: 'Lontra do porto de Luma', nivelNome8: 'Lontra da frota', nivelNome9: 'Capitã do porto', nivelNome10: 'Lenda da baía',
   },
   en: {
     titulo: 'Project and process management, as a game · Otter.ops',
@@ -93,7 +93,7 @@ const T = {
     quemIara: 'Captain Iara, harbour master, representing Luma City Hall, the project\'s sponsor',
     rodape: 'Otter.ops is part of Code Fauna. Free and open source.', privacidade: 'Privacy', termosUso: 'Terms of use', ementa: 'Syllabus', codigo: 'Code on GitHub',
     erroCarregar: 'Could not open the game. Try reloading the page.', semArmazenamento: 'This browser won\'t let us save progress. You can play, but it is lost when you close it.',
-    nivelNome1: 'Otter on the quay', nivelNome2: 'Warehouse otter', nivelNome3: 'Crane otter', nivelNome4: 'Lighthouse otter', nivelNome5: 'Dock otter', nivelNome6: 'Site-master otter', nivelNome7: 'Otter of the port of Luma',
+    nivelNome1: 'Otter on the quay', nivelNome2: 'Warehouse otter', nivelNome3: 'Crane otter', nivelNome4: 'Lighthouse otter', nivelNome5: 'Dock otter', nivelNome6: 'Site-master otter', nivelNome7: 'Otter of the port of Luma', nivelNome8: 'Fleet otter', nivelNome9: 'Harbour captain', nivelNome10: 'Legend of the bay',
   },
 };
 
