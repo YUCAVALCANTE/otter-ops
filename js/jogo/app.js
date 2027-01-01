@@ -5,6 +5,8 @@ import { h, rico, anunciar, limpar, rodape } from './ui.js';
 import * as E from './estado.js';
 import { capyVivo } from './mascote.js';
 import { icone } from './icones.js';
+import { ligarSons, vozLigada, vozDoBicho } from './sons.js';
+import { andarNoMapa } from './caminho.js';
 import { telaMissao } from './missao.js';
 import { telaRevisao, itensDevidos } from './revisao.js';
 import { telaDiagnostico } from './diagnostico.js';
@@ -20,9 +22,19 @@ const raiz = document.getElementById('app');
 const topo = document.getElementById('topo');
 let C = null;
 
+// clicar no bicho, em qualquer tela: ele dá um pulinho e fala
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('.capy-vivo, .marco-anda');
+  if (!b) return;
+  if (!document.documentElement.classList.contains('sem-movimento')) b.animate?.([{ transform: 'translateY(0)' }, { transform: 'translateY(-7%)' }, { transform: 'translateY(0)' }], { duration: 420, easing: 'ease-out', composite: 'add' });
+  vozDoBicho();
+});
+
+const viajante = () => h('span', { class: 'marco-anda', 'aria-hidden': 'true' }, h('img', { src: 'img/otter-corpo.webp', alt: '', width: 560, height: 285 })); // quem anda pelo mapa até o mundo da vez
 // ---------- ajustes visuais ----------
 function aplicarAjustes() {
   const a = E.estado().ajustes;
+  ligarSons(a.sons !== false, a.somBicho ?? a.sons !== false); // quem já jogava sem som continua sem som
   document.documentElement.classList.toggle('texto-maior', !!a.textoMaior);
   document.documentElement.classList.toggle('contraste', !!a.contraste);
   const reduz = a.animacoes === false || (a.animacoes == null && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -35,8 +47,8 @@ function abrirAjustes() {
   const fechar = () => { dlg.close(); dlg.remove(); voltar?.focus?.(); };
   const alternar = (chave, rot, desc) => {
     const id = `aj-${chave}`;
-    const c = h('input', { type: 'checkbox', id, role: 'switch', onchange: () => { E.ajustar(chave, c.checked); aplicarAjustes(); } });
-    c.checked = chave === 'animacoes' ? !document.documentElement.classList.contains('sem-movimento') : a[chave] !== false && !!a[chave];
+    const c = h('input', { type: 'checkbox', id, role: 'switch', onchange: () => { if (chave === 'sons') E.ajustar('somBicho', vozLigada()); E.ajustar(chave, c.checked); aplicarAjustes(); if (chave === 'somBicho') vozDoBicho(); } });
+    c.checked = chave === 'animacoes' ? !document.documentElement.classList.contains('sem-movimento') : chave === 'somBicho' ? vozLigada() : a[chave] !== false && !!a[chave];
     return h('div', { class: 'aj-linha' }, h('label', { for: id }, rot), c, desc ? h('p', { class: 'small' }, desc) : null);
   };
   let confirmar = false;
@@ -48,7 +60,7 @@ function abrirAjustes() {
     h('div', { class: 'aj-cab' }, h('h2', { id: 'aj-t' }, t('ajustes')), h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('fechar'), onclick: fechar }, '✕')),
     h('div', { class: 'aj-linha' }, h('span', { id: 'aj-idioma' }, t('idioma')),
       h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'aj-idioma' }, ['pt', 'en'].map(l => h('button', { type: 'button', 'aria-pressed': String(getLang() === l), onclick: () => { trocarIdioma(l); fechar(); } }, l === 'pt' ? 'Português' : 'English')))),
-    alternar('textoMaior', t('textoMaior')), alternar('contraste', t('contraste')), alternar('animacoes', t('animacoes')), alternar('sons', t('sons')),
+    alternar('textoMaior', t('textoMaior')), alternar('contraste', t('contraste')), alternar('animacoes', t('animacoes')), alternar('sons', L('Sons do jogo', 'Game sounds')), alternar('somBicho', L('Som do bicho', 'Animal sounds')),
     alternar('metricas', t('metricas'), t('metricasTx')), h('hr'), apagar);
   dlg.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
   document.body.append(dlg);
@@ -139,6 +151,8 @@ function telaInicio() {
   const placarNovo = h('p', { class: 'placar-novo' }, h('img', { src: 'img/selo-dia.webp', alt: '', width: 64, height: 64 }),
     h('b', {}, `${t('nivel')} ${nv.n} · ${t(`nivelNome${nv.n}`)}`), ' ', L('Sua caderneta ganha selos a cada dia de estudo.', 'Your notebook gets a stamp for each study day.'));
   limpar(raiz).append(h('div', { class: 'casa' }, entrada, mapaPorto(), totalFeitas(C) === 0 ? placarNovo : placar, arquivo, rodape()));
+  const vez = proximaMissao(C);
+  andarNoMapa(raiz.querySelector('.marco-anda'), [...raiz.querySelectorAll('[data-mundo]')].map(el => ({ id: el.dataset.mundo, el })), String(vez ? C.missoes[vez].mundo : ''));
 }
 
 // ---------- a carta do porto de Luma: cada mundo é um lugar do cais, ligado ao próximo pela rota ----------
@@ -168,6 +182,7 @@ function mapaPorto() {
       h('span', { class: 'lg-bolinhas', 'aria-hidden': 'true' }, m.missoes.map((_, k) => h('i', { class: k < f ? 'cheia' : '' }))),
       estado === 'agora' ? h('span', { class: 'lg-aqui', 'aria-hidden': 'true' }, L('você está aqui', 'you are here')) : null,
       h('span', { class: 'visualmente-oculto' }, `${i % 3 === 0 ? `${t('ato', { n: m.ato })}, ${tx(C.atos[m.ato - 1].nome)}. ` : ''}${t('mundo', { n: String(m.numero).padStart(2, '0') })}: ${tx(m.tema)}. ${oculto}`)];
+    if (estado === 'agora') li.append(viajante());
     li.append(lib ? h('a', { href: `#/mundo/${m.numero}` }, corpo) : h('span', { class: 'lg-in', 'aria-disabled': 'true' }, corpo));
     return li;
   });

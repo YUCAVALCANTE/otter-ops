@@ -1984,3 +1984,10 @@ html.sem-movimento .fim-cena .confete i { animation: none; }
 .sem-movimento .oi { display: none; }
 .foco.acena .no-palco { animation: acena 1.2s ease-in-out 2; transform-origin: 50% 100%; }
 @keyframes acena { 0%, 100% { rotate: none; } 30% { rotate: -5deg; } 70% { rotate: 4deg; } }
+
+/* a Otter vai de um mundo para o outro no mapa; clicar no bicho faz ele falar */
+.capy-vivo, .marco-anda { cursor: pointer; }
+.lugar:has(> .marco-anda) { z-index: 4; }
+.marco-anda { position: absolute; z-index: 5; pointer-events: none; left: 78%; bottom: 14%; width: 74%; } .marco-anda img { display: block; width: 100%; height: auto; }
+@media (max-width: 720px) { .marco-anda { left: 50%; margin-left: -34px; bottom: auto; top: calc(100% - 3px); width: 68px; } }
+.marco-anda { pointer-events: auto; }
