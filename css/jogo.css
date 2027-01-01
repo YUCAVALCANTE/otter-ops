@@ -1991,3 +1991,11 @@ html.sem-movimento .fim-cena .confete i { animation: none; }
 .marco-anda { position: absolute; z-index: 5; pointer-events: none; left: 78%; bottom: 14%; width: 74%; } .marco-anda img { display: block; width: 100%; height: auto; }
 @media (max-width: 720px) { .marco-anda { left: 50%; margin-left: -34px; bottom: auto; top: calc(100% - 3px); width: 68px; } }
 .marco-anda { pointer-events: auto; }
+
+/* conquista nova: o carimbo chega boiando, sobe e desce com a onda e encosta no papel; uma vez só */
+.novas li > :first-child { animation: carimbo-boia 1.25s ease-in-out 0.35s both; }
+.novas li:nth-child(2) > :first-child { animation-delay: 0.8s; }
+.novas li:nth-child(3) > :first-child { animation-delay: 1.25s; }
+@keyframes carimbo-boia { 0% { opacity: 0; transform: translate(-46px, 10px) rotate(-10deg); } 30% { opacity: 1; transform: translate(-26px, -8px) rotate(6deg); } 58% { transform: translate(-9px, 6px) rotate(-5deg); } 80% { transform: translate(0, -3px) rotate(2deg); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .novas li > :first-child { animation: none; } }
+.sem-movimento .novas li > :first-child { animation: none; }
